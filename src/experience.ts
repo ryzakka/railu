@@ -1,3 +1,4 @@
+import {busiestTicketQueue,firstContractTripCompleted} from './opening-mission.ts';
 // RC7: UI preferences are device-local and deliberately independent of cloud saves.
 import {purchaseNeeds} from './commercial.ts';
 import {binCapacity} from './employees.ts';
@@ -10,7 +11,22 @@ export const preferences=readPreferences();
 export function savePreferences(){try{localStorage.setItem('rail-u-experience',JSON.stringify(preferences));}catch{/* private browsing */}applyPreferences();}
 export function applyPreferences(){document.documentElement.classList.toggle('rail-large-text',preferences.largeText);document.documentElement.classList.toggle('rail-reduced-motion',!preferences.motion);}
 export function catalogMatches(name:string,category:string,query:string,filter:string){return (filter==='all'||category===filter)&&name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());}
-export function alerts(s:State){const result:{id:string;count:number}[]=[];if(s.progress.weather!=='clear')result.push({id:s.progress.weather,count:1});const missed=s.passengers.missed;if(missed>0)result.push({id:'missed',count:missed});const full=s.items.filter(a=>binCapacity(a.kind)>0&&(s.staff.bins?.[a.id]??0)>=binCapacity(a.kind)).length;if(full)result.push({id:'bins',count:full});const shortage=Object.keys(purchaseNeeds(s.commerce,s.regional.cargoOrders)).length;if(shortage)result.push({id:'stock',count:shortage});if(s.money<500)result.push({id:'funds',count:Math.floor(s.money)});return result;}
+export function alerts(s:State){
+ const result:{id:string;count:number;route?:string}[]=[];
+ if(s.progress.weather!=='clear')result.push({id:s.progress.weather,count:1});
+ const missed=s.passengers.missed;
+ if(missed>0)result.push({id:'missed',count:missed});
+ const disruption=s.rail.delayed+s.rail.missed;
+ if(disruption>0)result.push({id:'disruption',count:disruption,route:'rail:control'});
+ const queue=firstContractTripCompleted(s)?busiestTicketQueue(s):undefined;
+ if(queue&&queue.count>=3)result.push({id:'queue',count:queue.count,route:`queue:${queue.counter}`});
+ const full=s.items.filter(a=>binCapacity(a.kind)>0&&(s.staff.bins?.[a.id]??0)>=binCapacity(a.kind)).length;
+ if(full)result.push({id:'bins',count:full});
+ const shortage=Object.keys(purchaseNeeds(s.commerce,s.regional.cargoOrders)).length;
+ if(shortage)result.push({id:'stock',count:shortage});
+ if(s.money<500)result.push({id:'funds',count:Math.floor(s.money)});
+ return result;
+}
 export const tutorialSteps=[
  {icon:'map',id:['Kenali stasiun','Geser peta dengan mouse atau satu jari. Gunakan scroll atau cubit untuk zoom. Tombol peta memusatkan kamera.'],en:['Explore your station','Drag with your mouse or one finger. Scroll or pinch to zoom. Use the map controls to recenter the camera.']},
  {icon:'clock',id:['Atur waktu','Gunakan tombol jeda dan 1×–5×. Waktu hanya berjalan saat permainan aktif. Saat mengatur fasilitas atau jadwal, permainan dijeda otomatis.'],en:['Control time','Use pause and 1×–5×. Time advances only while playing. Facility and timetable management pause the simulation automatically.']},

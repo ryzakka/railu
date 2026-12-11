@@ -30,10 +30,10 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 /* Title scene: assembled architecture and platform textures, not a flat form over a plain color. */
 #app.title-screen{align-items:center;justify-content:center}.menu-scenery{position:absolute;left:47%;right:3%;bottom:18%;height:25%;z-index:0;pointer-events:none;image-rendering:pixelated}.menu-station{position:absolute;bottom:25%;left:0;right:0;height:60%;background:url('/assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/architecture/03_windows/window_single.png') repeat-x center 55%/64px auto,url('/assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/architecture/02_walls/wall_full_brick.png') repeat center/64px auto;box-shadow:0 8px 0 #4c574a66}.menu-station:before{content:'';position:absolute;left:-3%;right:-3%;top:-27%;height:32%;background:repeating-linear-gradient(90deg,#526b5c 0 8px,#3f584c 8px 10px);border-bottom:6px solid #293e35;border-top:5px solid #8ba18b;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}.menu-platform{position:absolute;left:-4%;right:-4%;height:24%;bottom:0;background:url('/assets/Railway_Infrastructure_Kit_V1/01_platforms/platform_north_middle.png') repeat-x bottom/64px 100%}.menu-landscape{background:linear-gradient(180deg,#91b4b1 0%,#d9d6ad 38%,#86a579 39%,#597c56 100%)}#menu{margin:0 0 0 5vw;align-self:flex-start;width:min(455px,92vw);padding:18px 24px;max-height:92dvh;scrollbar-width:thin}#menu h1{font-size:clamp(42px,7vw,67px);color:#f1d69a}#menu p{margin:8px 0}#menu .slot-summary{color:#dfce9e;padding:7px 9px;background:#20392e;border-left:2px solid #c7ad73;font-size:12px;margin-top:-6px}#menu label{margin:9px 0}#menu .actions{gap:5px}#menu .actions button{flex:1;min-height:40px}.menu-links{display:flex;gap:6px;margin:10px 0}.menu-links button{flex:1;font-size:13px}#menu small{color:#c2c9ad;font-size:11px}#menu #account{margin-top:12px}#menu #error:empty{display:none}
 /* Dialogs: real native modal, keyboard accessible, no background interactions. */
-.experience-dialog{width:min(540px,94vw);max-height:85dvh;overflow:auto;margin:auto;padding:14px 18px;color:var(--rc7-text);background:#2a4337;border:8px solid transparent;border-image:var(--frame) 8 fill stretch;box-shadow:0 12px 35px #14251eaa}.experience-dialog::backdrop{background:#10251ec2}.experience-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #879671;padding-bottom:9px}.experience-top h2{margin:0;color:#f2d69d;font-size:21px}.experience-top button{min-width:40px;min-height:40px}.experience-body h3{color:#f0d397;font-size:16px;margin:16px 0 6px}.experience-body p{font-size:14px;line-height:1.5}.experience-body label{display:flex;align-items:center;gap:10px;min-height:44px;justify-content:space-between;border-bottom:1px solid #81927255}.experience-body input[type=checkbox]{width:21px;height:21px;accent-color:#c7ad72}.experience-body input[type=range]{width:min(42%,180px);accent-color:#c7ad72}.experience-body output{width:48px;text-align:right}.guide-scene{display:flex;align-items:center;gap:13px;min-height:140px}.guide-scene>img{width:30%;max-height:190px;object-fit:contain;image-rendering:pixelated;align-self:flex-end}.guide-scene>div{flex:1}.guide-scene .guide-icon{width:32px;height:32px;image-rendering:pixelated}.guide-scene h3{margin:3px 0}.guide-meta{color:#cbd4b8;letter-spacing:2px}.experience-body progress{width:100%;height:10px;accent-color:#bba26d}.experience-actions{display:flex;justify-content:space-between;gap:5px;margin-top:13px}.experience-actions button{min-height:42px}.alert-intro{display:flex;align-items:center;gap:15px}.alert-intro img{width:65px;height:95px;object-fit:contain;image-rendering:pixelated}.experience-body .rail-row{padding:9px 0}.experience-body .rail-row strong{flex:0 0 auto}.rail-large-text .rail-panel p,.rail-large-text .rail-panel label,.rail-large-text .rail-panel .rail-row span,.rail-large-text .rail-panel .rail-row strong,.rail-large-text .experience-body p{font-size:16px}.rail-reduced-motion .menu-train{animation:none;left:62%}.rail-reduced-motion button{transition:none}.rail-reduced-motion *{scroll-behavior:auto!important}
+.experience-dialog{width:min(540px,94vw);max-height:85dvh;overflow:auto;margin:auto;padding:14px 18px;color:var(--rc7-text);background:#2a4337;border:8px solid transparent;border-image:var(--frame) 8 fill stretch;box-shadow:0 12px 35px #14251eaa}.experience-dialog::backdrop{background:#10251ec2}.experience-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #879671;padding-bottom:9px}.experience-top h2{margin:0;color:#f2d69d;font-size:21px}.experience-top button{min-width:40px;min-height:40px}.experience-body h3{color:#f0d397;font-size:16px;margin:16px 0 6px}.experience-body p{font-size:14px;line-height:1.5}.experience-body label{display:flex;align-items:center;gap:10px;min-height:44px;justify-content:space-between;border-bottom:1px solid #81927255}.experience-body input[type=checkbox]{width:21px;height:21px;accent-color:#c7ad72}.experience-body input[type=range]{width:min(42%,180px);accent-color:#c7ad72}.experience-body output{width:48px;text-align:right}.guide-meta{color:#cbd4b8;letter-spacing:2px}.experience-body progress{width:100%;height:10px;accent-color:#bba26d}.experience-actions{display:flex;justify-content:space-between;gap:5px;margin-top:13px}.experience-actions button{min-height:42px}.alert-intro{display:flex;align-items:center;gap:15px}.alert-intro img{width:65px;height:95px;object-fit:contain;image-rendering:pixelated}.experience-body .rail-row{padding:9px 0}.experience-body .rail-row strong{flex:0 0 auto}.rail-large-text .rail-panel p,.rail-large-text .rail-panel label,.rail-large-text .rail-panel .rail-row span,.rail-large-text .rail-panel .rail-row strong,.rail-large-text .experience-body p{font-size:16px}.rail-reduced-motion .menu-train{animation:none;left:62%}.rail-reduced-motion button{transition:none}.rail-reduced-motion *{scroll-behavior:auto!important}
 @media(max-width:1050px){#app.playing>footer button{font-size:10px;flex:1 1 74px}.hud-metrics{gap:8px}.station-identity strong{font-size:17px}.rail-panel{width:min(440px,52vw)}}
 @media(max-width:740px){#app.playing>header{flex-wrap:wrap;gap:4px 8px;padding:6px 8px;min-height:0}.station-identity{flex:1 1 55%;order:0}.hud-action{order:1;width:33px;height:33px}.hud-metrics{order:2;flex:1;gap:7px;justify-content:flex-start}.hud-stat{font-size:11px;gap:3px}.hud-stat img{width:16px;height:16px}.time-controls{order:3;gap:1px}.time-controls button{min-width:28px;min-height:29px;font-size:10px;padding:1px}.station-identity .brand-icon{width:25px;height:25px}.station-identity #station-name{max-width:55vw}.station-identity strong{font-size:16px}.station-identity #station-name{font-size:11px}#app.playing>footer{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;overflow:visible}#app.playing>footer button{min-height:47px;padding:3px 0;font-size:10px}#app.playing>footer .secondary-nav{display:none}#app.playing>footer .nav-more{display:flex}#app.playing>footer.expanded .secondary-nav{display:flex;grid-row:2}#app.playing>footer .nav-more{grid-column:6;grid-row:1}#status{font-size:11px;padding:3px 8px;min-height:22px}.rail-panel{top:auto;bottom:calc(var(--nav-height) + 4px);max-height:min(58dvh,calc(100dvh - var(--hud-height) - var(--nav-height) - 40px));right:0;width:100%;padding:8px 12px}.rail-head h2{font-size:17px}.rail-panel label{min-height:42px}.rail-panel button{min-height:40px}.rail-panel .rail-tabs button{min-height:40px}#build-tray{left:0;right:0;width:100%;bottom:calc(var(--nav-height) + 4px);max-height:min(57dvh,calc(100dvh - var(--hud-height) - var(--nav-height) - 40px));padding:7px 9px}.build-list{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}.build-list button{min-height:100px}.build-list img{max-width:100%}.build-tools button{min-height:36px}#camera-controls{right:5px;top:calc(var(--hud-height) + 6px)}#camera-controls button{width:40px;height:40px}#menu{margin:0;align-self:center;max-height:95dvh;padding:13px 16px}.menu-scenery{left:10%;right:10%;bottom:15%;opacity:.55}.experience-dialog{padding:10px 12px}.experience-top h2{font-size:18px}}
-@media(max-height:500px) and (orientation:landscape){#app.playing>header{flex-wrap:nowrap;gap:5px;min-height:40px;padding:3px 7px}.station-identity{flex:1;order:0}.hud-metrics{order:1;flex:none}.time-controls{order:2}.hud-action{order:3}.station-identity #station-name{max-width:18vw;font-size:10px}.station-identity strong{font-size:14px}.hud-stat{font-size:11px}.time-controls button{min-width:30px;min-height:30px}.hud-action{width:32px;height:32px}#app.playing>footer button{min-height:36px;flex-direction:row;font-size:10px;gap:2px}#app.playing>footer .game-icon{width:18px;height:18px}.rail-panel{top:calc(var(--hud-height) + 5px);bottom:calc(var(--nav-height) + 5px);max-height:none;width:min(420px,58vw);right:4px}#build-tray{max-height:calc(100dvh - var(--hud-height) - var(--nav-height) - 20px)}#camera-controls button{width:32px;height:32px}.experience-dialog{max-height:92dvh}.guide-scene{min-height:90px}.guide-scene>img{max-height:110px}.guide-scene .guide-icon{width:22px;height:22px}}
+@media(max-height:500px) and (orientation:landscape){#app.playing>header{flex-wrap:nowrap;gap:5px;min-height:40px;padding:3px 7px}.station-identity{flex:1;order:0}.hud-metrics{order:1;flex:none}.time-controls{order:2}.hud-action{order:3}.station-identity #station-name{max-width:18vw;font-size:10px}.station-identity strong{font-size:14px}.hud-stat{font-size:11px}.time-controls button{min-width:30px;min-height:30px}.hud-action{width:32px;height:32px}#app.playing>footer button{min-height:36px;flex-direction:row;font-size:10px;gap:2px}#app.playing>footer .game-icon{width:18px;height:18px}.rail-panel{top:calc(var(--hud-height) + 5px);bottom:calc(var(--nav-height) + 5px);max-height:none;width:min(420px,58vw);right:4px}#build-tray{max-height:calc(100dvh - var(--hud-height) - var(--nav-height) - 20px)}#camera-controls button{width:32px;height:32px}.experience-dialog{max-height:92dvh}}
 
 /* RC9.3 asset integration */
 .panel-asset-icon{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:5px}.asset-portrait{display:flex;align-items:center;gap:8px;margin:8px 0}.asset-portrait img{width:64px;height:82px;object-fit:contain}.vehicle-preview{width:100%;max-width:210px;height:54px;object-fit:contain;image-rendering:pixelated}.rail-row .vehicle-preview{max-width:100px;height:32px}.rolling-preview{background:#263e35;padding:8px;text-align:center}.appearance-options,.portrait-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}.appearance-options button,.portrait-directory>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}.appearance-options img{width:64px;height:48px;object-fit:contain;image-rendering:pixelated}.portrait-directory img{width:100%;height:120px;object-fit:contain}.portrait-directory span,.appearance-options span{font-size:12px;text-align:center;overflow-wrap:anywhere}.appearance-dialog{padding:16px;max-height:85vh;overflow:auto}
@@ -59,9 +59,6 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 .commerce-panel .finance-bars .income{background:#77a37d url('/assets/Game_UI_Kit_V4/Game_UI_Kit_V4/04_charts/bar_income.png') center/100% 100% no-repeat}
 .commerce-panel .finance-bars .expense{background:#b88266 url('/assets/Game_UI_Kit_V4/Game_UI_Kit_V4/04_charts/bar_expense.png') center/100% 100% no-repeat}
 .portrait-directory>button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;min-width:0}
-.character-conversation{display:grid;grid-template-columns:minmax(80px,36%) minmax(0,1fr);align-items:end;gap:12px;margin:10px 0}
-.character-conversation>img{width:100%;max-height:240px;object-fit:contain;object-position:bottom}
-.character-conversation>div{border:6px solid transparent;border-image:url('/assets/Game_UI_Kit_V4/Game_UI_Kit_V4/01_panels/mgmt_panel_dialog.png') 6 fill stretch;padding:10px;align-self:center}
 .staff-appearance-preview{width:48px;height:72px;object-fit:contain;display:block;margin:8px auto;image-rendering:pixelated}
 @media(max-width:740px){.fleet-skin,.management-skin,.commerce-panel{padding:8px}.fleet-skin .rail-head,.management-skin .rail-head,.commerce-panel .rail-head{top:-8px}.fleet-skin .rail-tabs button,.commerce-panel .rail-tabs button{flex-direction:column;font-size:11px;min-width:58px}.fleet-skin .rolling-preview{min-height:96px}}
 /* RC9.6: short presentation-only feedback; reduced motion remains respected. */
@@ -202,10 +199,6 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 .rail-panel .page-picker .page-tab:focus-visible{outline:2px solid #ffdc82;outline-offset:1px}
 .experience-dialog{padding:clamp(12px,2.5vw,18px);max-height:min(88dvh,760px);overscroll-behavior:contain}
 .experience-body{min-width:0}
-.guide-scene{align-items:center;gap:clamp(8px,2vw,15px);min-height:150px}
-.guide-scene>img{width:clamp(84px,24%,130px);max-height:180px;flex:none;object-fit:contain;object-position:center bottom}
-.guide-scene>div{min-width:0}
-.guide-scene p{margin:6px 0;overflow-wrap:anywhere}
 .guide-progress{display:block;width:100%;height:9px;margin:10px 0;accent-color:#c7ad72}
 .experience-actions button{flex:1 1 0;min-width:0}
 .release-label{display:block;text-align:center;letter-spacing:1.5px;color:#c8c5a7!important;padding-top:7px;border-top:1px solid #87967155}
@@ -228,8 +221,6 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
  .rail-panel .rail-tabs.page-picker{margin:7px 0 10px;gap:4px}
  .rail-panel .page-picker .page-tab{min-height:40px;padding:5px 9px;font-size:11px}
  .experience-dialog{width:min(96vw,560px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);margin:auto;padding:12px}
- .guide-scene{min-height:125px}
- .guide-scene>img{width:88px;max-height:142px}
  .experience-top h2{font-size:18px}
 }
 @media(max-width:390px) and (orientation:portrait){
@@ -241,7 +232,6 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
  .time-controls button{min-width:25px;padding:1px 2px}
  #app.playing>footer button{font-size:9px;min-height:48px}
  #app.playing>footer button .game-icon{width:20px;height:20px}
- .guide-scene>img{width:74px}
  .experience-actions button{font-size:11px;padding:4px}
 }
 @media(max-height:500px) and (orientation:landscape){
@@ -255,8 +245,6 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
  .hud-actions .hud-action{width:33px;height:33px;min-height:33px}
  .rail-panel .rail-tabs.page-picker{margin:5px 0 8px}
  .experience-dialog{max-height:94dvh}
- .guide-scene{min-height:90px}
- .guide-scene>img{max-height:110px;width:75px}
 }
 @media(prefers-reduced-motion:reduce){.rail-panel .rail-tabs.page-picker{scroll-behavior:auto;scroll-snap-type:none}}
 
@@ -315,3 +303,439 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 .campaign-tip .campaign-action{justify-self:start}
 .campaign-hud small{background:#d3b675!important;border-color:#f3d99a!important;color:#24382d!important;font-weight:800!important}
 @media(max-width:740px){.hud-actions{gap:3px}.hud-actions .campaign-hud{width:34px;min-width:34px;height:34px;min-height:34px}}
+
+.experience-dialog:has(.speaker-dialogue) {
+  width: min(780px, calc(100vw - 16px));
+  background-color: #24382f;
+}
+
+.in-game-guide:has(.speaker-dialogue) {
+  margin: auto auto max(8px, env(safe-area-inset-bottom));
+}
+
+.in-game-guide:has(.speaker-dialogue)::backdrop {
+  background: #10251e70;
+}
+
+.speaker-dialogue {
+  display: grid;
+  grid-template-columns: minmax(74px, 32%) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(6px, 2vw, 16px);
+  margin: 10px 0 6px;
+}
+
+.speaker-dialogue > img {
+  display: block;
+  width: 100%;
+  max-height: min(34dvh, 240px);
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+}
+
+.speaker-dialogue.portrait-on-right {
+  grid-template-columns: minmax(0, 1fr) minmax(74px, 32%);
+}
+
+.speaker-dialogue.portrait-on-right > img {
+  grid-area: 1 / 2;
+}
+
+.speaker-dialogue.portrait-on-right > .speaker-speech {
+  grid-area: 1 / 1;
+}
+
+.speaker-speech {
+  background: #1f3029;
+  border: 1px solid #b99c62;
+  box-shadow: inset 0 0 0 3px #344b3f;
+  padding: clamp(8px, 2vw, 16px);
+  overflow-wrap: anywhere;
+}
+
+.speaker-speech .speaker-name {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 3px 7px;
+  border: 1px solid #b99c62;
+  background: #355348;
+  color: #ffedbb;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.speaker-speech h3 {
+  margin: 4px 0;
+  font-size: 1.08em;
+}
+
+.speaker-speech p {
+  margin: 5px 0 0;
+  line-height: 1.45;
+}
+
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* In-game dialogue sits over the station instead of replacing the map. */
+.experience-dialog.rpg-dialogue {
+  width: min(990px, calc(100vw - 20px));
+  max-height: calc(100dvh - 24px);
+  margin: auto auto max(10px, env(safe-area-inset-bottom));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f9edcb;
+}
+
+.experience-dialog.rpg-dialogue::backdrop {
+  background: #101f1729;
+}
+
+.rpg-dialogue .experience-top {
+  display: none;
+}
+
+#app:has(.rpg-dialogue[open]) > .rail-panel {
+  visibility: hidden;
+}
+
+.rpg-dialogue .speaker-dialogue {
+  isolation: isolate;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0 clamp(4px, 1.5vw, 14px);
+  grid-template-columns: minmax(76px, 28%) minmax(0, 1fr);
+  margin: 0;
+}
+
+.rpg-dialogue .portrait-on-right {
+  grid-template-columns: minmax(0, 1fr) minmax(76px, 28%);
+}
+
+.rpg-dialogue .speaker-dialogue::before {
+  content: '';
+  grid-area: 2 / 1 / 3 / -1;
+  align-self: stretch;
+  z-index: -1;
+  margin: 0 2px 2px;
+  border: 2px solid #b79a5c;
+  box-shadow: inset 0 0 0 3px #41614e, 0 0 0 2px #192a21;
+  background: linear-gradient(180deg, #2d473a, #182b23);
+}
+
+.rpg-dialogue .speaker-dialogue > img {
+  grid-area: 1 / 1 / 3 / 2;
+  max-height: min(43dvh, 290px);
+  padding: 0 2px 3px;
+}
+
+.rpg-dialogue .portrait-on-right > img {
+  grid-column: 2;
+}
+
+.rpg-dialogue .speaker-speech {
+  grid-area: 2 / 2 / 3 / 3;
+  min-height: 104px;
+  margin: 0;
+  padding: clamp(9px, 1.8vw, 17px);
+  padding-left: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.rpg-dialogue .portrait-on-right > .speaker-speech {
+  grid-column: 1;
+  padding-left: clamp(9px, 1.8vw, 17px);
+  padding-right: 0;
+}
+
+.rpg-dialogue .speaker-name {
+  color: #ffe5a1;
+}
+
+.rpg-dialogue .rpg-dialogue-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 7px;
+}
+
+.rpg-dialogue .rpg-dialogue-actions button {
+  min-height: 40px;
+  min-width: 84px;
+}
+
+.rpg-dialogue .experience-actions {
+  margin-top: 7px;
+}
+
+.rpg-dialogue .guide-progress {
+  margin: 7px 0 0;
+}
+
+.rpg-dialogue .speaker-speech > label {
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+
+.rpg-dialogue .speaker-speech > label select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 470px) {
+  .rpg-dialogue .speaker-speech {
+    font-size: .94em;
+  }
+
+  .rpg-dialogue .guide-links button {
+    min-height: 36px;
+    font-size: 12px;
+  }
+}
+
+#opening-mission {
+  position: absolute;
+  top: calc(var(--hud-height) + 9px);
+  left: 10px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  width: min(310px, calc(100% - 66px));
+  padding: 9px 11px;
+  color: #f9edcb;
+  border: 1px solid #b79a5c;
+  box-shadow: 0 2px 0 #16291f;
+  background: #223a30f0;
+}
+#opening-mission[hidden],
+#app.panel-open #opening-mission,
+#app:has(dialog[open], #build-tray.open, .architecture-editor) #opening-mission {
+  display: none;
+}
+#opening-mission h2, #opening-mission p { margin: 0; }
+#opening-mission h2 { font-size: .95rem; color: #ffe5a1; }
+.opening-mission-progress { color: #e4cf9a; font-size: .8rem; }
+#opening-mission p {
+  grid-column: 1 / -1;
+  font-size: .83rem;
+  line-height: 1.35;
+  white-space: pre-line;
+}
+.opening-mission-objective { font-weight: 700; }
+.opening-mission-action { grid-column: 1 / -1; }
+.opening-mission-action button {
+  min-height: 38px;
+  width: 100%;
+  padding: 5px 9px;
+}
+.opening-recommended { outline: 1px solid #d5b36e; }
+.opening-recommended-label { color: #ffe2a2; font-weight: 700; }
+.schedule-editor[data-opening] > :not(.opening-field) { display: none; }
+.rpg-dialogue-actions { gap: 6px; flex-wrap: wrap; }
+
+@media (max-height: 470px) and (orientation: landscape) {
+  #opening-mission {
+    width: min(260px, calc(100% - 66px));
+    top: calc(var(--hud-height) + 4px);
+    gap: 3px 7px;
+    padding: 5px 7px;
+  }
+}
+
+.rail-panel[data-opening-panel] .rail-section-nav { display: none; }
+.schedule-editor[data-opening] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.schedule-editor[data-opening] > .opening-field:not(label),
+.schedule-editor[data-opening] > label:has(select) { grid-column: 1 / -1; }
+.schedule-editor[data-opening] > label {
+  justify-content: stretch;
+  justify-items: start;
+  margin: 0;
+}
+.schedule-editor[data-opening] input,
+.schedule-editor[data-opening] select { width: 100%; min-width: 0; max-width: none; }
+
+/* Enamel station signs and their brass route markings. */
+.train-time-board, .station-route {
+  --sign-ink: #f8edcf;
+  --sign-muted: #cfddc6;
+  --sign-brass: #d7ba7c;
+  color: var(--sign-ink);
+  background: #233b31;
+  background-image: linear-gradient(180deg, #2b4437, #1b3027);
+  border: 1px solid #71826a;
+  border-radius: 4px;
+  box-shadow: inset 0 1px #ffffff12, 0 2px 0 #15281f85;
+}
+
+.train-time-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(50px, .8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(4px, 1vw, 10px);
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.train-time-board[hidden] { display: none; }
+.train-time-end { display: grid; gap: 2px; align-self: center; }
+.train-time-end:first-child { padding-right: 2px; }
+.train-time-end:last-child { padding-left: 2px; }
+
+.train-time-label,
+.train-time-dwell,
+.station-route small {
+  color: var(--sign-muted);
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.train-time-value {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.06rem, 2.3vw, 1.4rem);
+  font-weight: 750;
+  line-height: 1.2;
+  color: #ffe7ad;
+  white-space: nowrap;
+}
+
+.train-time-path {
+  position: relative;
+  padding-top: 14px;
+  min-height: 36px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 5px;
+}
+
+.train-time-line {
+  position: relative;
+  width: calc(100% - 8px);
+  height: 5px;
+  border-block: 1px solid var(--sign-brass);
+}
+
+.train-time-line::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--sign-brass);
+  border-right: 2px solid var(--sign-brass);
+  transform: rotate(45deg);
+}
+.train-time-marker {
+  --train-position: 0%;
+  position: absolute;
+  z-index: 1;
+  left: clamp(8px, var(--train-position), calc(100% - 8px));
+  top: 9px;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: left 240ms ease, opacity 160ms ease;
+}
+.train-time-board:is([data-phase=upcoming], [data-phase=waiting], [data-phase=entering], [data-phase=stopped], [data-phase=leaving]) .train-time-marker {
+  opacity: 1;
+}
+.train-time-board[data-phase=entering] .train-time-marker { --train-position: 23%; }
+.train-time-board[data-phase=stopped] .train-time-marker { --train-position: 50%; }
+.train-time-board[data-phase=leaving] .train-time-marker { --train-position: 100%; }
+.train-time-board[data-phase=waiting] .train-time-arrival .train-time-value { color: #f2b89b; }
+
+.station-route {
+  --arrow-space: 12px;
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  gap: var(--arrow-space);
+  list-style: none;
+  margin: 7px 0;
+  padding: 6px;
+}
+
+.station-route .station-stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 3px;
+  text-align: center;
+}
+
+.station-route .station-stop:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: calc(-1 * (var(--arrow-space) + 1px) / 2 - 3px);
+  top: 11px;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--sign-brass);
+  border-right: 2px solid var(--sign-brass);
+  transform: rotate(45deg);
+}
+
+.station-route img { image-rendering: pixelated; }
+.station-route strong { font-size: .85rem; line-height: 1.25; overflow-wrap: anywhere; }
+.station-route .station-stop-home,
+.station-route [aria-current=step] {
+  background: #3d5747;
+  box-shadow: inset 0 -2px var(--sign-brass);
+  color: #ffe7ad;
+}
+.station-route .station-stop-past small { color: #b2c7af; }
+
+.station-shipment {
+  margin: 7px 0 11px;
+  padding-left: 9px;
+  border-left: 2px solid #789178;
+}
+.station-shipment > strong { display: block; overflow-wrap: anywhere; }
+
+#opening-mission .train-time-board { grid-column: 1 / -1; margin-block: 2px; }
+.rail-panel .train-time-board { margin-block: 4px; }
+
+@media (max-width: 410px) {
+  .station-route { --arrow-space: 9px; padding: 4px; }
+  .station-route .station-stop { padding-inline: 2px; }
+  .station-route strong { font-size: .78rem; }
+}
+
+.rail-reduced-motion .train-time-marker { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .train-time-marker { transition: none; }
+}
+
+.station-passenger-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.station-passenger-profile .npc-profile-sprite {
+  flex: none;
+  margin: 0;
+}
+.station-passenger-profile h3 { margin: 0 0 2px; }
+.station-passenger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}

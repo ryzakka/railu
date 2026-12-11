@@ -1,0 +1,446 @@
+/* Rail U station chrome: cobalt signage, porcelain panels and colored dock icons. */
+#app {
+  --ui-ink: #18364d;
+  --ui-muted: #476277;
+  --ui-paper: #fffaf0;
+  --ui-surface: #fffdf7;
+  --ui-line: #b9ced4;
+  --ui-blue: #1b5fa0;
+  --ui-sky: #dceef7;
+  --ui-gold: #ffd264;
+  --hub-color: #215a83;
+  --hub-soft: #e1eef6;
+}
+
+#app [data-hub=build] { --hub-color: #8c4b19; --hub-soft: #ffe8b1; }
+#app [data-hub=rail] { --hub-color: #255baa; --hub-soft: #dbeaff; }
+#app [data-hub=station] { --hub-color: #116b62; --hub-soft: #cff2df; }
+#app [data-hub=business] { --hub-color: #914166; --hub-soft: #f8dced; }
+#app [data-hub=office] { --hub-color: #654dad; --hub-soft: #ebe1fc; }
+#app [data-hub=menu] { --hub-color: #254762; --hub-soft: #e4f1f7; }
+
+#app.playing > header {
+  min-height: 53px;
+  color: #edf7ff;
+  background: linear-gradient(100deg, #174a7f, #173654 80%);
+  border-bottom: 2px solid #7ab9e8;
+  box-shadow: 0 2px 0 #0c2c485e;
+}
+#app.playing .station-identity strong { color: #ffe094; }
+#station-name { color: #ebf7ff; }
+#app.playing .brand-icon {
+  padding: 4px;
+  background: #83c4ee;
+  border: 1px solid #c9eaff;
+  border-radius: 5px;
+}
+
+#app .hud-stat {
+  color: #eff7fb;
+  background: #0b304d7d;
+  border-color: #5d94ba;
+  border-radius: 4px;
+}
+#app .hud-money b { color: #ffe58d; }
+#app .hud-reputation b { color: #ffbecd; }
+#app .hud-action,
+#app .time-controls button {
+  color: #eaf8ff;
+  background: #2a5a83;
+  border: 1px solid #6aa7d0;
+  border-image: none;
+  border-radius: 4px;
+  box-shadow: inset 0 -2px #0f3655;
+}
+#app .hud-action:hover,
+#app .time-controls button:hover { background: #3979a7; }
+#app .time-controls button[aria-pressed=true] {
+  color: #233c56;
+  background: var(--ui-gold);
+  border-color: #ffeab3;
+  box-shadow: inset 0 -2px #c88c35;
+}
+#app .time-controls button[data-speed="0"]::before {
+  display: inline-block;
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+  box-sizing: border-box;
+  content: "";
+}
+#app .hud-action small {
+  background: #c94f5d;
+  color: #fff;
+  border-color: #ffe3d3;
+}
+#app .campaign-hud small {
+  background: var(--ui-gold) !important;
+  color: #223852 !important;
+  border-color: #fff1c9 !important;
+}
+
+#world[data-light=day] canvas { filter: saturate(1.27) brightness(1.075); }
+#world[data-light=night] canvas { filter: saturate(1.16) brightness(1.015); }
+
+#app.playing > footer {
+  gap: 7px;
+  background: linear-gradient(#e0f0fa, #bddfea);
+  border-top: 2px solid #7caebf;
+  box-shadow: 0 -2px 0 #153e5655;
+}
+#app.playing > footer button {
+  min-height: 49px;
+  padding: 4px 10px;
+  gap: 5px;
+  font-weight: 750;
+  color: var(--hub-color);
+  background: #fffdf5;
+  border: 1px solid #8eb5c7;
+  border-image: none;
+  border-radius: 6px;
+  box-shadow: inset 0 -3px #d2e8ee;
+}
+#app.playing > footer button .game-icon {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 5px;
+  background: var(--hub-soft);
+}
+#app.playing > footer button:hover,
+#app.playing > footer button[aria-expanded=true] {
+  background: var(--hub-soft);
+  border-color: var(--hub-color);
+  box-shadow: inset 0 -3px var(--hub-color);
+}
+#app #status {
+  color: #20425d;
+  background: #d9eef7;
+  border-color: #85b4ce;
+}
+#app #camera-controls button {
+  color: #f4faff;
+  background: #245575;
+  border: 1px solid #81c5e4;
+  border-image: none;
+  border-radius: 5px;
+  box-shadow: inset 0 -2px #143b55;
+}
+
+#app .rail-panel {
+  --panel: var(--ui-paper);
+  --panel-soft: var(--hub-soft);
+  --muted: var(--ui-muted);
+  --line: var(--ui-line);
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  padding: 0 13px 14px;
+  border: 1px solid #759fb6;
+  border-image: none;
+  border-radius: 8px;
+  box-shadow: 0 7px 20px #102d4e60;
+  scrollbar-color: #84adbf var(--ui-paper);
+}
+#app .rail-panel .rail-head {
+  top: 0;
+  margin: 0 -13px 10px;
+  padding: 9px 12px;
+  min-height: 49px;
+  color: #fff8e9;
+  background: var(--hub-color);
+  border: none;
+  border-bottom: 3px solid color-mix(in srgb, var(--hub-soft), var(--hub-color) 25%);
+}
+#app .rail-panel .rail-head h2 {
+  color: inherit;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+}
+#app .rail-panel .rail-head button {
+  flex: none;
+  width: 36px;
+  min-height: 34px;
+  margin: 0;
+  background: #fff1;
+  box-shadow: none;
+  border-color: #fffa;
+  color: #fff;
+}
+
+#app .workspace-sections {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min-content, 1fr);
+  gap: 3px;
+  margin: 0 0 10px;
+  padding: 4px;
+  background: var(--hub-soft);
+  border-radius: 6px;
+}
+#app .workspace-sections button {
+  margin: 0;
+  min-height: 39px;
+  padding: 4px 5px;
+  text-align: center;
+  overflow-wrap: normal;
+  line-height: 1.15;
+  border: 1px solid transparent;
+  box-shadow: none;
+  background: transparent;
+  color: var(--hub-color);
+  font-weight: 700;
+}
+#app .workspace-sections button[aria-current=page] {
+  color: white;
+  background: var(--hub-color);
+}
+#app .workspace-sections button:hover:not([aria-current=page]) {
+  background: var(--ui-surface);
+  border-color: var(--hub-color);
+}
+#app .rail-panel button,
+#app #build-tray button {
+  color: var(--ui-ink);
+  background: #e7f3f8;
+  border: 1px solid #9ab8c7;
+  border-image: none;
+  border-radius: 4px;
+  box-shadow: inset 0 -2px #afc8d4;
+}
+#app .rail-panel button:hover:not(:disabled),
+#app #build-tray button:hover:not(:disabled) { border-color: var(--hub-color); }
+#app .rail-panel button:is([aria-pressed=true],.active),
+#app #build-tray button[aria-pressed=true] {
+  background: var(--hub-soft);
+  color: var(--hub-color);
+  border-color: var(--hub-color);
+  box-shadow: inset 0 -2px var(--hub-color);
+}
+#app .rail-panel .game-primary,
+#app .rail-panel .campaign-action {
+  color: #fff !important;
+  background: var(--hub-color) !important;
+  border-color: var(--hub-color) !important;
+  box-shadow: inset 0 -3px #0003 !important;
+}
+#app .rail-panel .game-primary:hover:not(:disabled),
+#app .rail-panel .campaign-action:hover:not(:disabled) { filter: brightness(1.15); }
+#app .rail-panel .rail-row { border-bottom-color: var(--ui-line); }
+#app .rail-panel h3 { color: var(--hub-color); border-color: var(--ui-line); }
+#app .rail-panel p { color: var(--ui-muted); }
+#app .rail-panel .rail-note {
+  background: var(--hub-soft);
+  border-color: var(--hub-color);
+  color: var(--ui-ink);
+}
+#app .rail-panel :is(select,input:not([type=checkbox],[type=range])), #app #build-tray input {
+  background: #fffefa;
+  color: var(--ui-ink);
+  border-color: #8cabb9;
+}
+#app .rail-panel .rail-tabs,
+#app .rail-panel.fleet-skin .rail-section-nav {
+  background: transparent;
+  position: static;
+  margin: 6px 0 9px;
+}
+#app .rail-panel .rail-tabs button {
+  min-width: 0;
+  padding-inline: 8px;
+}
+
+#app .rail-panel :is(.game-profile,.contract-offer,.game-kpi,.game-choice,.workforce-unit,.task-detail,.product-detail,.game-showroom,.timeline-service) {
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-line);
+  border-image: none;
+  border-radius: 6px;
+}
+#app .rail-panel .game-choice:is(:hover,:focus-visible,[aria-pressed=true]) {
+  background: var(--hub-soft);
+  border-color: var(--hub-color);
+}
+#app .rail-panel .opening-recommended { outline-color: #2b927e; }
+#app .rail-panel .opening-recommended-label { color: #12675a; }
+#app .rail-panel :is(.game-profile-head,.game-kpi strong,.game-choice-copy strong,.timeline-service strong) { color: var(--ui-ink); }
+#app .rail-panel :is(.game-profile-head small,.game-kpi small,.game-kpi span,.game-choice-copy small,.timeline-service small) { color: var(--ui-muted); }
+#app .rail-panel :is(.formation-note,.chart-legend,.finance-day > small) { color: var(--ui-muted) !important; }
+#app .rail-panel .game-finance-chart { background: var(--hub-soft); border-color: var(--ui-line); }
+#app .rail-panel .supply-slot { background: var(--ui-surface) !important; color: var(--ui-ink); border-color: var(--ui-line) !important; }
+#app .rail-panel .supply-slot[data-warning=true] { border-color: #bc7852 !important; }
+#app .rail-panel .supply-slot[aria-pressed=true] { background: var(--hub-soft) !important; border-color: var(--hub-color) !important; }
+
+#app .rail-panel .campaign-overview { color: var(--ui-ink); border-color: var(--ui-line); }
+#app .rail-panel .campaign-title { color: var(--hub-color) !important; }
+#app .rail-panel .campaign-objective-head span,
+#app .rail-panel .campaign-next strong,
+#app .rail-panel .campaign-focus strong,
+#app .rail-panel .campaign-branch strong { color: var(--ui-ink); }
+#app .rail-panel :is(.campaign-kicker,.campaign-next small,.campaign-focus small,.campaign-branch small,.campaign-objective-head strong) { color: var(--hub-color); }
+#app .rail-panel .campaign-tip { background: var(--hub-soft); border-color: var(--hub-color); }
+#app .rail-panel .campaign-tip p { color: var(--ui-ink) !important; }
+#app .rail-panel .campaign-objective.is-complete .campaign-objective-head span::before,
+#app .rail-panel .campaign-objective.is-complete .campaign-objective-head strong { color: #1e735e; }
+#app .rail-panel .campaign-objective progress { accent-color: #358d7c; }
+
+#app .train-time-board,
+#app .station-route {
+  --sign-ink: #f0f9ff;
+  --sign-muted: #c5e2f2;
+  --sign-brass: #ffe083;
+  background: linear-gradient(150deg, #204d7a, #15344f);
+  border-color: #467b9f;
+}
+#app .station-route :is(.station-stop-home,[aria-current=step]) { background: #2d668b; }
+#app .station-route .station-stop-past small { color: #bce9e2; }
+#app .station-shipment { border-left-color: #4e9ea3; }
+
+#app #opening-mission {
+  background: #fff8e9f5;
+  color: var(--ui-ink);
+  border: 1px solid #9aafba;
+  border-top: 4px solid #edb849;
+  border-radius: 6px;
+  box-shadow: 0 4px 11px #143b5266;
+}
+#app #opening-mission h2 { color: #174f75; }
+#app .opening-mission-progress { color: #4f6680; }
+#app .opening-mission-action button {
+  background: #23669b;
+  color: white;
+  border: 1px solid #1e5681;
+  border-image: none;
+  border-radius: 4px;
+  box-shadow: inset 0 -3px #143f63;
+  font-weight: 750;
+}
+
+#app #build-tray {
+  background: #fff5df;
+  color: var(--ui-ink);
+  border: 1px solid #a77a48;
+  border-image: none;
+  border-radius: 7px;
+}
+#app #build-tray .tray-header strong { color: #6d461d; }
+#app .experience-dialog:not(.rpg-dialogue) {
+  background: #193f61;
+  border: 1px solid #96c2da;
+  border-image: none;
+  border-radius: 7px;
+  color: #f1f6fd;
+}
+#app .rpg-dialogue .speaker-dialogue::before {
+  background: linear-gradient(#234c72,#17344e);
+  border-color: #f6c761;
+  box-shadow: inset 0 0 0 3px #37648b, 0 0 0 2px #15344e;
+}
+#app .speaker-name { background: #2d5978; color: #ffe294; }
+
+#app .station-milestone {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  color: #283e55;
+  background: #ffdb74;
+  border: 1px solid #fff5ba;
+  border-radius: 4px;
+  box-shadow: 0 3px #a98048;
+  font-weight: 850;
+}
+.station-milestone-sparks {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.station-milestone-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 8px;
+  background: #ffe28a;
+  opacity: 0;
+  animation: station-spark 720ms ease-out both;
+  --x: -90px;
+  --y: -38px;
+}
+.station-milestone-sparks i:nth-child(2) { --x: -108px; --y: 10px; background: #65d9d5; }
+.station-milestone-sparks i:nth-child(3) { --x: -54px; --y: -52px; background: #fa98ac; }
+.station-milestone-sparks i:nth-child(4) { --x: -34px; --y: 33px; background: #87caed; }
+.station-milestone-sparks i:nth-child(5) { --x: 51px; --y: -53px; }
+.station-milestone-sparks i:nth-child(6) { --x: 93px; --y: -34px; background: #9fe290; }
+.station-milestone-sparks i:nth-child(7) { --x: 116px; --y: 9px; background: #fa98ac; }
+.station-milestone-sparks i:nth-child(8) { --x: 65px; --y: 35px; background: #87caed; }
+@keyframes station-spark {
+  from { opacity: 1; transform: translate(0, 0) rotate(0); }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(155deg); }
+}
+.rail-reduced-motion .station-milestone-sparks i { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .station-milestone-sparks i { animation: none; }
+}
+
+#app.title-screen .menu-landscape {
+  background: linear-gradient(#6dbbec 0%,#c3ecf1 38%,#8fbe6d 39%,#56834e 100%);
+}
+#app.title-screen #menu {
+  background: #163b5bf5;
+  border: 2px solid #a5cee0;
+  border-image: none;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px #122f55a0;
+  color: #edf7ff;
+}
+#app.title-screen #menu h1 { color: #ffdc80; text-shadow: 3px 4px #0f2b46; }
+#app.title-screen #menu .slot-summary { background: #0f2d48; color: #d9edf6; border-color: #90c7e7; }
+#app.title-screen #menu summary { color: #ffe298; }
+#app.title-screen #menu :is(button,select) {
+  background: #285d86;
+  color: #f1f8ff;
+  border: 1px solid #93bfdb;
+  border-image: none;
+  border-radius: 4px;
+}
+#app.title-screen #menu :is(#continue,#new):not(:disabled) {
+  background: #ffd166;
+  color: #233c56;
+  border-color: #ffe6a8;
+}
+#app.title-screen #menu button:disabled { opacity: .6; }
+
+#app :is(button,select,input,summary):focus-visible {
+  outline: 2px solid #1588b3;
+  outline-offset: 2px;
+}
+
+@media (max-width: 740px) and (orientation: portrait) {
+  #app.playing > footer { gap: 4px; padding-inline: 5px; }
+  #app.playing > footer button { gap: 2px; padding: 3px 2px; min-height: 49px; }
+  #app.playing > footer button .game-icon { width: 26px; height: 26px; padding: 2px; }
+  #app .rail-panel { border-radius: 8px 8px 0 0; }
+  #app .rail-panel .rail-head { min-height: 43px; padding-block: 5px; }
+  #app .workspace-sections button { font-size: .74rem; }
+}
+
+#app .rail-panel[data-workspace-route='staff:2'] > .page-picker,
+#app .rail-panel[data-hub=station][data-workspace-route='progress:5'] > .page-picker,
+#app .rail-panel[data-hub=business]:is([data-workspace-route='progress:4'],[data-workspace-route='region:2']) > .page-picker {
+  display: none;
+}
+
+#app .experience-dialog button {
+  color: #eaf8ff;
+  background: #285b84;
+  border: 1px solid #83b4d3;
+  border-image: none;
+  border-radius: 4px;
+  box-shadow: inset 0 -2px #163a5a;
+}
+#app .rpg-dialogue-actions button:last-child {
+  color: #233c56;
+  background: #ffdb74;
+  border-color: #ffebad;
+  box-shadow: inset 0 -2px #cb963b;
+}

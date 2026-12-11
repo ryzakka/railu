@@ -8,6 +8,27 @@ export const hubs:Record<Hub,{name:[string,string];tasks:Destination[]}>= {
  office:{name:['Pengembangan','Development'],tasks:[task('progress:0','upgrade','Renovasi stasiun','Station upgrade','Tingkat dan persyaratan','Level and requirements'),task('progress:1','map','Perluasan lahan','Land expansion','Beli petak baru','Buy new plots'),task('progress:2','star','Penelitian','Research','Tingkatkan efisiensi','Improve efficiency'),task('progress:3','check','Misi & pencapaian','Missions & achievements','Lihat target dan hadiah','View goals and rewards'),task('region:0','map','Kota regional','Regional cities','Permintaan perjalanan','Travel demand'),task('region:1','route','Kontrak','Contracts','Kerja sama layanan eksternal','External service agreements'),task('progress:6','clock','Agenda','Events','Peristiwa tujuh hari ke depan','Next seven days')]},
  menu:{name:['Menu permainan','Game menu'],tasks:[task('save','save','Simpan permainan','Save game','Simpan lokal dan cloud','Save locally and to cloud'),task('settings','settings','Pengaturan','Settings','Audio, visual dan kontrol','Audio, visuals and controls'),task('tutorial','help','Panduan','Guide','Pelajari cara bermain','Learn how to play'),task('exit','exit','Kembali ke judul','Return to title','Simpan sebelum keluar','Save before leaving')]}
 };
+export const workspaceLanding:Record<Exclude<Hub,'menu'>,string>={
+ rail:'rail:schedule',station:'passenger:0',business:'commerce:shops',office:'progress:0',
+};
+
+export const workspaceSections:Partial<Record<Hub,readonly {route:string;key:string;label:readonly [string,string]}[]>>={
+ station:[
+  {route:'passenger:0',key:'passenger',label:['Penumpang','Passengers']},
+  {route:'staff:0',key:'staff',label:['Pegawai','Staff']},
+  {route:'staff:2',key:'services',label:['Pelayanan','Services']},
+  {route:'progress:5',key:'progress',label:['Kinerja','Performance']},
+ ],
+ business:[
+  {route:'commerce:shops',key:'commerce',label:['Toko & stok','Shops & stock']},
+  {route:'region:2',key:'region',label:['Kargo','Freight']},
+  {route:'progress:4',key:'progress',label:['Bank','Bank']},
+ ],
+ office:[
+  {route:'progress:0',key:'progress',label:['Pengembangan','Development']},
+  {route:'region:1',key:'region',label:['Kontrak & kota','Contracts & cities']},
+ ],
+};
 export function pagePicker(host:HTMLElement,choices:readonly [string,string][],selected:string,change:(v:string)=>void,lang:string){
  host.classList.add('page-picker');
  host.setAttribute('aria-label',lang==='id'?'Navigasi bagian':'Section navigation');
