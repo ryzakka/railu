@@ -27,13 +27,6 @@ export const firstTrainBriefing:StationDialogue={
 
 const milestones:readonly Milestone[] = [
   {
-    id:'first-contract',
-    reached:s=>s.regional.contracts.some(c=>c.category!=='freight'),
-    lines:[
-      {speaker:'sari',pose:'smile',copy:['Kontrak sudah diterima. Masukkan jam kedatangan, jalur, dan lama kereta berhenti. Setelah jadwal aktif, kita tunggu kereta di peron.','The contract is signed. Enter an arrival time, track, and how long the train should stop. Once the schedule is active, we’ll watch for it at the platform.']},
-    ],
-  },
-  {
     id:'first-trip',
     reached:firstContractTripCompleted,
     lines:[

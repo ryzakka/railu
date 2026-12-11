@@ -9,13 +9,21 @@ const zoneEn=['Hall','Waiting area','Premium lounge','Staff room','Warehouse','S
 export function architectureEditor(s:State,lang:string,onCommit:(before:State)=>void,onClose:()=>void){
  const tr=(a:string,b:string)=>lang==='id'?a:b;const panel=document.createElement('section');panel.className='rail-panel architecture-editor';panel.setAttribute('aria-label',tr('Editor denah','Layout editor'));
  const make=<K extends keyof HTMLElementTagNameMap>(tag:K,txt?:string)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};const btn=(txt:string,fn:()=>void)=>{const b=make('button',txt);b.onclick=fn;return b;};
- const head=make('div');head.className='rail-head';head.append(make('h2',tr('Editor denah','Layout planner')),btn(tr('Tutup','Close'),()=>{if(!history.length||confirm(tr('Buang rancangan yang belum diterapkan?','Discard unapplied plan?')))onClose();}));panel.append(head);
+ const canClose=()=>!history.length||confirm(tr('Buang rancangan yang belum diterapkan?','Discard unapplied plan?'));
+ const head=make('div');head.className='rail-head';head.append(make('h2',tr('Editor denah','Layout planner')),btn(tr('Tutup','Close'),()=>{if(canClose())onClose();}));panel.append(head);
  const controls=make('div');controls.className='architecture-tools';let draft=makeDraft(s);let baseline=JSON.stringify([s.items,s.progress.architecture,s.progress.land,s.nextId,s.commerce.capacity]);const history:Draft[]=[];let tool:PlanTool='wall',zone:ZoneKind='waiting',role='porter',floor:Kind='floorA',first:Cell|undefined,drag:Cell|undefined,hover:Cell|undefined;let message='';
  const select=(label:string,options:[string,string][],initial:string,on:(v:string)=>void)=>{const l=make('label',label);const e=make('select');for(const [v,t] of options){const o=make('option',t);o.value=v;e.append(o);}e.value=initial;e.onchange=()=>on(e.value);l.append(e);controls.append(l);return e;};
- select(tr('Alat','Tool'),[['wall',tr('Dinding','Wall')],['open',tr('Bongkar dinding','Remove wall')],['public',tr('Pintu publik','Public door')],['staff',tr('Pintu staff','Staff door')],['porter',tr('Pintu logistik','Freight door')],['role',tr('Pintu profesi','Role door')],['floor',tr('Lantai area','Floor area')],['roof',tr('Tambah atap','Add roof')],['unroof',tr('Buka atap','Remove roof')],['zone',tr('Tentukan ruang','Designate room')],['eraseZone',tr('Hapus zona','Remove zone')],['warehouse',tr('Pindah gudang','Move warehouse')]],tool,v=>{tool=v as PlanTool;first=undefined;message='';refresh();});
- select(tr('Jenis ruang','Room type'),zoneKinds.map((z,i)=>[z,lang==='id'?zoneNames[i]:zoneEn[i]]),zone,v=>zone=v as ZoneKind);
- select(tr('Profesi pintu','Door profession'),roles.map(r=>[r,roleLabel(r,lang)]),role,v=>role=v);
- select(tr('Material lantai','Floor material'),[['floor','Standar'],['floorA','A'],['floorB','B'],['floorPaving','Paving']],floor,v=>floor=v as Kind);
+ select(tr('Alat','Tool'),[['wall',tr('Dinding','Wall')],['open',tr('Bongkar dinding','Remove wall')],['public',tr('Pintu publik','Public door')],['staff',tr('Pintu staff','Staff door')],['porter',tr('Pintu logistik','Freight door')],['role',tr('Pintu profesi','Role door')],['floor',tr('Lantai area','Floor area')],['roof',tr('Tambah atap','Add roof')],['unroof',tr('Buka atap','Remove roof')],['zone',tr('Tentukan ruang','Designate room')],['eraseZone',tr('Hapus zona','Remove zone')],['warehouse',tr('Pindah gudang','Move warehouse')]],tool,v=>{tool=v as PlanTool;first=undefined;message='';refreshToolFields();refresh();});
+ const roomPicker=select(tr('Jenis ruang','Room type'),zoneKinds.map((z,i)=>[z,lang==='id'?zoneNames[i]:zoneEn[i]]),zone,v=>zone=v as ZoneKind);
+ const rolePicker=select(tr('Profesi pintu','Door profession'),roles.map(r=>[r,roleLabel(r,lang)]),role,v=>role=v);
+ const floorPicker=select(tr('Material lantai','Floor material'),[['floor','Standar'],['floorA','A'],['floorB','B'],['floorPaving','Paving']],floor,v=>floor=v as Kind);
+ function refreshToolFields(){
+  for(const [control,visible] of [[roomPicker,tool==='zone'],[rolePicker,tool==='role'],[floorPicker,tool==='floor']] as const){
+   const label=control.closest('label');
+   if(label)label.hidden=!visible;
+  }
+ }
+ refreshToolFields();
  const view=select(tr('Lapisan pratinjau','Preview layer'),[['layout',tr('Denah','Layout')],['roof',tr('Atap','Roof')],['public',tr('Akses publik','Public access')],['porter',tr('Akses logistik','Freight access')],['staff',tr('Akses staff','Staff access')]],'layout',()=>draw());panel.append(controls);
  const hint=make('p',tr('Tarik garis / area atau ketuk dua sudut. Untuk pintu, gudang, dan hapus zona cukup ketuk satu petak. Warna merah menunjukkan masalah akses.','Drag a line/area or tap two corners. Doors, warehouse and zone removal use one tile. Red indicates access problems.'));hint.className='architecture-hint';panel.append(hint);
  const scroll=make('div');scroll.className='architecture-scroll';const canvas=make('canvas');const tile=15,top=7;canvas.width=84*tile;canvas.height=15*tile;canvas.setAttribute('aria-label',tr('Kisi denah stasiun','Station layout grid'));scroll.append(canvas);panel.append(scroll);const pan=make('input');pan.type='range';pan.min='0';pan.max='100';pan.value='50';pan.setAttribute('aria-label',tr('Geser denah horizontal','Pan layout horizontally'));pan.oninput=()=>scroll.scrollLeft=(scroll.scrollWidth-scroll.clientWidth)*Number(pan.value)/100;panel.append(pan);requestAnimationFrame(()=>pan.oninput?.(new Event('input')));const ctx=canvas.getContext('2d')!;
@@ -31,5 +39,5 @@ export function architectureEditor(s:State,lang:string,onCommit:(before:State)=>
  function point(e:PointerEvent):Cell{const r=canvas.getBoundingClientRect();return {x:Math.floor((e.clientX-r.left)*canvas.width/r.width/tile),y:top+Math.floor((e.clientY-r.top)*canvas.height/r.height/tile)};}
  function perform(a:Cell,b:Cell){const old=structuredClone(draft);message=planAction(s,draft,{tool,a,b,zone,role,floor})??'';if(message)draft=old;else history.push(old);first=undefined;refresh();}
  canvas.onpointerdown=e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);drag=point(e);hover=drag;draw();};canvas.onpointermove=e=>{if(drag||first){hover=point(e);draw();}};canvas.onpointercancel=()=>{drag=undefined;first=undefined;draw();};canvas.onpointerup=e=>{const a=drag,b=point(e);drag=undefined;if(!a)return;const single=['public','staff','porter','role','warehouse','eraseZone'].includes(tool);if(single||a.x!==b.x||a.y!==b.y)perform(a,b);else if(first)perform(first,b);else{first=a;hover=a;draw();}};
- refresh();return panel;
+ refresh();return {panel,canClose};
 }
