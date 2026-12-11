@@ -1,0 +1,77 @@
+import {openingMission} from './opening-mission';
+import {trainTimeBoard} from './station-board';
+import {liveBoardTimes,scheduledBoardTimes} from './train-board-times';
+import type {State} from './state';
+
+export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=>void,focusPlatform:(lane:number)=>void){
+ const tr=(id:string,en:string)=>lang==='id'?id:en;
+ const root=document.createElement('aside');
+ root.id='opening-mission';
+ const title=document.createElement('h2');
+ title.textContent=tr('Kereta Pertama','First Train');
+ root.setAttribute('aria-label',title.textContent);
+ const detail=document.createElement('p');
+ const timing=trainTimeBoard(lang);
+ const progress=document.createElement('span');
+ progress.className='opening-mission-progress';
+ const objective=document.createElement('p');
+ objective.className='opening-mission-objective';
+ objective.setAttribute('role','status');
+ const action=document.createElement('button');
+ action.type='button';
+ const actionRow=document.createElement('div');
+ actionRow.className='opening-mission-action';
+ actionRow.append(action);
+ root.append(title,progress,objective,timing.root,detail,actionRow);
+ let runAction:()=>void=()=>{};
+ action.onclick=()=>runAction();
+ function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
+ function update(s:State,speed:number){
+  const mission=openingMission(s);
+  root.hidden=!mission;
+  if(!mission)return;
+  timing.root.hidden=mission.step!=='run';
+  text(progress,mission.step==='contract'?'1 / 3':mission.step==='schedule'?'2 / 3':'3 / 3');
+  action.disabled=false;
+  if(mission.step==='contract'){
+   text(objective,tr('Terima kontrak penumpang','Accept a passenger contract'));
+   text(detail,tr('Operator mitra menyediakan kereta dan awak.','Your partner supplies the train and crew.'));
+   text(action,tr('Pilih kontrak','Choose contract'));
+   runAction=()=>open(mission.route);
+  }else if(mission.step==='schedule'){
+   text(objective,tr('Aktifkan jadwal','Activate the timetable'));
+   text(detail,mission.window?`${mission.operator??''} · ${mission.window}`:tr('Periksa layanan yang belum aktif.','Check services that aren’t running yet.'));
+   text(action,tr('Atur jadwal','Set timetable'));
+   runAction=()=>open(mission.route);
+  }else{
+   const times=mission.phase!=='upcoming'
+    ?liveBoardTimes(mission.trip,s.minute)
+    :scheduledBoardTimes(mission.at,mission.service.dwell,mission.service.pass);
+   timing.update(times,mission.phase);
+   const timetable=`${tr('Hari','Day')} ${Math.floor(mission.at/1440)+1} · ${tr('Jalur','Track')} ${mission.lane}`;
+   if(mission.phase==='upcoming'){
+    text(objective,tr('Tunggu kereta tiba','Wait for the train'));
+    const remaining=Math.max(0,Math.ceil(mission.at-s.minute));
+    text(detail,`${timetable}\n${tr(`Tiba dalam ${remaining} menit gim`,`Arrives in ${remaining} game minutes`)}`);
+    text(action,speed===5?tr('Lihat peron','View platform'):tr('Percepat menuju kedatangan','Fast-forward to arrival'));
+    runAction=speed===5?()=>focusPlatform(mission.lane):fast;
+   }else if(mission.phase==='waiting'){
+    text(objective,tr('Kereta menunggu jalur','Train awaiting a track'));
+    text(detail,timetable);
+    text(action,tr('Periksa jalur','Check track'));
+    runAction=()=>open(`rail:trip-${mission.tripId}`);
+   }else{
+    const phases={
+     entering:tr('Kereta sedang masuk','Train approaching'),
+     stopped:times.departure===undefined?tr('Menunggu izin berangkat','Waiting to depart'):tr('Layani penumpang di peron','Boarding at the platform'),
+     leaving:tr('Kereta sedang berangkat','Train departing'),
+    };
+    text(objective,phases[mission.phase]);
+    text(detail,`${mission.service.name} · ${tr('Jalur','Track')} ${mission.lane}`);
+    text(action,tr('Lihat peron','View platform'));
+    runAction=()=>focusPlatform(mission.lane);
+   }
+  }
+ }
+ return {root,update};
+}
