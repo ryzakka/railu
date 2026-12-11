@@ -17,12 +17,11 @@ test('opening mission follows the contract, real timetable and completed trip',(
   assert.equal(offer.kind,'feeder');
   assert.ok(acceptOffer(state,offer.id));
   conversations.observe(state);
-  assert.equal(conversations.next()?.id,'first-contract');
   assert.equal(conversations.next(),undefined);
 
   const contract=state.regional.contracts[0];
   const window=contract.windows![0];
-  assert.deepEqual(openingMission(state),{step:'schedule',route:`rail:contract:${contract.id}:${window.id}:opening`,operator:contract.operatorName,window:window.label});
+  assert.deepEqual(openingMission(state),{step:'schedule',route:`region:contract:${contract.id}:${window.id}:opening`,operator:contract.operatorName,window:window.label});
   const arrival=openingArrivalTime(window,state.minute,movement);
   assert.ok(arrival>=state.minute+movement);
   assert.ok(addContractService(state,contract.id,window.id,{

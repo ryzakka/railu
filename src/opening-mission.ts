@@ -39,7 +39,7 @@ export function openingMission(s:State){
   if(arrival)return {step:'run' as const,phase:'upcoming' as const,...arrival,lane:plannedLane(s.rail,arrival.service)};
   for(const contract of contracts){
     const window=contract.status==='setup'&&contract.windows?.find(w=>contract.windowServiceIds?.[w.id]===undefined);
-    if(window)return {step:'schedule' as const,route:`rail:contract:${contract.id}:${window.id}:opening`,operator:contract.operatorName,window:window.label};
+    if(window)return {step:'schedule' as const,route:`region:contract:${contract.id}:${window.id}:opening`,operator:contract.operatorName,window:window.label};
   }
   if(contracts.length)return {step:'schedule' as const,route:'rail:schedule'};
   return {step:'contract' as const,route:openingCatalogRoute};

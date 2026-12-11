@@ -24,6 +24,13 @@ export function campaignActionRoute(objectiveId:string){return campaignRoutes[ob
 export function campaignTasks(s:State){
  const campaign=campaignStatus(s);
  if(!campaign.current)return [] as {id:string;route:string;done:boolean;labelId:string;labelEn:string}[];
- return campaign.current.objectives.map(objective=>({id:objective.id,route:campaignActionRoute(objective.id),done:objective.value>=objective.target,labelId:objective.labelId,labelEn:objective.labelEn}));
+ return campaign.current.objectives.map(objective=>{
+  const pending=objective.id==='first-trip'||objective.id==='multi-window'
+   ?s.regional.contracts.find(c=>c.status==='setup'&&(objective.id==='first-trip'?c.category!=='freight':(c.windows?.length??0)>1))
+   :undefined;
+  const next=pending?.windows?.find(w=>pending.windowServiceIds?.[w.id]===undefined);
+  const route=pending&&next?`region:contract:${pending.id}:${next.id}`:campaignActionRoute(objective.id);
+  return {id:objective.id,route,done:objective.value>=objective.target,labelId:objective.labelId,labelEn:objective.labelEn};
+ });
 }
 export function tutorialTasks(s:State){return campaignTasks(s);}
