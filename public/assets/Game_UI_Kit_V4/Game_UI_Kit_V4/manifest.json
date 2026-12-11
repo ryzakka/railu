@@ -1,0 +1,1450 @@
+{
+  "version": "4.0",
+  "theme": "Classic Metropolitan",
+  "world_tile": [
+    16,
+    16
+  ],
+  "filter": "nearest",
+  "recommended_ui_scale": [
+    2,
+    3,
+    4
+  ],
+  "nine_slice_order": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+  ],
+  "assets": {
+    "mgmt_panel_report": {
+      "path": "01_panels/mgmt_panel_report.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_ledger": {
+      "path": "01_panels/mgmt_panel_ledger.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_kpi": {
+      "path": "01_panels/mgmt_panel_kpi.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_chart": {
+      "path": "01_panels/mgmt_panel_chart.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_staff": {
+      "path": "01_panels/mgmt_panel_staff.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_alert": {
+      "path": "01_panels/mgmt_panel_alert.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_summary": {
+      "path": "01_panels/mgmt_panel_summary.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "mgmt_panel_dialog": {
+      "path": "01_panels/mgmt_panel_dialog.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "ledger_row_normal": {
+      "path": "02_rows/ledger_row_normal.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_alternate": {
+      "path": "02_rows/ledger_row_alternate.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_hover": {
+      "path": "02_rows/ledger_row_hover.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_selected": {
+      "path": "02_rows/ledger_row_selected.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_header": {
+      "path": "02_rows/ledger_row_header.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_total": {
+      "path": "02_rows/ledger_row_total.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_positive": {
+      "path": "02_rows/ledger_row_positive.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_negative": {
+      "path": "02_rows/ledger_row_negative.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_warning": {
+      "path": "02_rows/ledger_row_warning.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "ledger_row_disabled": {
+      "path": "02_rows/ledger_row_disabled.png",
+      "size": [
+        32,
+        16
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "period_normal": {
+      "path": "03_controls/period_normal.png",
+      "size": [
+        32,
+        16
+      ],
+      "state": "normal",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "sort_normal": {
+      "path": "03_controls/sort_normal.png",
+      "size": [
+        16,
+        16
+      ],
+      "state": "normal",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "toggle_normal": {
+      "path": "03_controls/toggle_normal.png",
+      "size": [
+        24,
+        16
+      ],
+      "state": "normal",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "period_hover": {
+      "path": "03_controls/period_hover.png",
+      "size": [
+        32,
+        16
+      ],
+      "state": "hover",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "sort_hover": {
+      "path": "03_controls/sort_hover.png",
+      "size": [
+        16,
+        16
+      ],
+      "state": "hover",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "toggle_hover": {
+      "path": "03_controls/toggle_hover.png",
+      "size": [
+        24,
+        16
+      ],
+      "state": "hover",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "period_selected": {
+      "path": "03_controls/period_selected.png",
+      "size": [
+        32,
+        16
+      ],
+      "state": "selected",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "sort_selected": {
+      "path": "03_controls/sort_selected.png",
+      "size": [
+        16,
+        16
+      ],
+      "state": "selected",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "toggle_selected": {
+      "path": "03_controls/toggle_selected.png",
+      "size": [
+        24,
+        16
+      ],
+      "state": "selected",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "period_disabled": {
+      "path": "03_controls/period_disabled.png",
+      "size": [
+        32,
+        16
+      ],
+      "state": "disabled",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "sort_disabled": {
+      "path": "03_controls/sort_disabled.png",
+      "size": [
+        16,
+        16
+      ],
+      "state": "disabled",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "toggle_disabled": {
+      "path": "03_controls/toggle_disabled.png",
+      "size": [
+        24,
+        16
+      ],
+      "state": "disabled",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "bar_income": {
+      "path": "04_charts/bar_income.png",
+      "size": [
+        8,
+        8
+      ],
+      "stretch": "vertical"
+    },
+    "point_income": {
+      "path": "04_charts/point_income.png",
+      "size": [
+        7,
+        7
+      ],
+      "anchor": [
+        3,
+        3
+      ]
+    },
+    "line_income": {
+      "path": "04_charts/line_income.png",
+      "size": [
+        8,
+        3
+      ],
+      "stretch": "horizontal"
+    },
+    "bar_expense": {
+      "path": "04_charts/bar_expense.png",
+      "size": [
+        8,
+        8
+      ],
+      "stretch": "vertical"
+    },
+    "point_expense": {
+      "path": "04_charts/point_expense.png",
+      "size": [
+        7,
+        7
+      ],
+      "anchor": [
+        3,
+        3
+      ]
+    },
+    "line_expense": {
+      "path": "04_charts/line_expense.png",
+      "size": [
+        8,
+        3
+      ],
+      "stretch": "horizontal"
+    },
+    "bar_profit": {
+      "path": "04_charts/bar_profit.png",
+      "size": [
+        8,
+        8
+      ],
+      "stretch": "vertical"
+    },
+    "point_profit": {
+      "path": "04_charts/point_profit.png",
+      "size": [
+        7,
+        7
+      ],
+      "anchor": [
+        3,
+        3
+      ]
+    },
+    "line_profit": {
+      "path": "04_charts/line_profit.png",
+      "size": [
+        8,
+        3
+      ],
+      "stretch": "horizontal"
+    },
+    "bar_passengers": {
+      "path": "04_charts/bar_passengers.png",
+      "size": [
+        8,
+        8
+      ],
+      "stretch": "vertical"
+    },
+    "point_passengers": {
+      "path": "04_charts/point_passengers.png",
+      "size": [
+        7,
+        7
+      ],
+      "anchor": [
+        3,
+        3
+      ]
+    },
+    "line_passengers": {
+      "path": "04_charts/line_passengers.png",
+      "size": [
+        8,
+        3
+      ],
+      "stretch": "horizontal"
+    },
+    "bar_occupancy": {
+      "path": "04_charts/bar_occupancy.png",
+      "size": [
+        8,
+        8
+      ],
+      "stretch": "vertical"
+    },
+    "point_occupancy": {
+      "path": "04_charts/point_occupancy.png",
+      "size": [
+        7,
+        7
+      ],
+      "anchor": [
+        3,
+        3
+      ]
+    },
+    "line_occupancy": {
+      "path": "04_charts/line_occupancy.png",
+      "size": [
+        8,
+        3
+      ],
+      "stretch": "horizontal"
+    },
+    "bar_delay": {
+      "path": "04_charts/bar_delay.png",
+      "size": [
+        8,
+        8
+      ],
+      "stretch": "vertical"
+    },
+    "point_delay": {
+      "path": "04_charts/point_delay.png",
+      "size": [
+        7,
+        7
+      ],
+      "anchor": [
+        3,
+        3
+      ]
+    },
+    "line_delay": {
+      "path": "04_charts/line_delay.png",
+      "size": [
+        8,
+        3
+      ],
+      "stretch": "horizontal"
+    },
+    "grid_minor": {
+      "path": "04_charts/grid_minor.png",
+      "size": [
+        16,
+        16
+      ],
+      "tile": true
+    },
+    "grid_major": {
+      "path": "04_charts/grid_major.png",
+      "size": [
+        16,
+        16
+      ],
+      "tile": true
+    },
+    "axis": {
+      "path": "04_charts/axis.png",
+      "size": [
+        16,
+        16
+      ],
+      "tile": true
+    },
+    "heatmap_0": {
+      "path": "04_charts/heatmap_0.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "heatmap_1": {
+      "path": "04_charts/heatmap_1.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "heatmap_2": {
+      "path": "04_charts/heatmap_2.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "heatmap_3": {
+      "path": "04_charts/heatmap_3.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "heatmap_4": {
+      "path": "04_charts/heatmap_4.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "heatmap_5": {
+      "path": "04_charts/heatmap_5.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "trend_up": {
+      "path": "05_indicators/trend_up.png",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "trend_down": {
+      "path": "05_indicators/trend_down.png",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "trend_flat": {
+      "path": "05_indicators/trend_flat.png",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "trend_target": {
+      "path": "05_indicators/trend_target.png",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "trend_info": {
+      "path": "05_indicators/trend_info.png",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "trend_warning": {
+      "path": "05_indicators/trend_warning.png",
+      "size": [
+        12,
+        12
+      ]
+    },
+    "mgmt_revenue": {
+      "path": "06_icons/mgmt_revenue.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_expenses": {
+      "path": "06_icons/mgmt_expenses.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_net_profit": {
+      "path": "06_icons/mgmt_net_profit.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_cash_balance": {
+      "path": "06_icons/mgmt_cash_balance.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_budget": {
+      "path": "06_icons/mgmt_budget.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_tax": {
+      "path": "06_icons/mgmt_tax.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_salary": {
+      "path": "06_icons/mgmt_salary.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_rent": {
+      "path": "06_icons/mgmt_rent.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_utilities": {
+      "path": "06_icons/mgmt_utilities.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_refund": {
+      "path": "06_icons/mgmt_refund.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_maintenance_cost": {
+      "path": "06_icons/mgmt_maintenance_cost.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_ticket_revenue": {
+      "path": "06_icons/mgmt_ticket_revenue.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_shop_revenue": {
+      "path": "06_icons/mgmt_shop_revenue.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_daily_report": {
+      "path": "06_icons/mgmt_daily_report.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_weekly_report": {
+      "path": "06_icons/mgmt_weekly_report.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_monthly_report": {
+      "path": "06_icons/mgmt_monthly_report.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_yearly_report": {
+      "path": "06_icons/mgmt_yearly_report.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_peak_hour": {
+      "path": "06_icons/mgmt_peak_hour.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_occupancy": {
+      "path": "06_icons/mgmt_occupancy.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_satisfaction": {
+      "path": "06_icons/mgmt_satisfaction.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_punctuality": {
+      "path": "06_icons/mgmt_punctuality.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_arrivals": {
+      "path": "06_icons/mgmt_arrivals.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_departures": {
+      "path": "06_icons/mgmt_departures.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_staff_shift": {
+      "path": "06_icons/mgmt_staff_shift.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_staff_idle": {
+      "path": "06_icons/mgmt_staff_idle.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_staff_productivity": {
+      "path": "06_icons/mgmt_staff_productivity.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_stock_low": {
+      "path": "06_icons/mgmt_stock_low.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_inventory": {
+      "path": "06_icons/mgmt_inventory.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_facility_usage": {
+      "path": "06_icons/mgmt_facility_usage.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_queue_time": {
+      "path": "06_icons/mgmt_queue_time.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_cleanliness": {
+      "path": "06_icons/mgmt_cleanliness.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_service_rating": {
+      "path": "06_icons/mgmt_service_rating.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_goal": {
+      "path": "06_icons/mgmt_goal.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_audit": {
+      "path": "06_icons/mgmt_audit.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_export": {
+      "path": "06_icons/mgmt_export.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "mgmt_forecast": {
+      "path": "06_icons/mgmt_forecast.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "shared_icon_money": {
+      "path": "07_shared/shared_icon_money.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_money.png"
+    },
+    "shared_icon_passengers": {
+      "path": "07_shared/shared_icon_passengers.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_passengers.png"
+    },
+    "shared_icon_reputation": {
+      "path": "07_shared/shared_icon_reputation.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_reputation.png"
+    },
+    "shared_icon_clock": {
+      "path": "07_shared/shared_icon_clock.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_clock.png"
+    },
+    "shared_icon_staff": {
+      "path": "07_shared/shared_icon_staff.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_staff.png"
+    },
+    "shared_icon_shop": {
+      "path": "07_shared/shared_icon_shop.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_shop.png"
+    },
+    "shared_icon_power": {
+      "path": "07_shared/shared_icon_power.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_power.png"
+    },
+    "shared_icon_water": {
+      "path": "07_shared/shared_icon_water.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_water.png"
+    },
+    "shared_icon_clean": {
+      "path": "07_shared/shared_icon_clean.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_clean.png"
+    },
+    "shared_icon_chart": {
+      "path": "07_shared/shared_icon_chart.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_chart.png"
+    },
+    "shared_icon_schedule": {
+      "path": "07_shared/shared_icon_schedule.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_schedule.png"
+    },
+    "shared_icon_train": {
+      "path": "07_shared/shared_icon_train.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_train.png"
+    },
+    "shared_icon_wrench": {
+      "path": "07_shared/shared_icon_wrench.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_wrench.png"
+    },
+    "shared_icon_filter": {
+      "path": "07_shared/shared_icon_filter.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_filter.png"
+    },
+    "shared_icon_search": {
+      "path": "07_shared/shared_icon_search.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_search.png"
+    },
+    "shared_icon_check": {
+      "path": "07_shared/shared_icon_check.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_check.png"
+    },
+    "shared_icon_warning": {
+      "path": "07_shared/shared_icon_warning.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_warning.png"
+    },
+    "shared_icon_left": {
+      "path": "07_shared/shared_icon_left.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_left.png"
+    },
+    "shared_icon_right": {
+      "path": "07_shared/shared_icon_right.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_right.png"
+    },
+    "shared_icon_up": {
+      "path": "07_shared/shared_icon_up.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_up.png"
+    },
+    "shared_icon_down": {
+      "path": "07_shared/shared_icon_down.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_down.png"
+    },
+    "shared_icon_close": {
+      "path": "07_shared/shared_icon_close.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_close.png"
+    },
+    "shared_icon_settings": {
+      "path": "07_shared/shared_icon_settings.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_settings.png"
+    },
+    "shared_icon_ticket": {
+      "path": "07_shared/shared_icon_ticket.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/03_icons/icon_ticket.png"
+    },
+    "shared_wide_normal": {
+      "path": "07_shared/shared_wide_normal.png",
+      "size": [
+        32,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/02_controls/wide_normal.png",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "shared_wide_selected": {
+      "path": "07_shared/shared_wide_selected.png",
+      "size": [
+        32,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/02_controls/wide_selected.png",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "shared_wide_disabled": {
+      "path": "07_shared/shared_wide_disabled.png",
+      "size": [
+        32,
+        16
+      ],
+      "source": "Game_UI_Kit_V1/02_controls/wide_disabled.png",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "shared_square_normal": {
+      "path": "07_shared/shared_square_normal.png",
+      "size": [
+        24,
+        24
+      ],
+      "source": "Game_UI_Kit_V1/02_controls/square_normal.png",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "shared_square_selected": {
+      "path": "07_shared/shared_square_selected.png",
+      "size": [
+        24,
+        24
+      ],
+      "source": "Game_UI_Kit_V1/02_controls/square_selected.png",
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "shared_glyph_atlas": {
+      "path": "07_shared/shared_glyph_atlas.png",
+      "size": [
+        96,
+        24
+      ],
+      "source": "Game_UI_Kit_V1",
+      "cell": [
+        6,
+        8
+      ],
+      "glyphs": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "advance": 6
+        },
+        "B": {
+          "x": 6,
+          "y": 0,
+          "advance": 6
+        },
+        "C": {
+          "x": 12,
+          "y": 0,
+          "advance": 6
+        },
+        "D": {
+          "x": 18,
+          "y": 0,
+          "advance": 6
+        },
+        "E": {
+          "x": 24,
+          "y": 0,
+          "advance": 6
+        },
+        "F": {
+          "x": 30,
+          "y": 0,
+          "advance": 6
+        },
+        "G": {
+          "x": 36,
+          "y": 0,
+          "advance": 6
+        },
+        "H": {
+          "x": 42,
+          "y": 0,
+          "advance": 6
+        },
+        "I": {
+          "x": 48,
+          "y": 0,
+          "advance": 4
+        },
+        "J": {
+          "x": 54,
+          "y": 0,
+          "advance": 6
+        },
+        "K": {
+          "x": 60,
+          "y": 0,
+          "advance": 6
+        },
+        "L": {
+          "x": 66,
+          "y": 0,
+          "advance": 6
+        },
+        "M": {
+          "x": 72,
+          "y": 0,
+          "advance": 6
+        },
+        "N": {
+          "x": 78,
+          "y": 0,
+          "advance": 6
+        },
+        "O": {
+          "x": 84,
+          "y": 0,
+          "advance": 6
+        },
+        "P": {
+          "x": 90,
+          "y": 0,
+          "advance": 6
+        },
+        "Q": {
+          "x": 0,
+          "y": 8,
+          "advance": 6
+        },
+        "R": {
+          "x": 6,
+          "y": 8,
+          "advance": 6
+        },
+        "S": {
+          "x": 12,
+          "y": 8,
+          "advance": 6
+        },
+        "T": {
+          "x": 18,
+          "y": 8,
+          "advance": 6
+        },
+        "U": {
+          "x": 24,
+          "y": 8,
+          "advance": 6
+        },
+        "V": {
+          "x": 30,
+          "y": 8,
+          "advance": 6
+        },
+        "W": {
+          "x": 36,
+          "y": 8,
+          "advance": 6
+        },
+        "X": {
+          "x": 42,
+          "y": 8,
+          "advance": 6
+        },
+        "Y": {
+          "x": 48,
+          "y": 8,
+          "advance": 6
+        },
+        "Z": {
+          "x": 54,
+          "y": 8,
+          "advance": 6
+        },
+        "0": {
+          "x": 60,
+          "y": 8,
+          "advance": 6
+        },
+        "1": {
+          "x": 66,
+          "y": 8,
+          "advance": 4
+        },
+        "2": {
+          "x": 72,
+          "y": 8,
+          "advance": 6
+        },
+        "3": {
+          "x": 78,
+          "y": 8,
+          "advance": 6
+        },
+        "4": {
+          "x": 84,
+          "y": 8,
+          "advance": 6
+        },
+        "5": {
+          "x": 90,
+          "y": 8,
+          "advance": 6
+        },
+        "6": {
+          "x": 0,
+          "y": 16,
+          "advance": 6
+        },
+        "7": {
+          "x": 6,
+          "y": 16,
+          "advance": 6
+        },
+        "8": {
+          "x": 12,
+          "y": 16,
+          "advance": 6
+        },
+        "9": {
+          "x": 18,
+          "y": 16,
+          "advance": 6
+        },
+        " ": {
+          "x": 24,
+          "y": 16,
+          "advance": 4
+        },
+        ":": {
+          "x": 30,
+          "y": 16,
+          "advance": 2
+        },
+        ".": {
+          "x": 36,
+          "y": 16,
+          "advance": 2
+        },
+        "-": {
+          "x": 42,
+          "y": 16,
+          "advance": 4
+        },
+        "/": {
+          "x": 48,
+          "y": 16,
+          "advance": 6
+        },
+        "+": {
+          "x": 54,
+          "y": 16,
+          "advance": 6
+        },
+        "%": {
+          "x": 60,
+          "y": 16,
+          "advance": 6
+        },
+        "!": {
+          "x": 66,
+          "y": 16,
+          "advance": 2
+        }
+      }
+    }
+  },
+  "previews": {
+    "overview": "overview.png",
+    "finance": "finance.png",
+    "statistics": "statistics.png",
+    "management": "management.png",
+    "mobile": "mobile.png"
+  },
+  "data_note": "Mockup values are fictional; charts must be generated at runtime."
+}

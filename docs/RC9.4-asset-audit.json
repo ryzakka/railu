@@ -1,0 +1,14 @@
+{
+  "manifest_keys": 4701,
+  "manifest_unique_paths": 4462,
+  "atlas_frames": 3024,
+  "atlas_groups": 54,
+  "new_staff_frames_pixel_verified": 336,
+  "original_asset_files_crc_verified": 8771,
+  "css_asset_paths": 24,
+  "portraits": 60,
+  "png_count": 8676,
+  "tests_passed": 166,
+  "new_tests": 10,
+  "notes": "Static audit, not runtime coverage. Direct CSS and portrait paths are outside manifest; do not sum unlike measures."
+}

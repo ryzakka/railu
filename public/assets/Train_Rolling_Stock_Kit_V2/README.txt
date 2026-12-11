@@ -1,0 +1,2 @@
+TRAIN & ROLLING STOCK VOL. 2
+108 standalone RGBA PNG sprites, 17 new models. Native pixel art, 16 px world grid. Horizontal rails; 192x44 px cars, 128x44 px locomotives. Match V1 bottom-left anchor and coupler y=38. Nearest-neighbor sampling. Passenger door states are snapshots, not animation. Freight doors are decorative, no boarding metadata. Original fictional liveries. Generated programmatically; in-engine integration not tested.

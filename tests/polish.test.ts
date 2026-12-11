@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {fresh,build,move} from '../src/state.ts';import {topology} from '../src/passengers.ts';
+test('entrance cannot be blocked by new furniture; floor remains permitted',()=>{const s=fresh();assert.equal(build(s,'bench',40,9),false);assert.equal(move(s,4,40,20),false);assert.equal(build(s,'floor',40,9),true);});
+test('pathfinding rejects out-of-map coordinates',()=>{const s=fresh();const t=topology(s);assert.equal(t.walkable({x:-1,y:15}),false);assert.equal(t.walkable({x:84,y:15}),false);assert.equal(t.walkable({x:40,y:38}),false);});

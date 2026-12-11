@@ -1,0 +1,206 @@
+{
+  "version": "2.0",
+  "canvas": [
+    384,
+    384
+  ],
+  "anchor": {
+    "x": 192,
+    "y": 384
+  },
+  "texture_filter": "nearest",
+  "characters": [
+    {
+      "id": "dispatcher",
+      "label": "Pengatur perjalanan",
+      "category": "operations",
+      "path": "characters/operations/dispatcher.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "platform_attendant",
+      "label": "Petugas peron",
+      "category": "operations",
+      "path": "characters/operations/platform_attendant.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "rolling_stock_technician",
+      "label": "Teknisi sarana",
+      "category": "operations",
+      "path": "characters/operations/rolling_stock_technician.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "security_officer",
+      "label": "Petugas keamanan",
+      "category": "operations",
+      "path": "characters/operations/security_officer.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "ticket_agent",
+      "label": "Petugas loket",
+      "category": "services",
+      "path": "characters/services/ticket_agent.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "information_agent",
+      "label": "Petugas informasi",
+      "category": "services",
+      "path": "characters/services/information_agent.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "control_center_operator",
+      "label": "Operator pusat kendali",
+      "category": "operations",
+      "path": "characters/operations/control_center_operator.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "cleaner",
+      "label": "Petugas kebersihan",
+      "category": "maintenance",
+      "path": "characters/maintenance/cleaner.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "cafe_barista",
+      "label": "Penjaga kafe",
+      "category": "retail",
+      "path": "characters/retail/cafe_barista.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "bakery_clerk",
+      "label": "Penjaga toko roti",
+      "category": "retail",
+      "path": "characters/retail/bakery_clerk.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "newsstand_clerk",
+      "label": "Penjaga kios koran",
+      "category": "retail",
+      "path": "characters/retail/newsstand_clerk.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "minimarket_cashier",
+      "label": "Penjaga minimarket",
+      "category": "retail",
+      "path": "characters/retail/minimarket_cashier.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    }
+  ]
+}

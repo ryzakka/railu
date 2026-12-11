@@ -1,0 +1,16 @@
+# RC6 — Economy, Management & Business Remastered
+
+## Install
+Back up the previous project and saves; extract the full ZIP. Node 22+; run `npm install`, `npm audit`, `npm test`, `npm run build`, `npm run dev`. Existing `.env.local`, three save slots and Supabase schema are unchanged. Do not rerun setup.sql. Keep the same origin, account and slot for existing local saves; do not downgrade RC6 saves with new fields. The package has no dependency lockfile because the authoring environment did not have npm dependencies installed; generate it locally.
+
+## Play-test
+1. Business > Suppliers: compare specialty goods and supplier remaining capacity. Place a small order, wait until the next 06:00 delivery, allocate to a shop. Four suppliers: Savana 180, Sentana 300, Arunika 240, Wana 160 units per delivery cycle; all non-recipe goods remain orderable.
+2. Hire a second porter. Allocate goods to two shops; both porters should carry distinct jobs. If a porter goes off shift or is dismissed, goods remain reserved and can be reassigned.
+3. Stock cafe with coffee beans or flour. Queue a batch in Business > Shops. Coffee 3, tea 2, bread 5, meal 8 base game minutes per unit, modified by cook productivity. An on-duty, present cook and open shop are required. Close the shop to verify pausing; reopen to resume. On-demand NPC customers wait for completed goods and pay only when sold. In-progress goods are counted in shop capacity; demolition loses on-site stock and queued production as before.
+4. Buy a mixed passenger fleet; create an owned service, then set separate class fares in Train > Timetable. NPCs select available affordable classes; ticket issuance reserves class capacity for the scheduled occurrence. External tickets do not become player ticket revenue. Check route contribution and individual passenger ticket class.
+5. Business > Finance: compare receipts, standard cost of goods sold, route expenses, wages, utilities, tax, and daily bars. The detailed report is an estimate from RC6 onwards, not audited accounting profit. Historical RC5 details cannot be backfilled; first day after migration may be partial. Route contribution excludes shared station costs. Existing aggregate cashflow remains available separately.
+6. Progress > Finance: choose a fictional loan of 5,000 / 10,000 / 20,000, verify outstanding balance, daily repayment and optional extra payment (up to 1,000). Loan principal is not operating revenue.
+7. Save, reload, verify production queue and in-flight shipments. Try cloud sync with your own account if configured; database schema unchanged.
+
+## Verification and limits
+103/103 simulation tests passed, including 9 new tests; strict type check passed for independent state, management and UI modules. Full build attempted but failed because Phaser and Supabase client packages were absent. No browser rendering or live cloud test performed. All 8,515 prior asset files match their RC5 CRCs. Prices, duration, and capacities are provisional balancing. No actual lot-cost valuation, per-seat seat map, multi-cook concurrency within one shop, full accounting, or supplier route-specific physical unloading implemented. The low-level instantaneous `prepare` function remains for legacy tests; live gameplay and production UI use the queue.

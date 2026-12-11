@@ -1,0 +1,218 @@
+{
+  "version": "4.0",
+  "canvas": [
+    384,
+    384
+  ],
+  "anchor": {
+    "x": 192,
+    "y": 384
+  },
+  "texture_filter": "nearest",
+  "characters": [
+    {
+      "id": "governor_m",
+      "label": "Gubernur daerah",
+      "category": "government",
+      "path": "characters/government/governor_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "rail_director_m",
+      "label": "Direktur perkeretaapian",
+      "category": "railway",
+      "path": "characters/railway/rail_director_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "investor_m",
+      "label": "Investor senior",
+      "category": "business",
+      "path": "characters/business/investor_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "property_m",
+      "label": "Pengusaha properti",
+      "category": "business",
+      "path": "characters/business/property_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "construction_m",
+      "label": "Mitra konstruksi",
+      "category": "partners",
+      "path": "characters/partners/construction_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "consultant_m",
+      "label": "Konsultan pengembangan",
+      "category": "partners",
+      "path": "characters/partners/consultant_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "mayor_f",
+      "label": "Wali kota",
+      "category": "government",
+      "path": "characters/government/mayor_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "operations_f",
+      "label": "Direktur operasional",
+      "category": "railway",
+      "path": "characters/railway/operations_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "analyst_f",
+      "label": "Analis investasi",
+      "category": "business",
+      "path": "characters/business/analyst_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "retail_f",
+      "label": "Pengusaha ritel",
+      "category": "business",
+      "path": "characters/business/retail_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "project_f",
+      "label": "Manajer proyek",
+      "category": "partners",
+      "path": "characters/partners/project_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "relations_f",
+      "label": "Humas dan kemitraan",
+      "category": "partners",
+      "path": "characters/partners/relations_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    }
+  ]
+}

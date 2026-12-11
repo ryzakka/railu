@@ -1,0 +1,2513 @@
+{
+  "version": "3.0",
+  "theme": "Classic Metropolitan",
+  "world_tile": [
+    16,
+    16
+  ],
+  "filter": "nearest",
+  "ui_scale": [
+    2,
+    3,
+    4
+  ],
+  "nine_slice_order": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+  ],
+  "assets": {
+    "fleet_panel_catalog": {
+      "path": "01_panels/fleet_panel_catalog.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "fleet_panel_detail": {
+      "path": "01_panels/fleet_panel_detail.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "fleet_panel_work_order": {
+      "path": "01_panels/fleet_panel_work_order.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "fleet_panel_comparison": {
+      "path": "01_panels/fleet_panel_comparison.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "fleet_panel_inventory": {
+      "path": "01_panels/fleet_panel_inventory.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "fleet_panel_dialog": {
+      "path": "01_panels/fleet_panel_dialog.png",
+      "size": [
+        24,
+        24
+      ],
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "catalog_card_normal": {
+      "path": "02_slots/catalog_card_normal.png",
+      "size": [
+        112,
+        80
+      ],
+      "state": "normal",
+      "nine_slice": null
+    },
+    "formation_slot_normal": {
+      "path": "02_slots/formation_slot_normal.png",
+      "size": [
+        112,
+        48
+      ],
+      "state": "normal",
+      "nine_slice": null
+    },
+    "inventory_slot_normal": {
+      "path": "02_slots/inventory_slot_normal.png",
+      "size": [
+        56,
+        40
+      ],
+      "state": "normal",
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "catalog_card_hover": {
+      "path": "02_slots/catalog_card_hover.png",
+      "size": [
+        112,
+        80
+      ],
+      "state": "hover",
+      "nine_slice": null
+    },
+    "formation_slot_hover": {
+      "path": "02_slots/formation_slot_hover.png",
+      "size": [
+        112,
+        48
+      ],
+      "state": "hover",
+      "nine_slice": null
+    },
+    "inventory_slot_hover": {
+      "path": "02_slots/inventory_slot_hover.png",
+      "size": [
+        56,
+        40
+      ],
+      "state": "hover",
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "catalog_card_selected": {
+      "path": "02_slots/catalog_card_selected.png",
+      "size": [
+        112,
+        80
+      ],
+      "state": "selected",
+      "nine_slice": null
+    },
+    "formation_slot_selected": {
+      "path": "02_slots/formation_slot_selected.png",
+      "size": [
+        112,
+        48
+      ],
+      "state": "selected",
+      "nine_slice": null
+    },
+    "inventory_slot_selected": {
+      "path": "02_slots/inventory_slot_selected.png",
+      "size": [
+        56,
+        40
+      ],
+      "state": "selected",
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "catalog_card_locked": {
+      "path": "02_slots/catalog_card_locked.png",
+      "size": [
+        112,
+        80
+      ],
+      "state": "locked",
+      "nine_slice": null
+    },
+    "formation_slot_locked": {
+      "path": "02_slots/formation_slot_locked.png",
+      "size": [
+        112,
+        48
+      ],
+      "state": "locked",
+      "nine_slice": null
+    },
+    "inventory_slot_locked": {
+      "path": "02_slots/inventory_slot_locked.png",
+      "size": [
+        56,
+        40
+      ],
+      "state": "locked",
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "catalog_card_disabled": {
+      "path": "02_slots/catalog_card_disabled.png",
+      "size": [
+        112,
+        80
+      ],
+      "state": "disabled",
+      "nine_slice": null
+    },
+    "formation_slot_disabled": {
+      "path": "02_slots/formation_slot_disabled.png",
+      "size": [
+        112,
+        48
+      ],
+      "state": "disabled",
+      "nine_slice": null
+    },
+    "inventory_slot_disabled": {
+      "path": "02_slots/inventory_slot_disabled.png",
+      "size": [
+        56,
+        40
+      ],
+      "state": "disabled",
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "catalog_card_warning": {
+      "path": "02_slots/catalog_card_warning.png",
+      "size": [
+        112,
+        80
+      ],
+      "state": "warning",
+      "nine_slice": null
+    },
+    "formation_slot_warning": {
+      "path": "02_slots/formation_slot_warning.png",
+      "size": [
+        112,
+        48
+      ],
+      "state": "warning",
+      "nine_slice": null
+    },
+    "inventory_slot_warning": {
+      "path": "02_slots/inventory_slot_warning.png",
+      "size": [
+        56,
+        40
+      ],
+      "state": "warning",
+      "nine_slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "fleet_showroom": {
+      "path": "03_icons/fleet_showroom.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_garage": {
+      "path": "03_icons/fleet_garage.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_couple": {
+      "path": "03_icons/fleet_couple.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_uncouple": {
+      "path": "03_icons/fleet_uncouple.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_replace": {
+      "path": "03_icons/fleet_replace.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_reorder": {
+      "path": "03_icons/fleet_reorder.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_flip": {
+      "path": "03_icons/fleet_flip.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_paint": {
+      "path": "03_icons/fleet_paint.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_repair": {
+      "path": "03_icons/fleet_repair.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_inspect": {
+      "path": "03_icons/fleet_inspect.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_overhaul": {
+      "path": "03_icons/fleet_overhaul.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_wheel": {
+      "path": "03_icons/fleet_wheel.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_brake": {
+      "path": "03_icons/fleet_brake.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_motor": {
+      "path": "03_icons/fleet_motor.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_battery": {
+      "path": "03_icons/fleet_battery.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_carriage": {
+      "path": "03_icons/fleet_carriage.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_locomotive": {
+      "path": "03_icons/fleet_locomotive.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_cargo": {
+      "path": "03_icons/fleet_cargo.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_speed": {
+      "path": "03_icons/fleet_speed.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_capacity": {
+      "path": "03_icons/fleet_capacity.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_comfort": {
+      "path": "03_icons/fleet_comfort.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_condition": {
+      "path": "03_icons/fleet_condition.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_service_due": {
+      "path": "03_icons/fleet_service_due.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_sell": {
+      "path": "03_icons/fleet_sell.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_buy": {
+      "path": "03_icons/fleet_buy.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_reserve": {
+      "path": "03_icons/fleet_reserve.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_dispatch": {
+      "path": "03_icons/fleet_dispatch.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_delivery": {
+      "path": "03_icons/fleet_delivery.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_upgrade_part": {
+      "path": "03_icons/fleet_upgrade_part.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_compare": {
+      "path": "03_icons/fleet_compare.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_spare_parts": {
+      "path": "03_icons/fleet_spare_parts.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_maintenance_log": {
+      "path": "03_icons/fleet_maintenance_log.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_clean_train": {
+      "path": "03_icons/fleet_clean_train.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_out_of_service": {
+      "path": "03_icons/fleet_out_of_service.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_filter_class": {
+      "path": "03_icons/fleet_filter_class.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "fleet_energy": {
+      "path": "03_icons/fleet_energy.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "condition_track_excellent": {
+      "path": "04_status/condition_track_excellent.png",
+      "size": [
+        24,
+        8
+      ],
+      "nine_slice": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "condition_fill_excellent": {
+      "path": "04_status/condition_fill_excellent.png",
+      "size": [
+        8,
+        6
+      ],
+      "nine_slice": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "fleet_status_excellent": {
+      "path": "04_status/fleet_status_excellent.png",
+      "size": [
+        24,
+        12
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "condition_track_good": {
+      "path": "04_status/condition_track_good.png",
+      "size": [
+        24,
+        8
+      ],
+      "nine_slice": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "condition_fill_good": {
+      "path": "04_status/condition_fill_good.png",
+      "size": [
+        8,
+        6
+      ],
+      "nine_slice": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "fleet_status_good": {
+      "path": "04_status/fleet_status_good.png",
+      "size": [
+        24,
+        12
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "condition_track_fair": {
+      "path": "04_status/condition_track_fair.png",
+      "size": [
+        24,
+        8
+      ],
+      "nine_slice": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "condition_fill_fair": {
+      "path": "04_status/condition_fill_fair.png",
+      "size": [
+        8,
+        6
+      ],
+      "nine_slice": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "fleet_status_fair": {
+      "path": "04_status/fleet_status_fair.png",
+      "size": [
+        24,
+        12
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "condition_track_poor": {
+      "path": "04_status/condition_track_poor.png",
+      "size": [
+        24,
+        8
+      ],
+      "nine_slice": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "condition_fill_poor": {
+      "path": "04_status/condition_fill_poor.png",
+      "size": [
+        8,
+        6
+      ],
+      "nine_slice": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "fleet_status_poor": {
+      "path": "04_status/fleet_status_poor.png",
+      "size": [
+        24,
+        12
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "condition_track_critical": {
+      "path": "04_status/condition_track_critical.png",
+      "size": [
+        24,
+        8
+      ],
+      "nine_slice": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "condition_fill_critical": {
+      "path": "04_status/condition_fill_critical.png",
+      "size": [
+        8,
+        6
+      ],
+      "nine_slice": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "fleet_status_critical": {
+      "path": "04_status/fleet_status_critical.png",
+      "size": [
+        24,
+        12
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "condition_track_offline": {
+      "path": "04_status/condition_track_offline.png",
+      "size": [
+        24,
+        8
+      ],
+      "nine_slice": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "condition_fill_offline": {
+      "path": "04_status/condition_fill_offline.png",
+      "size": [
+        8,
+        6
+      ],
+      "nine_slice": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "fleet_status_offline": {
+      "path": "04_status/fleet_status_offline.png",
+      "size": [
+        24,
+        12
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "bay_showroom": {
+      "path": "05_backdrops/bay_showroom.png",
+      "size": [
+        256,
+        112
+      ],
+      "train_baseline_y": 106,
+      "train_center_x": 128,
+      "layer": "background"
+    },
+    "bay_workshop": {
+      "path": "05_backdrops/bay_workshop.png",
+      "size": [
+        256,
+        112
+      ],
+      "train_baseline_y": 106,
+      "train_center_x": 128,
+      "layer": "background"
+    },
+    "bay_garage": {
+      "path": "05_backdrops/bay_garage.png",
+      "size": [
+        256,
+        112
+      ],
+      "train_baseline_y": 106,
+      "train_center_x": 128,
+      "layer": "background"
+    },
+    "bay_paint_shop": {
+      "path": "05_backdrops/bay_paint_shop.png",
+      "size": [
+        256,
+        112
+      ],
+      "train_baseline_y": 106,
+      "train_center_x": 128,
+      "layer": "background"
+    },
+    "train_airport_cab": {
+      "path": "06_train_previews/train_airport_cab.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "airport_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/airport_cab_burgundy_ivory_left_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_airport_cab": {
+      "path": "06_train_previews/thumb_airport_cab.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "airport_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/airport_cab_burgundy_ivory_left_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_airport_express": {
+      "path": "06_train_previews/train_airport_express.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "airport_express",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/airport_express_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_airport_express": {
+      "path": "06_train_previews/thumb_airport_express.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "airport_express",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/airport_express_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_baggage": {
+      "path": "06_train_previews/train_baggage.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "baggage",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/baggage_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_baggage": {
+      "path": "06_train_previews/thumb_baggage.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "baggage",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/baggage_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_box_van": {
+      "path": "06_train_previews/train_box_van.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "box_van",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/box_van_burgundy_ivory_both_none.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_box_van": {
+      "path": "06_train_previews/thumb_box_van.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "box_van",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/box_van_burgundy_ivory_both_none.png",
+      "preview_scale": 0.5
+    },
+    "train_business": {
+      "path": "06_train_previews/train_business.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "business",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/business_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_business": {
+      "path": "06_train_previews/thumb_business.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "business",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/business_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_commuter": {
+      "path": "06_train_previews/train_commuter.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "commuter",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/commuter_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_commuter": {
+      "path": "06_train_previews/thumb_commuter.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "commuter",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/commuter_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_commuter_cab": {
+      "path": "06_train_previews/train_commuter_cab.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/commuter_cab_blue_cream_left_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_commuter_cab": {
+      "path": "06_train_previews/thumb_commuter_cab.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/commuter_cab_blue_cream_left_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_container_flat": {
+      "path": "06_train_previews/train_container_flat.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "container_flat",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/container_flat_burgundy_ivory_both_none.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_container_flat": {
+      "path": "06_train_previews/thumb_container_flat.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "container_flat",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/container_flat_burgundy_ivory_both_none.png",
+      "preview_scale": 0.5
+    },
+    "train_diesel_hood": {
+      "path": "06_train_previews/train_diesel_hood.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "diesel_hood",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/diesel_hood_blue_cream_left.png",
+      "source_size": [
+        128,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_diesel_hood": {
+      "path": "06_train_previews/thumb_diesel_hood.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "diesel_hood",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/diesel_hood_blue_cream_left.png",
+      "preview_scale": 0.5
+    },
+    "train_diesel_shunter": {
+      "path": "06_train_previews/train_diesel_shunter.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "diesel_shunter",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "locomotives/diesel_shunter_burgundy_ivory_left_none.png",
+      "source_size": [
+        128,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_diesel_shunter": {
+      "path": "06_train_previews/thumb_diesel_shunter.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "diesel_shunter",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "locomotives/diesel_shunter_burgundy_ivory_left_none.png",
+      "preview_scale": 0.5
+    },
+    "train_dining": {
+      "path": "06_train_previews/train_dining.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "dining",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/dining_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_dining": {
+      "path": "06_train_previews/thumb_dining.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "dining",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/dining_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_dome_lounge": {
+      "path": "06_train_previews/train_dome_lounge.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "dome_lounge",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/dome_lounge_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_dome_lounge": {
+      "path": "06_train_previews/thumb_dome_lounge.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "dome_lounge",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/dome_lounge_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_double_deck": {
+      "path": "06_train_previews/train_double_deck.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "double_deck",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/double_deck_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_double_deck": {
+      "path": "06_train_previews/thumb_double_deck.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "double_deck",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/double_deck_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_economy": {
+      "path": "06_train_previews/train_economy.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "economy",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/economy_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_economy": {
+      "path": "06_train_previews/thumb_economy.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "economy",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/economy_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_electric": {
+      "path": "06_train_previews/train_electric.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "electric",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/electric_blue_cream_left.png",
+      "source_size": [
+        128,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_electric": {
+      "path": "06_train_previews/thumb_electric.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "electric",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/electric_blue_cream_left.png",
+      "preview_scale": 0.5
+    },
+    "train_executive": {
+      "path": "06_train_previews/train_executive.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "executive",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/executive_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_executive": {
+      "path": "06_train_previews/thumb_executive.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "executive",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/executive_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_heritage_diesel": {
+      "path": "06_train_previews/train_heritage_diesel.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "heritage_diesel",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/heritage_diesel_blue_cream_left.png",
+      "source_size": [
+        128,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_heritage_diesel": {
+      "path": "06_train_previews/thumb_heritage_diesel.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "heritage_diesel",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/heritage_diesel_blue_cream_left.png",
+      "preview_scale": 0.5
+    },
+    "train_heritage_wood": {
+      "path": "06_train_previews/train_heritage_wood.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "heritage_wood",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/heritage_wood_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_heritage_wood": {
+      "path": "06_train_previews/thumb_heritage_wood.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "heritage_wood",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/heritage_wood_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_highspeed_cab": {
+      "path": "06_train_previews/train_highspeed_cab.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/highspeed_cab_blue_cream_left_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_highspeed_cab": {
+      "path": "06_train_previews/thumb_highspeed_cab.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/highspeed_cab_blue_cream_left_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_highspeed_middle": {
+      "path": "06_train_previews/train_highspeed_middle.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "highspeed_middle",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/highspeed_middle_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_highspeed_middle": {
+      "path": "06_train_previews/thumb_highspeed_middle.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "highspeed_middle",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/highspeed_middle_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_intercity_cab": {
+      "path": "06_train_previews/train_intercity_cab.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "intercity_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/intercity_cab_burgundy_ivory_left_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_intercity_cab": {
+      "path": "06_train_previews/thumb_intercity_cab.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "intercity_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/intercity_cab_burgundy_ivory_left_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_metro_cab": {
+      "path": "06_train_previews/train_metro_cab.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "metro_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/metro_cab_burgundy_ivory_left_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_metro_cab": {
+      "path": "06_train_previews/thumb_metro_cab.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "metro_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/metro_cab_burgundy_ivory_left_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_metro_middle": {
+      "path": "06_train_previews/train_metro_middle.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "metro_middle",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/metro_middle_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_metro_middle": {
+      "path": "06_train_previews/thumb_metro_middle.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "metro_middle",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/metro_middle_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_open_hopper": {
+      "path": "06_train_previews/train_open_hopper.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "open_hopper",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/open_hopper_burgundy_ivory_both_none.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_open_hopper": {
+      "path": "06_train_previews/thumb_open_hopper.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "open_hopper",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/open_hopper_burgundy_ivory_both_none.png",
+      "preview_scale": 0.5
+    },
+    "train_panorama_observation": {
+      "path": "06_train_previews/train_panorama_observation.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "panorama_observation",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/panorama_observation_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_panorama_observation": {
+      "path": "06_train_previews/thumb_panorama_observation.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "panorama_observation",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/panorama_observation_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_postal_express": {
+      "path": "06_train_previews/train_postal_express.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "postal_express",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/postal_express_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_postal_express": {
+      "path": "06_train_previews/thumb_postal_express.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "postal_express",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/postal_express_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_sleeper": {
+      "path": "06_train_previews/train_sleeper.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 1,
+      "model": "sleeper",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/sleeper_blue_cream_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_sleeper": {
+      "path": "06_train_previews/thumb_sleeper.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 1,
+      "model": "sleeper",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/sleeper_blue_cream_closed.png",
+      "preview_scale": 0.5
+    },
+    "train_steam_heritage": {
+      "path": "06_train_previews/train_steam_heritage.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "steam_heritage",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "locomotives/steam_heritage_burgundy_ivory_left_none.png",
+      "source_size": [
+        128,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_steam_heritage": {
+      "path": "06_train_previews/thumb_steam_heritage.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "steam_heritage",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "locomotives/steam_heritage_burgundy_ivory_left_none.png",
+      "preview_scale": 0.5
+    },
+    "train_tank_wagon": {
+      "path": "06_train_previews/train_tank_wagon.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "tank_wagon",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/tank_wagon_burgundy_ivory_both_none.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_tank_wagon": {
+      "path": "06_train_previews/thumb_tank_wagon.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "tank_wagon",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/tank_wagon_burgundy_ivory_both_none.png",
+      "preview_scale": 0.5
+    },
+    "train_tram_middle": {
+      "path": "06_train_previews/train_tram_middle.png",
+      "size": [
+        192,
+        48
+      ],
+      "volume": 2,
+      "model": "tram_middle",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/tram_middle_burgundy_ivory_both_closed.png",
+      "source_size": [
+        192,
+        44
+      ],
+      "anchor": [
+        96,
+        47
+      ]
+    },
+    "thumb_tram_middle": {
+      "path": "06_train_previews/thumb_tram_middle.png",
+      "size": [
+        96,
+        24
+      ],
+      "volume": 2,
+      "model": "tram_middle",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/tram_middle_burgundy_ivory_both_closed.png",
+      "preview_scale": 0.5
+    }
+  },
+  "rolling_stock_catalog": [
+    {
+      "volume": 1,
+      "model": "baggage",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/baggage_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "baggage",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/baggage_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "baggage",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/baggage_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "baggage",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/baggage_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "business",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/business_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "business",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/business_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "business",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/business_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "business",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/business_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/commuter_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/commuter_cab_blue_cream_left_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter_cab",
+      "livery": "green_gold",
+      "direction": "left",
+      "source_file": "03_cab_cars/commuter_cab_green_gold_left_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter_cab",
+      "livery": "red_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/commuter_cab_red_cream_left_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/commuter_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/commuter_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "commuter",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/commuter_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "diesel_hood",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/diesel_hood_blue_cream_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "diesel_hood",
+      "livery": "green_gold",
+      "direction": "left",
+      "source_file": "02_locomotives/diesel_hood_green_gold_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "diesel_hood",
+      "livery": "red_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/diesel_hood_red_cream_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "dining",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/dining_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "dining",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/dining_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "dining",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/dining_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "dining",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/dining_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "economy",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/economy_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "economy",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/economy_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "economy",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/economy_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "economy",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/economy_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "electric",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/electric_blue_cream_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "electric",
+      "livery": "green_gold",
+      "direction": "left",
+      "source_file": "02_locomotives/electric_green_gold_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "electric",
+      "livery": "red_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/electric_red_cream_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "executive",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/executive_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "executive",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/executive_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "executive",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/executive_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "executive",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/executive_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "heritage_diesel",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/heritage_diesel_blue_cream_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "heritage_diesel",
+      "livery": "green_gold",
+      "direction": "left",
+      "source_file": "02_locomotives/heritage_diesel_green_gold_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "heritage_diesel",
+      "livery": "red_cream",
+      "direction": "left",
+      "source_file": "02_locomotives/heritage_diesel_red_cream_left.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/highspeed_cab_blue_cream_left_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_cab",
+      "livery": "green_gold",
+      "direction": "left",
+      "source_file": "03_cab_cars/highspeed_cab_green_gold_left_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_cab",
+      "livery": "red_cream",
+      "direction": "left",
+      "source_file": "03_cab_cars/highspeed_cab_red_cream_left_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_middle",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/highspeed_middle_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_middle",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/highspeed_middle_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_middle",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/highspeed_middle_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "highspeed_middle",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/highspeed_middle_red_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "sleeper",
+      "livery": "blue_cream",
+      "direction": "both",
+      "source_file": "01_carriages/sleeper_blue_cream_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "sleeper",
+      "livery": "green_gold",
+      "direction": "both",
+      "source_file": "01_carriages/sleeper_green_gold_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "sleeper",
+      "livery": "orange_silver",
+      "direction": "both",
+      "source_file": "01_carriages/sleeper_orange_silver_closed.png"
+    },
+    {
+      "volume": 1,
+      "model": "sleeper",
+      "livery": "red_cream",
+      "direction": "both",
+      "source_file": "01_carriages/sleeper_red_cream_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "airport_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/airport_cab_burgundy_ivory_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "airport_cab",
+      "livery": "jade_cream",
+      "direction": "left",
+      "source_file": "cab_cars/airport_cab_jade_cream_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "airport_cab",
+      "livery": "midnight_copper",
+      "direction": "left",
+      "source_file": "cab_cars/airport_cab_midnight_copper_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "airport_express",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/airport_express_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "airport_express",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/airport_express_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "airport_express",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/airport_express_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "box_van",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/box_van_burgundy_ivory_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "box_van",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "freight/box_van_jade_cream_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "box_van",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "freight/box_van_midnight_copper_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "container_flat",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/container_flat_burgundy_ivory_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "container_flat",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "freight/container_flat_jade_cream_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "container_flat",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "freight/container_flat_midnight_copper_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "diesel_shunter",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "locomotives/diesel_shunter_burgundy_ivory_left_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "diesel_shunter",
+      "livery": "jade_cream",
+      "direction": "left",
+      "source_file": "locomotives/diesel_shunter_jade_cream_left_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "diesel_shunter",
+      "livery": "midnight_copper",
+      "direction": "left",
+      "source_file": "locomotives/diesel_shunter_midnight_copper_left_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "dome_lounge",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/dome_lounge_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "dome_lounge",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/dome_lounge_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "dome_lounge",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/dome_lounge_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "double_deck",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/double_deck_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "double_deck",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/double_deck_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "double_deck",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/double_deck_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "heritage_wood",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/heritage_wood_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "heritage_wood",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/heritage_wood_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "heritage_wood",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/heritage_wood_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "intercity_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/intercity_cab_burgundy_ivory_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "intercity_cab",
+      "livery": "jade_cream",
+      "direction": "left",
+      "source_file": "cab_cars/intercity_cab_jade_cream_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "intercity_cab",
+      "livery": "midnight_copper",
+      "direction": "left",
+      "source_file": "cab_cars/intercity_cab_midnight_copper_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "metro_cab",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "cab_cars/metro_cab_burgundy_ivory_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "metro_cab",
+      "livery": "jade_cream",
+      "direction": "left",
+      "source_file": "cab_cars/metro_cab_jade_cream_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "metro_cab",
+      "livery": "midnight_copper",
+      "direction": "left",
+      "source_file": "cab_cars/metro_cab_midnight_copper_left_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "metro_middle",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/metro_middle_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "metro_middle",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/metro_middle_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "metro_middle",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/metro_middle_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "open_hopper",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/open_hopper_burgundy_ivory_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "open_hopper",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "freight/open_hopper_jade_cream_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "open_hopper",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "freight/open_hopper_midnight_copper_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "panorama_observation",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/panorama_observation_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "panorama_observation",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/panorama_observation_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "panorama_observation",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/panorama_observation_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "postal_express",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/postal_express_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "postal_express",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/postal_express_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "postal_express",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/postal_express_midnight_copper_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "steam_heritage",
+      "livery": "burgundy_ivory",
+      "direction": "left",
+      "source_file": "locomotives/steam_heritage_burgundy_ivory_left_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "steam_heritage",
+      "livery": "jade_cream",
+      "direction": "left",
+      "source_file": "locomotives/steam_heritage_jade_cream_left_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "steam_heritage",
+      "livery": "midnight_copper",
+      "direction": "left",
+      "source_file": "locomotives/steam_heritage_midnight_copper_left_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "tank_wagon",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "freight/tank_wagon_burgundy_ivory_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "tank_wagon",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "freight/tank_wagon_jade_cream_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "tank_wagon",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "freight/tank_wagon_midnight_copper_both_none.png"
+    },
+    {
+      "volume": 2,
+      "model": "tram_middle",
+      "livery": "burgundy_ivory",
+      "direction": "both",
+      "source_file": "carriages/tram_middle_burgundy_ivory_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "tram_middle",
+      "livery": "jade_cream",
+      "direction": "both",
+      "source_file": "carriages/tram_middle_jade_cream_both_closed.png"
+    },
+    {
+      "volume": 2,
+      "model": "tram_middle",
+      "livery": "midnight_copper",
+      "direction": "both",
+      "source_file": "carriages/tram_middle_midnight_copper_both_closed.png"
+    }
+  ],
+  "layout_examples": {
+    "desktop": [
+      640,
+      360
+    ],
+    "portrait": [
+      320,
+      568
+    ]
+  },
+  "runtime_requirements": {
+    "touch_target_css_px": 44,
+    "labels": "render dynamically",
+    "transactions": "validate balance, availability and fleet state in game logic",
+    "formation": "validate compatible couplers, maximum length, available units and route constraints in game logic"
+  },
+  "notes": "All previews static; prices and stats fictitious placeholders. Catalog source references refer to V1 and V2 rolling stock packs."
+}

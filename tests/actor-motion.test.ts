@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ActorMotion} from '../src/actor-motion.ts';import {fresh,advance} from '../src/state.ts';
+const m=()=>{const a=new ActorMotion();a.ensure(1,{x:0,y:0});return a;};
+test('constant speed between tile centers across 60 and 30 fps samples',()=>{const a=m();a.record(1,{x:1,y:0});for(const n of [15,30,60])for(let i=0;i<=n;i++){const p=a.sample(1,i/n)!;assert.equal(p.x,i/n);assert.equal(p.y,0);assert.equal(p.dir,'east');}});
+test('no position discontinuity at a 90 degree turn',()=>{const a=m();a.record(1,{x:1,y:0});const end=a.sample(1,1)!;a.record(1,{x:1,y:1});const start=a.sample(1,0)!;assert.deepEqual([start.x,start.y],[end.x,end.y]);assert.equal(start.dir,'south');});
+test('two tile porter route preserves turn and speed',()=>{const a=m();a.record(1,{x:1,y:1},undefined,false,[{x:1,y:0},{x:1,y:1}]);assert.deepEqual([a.sample(1,.25)!.x,a.sample(1,.25)!.y],[.5,0]);assert.deepEqual([a.sample(1,.75)!.x,a.sample(1,.75)!.y],[1,.5]);assert.equal(a.sample(1,.75)!.dir,'south');});
+test('walk frame follows travelled distance and stays unchanged while paused',()=>{const a=m();a.record(1,{x:1,y:0});assert.deepEqual([0,.25,.5,.75].map(f=>a.sample(1,f)!.frame),[0,1,2,3]);assert.deepEqual(a.sample(1,.48),a.sample(1,.48));});
+test('arrival at a seat does not sit mid-walk, seat offset blends after arrival',()=>{const a=m();a.record(1,{x:1,y:0},'east',true);assert.equal(a.sample(1,.9)!.seated,false);a.record(1,{x:1,y:0},'east',true);assert.equal(a.sample(1,0)!.seatBlend,0);assert.equal(a.sample(1,.125)!.seatBlend,.5);assert.equal(a.sample(1,.25)!.seated,true);});
+test('spawn, removal and explicit teleport do not reuse stale motion',()=>{const a=new ActorMotion();a.record(7,{x:4,y:4},'east',false,[],{x:3,y:4});assert.equal(a.sample(7,.5)!.x,3.5);a.retain(new Set());assert.equal(a.sample(7,.5),undefined);a.ensure(7,{x:0,y:0});a.record(7,{x:20,y:20});assert.equal(a.sample(7,0)!.x,20);});
+test('tick observer sees every simulation minute and does not change state or saves',()=>{const a=fresh(),b=fresh(),observed:number[]=[];advance(a,20,5,(s)=>observed.push(s.minute));advance(b,20,5);assert.equal(observed.length,200);assert.equal(observed[0],361);assert.equal(observed.at(-1),560);assert.deepEqual(a,b);advance(a,20,0,()=>assert.fail('paused'));assert.deepEqual(a,b);});
+
+test('stationary worker retains last facing direction',()=>{const a=m();a.record(1,{x:1,y:0});a.record(1,{x:1,y:0});assert.equal(a.sample(1,.5)!.dir,'east');assert.equal(a.sample(1,.5)!.walking,false);});

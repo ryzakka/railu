@@ -1,0 +1,3 @@
+import {doorTexture} from './train-motion.ts';
+import type {Car,Livery,LocoModel} from './railway.ts';
+export function rollingTexture(kind:Car|'loco',paint:Livery,model:LocoModel|undefined,east:boolean,frame:number,assets:Record<string,string>){const dir=east?'right':'left',door=frame>=2?'open':'closed';if(kind==='loco'){const base=`loco_${model&&model!=='heritage_diesel'?model+'_':''}${paint}_${dir}`;return Object.hasOwn(assets,base+'_'+door)?base+'_'+door:Object.hasOwn(assets,base)?base:'loco_'+paint+'_'+dir;}if(kind==='freight')return 'freight_'+paint;const base=kind+'_'+paint+'_',candidate=base+doorTexture(frame);return Object.hasOwn(assets,candidate)?candidate:base+door;}

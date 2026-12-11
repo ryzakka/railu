@@ -1,0 +1,2 @@
+COMMERCIAL & SERVICE KIT V1
+Native RGBA PNG, 16px grid, nearest neighbor. Place using bottom-left anchor. Footprints are proposed logical occupancy, not tested collision geometry. Open/closed pairs share dimensions. Modular left/middle/right counters are standalone alternatives to shopfronts, connected horizontally. Room signs are wall overlays. Preview uses prior kits for context; these assets are not duplicated in the ZIP. No game logic included.

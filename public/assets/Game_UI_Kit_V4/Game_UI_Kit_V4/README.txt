@@ -1,0 +1,3 @@
+GAME UI KIT V4 - STATISTICS, FINANCE & MANAGEMENT
+PNG RGBA, nearest filtering. Scale UI independently of world. 9-slice: left, top, right, bottom. Chart bars/points/lines are individual primitives, use dynamic geometry for data. Heatmap levels 0-5. Reused V1 assets identified in manifest. Preview screens are static sample data, not actual financial records or functional screens. Indonesian labels use V1 bitmap font.
+Suggested data: daily revenue by source, expense by category, cash balance, net income, passenger count, punctuality, occupancy, queue minutes, staffing by division, facility condition, inventory and alerts. Period filters: day, 7 days, 30 days. Use text labels alongside status colors. No real-world railway operational rules encoded.

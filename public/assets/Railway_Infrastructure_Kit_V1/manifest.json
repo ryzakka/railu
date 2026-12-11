@@ -1,0 +1,615 @@
+{
+  "version": "1.0",
+  "theme": "classic_metropolitan",
+  "tile_px": 16,
+  "filter": "nearest",
+  "track_orientation": "horizontal",
+  "assets": {
+    "platform_south_middle": {
+      "file": "01_platforms/platform_south_middle.png",
+      "size_px": [
+        16,
+        48
+      ],
+      "footprint_tiles": [
+        1,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "track_edge": "south"
+    },
+    "platform_south_left": {
+      "file": "01_platforms/platform_south_left.png",
+      "size_px": [
+        16,
+        48
+      ],
+      "footprint_tiles": [
+        1,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": false,
+      "track_edge": "south"
+    },
+    "platform_south_right": {
+      "file": "01_platforms/platform_south_right.png",
+      "size_px": [
+        16,
+        48
+      ],
+      "footprint_tiles": [
+        1,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": false,
+      "track_edge": "south"
+    },
+    "platform_south_crossing_access": {
+      "file": "01_platforms/platform_south_crossing_access.png",
+      "size_px": [
+        32,
+        48
+      ],
+      "footprint_tiles": [
+        2,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "track_edge": "south",
+      "orientation": "vertical"
+    },
+    "platform_north_middle": {
+      "file": "01_platforms/platform_north_middle.png",
+      "size_px": [
+        16,
+        48
+      ],
+      "footprint_tiles": [
+        1,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "track_edge": "north"
+    },
+    "platform_north_left": {
+      "file": "01_platforms/platform_north_left.png",
+      "size_px": [
+        16,
+        48
+      ],
+      "footprint_tiles": [
+        1,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": false,
+      "track_edge": "north"
+    },
+    "platform_north_right": {
+      "file": "01_platforms/platform_north_right.png",
+      "size_px": [
+        16,
+        48
+      ],
+      "footprint_tiles": [
+        1,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": false,
+      "track_edge": "north"
+    },
+    "platform_north_crossing_access": {
+      "file": "01_platforms/platform_north_crossing_access.png",
+      "size_px": [
+        32,
+        48
+      ],
+      "footprint_tiles": [
+        2,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "track_edge": "north",
+      "orientation": "vertical"
+    },
+    "platform_island_middle": {
+      "file": "01_platforms/platform_island_middle.png",
+      "size_px": [
+        16,
+        64
+      ],
+      "footprint_tiles": [
+        1,
+        4
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "track_edge": "island"
+    },
+    "platform_island_left": {
+      "file": "01_platforms/platform_island_left.png",
+      "size_px": [
+        16,
+        64
+      ],
+      "footprint_tiles": [
+        1,
+        4
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": false,
+      "track_edge": "island"
+    },
+    "platform_island_right": {
+      "file": "01_platforms/platform_island_right.png",
+      "size_px": [
+        16,
+        64
+      ],
+      "footprint_tiles": [
+        1,
+        4
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": false,
+      "track_edge": "island"
+    },
+    "platform_island_crossing_access": {
+      "file": "01_platforms/platform_island_crossing_access.png",
+      "size_px": [
+        32,
+        64
+      ],
+      "footprint_tiles": [
+        2,
+        4
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "track_edge": "island",
+      "orientation": "vertical"
+    },
+    "track_horizontal": {
+      "file": "02_tracks/track_horizontal.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "rail_highlight_rows": [
+        8,
+        23
+      ]
+    },
+    "track_horizontal_ballast_1": {
+      "file": "02_tracks/track_horizontal_ballast_1.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "rail_highlight_rows": [
+        8,
+        23
+      ]
+    },
+    "track_horizontal_ballast_2": {
+      "file": "02_tracks/track_horizontal_ballast_2.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "rail_highlight_rows": [
+        8,
+        23
+      ]
+    },
+    "track_horizontal_ballast_3": {
+      "file": "02_tracks/track_horizontal_ballast_3.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true,
+      "rail_highlight_rows": [
+        8,
+        23
+      ]
+    },
+    "track_buffer_left": {
+      "file": "02_tracks/track_buffer_left.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "terminal": "left"
+    },
+    "track_buffer_right": {
+      "file": "02_tracks/track_buffer_right.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "terminal": "right"
+    },
+    "track_crossing_vertical": {
+      "file": "02_tracks/track_crossing_vertical.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "orientation": "north_south",
+      "rail_highlight_rows": [
+        8,
+        23
+      ]
+    },
+    "paving_platform": {
+      "file": "03_surface/paving_platform.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    "paving_platform_alt": {
+      "file": "03_surface/paving_platform_alt.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ]
+    },
+    "edge_north": {
+      "file": "03_surface/edge_north.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true
+    },
+    "edge_south": {
+      "file": "03_surface/edge_south.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "connects_x": true
+    },
+    "stairs_vertical_up": {
+      "file": "04_access/stairs_vertical_up.png",
+      "size_px": [
+        48,
+        48
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "orientation": "north_south"
+    },
+    "stairs_vertical_down": {
+      "file": "04_access/stairs_vertical_down.png",
+      "size_px": [
+        48,
+        48
+      ],
+      "footprint_tiles": [
+        3,
+        3
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "orientation": "north_south"
+    },
+    "railing_middle": {
+      "file": "04_access/railing_middle.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted"
+    },
+    "railing_left": {
+      "file": "04_access/railing_left.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted"
+    },
+    "railing_right": {
+      "file": "04_access/railing_right.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted"
+    },
+    "bridge_deck_vertical": {
+      "file": "04_access/bridge_deck_vertical.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "orientation": "north_south",
+      "layer": "overhead"
+    },
+    "canopy_roof_left": {
+      "file": "05_canopy/canopy_roof_left.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "overhead"
+    },
+    "canopy_roof_middle": {
+      "file": "05_canopy/canopy_roof_middle.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "overhead"
+    },
+    "canopy_roof_right": {
+      "file": "05_canopy/canopy_roof_right.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "overhead"
+    },
+    "canopy_support": {
+      "file": "05_canopy/canopy_support.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted"
+    },
+    "bench": {
+      "file": "06_equipment/bench.png",
+      "size_px": [
+        32,
+        16
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        15
+      ],
+      "layer": "depth_sorted"
+    },
+    "lamp": {
+      "file": "06_equipment/lamp.png",
+      "size_px": [
+        12,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted"
+    },
+    "platform_marker_blank": {
+      "file": "06_equipment/platform_marker_blank.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ]
+    }
+  }
+}

@@ -1,0 +1,73 @@
+import {isCargoCar} from './railway';
+import type Phaser from 'phaser';
+import {trainMotion,carIndex} from './train-motion';
+import {streetLamps,wallFixtures} from './scene-detail';
+import {lightingAt,frameAt,frameKey,visualBudget,trainVisual} from './atmosphere';
+import {TILE,WIDTH,HEIGHT,catalog,type State} from './state';
+import {laneSignal,platformStart} from './railway';
+import {preferences} from './experience';
+import {isFloor} from './catalog';
+import {isShop} from './commercial';
+const W=WIDTH*TILE,H=HEIGHT*TILE;
+type Image=Phaser.GameObjects.Image;
+type Actor={image:Phaser.GameObjects.Sprite};
+export class WorldVisuals {
+ private ambientA:Image; private ambientB:Image; private rain:Phaser.GameObjects.TileSprite; private fog:Phaser.GameObjects.TileSprite;
+ private pool=new Map<string,Image>(); private seen=new Set<string>(); private elapsed=0;private rainAlpha=0;private fogAlpha=0;private weatherInit=false;
+ constructor(private scene:Phaser.Scene){
+  const a=scene.add;this.ambientA=a.image(0,0,'fx_ambient_day').setOrigin(0).setDepth(8990).setDisplaySize(W,H);
+  this.ambientB=a.image(0,0,'fx_ambient_day').setOrigin(0).setDepth(8991).setDisplaySize(W,H);
+  this.rain=a.tileSprite(0,0,W,H,frameKey('rain_light',0)).setOrigin(0).setDepth(9010).setVisible(false);
+  this.fog=a.tileSprite(0,0,W,H,frameKey('fog_low',0)).setOrigin(0).setDepth(9008).setVisible(false).setTileScale(4,3);
+ }
+ private image(id:string,key:string,x:number,y:number,depth:number,alpha=1,w?:number,h?:number){
+  let p=this.pool.get(id);if(!p){p=this.scene.add.image(x,y,key);this.pool.set(id,p);}this.seen.add(id);
+  if(p.texture.key!==key)p.setTexture(key);p.setVisible(true).setPosition(x,y).setDepth(depth).setAlpha(alpha);if(w!==undefined&&h!==undefined)p.setDisplaySize(w,h);return p;
+ }
+ update(s:State,delta:number,speed:number,people:Map<number,{sprite:Phaser.GameObjects.Sprite}>,staff:Map<number,Actor>,trains:Map<number,Image[]>,roofs:boolean){
+  this.seen.clear();if(speed>0&&preferences.motion)this.elapsed+=Math.min(delta,100);const time=this.elapsed,env=preferences.weather;const light=lightingAt(s.minute);const budget=visualBudget(this.scene.scale.width,this.scene.scale.height);
+  this.ambientA.setVisible(env).setAlpha(1-light.mix);this.ambientB.setVisible(env).setAlpha(light.mix);
+  const a='fx_ambient_'+light.from,b='fx_ambient_'+light.to;
+  if(a===b){this.ambientA.setAlpha(1);this.ambientB.setAlpha(0);}
+  if(this.ambientA.texture.key!==a)this.ambientA.setTexture(a).setDisplaySize(W,H);
+  if(this.ambientB.texture.key!==b)this.ambientB.setTexture(b).setDisplaySize(W,H);
+  const rainy=env&&s.progress.weather==='rain',foggy=env&&s.progress.weather==='fog';const blend=Math.min(1,Math.max(0,delta)/650);if(!this.weatherInit){this.rainAlpha=Number(rainy);this.fogAlpha=Number(foggy);this.weatherInit=true;}if(speed>0){this.rainAlpha+=(Number(rainy)-this.rainAlpha)*blend;this.fogAlpha+=(Number(foggy)-this.fogAlpha)*blend;}this.rain.setVisible(env&&this.rainAlpha>.015);this.fog.setVisible(env&&this.fogAlpha>.015);
+  if(env&&this.rainAlpha>.015){const key=frameKey('rain_light',frameAt(time,16,85));if(this.rain.texture.key!==key)this.rain.setTexture(key);this.rain.setTileScale(budget.weatherScale,budget.weatherScale).setAlpha(.65*this.rainAlpha);this.rain.tilePositionX=-time*.035;this.rain.tilePositionY=time*.09;}
+  if(env&&this.fogAlpha>.015){const key=frameKey('fog_low',frameAt(time,8,220));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}
+  // Shadows follow sprite feet, not heads; keep all FX non-interactive.
+  for(const [id,o] of people){const p=o.sprite;this.image('person'+id,'fx_shadow_person',p.x,p.y-1,p.depth-.15,.7*p.alpha);}
+  for(const [id,o] of staff){const p=o.image;this.image('staff'+id,'fx_shadow_person',p.x,p.y-1,p.depth-.15,.7*p.alpha);}
+  for(const item of s.items){if(isFloor(item.kind))continue;const k=item.kind,c=catalog[k],x=(item.x+c.w/2)*TILE,y=(item.y+c.h)*TILE;
+   const shadow=k==='lamp'?'lamp':k==='pillar'?'column':isShop(k)||k==='ticket'||k==='infoDesk'||k==='shopModule'?'kiosk':['bench','premiumBench','staffRest','diningTable'].includes(k)?'bench':null;
+   if(shadow)this.image('item'+item.id,'fx_shadow_'+shadow,x,y-2,y-.2,.7,c.w*TILE+4,Math.min(14,c.h*TILE));
+   if(env&&light.night>.04&&k==='lamp')this.image('lamp'+item.id,s.progress.level>=5?'fx_lamp_cool_large':'fx_lamp_warm_large',x,y-10,9000,light.night*.9);
+  }
+  if(env&&light.night>.04){for(let x=18;x<66;x+=6){if(x>=38&&x<=43)continue;this.image('window'+x,s.progress.level>=5?'fx_window_cool':'fx_window_warm',(x+2.5)*TILE,9*TILE-8,8999,light.night*.75);}
+   for(const lane of s.rail.lanes)for(const x of [18,66])this.image(`signal${lane.id}:${x}`,laneSignal(s.rail,lane.id)?'fx_signal_green':'fx_signal_red',x*TILE,(lane.row+2)*TILE-19,9000,light.night*.85);
+  }
+  for(const trip of s.rail.trips){const parts=trains.get(trip.id);if(!parts?.length)continue;const east=trip.service.direction==='east',loco=parts[east?parts.length-1:0];const fx=trainVisual(trip.phase,trip.service.pass,light.night),motion=trainMotion(trip,s.minute);
+   for(let i=0;i<parts.length;i++){const p=parts[i];if(p.x<-p.width||p.x>W+p.width)continue;this.image(`train${trip.id}:${i}`,p===loco?'fx_shadow_locomotive':'fx_shadow_train',p.x,p.y-1,p.depth-.1,.75,p.displayWidth,12).setRotation(p.rotation);if(env&&light.night>.15&&p!==loco&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`windowTrain${trip.id}:${i}`,'fx_train_window',p.x,p.y-p.displayHeight*.43,9000,light.night*.5,p.displayWidth*.8,12).setRotation(p.rotation);
+    if(env&&fx.doors&&(trip.phase==='stopped'||motion.departing)&&p!==loco&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`door${trip.id}:${i}`,frameKey('door_status_'+fx.doors,frameAt(time,6,130)),p.x,p.y-p.displayHeight*.7,9002,.85,24,12);
+   }
+   if(env&&fx.headlight){const offset=loco.displayWidth*.5;this.image('head'+trip.id,east?'fx_headlight_right':'fx_headlight_left',loco.x+(east?offset+38:-offset-38),loco.y-12,9000,light.night*.8);}
+   if(env&&preferences.motion&&motion.braking&&loco.x>0&&loco.x<W)this.image('brake'+trip.id,frameKey('brake_dust',frameAt(time,8,95)),loco.x,loco.y-2,loco.depth+.1,.25+.15*Math.sin(motion.progress*Math.PI));
+   if(env&&preferences.motion&&motion.departing&&!['electric','commuter_cab','highspeed_cab','airport_cab','intercity_cab','metro_cab'].includes(trip.service.locoModel??'')&&loco.x>0&&loco.x<W){const f=motion.progress/.23;this.image('diesel'+trip.id,frameKey(trip.service.locoModel==='steam_heritage'?'steam':'smoke',frameAt(time,8,120)),loco.x+(east?-1:1)*f*14,loco.y-loco.displayHeight-7-f*10,loco.depth+.2,.35*(1-f));}
+
+  }
+  if(roofs){for(const lane of s.rail.lanes){if(!lane.platform)continue;const start=platformStart(lane),end=start+lane.platform;for(let x=start+2;x<end-2;x+=2)this.image(`shade${lane.id}:${x}`,'fx_shadow_canopy_strip',(x+.5)*TILE,(lane.row-2.2)*TILE,.5,.45,32,32);}}
+  for(const [i,x] of [8,16,26,37,46,57,68,77].entries()){const y=2.6*TILE;const size=['small','medium','large'][i%3];const key=`theme${s.progress.level}_garden_${size}`;const plant=this.image('plant'+i,key,x*TILE,y,45,1);plant.setOrigin(.5,1);this.image('plantShadow'+i,'fx_shadow_plant',x*TILE,y-1,44,.65);}
+  // Permanent roadside lamps and facade lights follow day/night, without adding simulation facilities.
+  for(const x of streetLamps){const px=x*TILE,py=3.9*TILE;const on=env&&light.night>.18;this.image('streetLamp'+x,`theme${s.progress.level}_streetLamp${on?'On':'Off'}`,px,py,py,1).setOrigin(.5,1);this.image('streetShadow'+x,'fx_shadow_lamp',px,py-1,py-.2,.6,18,9);if(on)this.image('streetGlow'+x,s.progress.level>=5?'fx_lamp_cool_small':'fx_lamp_warm_small',px,py-24,9000,light.night*.75);}
+  for(const f of wallFixtures){if(f.key!=='wallLantern')continue;const px=(f.x+.5)*TILE,py=9*TILE-4;const on=env&&light.night>.12;this.image('wallLamp'+f.x,`theme${s.progress.level}_wallLantern${on?'On':''}`,px,py,9*TILE+.75).setOrigin(.5,1);if(on)this.image('wallGlow'+f.x,s.progress.level>=5?'fx_lamp_cool_small':'fx_lamp_warm_small',px,py-8,9000,light.night*.8);}
+  for(let x=19;x<65;x++){if(x===40||x===41)continue;this.image('wallShadow'+x,'fx_shadow_wall_strip',(x+.5)*TILE,9.4*TILE,.11,.33,16,11);}
+  if(env&&preferences.motion){for(const e of s.staff.employees){if(!e.active||!e.ready||e.resting)continue;const p=staff.get(e.id)?.image;if(!p)continue;if(e.role==='cook'&&Object.values(s.commerce.shops).some(sh=>sh.id===e.facility&&(sh.production??[]).length>0))this.image(`cookSteam${e.id}`,frameKey('steam',frameAt(time,8,125,e.id)),p.x+8,p.y-22,p.depth+.4,.48,20,20);if(e.role==='gardener'&&s.items.some(a=>a.kind==='planter'&&Math.abs(a.x-e.pos.x)+Math.abs(a.y-e.pos.y)<=4&&s.minute-(s.staff.gardenCare?.[a.id]??-1000)<1))this.image(`gardenSparkle${e.id}`,frameKey('sparkle',frameAt(time,8,95,e.id)),p.x,p.y-8,p.depth+.4,.65,16,16);}
+   for(const trip of s.rail.trips){if(trip.phase!=='leaving'||trip.service.pass)continue;const lane=s.rail.lanes.find(l=>l.id===trip.lane);if(lane?.platform)this.image(`departBoard${trip.id}`,frameKey('departure_board_pulse',frameAt(time,6,150)),(platformStart(lane)+3.5)*TILE,(lane.row-2)*TILE-24,8998,.65,24,10);}}
+  // Decorative scenery remains in permanent strips; never changes collision or ownership.
+
+  if(env&&this.rainAlpha>.02){for(let i=0;i<9;i++){const x=(6+i*9)*TILE,y=(i%2?6.55:4.45)*TILE;this.image('puddle'+i,'fx_puddle_'+(i%3+1),x,y,-.2,.65*this.rainAlpha);if(preferences.motion)this.image('splash'+i,frameKey('rain_splash',frameAt(time,6,100,i)),x,y,1,.65*this.rainAlpha);}}
+  if(env&&preferences.motion&&!rainy&&!foggy&&light.night<.6){for(let i=0;i<budget.birds;i++){const east=i%2===0;const x=(((time*(east?.017:-.014)+i*217)%(W+60))+(W+60))%(W+60)-30;this.image('bird'+i,frameKey(east?'pigeon_right':'pigeon_left',frameAt(time,4,135,i)),x,(2.1+(i%2)*.45)*TILE+Math.sin(time*.0018+i)*5,650,.9);}
+   for(let i=0;i<budget.leaves;i++){const x=((i*191+time*.009)%(W+24))-12,y=(1+(i%3)*.6)*TILE+Math.sin(time*.002+i*2)*6;this.image('leaf'+i,frameKey(i%3===0?'leaf_amber':'leaf_green',frameAt(time,8,160,i)),x,y,651,.65);}}
+  // Remove stale objects when entities disappear, keep active object identities across frames.
+  for(const [id,obj] of this.pool)if(!this.seen.has(id)){obj.destroy();this.pool.delete(id);}
+ }
+}

@@ -1,0 +1,177 @@
+{
+  "note": "Static references only, not measured runtime usage. Direct CSS/HTML/TS assets may be outside these counts. Generated atlas files are used by actor-atlases.json.",
+  "manifest_keys": 4353,
+  "unique_manifest_paths": 4114,
+  "atlas_frames": 2688,
+  "atlas_groups": 47,
+  "packs": [
+    {
+      "pack": "Character_Animation_Kit_V1",
+      "png": 1802,
+      "manifest": 1200,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 602
+    },
+    {
+      "pack": "Character_Animation_Kit_V2",
+      "png": 2402,
+      "manifest": 1488,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 914
+    },
+    {
+      "pack": "Character_Popup_Kit_V1",
+      "png": 14,
+      "manifest": 1,
+      "portrait_directory": 12,
+      "not_in_manifest_or_directory": 2
+    },
+    {
+      "pack": "Character_Popup_Kit_V2",
+      "png": 13,
+      "manifest": 0,
+      "portrait_directory": 12,
+      "not_in_manifest_or_directory": 1
+    },
+    {
+      "pack": "Character_Popup_Kit_V3",
+      "png": 13,
+      "manifest": 0,
+      "portrait_directory": 12,
+      "not_in_manifest_or_directory": 1
+    },
+    {
+      "pack": "Character_Popup_Kit_V4",
+      "png": 13,
+      "manifest": 0,
+      "portrait_directory": 12,
+      "not_in_manifest_or_directory": 1
+    },
+    {
+      "pack": "Character_Popup_Kit_V5",
+      "png": 13,
+      "manifest": 0,
+      "portrait_directory": 12,
+      "not_in_manifest_or_directory": 1
+    },
+    {
+      "pack": "Commercial_Service_Kit_V1",
+      "png": 87,
+      "manifest": 17,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 70
+    },
+    {
+      "pack": "Game_UI_Kit_V1",
+      "png": 133,
+      "manifest": 2,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 131
+    },
+    {
+      "pack": "Game_UI_Kit_V2",
+      "png": 170,
+      "manifest": 10,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 160
+    },
+    {
+      "pack": "Game_UI_Kit_V3",
+      "png": 148,
+      "manifest": 0,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 148
+    },
+    {
+      "pack": "Game_UI_Kit_V4",
+      "png": 135,
+      "manifest": 0,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 135
+    },
+    {
+      "pack": "Lighting_Atmosphere_Kit_V1",
+      "png": 265,
+      "manifest": 111,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 154
+    },
+    {
+      "pack": "Passenger_Furniture_Kit_V1",
+      "png": 73,
+      "manifest": 2,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 71
+    },
+    {
+      "pack": "Rail_U_RC1",
+      "png": 39,
+      "manifest": 39,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 0
+    },
+    {
+      "pack": "Rail_U_RC4",
+      "png": 96,
+      "manifest": 96,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 0
+    },
+    {
+      "pack": "Rail_U_RC9_2",
+      "png": 36,
+      "manifest": 36,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 0
+    },
+    {
+      "pack": "Rail_U_RC9_3",
+      "png": 173,
+      "manifest": 126,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 47
+    },
+    {
+      "pack": "Railway_Infrastructure_Kit_V1",
+      "png": 38,
+      "manifest": 11,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 27
+    },
+    {
+      "pack": "Station_Architecture_Kit_V1",
+      "png": 57,
+      "manifest": 6,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 51
+    },
+    {
+      "pack": "Station_Theme_Upgrade_Kit_V1",
+      "png": 1242,
+      "manifest": 80,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 1162
+    },
+    {
+      "pack": "Station_Theme_Upgrade_Kit_V2",
+      "png": 1489,
+      "manifest": 691,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 798
+    },
+    {
+      "pack": "Train_Rolling_Stock_Kit_V1",
+      "png": 108,
+      "manifest": 90,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 18
+    },
+    {
+      "pack": "Train_Rolling_Stock_Kit_V2",
+      "png": 110,
+      "manifest": 108,
+      "portrait_directory": 0,
+      "not_in_manifest_or_directory": 2
+    }
+  ]
+}

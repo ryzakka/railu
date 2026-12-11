@@ -1,0 +1,362 @@
+[
+ {
+  "key": "backpacker",
+  "group": "passengers",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/passengers/backpacker.png"
+ },
+ {
+  "key": "business_commuter",
+  "group": "passengers",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/passengers/business_commuter.png"
+ },
+ {
+  "key": "elderly_man",
+  "group": "passengers",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/passengers/elderly_man.png"
+ },
+ {
+  "key": "elderly_woman",
+  "group": "passengers",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/passengers/elderly_woman.png"
+ },
+ {
+  "key": "student",
+  "group": "passengers",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/passengers/student.png"
+ },
+ {
+  "key": "tourist",
+  "group": "passengers",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/passengers/tourist.png"
+ },
+ {
+  "key": "manager_female",
+  "group": "staff",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/staff/manager_female.png"
+ },
+ {
+  "key": "manager_male",
+  "group": "staff",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/staff/manager_male.png"
+ },
+ {
+  "key": "mechanic",
+  "group": "staff",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/staff/mechanic.png"
+ },
+ {
+  "key": "platform_officer",
+  "group": "staff",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/staff/platform_officer.png"
+ },
+ {
+  "key": "senior_conductor",
+  "group": "staff",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/staff/senior_conductor.png"
+ },
+ {
+  "key": "ticket_clerk",
+  "group": "staff",
+  "volume": 1,
+  "url": "./assets/Character_Popup_Kit_V1/characters/staff/ticket_clerk.png"
+ },
+ {
+  "key": "cleaner",
+  "group": "maintenance",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/maintenance/cleaner.png"
+ },
+ {
+  "key": "control_center_operator",
+  "group": "operations",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/operations/control_center_operator.png"
+ },
+ {
+  "key": "dispatcher",
+  "group": "operations",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/operations/dispatcher.png"
+ },
+ {
+  "key": "platform_attendant",
+  "group": "operations",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/operations/platform_attendant.png"
+ },
+ {
+  "key": "rolling_stock_technician",
+  "group": "operations",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/operations/rolling_stock_technician.png"
+ },
+ {
+  "key": "security_officer",
+  "group": "operations",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/operations/security_officer.png"
+ },
+ {
+  "key": "bakery_clerk",
+  "group": "retail",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/retail/bakery_clerk.png"
+ },
+ {
+  "key": "cafe_barista",
+  "group": "retail",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/retail/cafe_barista.png"
+ },
+ {
+  "key": "minimarket_cashier",
+  "group": "retail",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/retail/minimarket_cashier.png"
+ },
+ {
+  "key": "newsstand_clerk",
+  "group": "retail",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/retail/newsstand_clerk.png"
+ },
+ {
+  "key": "information_agent",
+  "group": "services",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/services/information_agent.png"
+ },
+ {
+  "key": "ticket_agent",
+  "group": "services",
+  "volume": 2,
+  "url": "./assets/Character_Popup_Kit_V2/characters/services/ticket_agent.png"
+ },
+ {
+  "key": "office_commuter_f",
+  "group": "commuters",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/commuters/office_commuter_f.png"
+ },
+ {
+  "key": "office_commuter_m",
+  "group": "commuters",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/commuters/office_commuter_m.png"
+ },
+ {
+  "key": "regional_commuter_m",
+  "group": "commuters",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/commuters/regional_commuter_m.png"
+ },
+ {
+  "key": "elder_traveler_f",
+  "group": "family",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/family/elder_traveler_f.png"
+ },
+ {
+  "key": "elder_traveler_m",
+  "group": "family",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/family/elder_traveler_m.png"
+ },
+ {
+  "key": "parent_with_child_f",
+  "group": "family",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/family/parent_with_child_f.png"
+ },
+ {
+  "key": "college_student_f",
+  "group": "students",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/students/college_student_f.png"
+ },
+ {
+  "key": "school_student_m",
+  "group": "students",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/students/school_student_m.png"
+ },
+ {
+  "key": "backpacker_m",
+  "group": "tourists",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/tourists/backpacker_m.png"
+ },
+ {
+  "key": "hiker_f",
+  "group": "tourists",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/tourists/hiker_f.png"
+ },
+ {
+  "key": "holiday_tourist_f",
+  "group": "tourists",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/tourists/holiday_tourist_f.png"
+ },
+ {
+  "key": "photographer_m",
+  "group": "tourists",
+  "volume": 3,
+  "url": "./assets/Character_Popup_Kit_V3/characters/tourists/photographer_m.png"
+ },
+ {
+  "key": "analyst_f",
+  "group": "business",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/business/analyst_f.png"
+ },
+ {
+  "key": "investor_m",
+  "group": "business",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/business/investor_m.png"
+ },
+ {
+  "key": "property_m",
+  "group": "business",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/business/property_m.png"
+ },
+ {
+  "key": "retail_f",
+  "group": "business",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/business/retail_f.png"
+ },
+ {
+  "key": "governor_m",
+  "group": "government",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/government/governor_m.png"
+ },
+ {
+  "key": "mayor_f",
+  "group": "government",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/government/mayor_f.png"
+ },
+ {
+  "key": "construction_m",
+  "group": "partners",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/partners/construction_m.png"
+ },
+ {
+  "key": "consultant_m",
+  "group": "partners",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/partners/consultant_m.png"
+ },
+ {
+  "key": "project_f",
+  "group": "partners",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/partners/project_f.png"
+ },
+ {
+  "key": "relations_f",
+  "group": "partners",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/partners/relations_f.png"
+ },
+ {
+  "key": "operations_f",
+  "group": "railway",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/railway/operations_f.png"
+ },
+ {
+  "key": "rail_director_m",
+  "group": "railway",
+  "volume": 4,
+  "url": "./assets/Character_Popup_Kit_V4/characters/railway/rail_director_m.png"
+ },
+ {
+  "key": "novelist_f",
+  "group": "artists",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/artists/novelist_f.png"
+ },
+ {
+  "key": "singer_f",
+  "group": "artists",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/artists/singer_f.png"
+ },
+ {
+  "key": "traditional_dancer_f",
+  "group": "artists",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/artists/traditional_dancer_f.png"
+ },
+ {
+  "key": "violinist_m",
+  "group": "artists",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/artists/violinist_m.png"
+ },
+ {
+  "key": "actor_m",
+  "group": "celebrities",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/celebrities/actor_m.png"
+ },
+ {
+  "key": "event_host_m",
+  "group": "events",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/events/event_host_m.png"
+ },
+ {
+  "key": "event_organizer_f",
+  "group": "events",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/events/event_organizer_f.png"
+ },
+ {
+  "key": "historian_m",
+  "group": "special_guests",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/special_guests/historian_m.png"
+ },
+ {
+  "key": "photographer_m",
+  "group": "special_guests",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/special_guests/photographer_m.png"
+ },
+ {
+  "key": "aristocrat_m",
+  "group": "vip",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/vip/aristocrat_m.png"
+ },
+ {
+  "key": "noblewoman_f",
+  "group": "vip",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/vip/noblewoman_f.png"
+ },
+ {
+  "key": "vip_traveler_f",
+  "group": "vip",
+  "volume": 5,
+  "url": "./assets/Character_Popup_Kit_V5/characters/vip/vip_traveler_f.png"
+ }
+]

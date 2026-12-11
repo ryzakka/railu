@@ -1,0 +1,5132 @@
+{
+  "version": "1.0",
+  "theme": "classic_metropolitan",
+  "tile_px": 16,
+  "filter": "nearest",
+  "track_orientation": "horizontal",
+  "track_tile_size_px": [
+    16,
+    32
+  ],
+  "sprite_height_px": 44,
+  "placement": {
+    "anchor": "bottom-left pixel",
+    "anchor_world": "track bottom",
+    "coupler_gap_px": 0,
+    "boarding": "near-side visual anchors only; simulate far-side access separately"
+  },
+  "assets": {
+    "economy_green_gold_closed": {
+      "file": "01_carriages/economy_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_green_gold_open": {
+      "file": "01_carriages/economy_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_red_cream_closed": {
+      "file": "01_carriages/economy_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_red_cream_open": {
+      "file": "01_carriages/economy_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_blue_cream_closed": {
+      "file": "01_carriages/economy_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_blue_cream_open": {
+      "file": "01_carriages/economy_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_orange_silver_closed": {
+      "file": "01_carriages/economy_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "economy_orange_silver_open": {
+      "file": "01_carriages/economy_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "economy",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_green_gold_closed": {
+      "file": "01_carriages/business_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_green_gold_open": {
+      "file": "01_carriages/business_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_red_cream_closed": {
+      "file": "01_carriages/business_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_red_cream_open": {
+      "file": "01_carriages/business_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_blue_cream_closed": {
+      "file": "01_carriages/business_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_blue_cream_open": {
+      "file": "01_carriages/business_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_orange_silver_closed": {
+      "file": "01_carriages/business_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "business_orange_silver_open": {
+      "file": "01_carriages/business_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "business",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_green_gold_closed": {
+      "file": "01_carriages/executive_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_green_gold_open": {
+      "file": "01_carriages/executive_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_red_cream_closed": {
+      "file": "01_carriages/executive_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_red_cream_open": {
+      "file": "01_carriages/executive_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_blue_cream_closed": {
+      "file": "01_carriages/executive_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_blue_cream_open": {
+      "file": "01_carriages/executive_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_orange_silver_closed": {
+      "file": "01_carriages/executive_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "executive_orange_silver_open": {
+      "file": "01_carriages/executive_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "executive",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_green_gold_closed": {
+      "file": "01_carriages/commuter_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_green_gold_open": {
+      "file": "01_carriages/commuter_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_red_cream_closed": {
+      "file": "01_carriages/commuter_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_red_cream_open": {
+      "file": "01_carriages/commuter_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_blue_cream_closed": {
+      "file": "01_carriages/commuter_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_blue_cream_open": {
+      "file": "01_carriages/commuter_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_orange_silver_closed": {
+      "file": "01_carriages/commuter_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "commuter_orange_silver_open": {
+      "file": "01_carriages/commuter_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        },
+        {
+          "x": 160,
+          "width": 12,
+          "boarding_anchor_px": [
+            166,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_green_gold_closed": {
+      "file": "01_carriages/dining_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_green_gold_open": {
+      "file": "01_carriages/dining_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_red_cream_closed": {
+      "file": "01_carriages/dining_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_red_cream_open": {
+      "file": "01_carriages/dining_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_blue_cream_closed": {
+      "file": "01_carriages/dining_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_blue_cream_open": {
+      "file": "01_carriages/dining_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_orange_silver_closed": {
+      "file": "01_carriages/dining_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "dining_orange_silver_open": {
+      "file": "01_carriages/dining_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "dining",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 174,
+          "width": 9,
+          "boarding_anchor_px": [
+            178,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_green_gold_closed": {
+      "file": "01_carriages/baggage_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_green_gold_open": {
+      "file": "01_carriages/baggage_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_red_cream_closed": {
+      "file": "01_carriages/baggage_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_red_cream_open": {
+      "file": "01_carriages/baggage_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_blue_cream_closed": {
+      "file": "01_carriages/baggage_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_blue_cream_open": {
+      "file": "01_carriages/baggage_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_orange_silver_closed": {
+      "file": "01_carriages/baggage_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "baggage_orange_silver_open": {
+      "file": "01_carriages/baggage_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "baggage",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 39,
+          "width": 22,
+          "boarding_anchor_px": [
+            50,
+            36
+          ]
+        },
+        {
+          "x": 130,
+          "width": 22,
+          "boarding_anchor_px": [
+            141,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_green_gold_closed": {
+      "file": "01_carriages/sleeper_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_green_gold_open": {
+      "file": "01_carriages/sleeper_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_red_cream_closed": {
+      "file": "01_carriages/sleeper_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_red_cream_open": {
+      "file": "01_carriages/sleeper_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_blue_cream_closed": {
+      "file": "01_carriages/sleeper_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_blue_cream_open": {
+      "file": "01_carriages/sleeper_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_orange_silver_closed": {
+      "file": "01_carriages/sleeper_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "sleeper_orange_silver_open": {
+      "file": "01_carriages/sleeper_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "sleeper",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 8,
+          "width": 9,
+          "boarding_anchor_px": [
+            12,
+            36
+          ]
+        },
+        {
+          "x": 175,
+          "width": 9,
+          "boarding_anchor_px": [
+            179,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_green_gold_closed": {
+      "file": "01_carriages/highspeed_middle_green_gold_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_green_gold_open": {
+      "file": "01_carriages/highspeed_middle_green_gold_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "green_gold",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_red_cream_closed": {
+      "file": "01_carriages/highspeed_middle_red_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_red_cream_open": {
+      "file": "01_carriages/highspeed_middle_red_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "red_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_blue_cream_closed": {
+      "file": "01_carriages/highspeed_middle_blue_cream_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_blue_cream_open": {
+      "file": "01_carriages/highspeed_middle_blue_cream_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "blue_cream",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_orange_silver_closed": {
+      "file": "01_carriages/highspeed_middle_orange_silver_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "highspeed_middle_orange_silver_open": {
+      "file": "01_carriages/highspeed_middle_orange_silver_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_middle",
+      "livery": "orange_silver",
+      "direction": "both",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "01_carriages"
+    },
+    "electric_green_gold_left": {
+      "file": "02_locomotives/electric_green_gold_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "electric",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "electric_green_gold_right": {
+      "file": "02_locomotives/electric_green_gold_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "electric",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "electric_red_cream_left": {
+      "file": "02_locomotives/electric_red_cream_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "electric",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "electric_red_cream_right": {
+      "file": "02_locomotives/electric_red_cream_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "electric",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "electric_blue_cream_left": {
+      "file": "02_locomotives/electric_blue_cream_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "electric",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "electric_blue_cream_right": {
+      "file": "02_locomotives/electric_blue_cream_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "electric",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "diesel_hood_green_gold_left": {
+      "file": "02_locomotives/diesel_hood_green_gold_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "diesel_hood",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "diesel_hood_green_gold_right": {
+      "file": "02_locomotives/diesel_hood_green_gold_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "diesel_hood",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "diesel_hood_red_cream_left": {
+      "file": "02_locomotives/diesel_hood_red_cream_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "diesel_hood",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "diesel_hood_red_cream_right": {
+      "file": "02_locomotives/diesel_hood_red_cream_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "diesel_hood",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "diesel_hood_blue_cream_left": {
+      "file": "02_locomotives/diesel_hood_blue_cream_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "diesel_hood",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "diesel_hood_blue_cream_right": {
+      "file": "02_locomotives/diesel_hood_blue_cream_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "diesel_hood",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "heritage_diesel_green_gold_left": {
+      "file": "02_locomotives/heritage_diesel_green_gold_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "heritage_diesel",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "heritage_diesel_green_gold_right": {
+      "file": "02_locomotives/heritage_diesel_green_gold_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "heritage_diesel",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "heritage_diesel_red_cream_left": {
+      "file": "02_locomotives/heritage_diesel_red_cream_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "heritage_diesel",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "heritage_diesel_red_cream_right": {
+      "file": "02_locomotives/heritage_diesel_red_cream_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "heritage_diesel",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "heritage_diesel_blue_cream_left": {
+      "file": "02_locomotives/heritage_diesel_blue_cream_left.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "heritage_diesel",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "heritage_diesel_blue_cream_right": {
+      "file": "02_locomotives/heritage_diesel_blue_cream_right.png",
+      "size_px": [
+        128,
+        44
+      ],
+      "footprint_tiles": [
+        8,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "heritage_diesel",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": null,
+      "doors_near_side": [],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          127,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "02_locomotives"
+    },
+    "commuter_cab_green_gold_left_closed": {
+      "file": "03_cab_cars/commuter_cab_green_gold_left_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 62,
+          "width": 12,
+          "boarding_anchor_px": [
+            68,
+            36
+          ]
+        },
+        {
+          "x": 104,
+          "width": 12,
+          "boarding_anchor_px": [
+            110,
+            36
+          ]
+        },
+        {
+          "x": 146,
+          "width": 12,
+          "boarding_anchor_px": [
+            152,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_green_gold_left_open": {
+      "file": "03_cab_cars/commuter_cab_green_gold_left_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 62,
+          "width": 12,
+          "boarding_anchor_px": [
+            68,
+            36
+          ]
+        },
+        {
+          "x": 104,
+          "width": 12,
+          "boarding_anchor_px": [
+            110,
+            36
+          ]
+        },
+        {
+          "x": 146,
+          "width": 12,
+          "boarding_anchor_px": [
+            152,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_green_gold_right_closed": {
+      "file": "03_cab_cars/commuter_cab_green_gold_right_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_green_gold_right_open": {
+      "file": "03_cab_cars/commuter_cab_green_gold_right_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_red_cream_left_closed": {
+      "file": "03_cab_cars/commuter_cab_red_cream_left_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 62,
+          "width": 12,
+          "boarding_anchor_px": [
+            68,
+            36
+          ]
+        },
+        {
+          "x": 104,
+          "width": 12,
+          "boarding_anchor_px": [
+            110,
+            36
+          ]
+        },
+        {
+          "x": 146,
+          "width": 12,
+          "boarding_anchor_px": [
+            152,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_red_cream_left_open": {
+      "file": "03_cab_cars/commuter_cab_red_cream_left_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 62,
+          "width": 12,
+          "boarding_anchor_px": [
+            68,
+            36
+          ]
+        },
+        {
+          "x": 104,
+          "width": 12,
+          "boarding_anchor_px": [
+            110,
+            36
+          ]
+        },
+        {
+          "x": 146,
+          "width": 12,
+          "boarding_anchor_px": [
+            152,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_red_cream_right_closed": {
+      "file": "03_cab_cars/commuter_cab_red_cream_right_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_red_cream_right_open": {
+      "file": "03_cab_cars/commuter_cab_red_cream_right_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_blue_cream_left_closed": {
+      "file": "03_cab_cars/commuter_cab_blue_cream_left_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 62,
+          "width": 12,
+          "boarding_anchor_px": [
+            68,
+            36
+          ]
+        },
+        {
+          "x": 104,
+          "width": 12,
+          "boarding_anchor_px": [
+            110,
+            36
+          ]
+        },
+        {
+          "x": 146,
+          "width": 12,
+          "boarding_anchor_px": [
+            152,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_blue_cream_left_open": {
+      "file": "03_cab_cars/commuter_cab_blue_cream_left_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 62,
+          "width": 12,
+          "boarding_anchor_px": [
+            68,
+            36
+          ]
+        },
+        {
+          "x": 104,
+          "width": 12,
+          "boarding_anchor_px": [
+            110,
+            36
+          ]
+        },
+        {
+          "x": 146,
+          "width": 12,
+          "boarding_anchor_px": [
+            152,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_blue_cream_right_closed": {
+      "file": "03_cab_cars/commuter_cab_blue_cream_right_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "commuter_cab_blue_cream_right_open": {
+      "file": "03_cab_cars/commuter_cab_blue_cream_right_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "commuter_cab",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 34,
+          "width": 12,
+          "boarding_anchor_px": [
+            40,
+            36
+          ]
+        },
+        {
+          "x": 76,
+          "width": 12,
+          "boarding_anchor_px": [
+            82,
+            36
+          ]
+        },
+        {
+          "x": 118,
+          "width": 12,
+          "boarding_anchor_px": [
+            124,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_green_gold_left_closed": {
+      "file": "03_cab_cars/highspeed_cab_green_gold_left_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 28,
+          "width": 9,
+          "boarding_anchor_px": [
+            32,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_green_gold_left_open": {
+      "file": "03_cab_cars/highspeed_cab_green_gold_left_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "green_gold",
+      "direction": "left",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 28,
+          "width": 9,
+          "boarding_anchor_px": [
+            32,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_green_gold_right_closed": {
+      "file": "03_cab_cars/highspeed_cab_green_gold_right_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 155,
+          "width": 9,
+          "boarding_anchor_px": [
+            159,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_green_gold_right_open": {
+      "file": "03_cab_cars/highspeed_cab_green_gold_right_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "green_gold",
+      "direction": "right",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 155,
+          "width": 9,
+          "boarding_anchor_px": [
+            159,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_red_cream_left_closed": {
+      "file": "03_cab_cars/highspeed_cab_red_cream_left_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 28,
+          "width": 9,
+          "boarding_anchor_px": [
+            32,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_red_cream_left_open": {
+      "file": "03_cab_cars/highspeed_cab_red_cream_left_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "red_cream",
+      "direction": "left",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 28,
+          "width": 9,
+          "boarding_anchor_px": [
+            32,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_red_cream_right_closed": {
+      "file": "03_cab_cars/highspeed_cab_red_cream_right_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 155,
+          "width": 9,
+          "boarding_anchor_px": [
+            159,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_red_cream_right_open": {
+      "file": "03_cab_cars/highspeed_cab_red_cream_right_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "red_cream",
+      "direction": "right",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 155,
+          "width": 9,
+          "boarding_anchor_px": [
+            159,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_blue_cream_left_closed": {
+      "file": "03_cab_cars/highspeed_cab_blue_cream_left_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 28,
+          "width": 9,
+          "boarding_anchor_px": [
+            32,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_blue_cream_left_open": {
+      "file": "03_cab_cars/highspeed_cab_blue_cream_left_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "left",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 28,
+          "width": 9,
+          "boarding_anchor_px": [
+            32,
+            36
+          ]
+        },
+        {
+          "x": 171,
+          "width": 9,
+          "boarding_anchor_px": [
+            175,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_blue_cream_right_closed": {
+      "file": "03_cab_cars/highspeed_cab_blue_cream_right_closed.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": "closed",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 155,
+          "width": 9,
+          "boarding_anchor_px": [
+            159,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    },
+    "highspeed_cab_blue_cream_right_open": {
+      "file": "03_cab_cars/highspeed_cab_blue_cream_right_open.png",
+      "size_px": [
+        192,
+        44
+      ],
+      "footprint_tiles": [
+        12,
+        2
+      ],
+      "anchor_px": [
+        0,
+        43
+      ],
+      "model": "highspeed_cab",
+      "livery": "blue_cream",
+      "direction": "right",
+      "door_state": "open",
+      "doors_near_side": [
+        {
+          "x": 12,
+          "width": 9,
+          "boarding_anchor_px": [
+            16,
+            36
+          ]
+        },
+        {
+          "x": 155,
+          "width": 9,
+          "boarding_anchor_px": [
+            159,
+            36
+          ]
+        }
+      ],
+      "coupler_px": {
+        "left": [
+          0,
+          38
+        ],
+        "right": [
+          191,
+          38
+        ]
+      },
+      "track_alignment": "bottom_at_track_bottom",
+      "kind": "03_cab_cars"
+    }
+  }
+}

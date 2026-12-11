@@ -1,0 +1,218 @@
+{
+  "version": "3.0",
+  "canvas": [
+    384,
+    384
+  ],
+  "anchor": {
+    "x": 192,
+    "y": 384
+  },
+  "texture_filter": "nearest",
+  "characters": [
+    {
+      "id": "office_commuter_m",
+      "label": "Pekerja kantoran",
+      "category": "commuters",
+      "path": "characters/commuters/office_commuter_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "school_student_m",
+      "label": "Pelajar",
+      "category": "students",
+      "path": "characters/students/school_student_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "photographer_m",
+      "label": "Wisatawan fotografer",
+      "category": "tourists",
+      "path": "characters/tourists/photographer_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "regional_commuter_m",
+      "label": "Penumpang regional",
+      "category": "commuters",
+      "path": "characters/commuters/regional_commuter_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "elder_traveler_m",
+      "label": "Penumpang lansia",
+      "category": "family",
+      "path": "characters/family/elder_traveler_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "backpacker_m",
+      "label": "Backpacker",
+      "category": "tourists",
+      "path": "characters/tourists/backpacker_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "office_commuter_f",
+      "label": "Eksekutif kantoran",
+      "category": "commuters",
+      "path": "characters/commuters/office_commuter_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "college_student_f",
+      "label": "Mahasiswi",
+      "category": "students",
+      "path": "characters/students/college_student_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "parent_with_child_f",
+      "label": "Ibu dengan anak",
+      "category": "family",
+      "path": "characters/family/parent_with_child_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "holiday_tourist_f",
+      "label": "Wisatawan liburan",
+      "category": "tourists",
+      "path": "characters/tourists/holiday_tourist_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "elder_traveler_f",
+      "label": "Penumpang lansia",
+      "category": "family",
+      "path": "characters/family/elder_traveler_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "hiker_f",
+      "label": "Pendaki / backpacker",
+      "category": "tourists",
+      "path": "characters/tourists/hiker_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    }
+  ]
+}

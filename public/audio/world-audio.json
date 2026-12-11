@@ -1,0 +1,7 @@
+{
+  "stationLoop": null,
+  "rainLoop": null,
+  "trainArrival": null,
+  "doorOpen": null,
+  "trainDeparture": null
+}

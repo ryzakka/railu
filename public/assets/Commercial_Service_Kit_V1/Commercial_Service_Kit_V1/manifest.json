@@ -1,0 +1,1654 @@
+{
+  "version": "1.0",
+  "theme": "classic_metropolitan",
+  "tile_px": 16,
+  "filter": "nearest",
+  "anchor_convention": "top-left x, bottom pixel y unless specified",
+  "assets": {
+    "ticket_open": {
+      "file": "01_shopfronts/ticket_open.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "ticket",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "ticket_closed": {
+      "file": "01_shopfronts/ticket_closed.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "ticket",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "ticket_module_left": {
+      "file": "02_modular_counters/ticket_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "ticket",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "ticket_module_middle": {
+      "file": "02_modular_counters/ticket_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "ticket",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "ticket_module_right": {
+      "file": "02_modular_counters/ticket_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "ticket",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "cafe_open": {
+      "file": "01_shopfronts/cafe_open.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "cafe",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "cafe_closed": {
+      "file": "01_shopfronts/cafe_closed.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "cafe",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "cafe_module_left": {
+      "file": "02_modular_counters/cafe_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "cafe",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "cafe_module_middle": {
+      "file": "02_modular_counters/cafe_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "cafe",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "cafe_module_right": {
+      "file": "02_modular_counters/cafe_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "cafe",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "news_open": {
+      "file": "01_shopfronts/news_open.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "news",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 2
+    },
+    "news_closed": {
+      "file": "01_shopfronts/news_closed.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "news",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 2
+    },
+    "news_module_left": {
+      "file": "02_modular_counters/news_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "news",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "news_module_middle": {
+      "file": "02_modular_counters/news_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "news",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "news_module_right": {
+      "file": "02_modular_counters/news_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "news",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "flower_open": {
+      "file": "01_shopfronts/flower_open.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "flower",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 2
+    },
+    "flower_closed": {
+      "file": "01_shopfronts/flower_closed.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "flower",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 2
+    },
+    "flower_module_left": {
+      "file": "02_modular_counters/flower_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "flower",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "flower_module_middle": {
+      "file": "02_modular_counters/flower_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "flower",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "flower_module_right": {
+      "file": "02_modular_counters/flower_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "flower",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "mini_market_open": {
+      "file": "01_shopfronts/mini_market_open.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "mini_market",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "mini_market_closed": {
+      "file": "01_shopfronts/mini_market_closed.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "mini_market",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "mini_market_module_left": {
+      "file": "02_modular_counters/mini_market_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "mini_market",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "mini_market_module_middle": {
+      "file": "02_modular_counters/mini_market_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "mini_market",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "mini_market_module_right": {
+      "file": "02_modular_counters/mini_market_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "mini_market",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "souvenir_open": {
+      "file": "01_shopfronts/souvenir_open.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "souvenir",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "souvenir_closed": {
+      "file": "01_shopfronts/souvenir_closed.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "souvenir",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "souvenir_module_left": {
+      "file": "02_modular_counters/souvenir_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "souvenir",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "souvenir_module_middle": {
+      "file": "02_modular_counters/souvenir_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "souvenir",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "souvenir_module_right": {
+      "file": "02_modular_counters/souvenir_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "souvenir",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "bakery_open": {
+      "file": "01_shopfronts/bakery_open.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "bakery",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "bakery_closed": {
+      "file": "01_shopfronts/bakery_closed.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "bakery",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "bakery_module_left": {
+      "file": "02_modular_counters/bakery_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "bakery",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "bakery_module_middle": {
+      "file": "02_modular_counters/bakery_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "bakery",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "bakery_module_right": {
+      "file": "02_modular_counters/bakery_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "bakery",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "restaurant_open": {
+      "file": "01_shopfronts/restaurant_open.png",
+      "size_px": [
+        64,
+        32
+      ],
+      "footprint_tiles": [
+        4,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "restaurant",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 4
+    },
+    "restaurant_closed": {
+      "file": "01_shopfronts/restaurant_closed.png",
+      "size_px": [
+        64,
+        32
+      ],
+      "footprint_tiles": [
+        4,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "restaurant",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 4
+    },
+    "restaurant_module_left": {
+      "file": "02_modular_counters/restaurant_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "restaurant",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "restaurant_module_middle": {
+      "file": "02_modular_counters/restaurant_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "restaurant",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "restaurant_module_right": {
+      "file": "02_modular_counters/restaurant_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "restaurant",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "information_open": {
+      "file": "01_shopfronts/information_open.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "information",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 2
+    },
+    "information_closed": {
+      "file": "01_shopfronts/information_closed.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "information",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 2
+    },
+    "information_module_left": {
+      "file": "02_modular_counters/information_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "information",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "information_module_middle": {
+      "file": "02_modular_counters/information_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "information",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "information_module_right": {
+      "file": "02_modular_counters/information_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "information",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "luggage_service_open": {
+      "file": "01_shopfronts/luggage_service_open.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "open",
+      "state_group": "luggage_service",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "luggage_service_closed": {
+      "file": "01_shopfronts/luggage_service_closed.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "state": "closed",
+      "state_group": "luggage_service",
+      "access_side": "south",
+      "interaction": "service_counter",
+      "capacity": 3
+    },
+    "luggage_service_module_left": {
+      "file": "02_modular_counters/luggage_service_module_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "left",
+      "connection_group": "luggage_service",
+      "connect_left": false,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "luggage_service_module_middle": {
+      "file": "02_modular_counters/luggage_service_module_middle.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "middle",
+      "connection_group": "luggage_service",
+      "connect_left": true,
+      "connect_right": true,
+      "access_side": "south"
+    },
+    "luggage_service_module_right": {
+      "file": "02_modular_counters/luggage_service_module_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "layer": "depth_sorted",
+      "module": "right",
+      "connection_group": "luggage_service",
+      "connect_left": true,
+      "connect_right": false,
+      "access_side": "south"
+    },
+    "coffee_machine": {
+      "file": "03_service_fixtures/coffee_machine.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "cash_register": {
+      "file": "03_service_fixtures/cash_register.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "food_display": {
+      "file": "03_service_fixtures/food_display.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "bread_display": {
+      "file": "03_service_fixtures/bread_display.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "produce_rack": {
+      "file": "03_service_fixtures/produce_rack.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "news_rack": {
+      "file": "03_service_fixtures/news_rack.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "souvenir_rack": {
+      "file": "03_service_fixtures/souvenir_rack.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "drink_fridge": {
+      "file": "03_service_fixtures/drink_fridge.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "snack_shelf": {
+      "file": "03_service_fixtures/snack_shelf.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "flower_stand": {
+      "file": "03_service_fixtures/flower_stand.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "kitchen_sink": {
+      "file": "03_service_fixtures/kitchen_sink.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "stove": {
+      "file": "03_service_fixtures/stove.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "prep_table": {
+      "file": "03_service_fixtures/prep_table.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "service_desk": {
+      "file": "03_service_fixtures/service_desk.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "security_desk": {
+      "file": "03_service_fixtures/security_desk.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "medical_cabinet": {
+      "file": "03_service_fixtures/medical_cabinet.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "medical_bed": {
+      "file": "03_service_fixtures/medical_bed.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "luggage_scale": {
+      "file": "03_service_fixtures/luggage_scale.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "luggage_rack": {
+      "file": "03_service_fixtures/luggage_rack.png",
+      "size_px": [
+        32,
+        24
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "toilet": {
+      "file": "03_service_fixtures/toilet.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "washbasin": {
+      "file": "03_service_fixtures/washbasin.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "hand_dryer": {
+      "file": "03_service_fixtures/hand_dryer.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "cleaning_cart": {
+      "file": "03_service_fixtures/cleaning_cart.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "water_dispenser": {
+      "file": "03_service_fixtures/water_dispenser.png",
+      "size_px": [
+        16,
+        24
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        23
+      ],
+      "layer": "depth_sorted",
+      "interaction": "fixture"
+    },
+    "toilet_sign": {
+      "file": "04_room_signs/toilet_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "WC"
+    },
+    "clinic_sign": {
+      "file": "04_room_signs/clinic_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "CLINIC"
+    },
+    "security_sign": {
+      "file": "04_room_signs/security_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "SECURE"
+    },
+    "staff_sign": {
+      "file": "04_room_signs/staff_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "STAFF"
+    },
+    "storage_sign": {
+      "file": "04_room_signs/storage_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "STORE"
+    },
+    "cleaning_sign": {
+      "file": "04_room_signs/cleaning_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "CLEAN"
+    },
+    "lounge_sign": {
+      "file": "04_room_signs/lounge_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "LOUNGE"
+    },
+    "luggage_sign": {
+      "file": "04_room_signs/luggage_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "BAG"
+    },
+    "ticket_sign": {
+      "file": "04_room_signs/ticket_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "TICKET"
+    },
+    "info_sign": {
+      "file": "04_room_signs/info_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": "INFO"
+    },
+    "blank_sign": {
+      "file": "04_room_signs/blank_sign.png",
+      "size_px": [
+        32,
+        12
+      ],
+      "footprint_tiles": [
+        2,
+        0
+      ],
+      "anchor_px": [
+        0,
+        11
+      ],
+      "layer": "wall_overlay",
+      "text": ""
+    }
+  }
+}

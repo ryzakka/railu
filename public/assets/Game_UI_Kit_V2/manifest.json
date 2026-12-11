@@ -1,0 +1,2526 @@
+{
+  "version": "2.0",
+  "extension_of": "Game_UI_Kit_V1",
+  "world_tile": [
+    16,
+    16
+  ],
+  "filter": "nearest",
+  "recommended_ui_scale": [
+    2,
+    3,
+    4
+  ],
+  "assets": {
+    "v2_icon_love": {
+      "path": "01_icons/v2_icon_love.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Sangat puas",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_love": {
+      "path": "02_bubbles/v2_bubble_love.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Sangat puas",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_heart_full": {
+      "path": "01_icons/v2_icon_heart_full.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Kepuasan penuh",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_heart_full": {
+      "path": "02_bubbles/v2_bubble_heart_full.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Kepuasan penuh",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_heart_half": {
+      "path": "01_icons/v2_icon_heart_half.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Kepuasan sedang",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_heart_half": {
+      "path": "02_bubbles/v2_bubble_heart_half.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Kepuasan sedang",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_heart_empty": {
+      "path": "01_icons/v2_icon_heart_empty.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Kepuasan rendah",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_heart_empty": {
+      "path": "02_bubbles/v2_bubble_heart_empty.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Kepuasan rendah",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_heart_broken": {
+      "path": "01_icons/v2_icon_heart_broken.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Kecewa",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_heart_broken": {
+      "path": "02_bubbles/v2_bubble_heart_broken.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Kecewa",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_happy": {
+      "path": "01_icons/v2_icon_happy.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Senang",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_happy": {
+      "path": "02_bubbles/v2_bubble_happy.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Senang",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_delighted": {
+      "path": "01_icons/v2_icon_delighted.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Sangat senang",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_delighted": {
+      "path": "02_bubbles/v2_bubble_delighted.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Sangat senang",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_neutral": {
+      "path": "01_icons/v2_icon_neutral.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Biasa saja",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_neutral": {
+      "path": "02_bubbles/v2_bubble_neutral.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Biasa saja",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_sad": {
+      "path": "01_icons/v2_icon_sad.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Sedih",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_sad": {
+      "path": "02_bubbles/v2_bubble_sad.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Sedih",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_angry": {
+      "path": "01_icons/v2_icon_angry.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Marah",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_angry": {
+      "path": "02_bubbles/v2_bubble_angry.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Marah",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_confused": {
+      "path": "01_icons/v2_icon_confused.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Bingung",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_confused": {
+      "path": "02_bubbles/v2_bubble_confused.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Bingung",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_worried": {
+      "path": "01_icons/v2_icon_worried.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Khawatir",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_worried": {
+      "path": "02_bubbles/v2_bubble_worried.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Khawatir",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_sleepy": {
+      "path": "01_icons/v2_icon_sleepy.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Mengantuk",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_sleepy": {
+      "path": "02_bubbles/v2_bubble_sleepy.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Mengantuk",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_surprised": {
+      "path": "01_icons/v2_icon_surprised.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Terkejut",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_surprised": {
+      "path": "02_bubbles/v2_bubble_surprised.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Terkejut",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_sick": {
+      "path": "01_icons/v2_icon_sick.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Merasa kurang sehat",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_sick": {
+      "path": "02_bubbles/v2_bubble_sick.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Merasa kurang sehat",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_bored": {
+      "path": "01_icons/v2_icon_bored.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Bosan",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_bored": {
+      "path": "02_bubbles/v2_bubble_bored.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Bosan",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_embarrassed": {
+      "path": "01_icons/v2_icon_embarrassed.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "emotions",
+      "meaning": "Canggung",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_embarrassed": {
+      "path": "02_bubbles/v2_bubble_embarrassed.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "emotions",
+      "meaning": "Canggung",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_hunger": {
+      "path": "01_icons/v2_icon_hunger.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Lapar",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_hunger": {
+      "path": "02_bubbles/v2_bubble_hunger.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Lapar",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_thirst": {
+      "path": "01_icons/v2_icon_thirst.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Haus",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_thirst": {
+      "path": "02_bubbles/v2_bubble_thirst.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Haus",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_comfort": {
+      "path": "01_icons/v2_icon_comfort.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh kenyamanan",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_comfort": {
+      "path": "02_bubbles/v2_bubble_comfort.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh kenyamanan",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_toilet_need": {
+      "path": "01_icons/v2_icon_toilet_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh toilet",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "toilet"
+    },
+    "v2_bubble_toilet_need": {
+      "path": "02_bubbles/v2_bubble_toilet_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh toilet",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_luggage_need": {
+      "path": "01_icons/v2_icon_luggage_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh bantuan bagasi",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "bag"
+    },
+    "v2_bubble_luggage_need": {
+      "path": "02_bubbles/v2_bubble_luggage_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh bantuan bagasi",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_health_need": {
+      "path": "01_icons/v2_icon_health_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh layanan kesehatan",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "health"
+    },
+    "v2_bubble_health_need": {
+      "path": "02_bubbles/v2_bubble_health_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh layanan kesehatan",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_seat_need": {
+      "path": "01_icons/v2_icon_seat_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh tempat duduk",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "seat"
+    },
+    "v2_bubble_seat_need": {
+      "path": "02_bubbles/v2_bubble_seat_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh tempat duduk",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_ticket_need": {
+      "path": "01_icons/v2_icon_ticket_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh tiket",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "ticket"
+    },
+    "v2_bubble_ticket_need": {
+      "path": "02_bubbles/v2_bubble_ticket_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh tiket",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_direction_need": {
+      "path": "01_icons/v2_icon_direction_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh petunjuk",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "map"
+    },
+    "v2_bubble_direction_need": {
+      "path": "02_bubbles/v2_bubble_direction_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh petunjuk",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_money_need": {
+      "path": "01_icons/v2_icon_money_need.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh uang",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_money_need": {
+      "path": "02_bubbles/v2_bubble_money_need.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh uang",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_temperature": {
+      "path": "01_icons/v2_icon_temperature.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Suhu tidak nyaman",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_temperature": {
+      "path": "02_bubbles/v2_bubble_temperature.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Suhu tidak nyaman",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_coffee": {
+      "path": "01_icons/v2_icon_coffee.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Ingin minum kopi",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_coffee": {
+      "path": "02_bubbles/v2_bubble_coffee.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Ingin minum kopi",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_accessibility": {
+      "path": "01_icons/v2_icon_accessibility.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Aksesibilitas",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_accessibility": {
+      "path": "02_bubbles/v2_bubble_accessibility.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Aksesibilitas",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_baby": {
+      "path": "01_icons/v2_icon_baby.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "needs",
+      "meaning": "Butuh fasilitas keluarga",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_baby": {
+      "path": "02_bubbles/v2_bubble_baby.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "needs",
+      "meaning": "Butuh fasilitas keluarga",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_waiting": {
+      "path": "01_icons/v2_icon_waiting.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Menunggu",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_waiting": {
+      "path": "02_bubbles/v2_bubble_waiting.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Menunggu",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_zzz": {
+      "path": "01_icons/v2_icon_zzz.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Tidur",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_zzz": {
+      "path": "02_bubbles/v2_bubble_zzz.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Tidur",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_ellipsis": {
+      "path": "01_icons/v2_icon_ellipsis.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Sedang berpikir",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_ellipsis": {
+      "path": "02_bubbles/v2_bubble_ellipsis.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Sedang berpikir",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_music": {
+      "path": "01_icons/v2_icon_music.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Mendengarkan musik",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_music": {
+      "path": "02_bubbles/v2_bubble_music.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Mendengarkan musik",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_conversation": {
+      "path": "01_icons/v2_icon_conversation.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Berbicara",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_conversation": {
+      "path": "02_bubbles/v2_bubble_conversation.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Berbicara",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_phone": {
+      "path": "01_icons/v2_icon_phone.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Menggunakan ponsel",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_phone": {
+      "path": "02_bubbles/v2_bubble_phone.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Menggunakan ponsel",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_umbrella": {
+      "path": "01_icons/v2_icon_umbrella.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Menggunakan payung",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_umbrella": {
+      "path": "02_bubbles/v2_bubble_umbrella.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Menggunakan payung",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_camera": {
+      "path": "01_icons/v2_icon_camera.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Mengambil foto",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_camera": {
+      "path": "02_bubbles/v2_bubble_camera.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Mengambil foto",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_lost": {
+      "path": "01_icons/v2_icon_lost.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Tersesat",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_lost": {
+      "path": "02_bubbles/v2_bubble_lost.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Tersesat",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_wifi": {
+      "path": "01_icons/v2_icon_wifi.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Mencari Wi-Fi",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_wifi": {
+      "path": "02_bubbles/v2_bubble_wifi.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Mencari Wi-Fi",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_charging": {
+      "path": "01_icons/v2_icon_charging.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Mengisi daya",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_charging": {
+      "path": "02_bubbles/v2_bubble_charging.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Mengisi daya",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_question": {
+      "path": "01_icons/v2_icon_question.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Pertanyaan",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_question": {
+      "path": "02_bubbles/v2_bubble_question.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Pertanyaan",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_exclamation": {
+      "path": "01_icons/v2_icon_exclamation.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Perhatian",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_exclamation": {
+      "path": "02_bubbles/v2_bubble_exclamation.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Perhatian",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_sparkle": {
+      "path": "01_icons/v2_icon_sparkle.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "activities",
+      "meaning": "Pengalaman istimewa",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_sparkle": {
+      "path": "02_bubbles/v2_bubble_sparkle.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "activities",
+      "meaning": "Pengalaman istimewa",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_full": {
+      "path": "01_icons/v2_icon_full.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Kapasitas penuh",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_full": {
+      "path": "02_bubbles/v2_bubble_full.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Kapasitas penuh",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_closed": {
+      "path": "01_icons/v2_icon_closed.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Tutup",
+      "status": "neutral",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_closed": {
+      "path": "02_bubbles/v2_bubble_closed.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Tutup",
+      "status": "neutral",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_sold_out": {
+      "path": "01_icons/v2_icon_sold_out.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Stok habis",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_sold_out": {
+      "path": "02_bubbles/v2_bubble_sold_out.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Stok habis",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_broken": {
+      "path": "01_icons/v2_icon_broken.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Rusak",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_broken": {
+      "path": "02_bubbles/v2_bubble_broken.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Rusak",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_cleaning": {
+      "path": "01_icons/v2_icon_cleaning.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Sedang dibersihkan",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "clean"
+    },
+    "v2_bubble_cleaning": {
+      "path": "02_bubbles/v2_bubble_cleaning.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Sedang dibersihkan",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_repair": {
+      "path": "01_icons/v2_icon_repair.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Sedang diperbaiki",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": "wrench"
+    },
+    "v2_bubble_repair": {
+      "path": "02_bubbles/v2_bubble_repair.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Sedang diperbaiki",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_delay": {
+      "path": "01_icons/v2_icon_delay.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Terlambat",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_delay": {
+      "path": "02_bubbles/v2_bubble_delay.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Terlambat",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_boarding": {
+      "path": "01_icons/v2_icon_boarding.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Naik kereta",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_boarding": {
+      "path": "02_bubbles/v2_bubble_boarding.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Naik kereta",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_alighting": {
+      "path": "01_icons/v2_icon_alighting.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Turun kereta",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_alighting": {
+      "path": "02_bubbles/v2_bubble_alighting.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Turun kereta",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_transfer": {
+      "path": "01_icons/v2_icon_transfer.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Transit",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_transfer": {
+      "path": "02_bubbles/v2_bubble_transfer.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Transit",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_departure": {
+      "path": "01_icons/v2_icon_departure.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Keberangkatan",
+      "status": "info",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_departure": {
+      "path": "02_bubbles/v2_bubble_departure.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Keberangkatan",
+      "status": "info",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_arrival": {
+      "path": "01_icons/v2_icon_arrival.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Kedatangan",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_arrival": {
+      "path": "02_bubbles/v2_bubble_arrival.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Kedatangan",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_staff_needed": {
+      "path": "01_icons/v2_icon_staff_needed.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Butuh petugas",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_staff_needed": {
+      "path": "02_bubbles/v2_bubble_staff_needed.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Butuh petugas",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_queue_long": {
+      "path": "01_icons/v2_icon_queue_long.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Antrean panjang",
+      "status": "warning",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_queue_long": {
+      "path": "02_bubbles/v2_bubble_queue_long.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Antrean panjang",
+      "status": "warning",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_no_entry": {
+      "path": "01_icons/v2_icon_no_entry.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Akses ditutup",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_no_entry": {
+      "path": "02_bubbles/v2_bubble_no_entry.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Akses ditutup",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_check_double": {
+      "path": "01_icons/v2_icon_check_double.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Tugas selesai",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_check_double": {
+      "path": "02_bubbles/v2_bubble_check_double.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Tugas selesai",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_reward": {
+      "path": "01_icons/v2_icon_reward.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Hadiah",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_reward": {
+      "path": "02_bubbles/v2_bubble_reward.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Hadiah",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_tip": {
+      "path": "01_icons/v2_icon_tip.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Tip penumpang",
+      "status": "positive",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_tip": {
+      "path": "02_bubbles/v2_bubble_tip.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Tip penumpang",
+      "status": "positive",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_icon_complaint": {
+      "path": "01_icons/v2_icon_complaint.png",
+      "size": [
+        16,
+        16
+      ],
+      "group": "operations",
+      "meaning": "Keluhan",
+      "status": "negative",
+      "anchor": [
+        8,
+        8
+      ],
+      "reused_from_v1": null
+    },
+    "v2_bubble_complaint": {
+      "path": "02_bubbles/v2_bubble_complaint.png",
+      "size": [
+        22,
+        25
+      ],
+      "group": "operations",
+      "meaning": "Keluhan",
+      "status": "negative",
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_love_00": {
+      "path": "03_animations/v2_anim_love_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "love",
+      "frame": 0
+    },
+    "v2_anim_love_01": {
+      "path": "03_animations/v2_anim_love_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "love",
+      "frame": 1
+    },
+    "v2_anim_love_02": {
+      "path": "03_animations/v2_anim_love_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "love",
+      "frame": 2
+    },
+    "v2_anim_love_03": {
+      "path": "03_animations/v2_anim_love_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "love",
+      "frame": 3
+    },
+    "v2_sheet_love": {
+      "path": "04_sheets/v2_sheet_love.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_delighted_00": {
+      "path": "03_animations/v2_anim_delighted_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "delighted",
+      "frame": 0
+    },
+    "v2_anim_delighted_01": {
+      "path": "03_animations/v2_anim_delighted_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "delighted",
+      "frame": 1
+    },
+    "v2_anim_delighted_02": {
+      "path": "03_animations/v2_anim_delighted_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "delighted",
+      "frame": 2
+    },
+    "v2_anim_delighted_03": {
+      "path": "03_animations/v2_anim_delighted_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "delighted",
+      "frame": 3
+    },
+    "v2_sheet_delighted": {
+      "path": "04_sheets/v2_sheet_delighted.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_angry_00": {
+      "path": "03_animations/v2_anim_angry_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "angry",
+      "frame": 0
+    },
+    "v2_anim_angry_01": {
+      "path": "03_animations/v2_anim_angry_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "angry",
+      "frame": 1
+    },
+    "v2_anim_angry_02": {
+      "path": "03_animations/v2_anim_angry_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "angry",
+      "frame": 2
+    },
+    "v2_anim_angry_03": {
+      "path": "03_animations/v2_anim_angry_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "angry",
+      "frame": 3
+    },
+    "v2_sheet_angry": {
+      "path": "04_sheets/v2_sheet_angry.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_zzz_00": {
+      "path": "03_animations/v2_anim_zzz_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "zzz",
+      "frame": 0
+    },
+    "v2_anim_zzz_01": {
+      "path": "03_animations/v2_anim_zzz_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "zzz",
+      "frame": 1
+    },
+    "v2_anim_zzz_02": {
+      "path": "03_animations/v2_anim_zzz_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "zzz",
+      "frame": 2
+    },
+    "v2_anim_zzz_03": {
+      "path": "03_animations/v2_anim_zzz_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "zzz",
+      "frame": 3
+    },
+    "v2_sheet_zzz": {
+      "path": "04_sheets/v2_sheet_zzz.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_ellipsis_00": {
+      "path": "03_animations/v2_anim_ellipsis_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "ellipsis",
+      "frame": 0
+    },
+    "v2_anim_ellipsis_01": {
+      "path": "03_animations/v2_anim_ellipsis_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "ellipsis",
+      "frame": 1
+    },
+    "v2_anim_ellipsis_02": {
+      "path": "03_animations/v2_anim_ellipsis_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "ellipsis",
+      "frame": 2
+    },
+    "v2_anim_ellipsis_03": {
+      "path": "03_animations/v2_anim_ellipsis_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "ellipsis",
+      "frame": 3
+    },
+    "v2_sheet_ellipsis": {
+      "path": "04_sheets/v2_sheet_ellipsis.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_waiting_00": {
+      "path": "03_animations/v2_anim_waiting_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "waiting",
+      "frame": 0
+    },
+    "v2_anim_waiting_01": {
+      "path": "03_animations/v2_anim_waiting_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "waiting",
+      "frame": 1
+    },
+    "v2_anim_waiting_02": {
+      "path": "03_animations/v2_anim_waiting_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "waiting",
+      "frame": 2
+    },
+    "v2_anim_waiting_03": {
+      "path": "03_animations/v2_anim_waiting_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "waiting",
+      "frame": 3
+    },
+    "v2_sheet_waiting": {
+      "path": "04_sheets/v2_sheet_waiting.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_sparkle_00": {
+      "path": "03_animations/v2_anim_sparkle_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "sparkle",
+      "frame": 0
+    },
+    "v2_anim_sparkle_01": {
+      "path": "03_animations/v2_anim_sparkle_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "sparkle",
+      "frame": 1
+    },
+    "v2_anim_sparkle_02": {
+      "path": "03_animations/v2_anim_sparkle_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "sparkle",
+      "frame": 2
+    },
+    "v2_anim_sparkle_03": {
+      "path": "03_animations/v2_anim_sparkle_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "sparkle",
+      "frame": 3
+    },
+    "v2_sheet_sparkle": {
+      "path": "04_sheets/v2_sheet_sparkle.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    },
+    "v2_anim_exclamation_00": {
+      "path": "03_animations/v2_anim_exclamation_00.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "exclamation",
+      "frame": 0
+    },
+    "v2_anim_exclamation_01": {
+      "path": "03_animations/v2_anim_exclamation_01.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "exclamation",
+      "frame": 1
+    },
+    "v2_anim_exclamation_02": {
+      "path": "03_animations/v2_anim_exclamation_02.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "exclamation",
+      "frame": 2
+    },
+    "v2_anim_exclamation_03": {
+      "path": "03_animations/v2_anim_exclamation_03.png",
+      "size": [
+        22,
+        25
+      ],
+      "anchor": [
+        11,
+        24
+      ],
+      "animation": "exclamation",
+      "frame": 3
+    },
+    "v2_sheet_exclamation": {
+      "path": "04_sheets/v2_sheet_exclamation.png",
+      "size": [
+        88,
+        25
+      ],
+      "frame_size": [
+        22,
+        25
+      ],
+      "columns": 4,
+      "rows": 1,
+      "anchor": [
+        11,
+        24
+      ]
+    }
+  },
+  "animations": {
+    "love": {
+      "frames": [
+        "v2_anim_love_00",
+        "v2_anim_love_01",
+        "v2_anim_love_02",
+        "v2_anim_love_03"
+      ],
+      "sheet": "v2_sheet_love",
+      "fps": 5,
+      "loop": true
+    },
+    "delighted": {
+      "frames": [
+        "v2_anim_delighted_00",
+        "v2_anim_delighted_01",
+        "v2_anim_delighted_02",
+        "v2_anim_delighted_03"
+      ],
+      "sheet": "v2_sheet_delighted",
+      "fps": 5,
+      "loop": true
+    },
+    "angry": {
+      "frames": [
+        "v2_anim_angry_00",
+        "v2_anim_angry_01",
+        "v2_anim_angry_02",
+        "v2_anim_angry_03"
+      ],
+      "sheet": "v2_sheet_angry",
+      "fps": 5,
+      "loop": true
+    },
+    "zzz": {
+      "frames": [
+        "v2_anim_zzz_00",
+        "v2_anim_zzz_01",
+        "v2_anim_zzz_02",
+        "v2_anim_zzz_03"
+      ],
+      "sheet": "v2_sheet_zzz",
+      "fps": 5,
+      "loop": true
+    },
+    "ellipsis": {
+      "frames": [
+        "v2_anim_ellipsis_00",
+        "v2_anim_ellipsis_01",
+        "v2_anim_ellipsis_02",
+        "v2_anim_ellipsis_03"
+      ],
+      "sheet": "v2_sheet_ellipsis",
+      "fps": 5,
+      "loop": true
+    },
+    "waiting": {
+      "frames": [
+        "v2_anim_waiting_00",
+        "v2_anim_waiting_01",
+        "v2_anim_waiting_02",
+        "v2_anim_waiting_03"
+      ],
+      "sheet": "v2_sheet_waiting",
+      "fps": 5,
+      "loop": true
+    },
+    "sparkle": {
+      "frames": [
+        "v2_anim_sparkle_00",
+        "v2_anim_sparkle_01",
+        "v2_anim_sparkle_02",
+        "v2_anim_sparkle_03"
+      ],
+      "sheet": "v2_sheet_sparkle",
+      "fps": 5,
+      "loop": true
+    },
+    "exclamation": {
+      "frames": [
+        "v2_anim_exclamation_00",
+        "v2_anim_exclamation_01",
+        "v2_anim_exclamation_02",
+        "v2_anim_exclamation_03"
+      ],
+      "sheet": "v2_sheet_exclamation",
+      "fps": 5,
+      "loop": true
+    }
+  },
+  "placement": {
+    "bubble_anchor": [
+      11,
+      24
+    ],
+    "recommended_head_offset_px": 3,
+    "max_active_bubbles_per_npc": 1,
+    "icon_anchor": [
+      8,
+      8
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+# Rail U v0.9 acceptance checklist
+- [ ] Run npm install and npm run build on a machine with npm network access.
+- [ ] Register/login with your test account; verify confirmation if enabled.
+- [ ] Start slot 1, buy a bench, wait for autosave, return to menu and restore; repeat on a second browser profile.
+- [ ] Check that another account cannot retrieve the first account's saves.
+- [ ] Test build tray, move, demolish, and zoom on desktop and mobile portrait/landscape.
+- [ ] Verify input focus prevents keyboard shortcuts from firing while editing.
+- [ ] Compare station themes 1–6 and check sprite alignment, passenger overlap, train doors, tracks and platform edges.
+- [ ] Confirm the construction tray and management panels do not overlap or prevent map panning.
+- [ ] Test PWA installation in production HTTPS and cache behavior; cloud authentication requires network.
+- [ ] Verify existing v0.8 saves still open and cloud revision conflicts do not silently replace newer saves.

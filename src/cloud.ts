@@ -1,0 +1,8 @@
+import {createClient} from '@supabase/supabase-js';
+import {migrate,type State} from './state';
+const env=(import.meta as ImportMeta & {env:Record<string,string|undefined>}).env;
+const url=env.VITE_SUPABASE_URL,key=env.VITE_SUPABASE_PUBLISHABLE_KEY;
+export const cloud=url&&key&&!url.includes("YOUR_PROJECT")&&!key.includes("YOUR_PUBLISHABLE_KEY")?createClient(url,key):undefined;
+export async function identity(){if(!cloud)return undefined;const {data,error}=await cloud.auth.getUser();if(error||!data.user)return undefined;return data.user;}
+export async function remote(slot:number,user:string){if(!cloud)throw Error('Cloud unavailable');const {data,error}=await cloud.from('rail_u_saves').select('revision,snapshot,updated_at').eq('user_id',user).eq('slot',slot).maybeSingle();if(error)throw error;if(!data)return undefined;const state=migrate(data.snapshot);if(!state)throw Error('Invalid cloud save');return {revision:Number(data.revision),state,updatedAt:String(data.updated_at)};}
+export async function push(slot:number,user:string,snapshot:State,expected:number|null){if(!cloud)throw Error('Cloud unavailable');const row={user_id:user,slot,revision:(expected??0)+1,snapshot,updated_at:new Date().toISOString()};if(expected===null){const {error}=await cloud.from('rail_u_saves').insert(row);if(error)throw error;return 1;}const {data,error}=await cloud.from('rail_u_saves').update(row).eq('user_id',user).eq('slot',slot).eq('revision',expected).select('revision').maybeSingle();if(error)throw error;if(!data)throw Error('Cloud conflict: restore or explicitly replace from menu');return Number(data.revision);}

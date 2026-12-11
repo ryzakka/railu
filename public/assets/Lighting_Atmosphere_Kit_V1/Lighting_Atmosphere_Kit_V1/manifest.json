@@ -1,0 +1,4357 @@
+{
+  "version": "1.0",
+  "tile_size": 16,
+  "pixel_filter": "nearest",
+  "coordinate_space": "native pixels",
+  "compatible_theme_ids": [
+    "01_rural_heritage",
+    "02_classic_metropolitan",
+    "03_art_deco_regional",
+    "04_grand_central",
+    "05_modern_transit",
+    "06_future_terminal"
+  ],
+  "layer_order": [
+    "ground_shadow",
+    "ground_fx",
+    "world",
+    "ambient",
+    "light",
+    "environment",
+    "weather",
+    "ui"
+  ],
+  "assets": [
+    {
+      "id": "ambient_dawn",
+      "path": "01_time/ambient_dawn.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ambient",
+      "blend": "normal",
+      "stretch_to_viewport": true
+    },
+    {
+      "id": "ambient_morning",
+      "path": "01_time/ambient_morning.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ambient",
+      "blend": "normal",
+      "stretch_to_viewport": true
+    },
+    {
+      "id": "ambient_day",
+      "path": "01_time/ambient_day.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ambient",
+      "blend": "normal",
+      "stretch_to_viewport": true
+    },
+    {
+      "id": "ambient_sunset",
+      "path": "01_time/ambient_sunset.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ambient",
+      "blend": "normal",
+      "stretch_to_viewport": true
+    },
+    {
+      "id": "ambient_night",
+      "path": "01_time/ambient_night.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ambient",
+      "blend": "normal",
+      "stretch_to_viewport": true
+    },
+    {
+      "id": "ambient_predawn",
+      "path": "01_time/ambient_predawn.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ambient",
+      "blend": "normal",
+      "stretch_to_viewport": true
+    },
+    {
+      "id": "lamp_warm_small",
+      "path": "02_light/lamp_warm_small.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        20
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "lamp_warm_large",
+      "path": "02_light/lamp_warm_large.png",
+      "width": 96,
+      "height": 72,
+      "anchor_px": [
+        48,
+        36
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "lamp_cool_small",
+      "path": "02_light/lamp_cool_small.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        20
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "lamp_cool_large",
+      "path": "02_light/lamp_cool_large.png",
+      "width": 96,
+      "height": 72,
+      "anchor_px": [
+        48,
+        36
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "interior_warm",
+      "path": "02_light/interior_warm.png",
+      "width": 128,
+      "height": 96,
+      "anchor_px": [
+        64,
+        48
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "interior_neutral",
+      "path": "02_light/interior_neutral.png",
+      "width": 128,
+      "height": 96,
+      "anchor_px": [
+        64,
+        48
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "window_warm",
+      "path": "02_light/window_warm.png",
+      "width": 48,
+      "height": 56,
+      "anchor_px": [
+        24,
+        28
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "window_cool",
+      "path": "02_light/window_cool.png",
+      "width": 48,
+      "height": 56,
+      "anchor_px": [
+        24,
+        28
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "train_window",
+      "path": "02_light/train_window.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "board_amber",
+      "path": "02_light/board_amber.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "board_cyan",
+      "path": "02_light/board_cyan.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "signal_red",
+      "path": "02_light/signal_red.png",
+      "width": 24,
+      "height": 24,
+      "anchor_px": [
+        12,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "signal_green",
+      "path": "02_light/signal_green.png",
+      "width": 24,
+      "height": 24,
+      "anchor_px": [
+        12,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "headlight_left",
+      "path": "02_light/headlight_left.png",
+      "width": 96,
+      "height": 40,
+      "anchor_px": [
+        95,
+        20
+      ],
+      "layer": "light",
+      "blend": "add"
+    },
+    {
+      "id": "headlight_right",
+      "path": "02_light/headlight_right.png",
+      "width": 96,
+      "height": 40,
+      "anchor_px": [
+        0,
+        20
+      ],
+      "layer": "light",
+      "blend": "add"
+    },
+    {
+      "id": "fireplace_warm",
+      "path": "02_light/fireplace_warm.png",
+      "width": 64,
+      "height": 56,
+      "anchor_px": [
+        32,
+        28
+      ],
+      "layer": "light",
+      "blend": "add",
+      "intensity": 1
+    },
+    {
+      "id": "shadow_person",
+      "path": "03_shadow/shadow_person.png",
+      "width": 16,
+      "height": 8,
+      "anchor_px": [
+        8,
+        4
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_bench",
+      "path": "03_shadow/shadow_bench.png",
+      "width": 40,
+      "height": 12,
+      "anchor_px": [
+        20,
+        6
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_lamp",
+      "path": "03_shadow/shadow_lamp.png",
+      "width": 20,
+      "height": 10,
+      "anchor_px": [
+        10,
+        5
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_kiosk",
+      "path": "03_shadow/shadow_kiosk.png",
+      "width": 48,
+      "height": 20,
+      "anchor_px": [
+        24,
+        10
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_train",
+      "path": "03_shadow/shadow_train.png",
+      "width": 192,
+      "height": 20,
+      "anchor_px": [
+        96,
+        10
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_locomotive",
+      "path": "03_shadow/shadow_locomotive.png",
+      "width": 128,
+      "height": 20,
+      "anchor_px": [
+        64,
+        10
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_plant",
+      "path": "03_shadow/shadow_plant.png",
+      "width": 20,
+      "height": 12,
+      "anchor_px": [
+        10,
+        6
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_column",
+      "path": "03_shadow/shadow_column.png",
+      "width": 24,
+      "height": 12,
+      "anchor_px": [
+        12,
+        6
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": false
+    },
+    {
+      "id": "shadow_wall_strip",
+      "path": "03_shadow/shadow_wall_strip.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": true
+    },
+    {
+      "id": "shadow_canopy_strip",
+      "path": "03_shadow/shadow_canopy_strip.png",
+      "width": 16,
+      "height": 48,
+      "anchor_px": [
+        8,
+        24
+      ],
+      "layer": "ground_shadow",
+      "blend": "normal",
+      "tile_x": true
+    },
+    {
+      "id": "rain_light_00",
+      "path": "04_weather/rain_light_00.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 0,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_01",
+      "path": "04_weather/rain_light_01.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 1,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_02",
+      "path": "04_weather/rain_light_02.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 2,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_03",
+      "path": "04_weather/rain_light_03.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 3,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_04",
+      "path": "04_weather/rain_light_04.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 4,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_05",
+      "path": "04_weather/rain_light_05.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 5,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_06",
+      "path": "04_weather/rain_light_06.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 6,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_07",
+      "path": "04_weather/rain_light_07.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 7,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_08",
+      "path": "04_weather/rain_light_08.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 8,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_09",
+      "path": "04_weather/rain_light_09.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 9,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_10",
+      "path": "04_weather/rain_light_10.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 10,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_11",
+      "path": "04_weather/rain_light_11.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 11,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_12",
+      "path": "04_weather/rain_light_12.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 12,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_13",
+      "path": "04_weather/rain_light_13.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 13,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_14",
+      "path": "04_weather/rain_light_14.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 14,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_light_15",
+      "path": "04_weather/rain_light_15.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_light",
+      "frame": 15,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_00",
+      "path": "04_weather/rain_heavy_00.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 0,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_01",
+      "path": "04_weather/rain_heavy_01.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 1,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_02",
+      "path": "04_weather/rain_heavy_02.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 2,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_03",
+      "path": "04_weather/rain_heavy_03.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 3,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_04",
+      "path": "04_weather/rain_heavy_04.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 4,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_05",
+      "path": "04_weather/rain_heavy_05.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 5,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_06",
+      "path": "04_weather/rain_heavy_06.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 6,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "rain_heavy_07",
+      "path": "04_weather/rain_heavy_07.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "rain_heavy",
+      "frame": 7,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_00",
+      "path": "04_weather/snow_light_00.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 0,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_01",
+      "path": "04_weather/snow_light_01.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 1,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_02",
+      "path": "04_weather/snow_light_02.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 2,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_03",
+      "path": "04_weather/snow_light_03.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 3,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_04",
+      "path": "04_weather/snow_light_04.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 4,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_05",
+      "path": "04_weather/snow_light_05.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 5,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_06",
+      "path": "04_weather/snow_light_06.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 6,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_07",
+      "path": "04_weather/snow_light_07.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 7,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_08",
+      "path": "04_weather/snow_light_08.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 8,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_09",
+      "path": "04_weather/snow_light_09.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 9,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_10",
+      "path": "04_weather/snow_light_10.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 10,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_11",
+      "path": "04_weather/snow_light_11.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 11,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_12",
+      "path": "04_weather/snow_light_12.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 12,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_13",
+      "path": "04_weather/snow_light_13.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 13,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_14",
+      "path": "04_weather/snow_light_14.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 14,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_15",
+      "path": "04_weather/snow_light_15.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 15,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_16",
+      "path": "04_weather/snow_light_16.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 16,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_17",
+      "path": "04_weather/snow_light_17.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 17,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_18",
+      "path": "04_weather/snow_light_18.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 18,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_19",
+      "path": "04_weather/snow_light_19.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 19,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_20",
+      "path": "04_weather/snow_light_20.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 20,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_21",
+      "path": "04_weather/snow_light_21.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 21,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_22",
+      "path": "04_weather/snow_light_22.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 22,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_23",
+      "path": "04_weather/snow_light_23.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 23,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_24",
+      "path": "04_weather/snow_light_24.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 24,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_25",
+      "path": "04_weather/snow_light_25.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 25,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_26",
+      "path": "04_weather/snow_light_26.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 26,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_27",
+      "path": "04_weather/snow_light_27.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 27,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_28",
+      "path": "04_weather/snow_light_28.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 28,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_29",
+      "path": "04_weather/snow_light_29.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 29,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_30",
+      "path": "04_weather/snow_light_30.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 30,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_31",
+      "path": "04_weather/snow_light_31.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 31,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_32",
+      "path": "04_weather/snow_light_32.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 32,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_33",
+      "path": "04_weather/snow_light_33.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 33,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_34",
+      "path": "04_weather/snow_light_34.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 34,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_35",
+      "path": "04_weather/snow_light_35.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 35,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_36",
+      "path": "04_weather/snow_light_36.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 36,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_37",
+      "path": "04_weather/snow_light_37.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 37,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_38",
+      "path": "04_weather/snow_light_38.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 38,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_39",
+      "path": "04_weather/snow_light_39.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 39,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_40",
+      "path": "04_weather/snow_light_40.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 40,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_41",
+      "path": "04_weather/snow_light_41.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 41,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_42",
+      "path": "04_weather/snow_light_42.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 42,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_43",
+      "path": "04_weather/snow_light_43.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 43,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_44",
+      "path": "04_weather/snow_light_44.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 44,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_45",
+      "path": "04_weather/snow_light_45.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 45,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_46",
+      "path": "04_weather/snow_light_46.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 46,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_47",
+      "path": "04_weather/snow_light_47.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 47,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_48",
+      "path": "04_weather/snow_light_48.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 48,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_49",
+      "path": "04_weather/snow_light_49.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 49,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_50",
+      "path": "04_weather/snow_light_50.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 50,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_51",
+      "path": "04_weather/snow_light_51.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 51,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_52",
+      "path": "04_weather/snow_light_52.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 52,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_53",
+      "path": "04_weather/snow_light_53.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 53,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_54",
+      "path": "04_weather/snow_light_54.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 54,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_55",
+      "path": "04_weather/snow_light_55.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 55,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_56",
+      "path": "04_weather/snow_light_56.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 56,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_57",
+      "path": "04_weather/snow_light_57.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 57,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_58",
+      "path": "04_weather/snow_light_58.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 58,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_59",
+      "path": "04_weather/snow_light_59.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 59,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_60",
+      "path": "04_weather/snow_light_60.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 60,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_61",
+      "path": "04_weather/snow_light_61.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 61,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_62",
+      "path": "04_weather/snow_light_62.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 62,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_light_63",
+      "path": "04_weather/snow_light_63.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_light",
+      "frame": 63,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_00",
+      "path": "04_weather/snow_heavy_00.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 0,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_01",
+      "path": "04_weather/snow_heavy_01.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 1,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_02",
+      "path": "04_weather/snow_heavy_02.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 2,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_03",
+      "path": "04_weather/snow_heavy_03.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 3,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_04",
+      "path": "04_weather/snow_heavy_04.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 4,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_05",
+      "path": "04_weather/snow_heavy_05.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 5,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_06",
+      "path": "04_weather/snow_heavy_06.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 6,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_07",
+      "path": "04_weather/snow_heavy_07.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 7,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_08",
+      "path": "04_weather/snow_heavy_08.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 8,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_09",
+      "path": "04_weather/snow_heavy_09.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 9,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_10",
+      "path": "04_weather/snow_heavy_10.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 10,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_11",
+      "path": "04_weather/snow_heavy_11.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 11,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_12",
+      "path": "04_weather/snow_heavy_12.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 12,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_13",
+      "path": "04_weather/snow_heavy_13.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 13,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_14",
+      "path": "04_weather/snow_heavy_14.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 14,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_15",
+      "path": "04_weather/snow_heavy_15.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 15,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_16",
+      "path": "04_weather/snow_heavy_16.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 16,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_17",
+      "path": "04_weather/snow_heavy_17.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 17,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_18",
+      "path": "04_weather/snow_heavy_18.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 18,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_19",
+      "path": "04_weather/snow_heavy_19.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 19,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_20",
+      "path": "04_weather/snow_heavy_20.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 20,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_21",
+      "path": "04_weather/snow_heavy_21.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 21,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_22",
+      "path": "04_weather/snow_heavy_22.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 22,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_23",
+      "path": "04_weather/snow_heavy_23.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 23,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_24",
+      "path": "04_weather/snow_heavy_24.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 24,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_25",
+      "path": "04_weather/snow_heavy_25.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 25,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_26",
+      "path": "04_weather/snow_heavy_26.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 26,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_27",
+      "path": "04_weather/snow_heavy_27.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 27,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_28",
+      "path": "04_weather/snow_heavy_28.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 28,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_29",
+      "path": "04_weather/snow_heavy_29.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 29,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_30",
+      "path": "04_weather/snow_heavy_30.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 30,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_heavy_31",
+      "path": "04_weather/snow_heavy_31.png",
+      "width": 64,
+      "height": 64,
+      "anchor_px": [
+        32,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "snow_heavy",
+      "frame": 31,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_00",
+      "path": "04_weather/fog_low_00.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 0,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_01",
+      "path": "04_weather/fog_low_01.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 1,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_02",
+      "path": "04_weather/fog_low_02.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 2,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_03",
+      "path": "04_weather/fog_low_03.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 3,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_04",
+      "path": "04_weather/fog_low_04.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 4,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_05",
+      "path": "04_weather/fog_low_05.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 5,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_06",
+      "path": "04_weather/fog_low_06.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 6,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_low_07",
+      "path": "04_weather/fog_low_07.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_low",
+      "frame": 7,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_00",
+      "path": "04_weather/fog_dense_00.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 0,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_01",
+      "path": "04_weather/fog_dense_01.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 1,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_02",
+      "path": "04_weather/fog_dense_02.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 2,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_03",
+      "path": "04_weather/fog_dense_03.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 3,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_04",
+      "path": "04_weather/fog_dense_04.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 4,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_05",
+      "path": "04_weather/fog_dense_05.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 5,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_06",
+      "path": "04_weather/fog_dense_06.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 6,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "fog_dense_07",
+      "path": "04_weather/fog_dense_07.png",
+      "width": 128,
+      "height": 64,
+      "anchor_px": [
+        64,
+        32
+      ],
+      "layer": "weather",
+      "blend": "normal",
+      "animation": "fog_dense",
+      "frame": 7,
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "puddle_1",
+      "path": "04_weather/puddle_1.png",
+      "width": 16,
+      "height": 8,
+      "anchor_px": [
+        8,
+        4
+      ],
+      "layer": "ground_fx",
+      "blend": "normal"
+    },
+    {
+      "id": "puddle_2",
+      "path": "04_weather/puddle_2.png",
+      "width": 24,
+      "height": 12,
+      "anchor_px": [
+        12,
+        6
+      ],
+      "layer": "ground_fx",
+      "blend": "normal"
+    },
+    {
+      "id": "puddle_3",
+      "path": "04_weather/puddle_3.png",
+      "width": 32,
+      "height": 12,
+      "anchor_px": [
+        16,
+        6
+      ],
+      "layer": "ground_fx",
+      "blend": "normal"
+    },
+    {
+      "id": "rain_splash_00",
+      "path": "04_weather/rain_splash_00.png",
+      "width": 24,
+      "height": 16,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "animation": "rain_splash",
+      "frame": 0
+    },
+    {
+      "id": "rain_splash_01",
+      "path": "04_weather/rain_splash_01.png",
+      "width": 24,
+      "height": 16,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "animation": "rain_splash",
+      "frame": 1
+    },
+    {
+      "id": "rain_splash_02",
+      "path": "04_weather/rain_splash_02.png",
+      "width": 24,
+      "height": 16,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "animation": "rain_splash",
+      "frame": 2
+    },
+    {
+      "id": "rain_splash_03",
+      "path": "04_weather/rain_splash_03.png",
+      "width": 24,
+      "height": 16,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "animation": "rain_splash",
+      "frame": 3
+    },
+    {
+      "id": "rain_splash_04",
+      "path": "04_weather/rain_splash_04.png",
+      "width": 24,
+      "height": 16,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "animation": "rain_splash",
+      "frame": 4
+    },
+    {
+      "id": "rain_splash_05",
+      "path": "04_weather/rain_splash_05.png",
+      "width": 24,
+      "height": 16,
+      "anchor_px": [
+        12,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "animation": "rain_splash",
+      "frame": 5
+    },
+    {
+      "id": "snow_ground_1",
+      "path": "04_weather/snow_ground_1.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_ground_2",
+      "path": "04_weather/snow_ground_2.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_ground_3",
+      "path": "04_weather/snow_ground_3.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "snow_ground_4",
+      "path": "04_weather/snow_ground_4.png",
+      "width": 16,
+      "height": 16,
+      "anchor_px": [
+        8,
+        8
+      ],
+      "layer": "ground_fx",
+      "blend": "normal",
+      "tile_x": true,
+      "tile_y": true
+    },
+    {
+      "id": "dust_00",
+      "path": "05_environment/dust_00.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 0
+    },
+    {
+      "id": "dust_01",
+      "path": "05_environment/dust_01.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 1
+    },
+    {
+      "id": "dust_02",
+      "path": "05_environment/dust_02.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 2
+    },
+    {
+      "id": "dust_03",
+      "path": "05_environment/dust_03.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 3
+    },
+    {
+      "id": "dust_04",
+      "path": "05_environment/dust_04.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 4
+    },
+    {
+      "id": "dust_05",
+      "path": "05_environment/dust_05.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 5
+    },
+    {
+      "id": "dust_06",
+      "path": "05_environment/dust_06.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 6
+    },
+    {
+      "id": "dust_07",
+      "path": "05_environment/dust_07.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "dust",
+      "frame": 7
+    },
+    {
+      "id": "leaf_amber_00",
+      "path": "05_environment/leaf_amber_00.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 0
+    },
+    {
+      "id": "leaf_amber_01",
+      "path": "05_environment/leaf_amber_01.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 1
+    },
+    {
+      "id": "leaf_amber_02",
+      "path": "05_environment/leaf_amber_02.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 2
+    },
+    {
+      "id": "leaf_amber_03",
+      "path": "05_environment/leaf_amber_03.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 3
+    },
+    {
+      "id": "leaf_amber_04",
+      "path": "05_environment/leaf_amber_04.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 4
+    },
+    {
+      "id": "leaf_amber_05",
+      "path": "05_environment/leaf_amber_05.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 5
+    },
+    {
+      "id": "leaf_amber_06",
+      "path": "05_environment/leaf_amber_06.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 6
+    },
+    {
+      "id": "leaf_amber_07",
+      "path": "05_environment/leaf_amber_07.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_amber",
+      "frame": 7
+    },
+    {
+      "id": "leaf_green_00",
+      "path": "05_environment/leaf_green_00.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 0
+    },
+    {
+      "id": "leaf_green_01",
+      "path": "05_environment/leaf_green_01.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 1
+    },
+    {
+      "id": "leaf_green_02",
+      "path": "05_environment/leaf_green_02.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 2
+    },
+    {
+      "id": "leaf_green_03",
+      "path": "05_environment/leaf_green_03.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 3
+    },
+    {
+      "id": "leaf_green_04",
+      "path": "05_environment/leaf_green_04.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 4
+    },
+    {
+      "id": "leaf_green_05",
+      "path": "05_environment/leaf_green_05.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 5
+    },
+    {
+      "id": "leaf_green_06",
+      "path": "05_environment/leaf_green_06.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 6
+    },
+    {
+      "id": "leaf_green_07",
+      "path": "05_environment/leaf_green_07.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "leaf_green",
+      "frame": 7
+    },
+    {
+      "id": "sparkle_00",
+      "path": "05_environment/sparkle_00.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 0
+    },
+    {
+      "id": "sparkle_01",
+      "path": "05_environment/sparkle_01.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 1
+    },
+    {
+      "id": "sparkle_02",
+      "path": "05_environment/sparkle_02.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 2
+    },
+    {
+      "id": "sparkle_03",
+      "path": "05_environment/sparkle_03.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 3
+    },
+    {
+      "id": "sparkle_04",
+      "path": "05_environment/sparkle_04.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 4
+    },
+    {
+      "id": "sparkle_05",
+      "path": "05_environment/sparkle_05.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 5
+    },
+    {
+      "id": "sparkle_06",
+      "path": "05_environment/sparkle_06.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 6
+    },
+    {
+      "id": "sparkle_07",
+      "path": "05_environment/sparkle_07.png",
+      "width": 32,
+      "height": 32,
+      "anchor_px": [
+        16,
+        16
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "sparkle",
+      "frame": 7
+    },
+    {
+      "id": "pigeon_left_00",
+      "path": "05_environment/pigeon_left_00.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_left",
+      "frame": 0
+    },
+    {
+      "id": "pigeon_left_01",
+      "path": "05_environment/pigeon_left_01.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_left",
+      "frame": 1
+    },
+    {
+      "id": "pigeon_left_02",
+      "path": "05_environment/pigeon_left_02.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_left",
+      "frame": 2
+    },
+    {
+      "id": "pigeon_left_03",
+      "path": "05_environment/pigeon_left_03.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_left",
+      "frame": 3
+    },
+    {
+      "id": "pigeon_right_00",
+      "path": "05_environment/pigeon_right_00.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_right",
+      "frame": 0
+    },
+    {
+      "id": "pigeon_right_01",
+      "path": "05_environment/pigeon_right_01.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_right",
+      "frame": 1
+    },
+    {
+      "id": "pigeon_right_02",
+      "path": "05_environment/pigeon_right_02.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_right",
+      "frame": 2
+    },
+    {
+      "id": "pigeon_right_03",
+      "path": "05_environment/pigeon_right_03.png",
+      "width": 16,
+      "height": 12,
+      "anchor_px": [
+        8,
+        10
+      ],
+      "layer": "world",
+      "blend": "normal",
+      "animation": "pigeon_right",
+      "frame": 3
+    },
+    {
+      "id": "steam_00",
+      "path": "06_train_fx/steam_00.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 0
+    },
+    {
+      "id": "steam_01",
+      "path": "06_train_fx/steam_01.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 1
+    },
+    {
+      "id": "steam_02",
+      "path": "06_train_fx/steam_02.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 2
+    },
+    {
+      "id": "steam_03",
+      "path": "06_train_fx/steam_03.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 3
+    },
+    {
+      "id": "steam_04",
+      "path": "06_train_fx/steam_04.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 4
+    },
+    {
+      "id": "steam_05",
+      "path": "06_train_fx/steam_05.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 5
+    },
+    {
+      "id": "steam_06",
+      "path": "06_train_fx/steam_06.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 6
+    },
+    {
+      "id": "steam_07",
+      "path": "06_train_fx/steam_07.png",
+      "width": 48,
+      "height": 40,
+      "anchor_px": [
+        24,
+        37
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "steam",
+      "frame": 7
+    },
+    {
+      "id": "smoke_00",
+      "path": "06_train_fx/smoke_00.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 0
+    },
+    {
+      "id": "smoke_01",
+      "path": "06_train_fx/smoke_01.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 1
+    },
+    {
+      "id": "smoke_02",
+      "path": "06_train_fx/smoke_02.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 2
+    },
+    {
+      "id": "smoke_03",
+      "path": "06_train_fx/smoke_03.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 3
+    },
+    {
+      "id": "smoke_04",
+      "path": "06_train_fx/smoke_04.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 4
+    },
+    {
+      "id": "smoke_05",
+      "path": "06_train_fx/smoke_05.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 5
+    },
+    {
+      "id": "smoke_06",
+      "path": "06_train_fx/smoke_06.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 6
+    },
+    {
+      "id": "smoke_07",
+      "path": "06_train_fx/smoke_07.png",
+      "width": 48,
+      "height": 48,
+      "anchor_px": [
+        24,
+        45
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "smoke",
+      "frame": 7
+    },
+    {
+      "id": "brake_dust_00",
+      "path": "06_train_fx/brake_dust_00.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 0
+    },
+    {
+      "id": "brake_dust_01",
+      "path": "06_train_fx/brake_dust_01.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 1
+    },
+    {
+      "id": "brake_dust_02",
+      "path": "06_train_fx/brake_dust_02.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 2
+    },
+    {
+      "id": "brake_dust_03",
+      "path": "06_train_fx/brake_dust_03.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 3
+    },
+    {
+      "id": "brake_dust_04",
+      "path": "06_train_fx/brake_dust_04.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 4
+    },
+    {
+      "id": "brake_dust_05",
+      "path": "06_train_fx/brake_dust_05.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 5
+    },
+    {
+      "id": "brake_dust_06",
+      "path": "06_train_fx/brake_dust_06.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 6
+    },
+    {
+      "id": "brake_dust_07",
+      "path": "06_train_fx/brake_dust_07.png",
+      "width": 48,
+      "height": 24,
+      "anchor_px": [
+        24,
+        21
+      ],
+      "layer": "environment",
+      "blend": "normal",
+      "animation": "brake_dust",
+      "frame": 7
+    },
+    {
+      "id": "door_status_amber_00",
+      "path": "06_train_fx/door_status_amber_00.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_amber",
+      "frame": 0
+    },
+    {
+      "id": "door_status_amber_01",
+      "path": "06_train_fx/door_status_amber_01.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_amber",
+      "frame": 1
+    },
+    {
+      "id": "door_status_amber_02",
+      "path": "06_train_fx/door_status_amber_02.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_amber",
+      "frame": 2
+    },
+    {
+      "id": "door_status_amber_03",
+      "path": "06_train_fx/door_status_amber_03.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_amber",
+      "frame": 3
+    },
+    {
+      "id": "door_status_amber_04",
+      "path": "06_train_fx/door_status_amber_04.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_amber",
+      "frame": 4
+    },
+    {
+      "id": "door_status_amber_05",
+      "path": "06_train_fx/door_status_amber_05.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_amber",
+      "frame": 5
+    },
+    {
+      "id": "door_status_green_00",
+      "path": "06_train_fx/door_status_green_00.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_green",
+      "frame": 0
+    },
+    {
+      "id": "door_status_green_01",
+      "path": "06_train_fx/door_status_green_01.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_green",
+      "frame": 1
+    },
+    {
+      "id": "door_status_green_02",
+      "path": "06_train_fx/door_status_green_02.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_green",
+      "frame": 2
+    },
+    {
+      "id": "door_status_green_03",
+      "path": "06_train_fx/door_status_green_03.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_green",
+      "frame": 3
+    },
+    {
+      "id": "door_status_green_04",
+      "path": "06_train_fx/door_status_green_04.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_green",
+      "frame": 4
+    },
+    {
+      "id": "door_status_green_05",
+      "path": "06_train_fx/door_status_green_05.png",
+      "width": 32,
+      "height": 16,
+      "anchor_px": [
+        16,
+        8
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "door_status_green",
+      "frame": 5
+    },
+    {
+      "id": "departure_board_pulse_00",
+      "path": "06_train_fx/departure_board_pulse_00.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "departure_board_pulse",
+      "frame": 0
+    },
+    {
+      "id": "departure_board_pulse_01",
+      "path": "06_train_fx/departure_board_pulse_01.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "departure_board_pulse",
+      "frame": 1
+    },
+    {
+      "id": "departure_board_pulse_02",
+      "path": "06_train_fx/departure_board_pulse_02.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "departure_board_pulse",
+      "frame": 2
+    },
+    {
+      "id": "departure_board_pulse_03",
+      "path": "06_train_fx/departure_board_pulse_03.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "departure_board_pulse",
+      "frame": 3
+    },
+    {
+      "id": "departure_board_pulse_04",
+      "path": "06_train_fx/departure_board_pulse_04.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "departure_board_pulse",
+      "frame": 4
+    },
+    {
+      "id": "departure_board_pulse_05",
+      "path": "06_train_fx/departure_board_pulse_05.png",
+      "width": 64,
+      "height": 24,
+      "anchor_px": [
+        32,
+        12
+      ],
+      "layer": "light",
+      "blend": "add",
+      "animation": "departure_board_pulse",
+      "frame": 5
+    }
+  ],
+  "animations": {
+    "rain_light": {
+      "frames": [
+        "rain_light_00",
+        "rain_light_01",
+        "rain_light_02",
+        "rain_light_03",
+        "rain_light_04",
+        "rain_light_05",
+        "rain_light_06",
+        "rain_light_07",
+        "rain_light_08",
+        "rain_light_09",
+        "rain_light_10",
+        "rain_light_11",
+        "rain_light_12",
+        "rain_light_13",
+        "rain_light_14",
+        "rain_light_15"
+      ],
+      "fps": 16,
+      "loop": true,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "rain_heavy": {
+      "frames": [
+        "rain_heavy_00",
+        "rain_heavy_01",
+        "rain_heavy_02",
+        "rain_heavy_03",
+        "rain_heavy_04",
+        "rain_heavy_05",
+        "rain_heavy_06",
+        "rain_heavy_07"
+      ],
+      "fps": 16,
+      "loop": true,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "snow_light": {
+      "frames": [
+        "snow_light_00",
+        "snow_light_01",
+        "snow_light_02",
+        "snow_light_03",
+        "snow_light_04",
+        "snow_light_05",
+        "snow_light_06",
+        "snow_light_07",
+        "snow_light_08",
+        "snow_light_09",
+        "snow_light_10",
+        "snow_light_11",
+        "snow_light_12",
+        "snow_light_13",
+        "snow_light_14",
+        "snow_light_15",
+        "snow_light_16",
+        "snow_light_17",
+        "snow_light_18",
+        "snow_light_19",
+        "snow_light_20",
+        "snow_light_21",
+        "snow_light_22",
+        "snow_light_23",
+        "snow_light_24",
+        "snow_light_25",
+        "snow_light_26",
+        "snow_light_27",
+        "snow_light_28",
+        "snow_light_29",
+        "snow_light_30",
+        "snow_light_31",
+        "snow_light_32",
+        "snow_light_33",
+        "snow_light_34",
+        "snow_light_35",
+        "snow_light_36",
+        "snow_light_37",
+        "snow_light_38",
+        "snow_light_39",
+        "snow_light_40",
+        "snow_light_41",
+        "snow_light_42",
+        "snow_light_43",
+        "snow_light_44",
+        "snow_light_45",
+        "snow_light_46",
+        "snow_light_47",
+        "snow_light_48",
+        "snow_light_49",
+        "snow_light_50",
+        "snow_light_51",
+        "snow_light_52",
+        "snow_light_53",
+        "snow_light_54",
+        "snow_light_55",
+        "snow_light_56",
+        "snow_light_57",
+        "snow_light_58",
+        "snow_light_59",
+        "snow_light_60",
+        "snow_light_61",
+        "snow_light_62",
+        "snow_light_63"
+      ],
+      "fps": 12,
+      "loop": true,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "snow_heavy": {
+      "frames": [
+        "snow_heavy_00",
+        "snow_heavy_01",
+        "snow_heavy_02",
+        "snow_heavy_03",
+        "snow_heavy_04",
+        "snow_heavy_05",
+        "snow_heavy_06",
+        "snow_heavy_07",
+        "snow_heavy_08",
+        "snow_heavy_09",
+        "snow_heavy_10",
+        "snow_heavy_11",
+        "snow_heavy_12",
+        "snow_heavy_13",
+        "snow_heavy_14",
+        "snow_heavy_15",
+        "snow_heavy_16",
+        "snow_heavy_17",
+        "snow_heavy_18",
+        "snow_heavy_19",
+        "snow_heavy_20",
+        "snow_heavy_21",
+        "snow_heavy_22",
+        "snow_heavy_23",
+        "snow_heavy_24",
+        "snow_heavy_25",
+        "snow_heavy_26",
+        "snow_heavy_27",
+        "snow_heavy_28",
+        "snow_heavy_29",
+        "snow_heavy_30",
+        "snow_heavy_31"
+      ],
+      "fps": 12,
+      "loop": true,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "fog_low": {
+      "frames": [
+        "fog_low_00",
+        "fog_low_01",
+        "fog_low_02",
+        "fog_low_03",
+        "fog_low_04",
+        "fog_low_05",
+        "fog_low_06",
+        "fog_low_07"
+      ],
+      "fps": 3,
+      "loop": true,
+      "frame_size": [
+        128,
+        64
+      ]
+    },
+    "fog_dense": {
+      "frames": [
+        "fog_dense_00",
+        "fog_dense_01",
+        "fog_dense_02",
+        "fog_dense_03",
+        "fog_dense_04",
+        "fog_dense_05",
+        "fog_dense_06",
+        "fog_dense_07"
+      ],
+      "fps": 3,
+      "loop": true,
+      "frame_size": [
+        128,
+        64
+      ]
+    },
+    "rain_splash": {
+      "frames": [
+        "rain_splash_00",
+        "rain_splash_01",
+        "rain_splash_02",
+        "rain_splash_03",
+        "rain_splash_04",
+        "rain_splash_05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "frame_size": [
+        24,
+        16
+      ]
+    },
+    "dust": {
+      "frames": [
+        "dust_00",
+        "dust_01",
+        "dust_02",
+        "dust_03",
+        "dust_04",
+        "dust_05",
+        "dust_06",
+        "dust_07"
+      ],
+      "fps": 8,
+      "loop": true,
+      "frame_size": [
+        32,
+        32
+      ]
+    },
+    "leaf_amber": {
+      "frames": [
+        "leaf_amber_00",
+        "leaf_amber_01",
+        "leaf_amber_02",
+        "leaf_amber_03",
+        "leaf_amber_04",
+        "leaf_amber_05",
+        "leaf_amber_06",
+        "leaf_amber_07"
+      ],
+      "fps": 8,
+      "loop": true,
+      "frame_size": [
+        32,
+        32
+      ]
+    },
+    "leaf_green": {
+      "frames": [
+        "leaf_green_00",
+        "leaf_green_01",
+        "leaf_green_02",
+        "leaf_green_03",
+        "leaf_green_04",
+        "leaf_green_05",
+        "leaf_green_06",
+        "leaf_green_07"
+      ],
+      "fps": 8,
+      "loop": true,
+      "frame_size": [
+        32,
+        32
+      ]
+    },
+    "sparkle": {
+      "frames": [
+        "sparkle_00",
+        "sparkle_01",
+        "sparkle_02",
+        "sparkle_03",
+        "sparkle_04",
+        "sparkle_05",
+        "sparkle_06",
+        "sparkle_07"
+      ],
+      "fps": 8,
+      "loop": true,
+      "frame_size": [
+        32,
+        32
+      ]
+    },
+    "pigeon_left": {
+      "frames": [
+        "pigeon_left_00",
+        "pigeon_left_01",
+        "pigeon_left_02",
+        "pigeon_left_03"
+      ],
+      "fps": 5,
+      "loop": true,
+      "frame_size": [
+        16,
+        12
+      ]
+    },
+    "pigeon_right": {
+      "frames": [
+        "pigeon_right_00",
+        "pigeon_right_01",
+        "pigeon_right_02",
+        "pigeon_right_03"
+      ],
+      "fps": 5,
+      "loop": true,
+      "frame_size": [
+        16,
+        12
+      ]
+    },
+    "steam": {
+      "frames": [
+        "steam_00",
+        "steam_01",
+        "steam_02",
+        "steam_03",
+        "steam_04",
+        "steam_05",
+        "steam_06",
+        "steam_07"
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_size": [
+        48,
+        40
+      ]
+    },
+    "smoke": {
+      "frames": [
+        "smoke_00",
+        "smoke_01",
+        "smoke_02",
+        "smoke_03",
+        "smoke_04",
+        "smoke_05",
+        "smoke_06",
+        "smoke_07"
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_size": [
+        48,
+        48
+      ]
+    },
+    "brake_dust": {
+      "frames": [
+        "brake_dust_00",
+        "brake_dust_01",
+        "brake_dust_02",
+        "brake_dust_03",
+        "brake_dust_04",
+        "brake_dust_05",
+        "brake_dust_06",
+        "brake_dust_07"
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_size": [
+        48,
+        24
+      ]
+    },
+    "door_status_amber": {
+      "frames": [
+        "door_status_amber_00",
+        "door_status_amber_01",
+        "door_status_amber_02",
+        "door_status_amber_03",
+        "door_status_amber_04",
+        "door_status_amber_05"
+      ],
+      "fps": 6,
+      "loop": true,
+      "frame_size": [
+        32,
+        16
+      ]
+    },
+    "door_status_green": {
+      "frames": [
+        "door_status_green_00",
+        "door_status_green_01",
+        "door_status_green_02",
+        "door_status_green_03",
+        "door_status_green_04",
+        "door_status_green_05"
+      ],
+      "fps": 6,
+      "loop": true,
+      "frame_size": [
+        32,
+        16
+      ]
+    },
+    "departure_board_pulse": {
+      "frames": [
+        "departure_board_pulse_00",
+        "departure_board_pulse_01",
+        "departure_board_pulse_02",
+        "departure_board_pulse_03",
+        "departure_board_pulse_04",
+        "departure_board_pulse_05"
+      ],
+      "fps": 6,
+      "loop": true,
+      "frame_size": [
+        64,
+        24
+      ]
+    }
+  },
+  "notes": "Ambient uses normal alpha; light uses additive after ambient. Shadows before world. Weather only where exposed. Preview is a raster simulation, not runtime."
+}

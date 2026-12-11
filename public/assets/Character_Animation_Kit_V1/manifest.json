@@ -1,0 +1,4121 @@
+{
+  "theme": "classic_metropolitan",
+  "tile_px": 16,
+  "character_canvas_px": [
+    16,
+    24
+  ],
+  "anchor_px": [
+    8,
+    23
+  ],
+  "directions": [
+    "south",
+    "west",
+    "east",
+    "north"
+  ],
+  "frame_order": "row major in sheet, per-character individual PNG also included",
+  "animations": {
+    "idle": {
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        16,
+        24
+      ],
+      "anchor_px": [
+        8,
+        23
+      ]
+    },
+    "walk": {
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        16,
+        24
+      ],
+      "anchor_px": [
+        8,
+        23
+      ]
+    },
+    "queue": {
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        16,
+        24
+      ],
+      "anchor_px": [
+        8,
+        23
+      ]
+    },
+    "sit": {
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        16,
+        24
+      ],
+      "anchor_px": [
+        8,
+        23
+      ]
+    },
+    "carry": {
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        16,
+        24
+      ],
+      "anchor_px": [
+        8,
+        23
+      ]
+    },
+    "work": {
+      "frames": 2,
+      "fps": 3,
+      "loop": true,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        16,
+        24
+      ],
+      "anchor_px": [
+        8,
+        23
+      ]
+    },
+    "trolley": {
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "directions": [
+        "south",
+        "west",
+        "east",
+        "north"
+      ],
+      "canvas_px": [
+        32,
+        24
+      ],
+      "anchor_px": [
+        16,
+        23
+      ]
+    }
+  },
+  "characters": {
+    "commuter_man": {
+      "role": "passenger",
+      "file_base": "characters/passenger/commuter_man",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/commuter_man/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/commuter_man/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/walk/south_00.png",
+              "characters/passenger/commuter_man/walk/south_01.png",
+              "characters/passenger/commuter_man/walk/south_02.png",
+              "characters/passenger/commuter_man/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/walk/west_00.png",
+              "characters/passenger/commuter_man/walk/west_01.png",
+              "characters/passenger/commuter_man/walk/west_02.png",
+              "characters/passenger/commuter_man/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/walk/east_00.png",
+              "characters/passenger/commuter_man/walk/east_01.png",
+              "characters/passenger/commuter_man/walk/east_02.png",
+              "characters/passenger/commuter_man/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/walk/north_00.png",
+              "characters/passenger/commuter_man/walk/north_01.png",
+              "characters/passenger/commuter_man/walk/north_02.png",
+              "characters/passenger/commuter_man/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/commuter_man/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/commuter_man/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/commuter_man/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/carry/south_00.png",
+              "characters/passenger/commuter_man/carry/south_01.png",
+              "characters/passenger/commuter_man/carry/south_02.png",
+              "characters/passenger/commuter_man/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/carry/west_00.png",
+              "characters/passenger/commuter_man/carry/west_01.png",
+              "characters/passenger/commuter_man/carry/west_02.png",
+              "characters/passenger/commuter_man/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/carry/east_00.png",
+              "characters/passenger/commuter_man/carry/east_01.png",
+              "characters/passenger/commuter_man/carry/east_02.png",
+              "characters/passenger/commuter_man/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/carry/north_00.png",
+              "characters/passenger/commuter_man/carry/north_01.png",
+              "characters/passenger/commuter_man/carry/north_02.png",
+              "characters/passenger/commuter_man/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/commuter_man/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/work/south_00.png",
+              "characters/passenger/commuter_man/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/work/west_00.png",
+              "characters/passenger/commuter_man/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/work/east_00.png",
+              "characters/passenger/commuter_man/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/work/north_00.png",
+              "characters/passenger/commuter_man/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/commuter_man/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_man/trolley/south_00.png",
+              "characters/passenger/commuter_man/trolley/south_01.png",
+              "characters/passenger/commuter_man/trolley/south_02.png",
+              "characters/passenger/commuter_man/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_man/trolley/west_00.png",
+              "characters/passenger/commuter_man/trolley/west_01.png",
+              "characters/passenger/commuter_man/trolley/west_02.png",
+              "characters/passenger/commuter_man/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_man/trolley/east_00.png",
+              "characters/passenger/commuter_man/trolley/east_01.png",
+              "characters/passenger/commuter_man/trolley/east_02.png",
+              "characters/passenger/commuter_man/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_man/trolley/north_00.png",
+              "characters/passenger/commuter_man/trolley/north_01.png",
+              "characters/passenger/commuter_man/trolley/north_02.png",
+              "characters/passenger/commuter_man/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "commuter_woman": {
+      "role": "passenger",
+      "file_base": "characters/passenger/commuter_woman",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/commuter_woman/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/commuter_woman/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/walk/south_00.png",
+              "characters/passenger/commuter_woman/walk/south_01.png",
+              "characters/passenger/commuter_woman/walk/south_02.png",
+              "characters/passenger/commuter_woman/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/walk/west_00.png",
+              "characters/passenger/commuter_woman/walk/west_01.png",
+              "characters/passenger/commuter_woman/walk/west_02.png",
+              "characters/passenger/commuter_woman/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/walk/east_00.png",
+              "characters/passenger/commuter_woman/walk/east_01.png",
+              "characters/passenger/commuter_woman/walk/east_02.png",
+              "characters/passenger/commuter_woman/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/walk/north_00.png",
+              "characters/passenger/commuter_woman/walk/north_01.png",
+              "characters/passenger/commuter_woman/walk/north_02.png",
+              "characters/passenger/commuter_woman/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/commuter_woman/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/commuter_woman/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/commuter_woman/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/carry/south_00.png",
+              "characters/passenger/commuter_woman/carry/south_01.png",
+              "characters/passenger/commuter_woman/carry/south_02.png",
+              "characters/passenger/commuter_woman/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/carry/west_00.png",
+              "characters/passenger/commuter_woman/carry/west_01.png",
+              "characters/passenger/commuter_woman/carry/west_02.png",
+              "characters/passenger/commuter_woman/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/carry/east_00.png",
+              "characters/passenger/commuter_woman/carry/east_01.png",
+              "characters/passenger/commuter_woman/carry/east_02.png",
+              "characters/passenger/commuter_woman/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/carry/north_00.png",
+              "characters/passenger/commuter_woman/carry/north_01.png",
+              "characters/passenger/commuter_woman/carry/north_02.png",
+              "characters/passenger/commuter_woman/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/commuter_woman/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/work/south_00.png",
+              "characters/passenger/commuter_woman/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/work/west_00.png",
+              "characters/passenger/commuter_woman/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/work/east_00.png",
+              "characters/passenger/commuter_woman/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/work/north_00.png",
+              "characters/passenger/commuter_woman/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/commuter_woman/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/commuter_woman/trolley/south_00.png",
+              "characters/passenger/commuter_woman/trolley/south_01.png",
+              "characters/passenger/commuter_woman/trolley/south_02.png",
+              "characters/passenger/commuter_woman/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/commuter_woman/trolley/west_00.png",
+              "characters/passenger/commuter_woman/trolley/west_01.png",
+              "characters/passenger/commuter_woman/trolley/west_02.png",
+              "characters/passenger/commuter_woman/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/commuter_woman/trolley/east_00.png",
+              "characters/passenger/commuter_woman/trolley/east_01.png",
+              "characters/passenger/commuter_woman/trolley/east_02.png",
+              "characters/passenger/commuter_woman/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/commuter_woman/trolley/north_00.png",
+              "characters/passenger/commuter_woman/trolley/north_01.png",
+              "characters/passenger/commuter_woman/trolley/north_02.png",
+              "characters/passenger/commuter_woman/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "student_boy": {
+      "role": "passenger",
+      "file_base": "characters/passenger/student_boy",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/student_boy/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/student_boy/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/walk/south_00.png",
+              "characters/passenger/student_boy/walk/south_01.png",
+              "characters/passenger/student_boy/walk/south_02.png",
+              "characters/passenger/student_boy/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/walk/west_00.png",
+              "characters/passenger/student_boy/walk/west_01.png",
+              "characters/passenger/student_boy/walk/west_02.png",
+              "characters/passenger/student_boy/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/walk/east_00.png",
+              "characters/passenger/student_boy/walk/east_01.png",
+              "characters/passenger/student_boy/walk/east_02.png",
+              "characters/passenger/student_boy/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/walk/north_00.png",
+              "characters/passenger/student_boy/walk/north_01.png",
+              "characters/passenger/student_boy/walk/north_02.png",
+              "characters/passenger/student_boy/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/student_boy/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/student_boy/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/student_boy/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/carry/south_00.png",
+              "characters/passenger/student_boy/carry/south_01.png",
+              "characters/passenger/student_boy/carry/south_02.png",
+              "characters/passenger/student_boy/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/carry/west_00.png",
+              "characters/passenger/student_boy/carry/west_01.png",
+              "characters/passenger/student_boy/carry/west_02.png",
+              "characters/passenger/student_boy/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/carry/east_00.png",
+              "characters/passenger/student_boy/carry/east_01.png",
+              "characters/passenger/student_boy/carry/east_02.png",
+              "characters/passenger/student_boy/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/carry/north_00.png",
+              "characters/passenger/student_boy/carry/north_01.png",
+              "characters/passenger/student_boy/carry/north_02.png",
+              "characters/passenger/student_boy/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/student_boy/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/work/south_00.png",
+              "characters/passenger/student_boy/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/work/west_00.png",
+              "characters/passenger/student_boy/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/work/east_00.png",
+              "characters/passenger/student_boy/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/work/north_00.png",
+              "characters/passenger/student_boy/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/student_boy/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_boy/trolley/south_00.png",
+              "characters/passenger/student_boy/trolley/south_01.png",
+              "characters/passenger/student_boy/trolley/south_02.png",
+              "characters/passenger/student_boy/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/student_boy/trolley/west_00.png",
+              "characters/passenger/student_boy/trolley/west_01.png",
+              "characters/passenger/student_boy/trolley/west_02.png",
+              "characters/passenger/student_boy/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/student_boy/trolley/east_00.png",
+              "characters/passenger/student_boy/trolley/east_01.png",
+              "characters/passenger/student_boy/trolley/east_02.png",
+              "characters/passenger/student_boy/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/student_boy/trolley/north_00.png",
+              "characters/passenger/student_boy/trolley/north_01.png",
+              "characters/passenger/student_boy/trolley/north_02.png",
+              "characters/passenger/student_boy/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "student_girl": {
+      "role": "passenger",
+      "file_base": "characters/passenger/student_girl",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/student_girl/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/student_girl/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/walk/south_00.png",
+              "characters/passenger/student_girl/walk/south_01.png",
+              "characters/passenger/student_girl/walk/south_02.png",
+              "characters/passenger/student_girl/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/walk/west_00.png",
+              "characters/passenger/student_girl/walk/west_01.png",
+              "characters/passenger/student_girl/walk/west_02.png",
+              "characters/passenger/student_girl/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/walk/east_00.png",
+              "characters/passenger/student_girl/walk/east_01.png",
+              "characters/passenger/student_girl/walk/east_02.png",
+              "characters/passenger/student_girl/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/walk/north_00.png",
+              "characters/passenger/student_girl/walk/north_01.png",
+              "characters/passenger/student_girl/walk/north_02.png",
+              "characters/passenger/student_girl/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/student_girl/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/student_girl/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/student_girl/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/carry/south_00.png",
+              "characters/passenger/student_girl/carry/south_01.png",
+              "characters/passenger/student_girl/carry/south_02.png",
+              "characters/passenger/student_girl/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/carry/west_00.png",
+              "characters/passenger/student_girl/carry/west_01.png",
+              "characters/passenger/student_girl/carry/west_02.png",
+              "characters/passenger/student_girl/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/carry/east_00.png",
+              "characters/passenger/student_girl/carry/east_01.png",
+              "characters/passenger/student_girl/carry/east_02.png",
+              "characters/passenger/student_girl/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/carry/north_00.png",
+              "characters/passenger/student_girl/carry/north_01.png",
+              "characters/passenger/student_girl/carry/north_02.png",
+              "characters/passenger/student_girl/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/student_girl/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/work/south_00.png",
+              "characters/passenger/student_girl/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/work/west_00.png",
+              "characters/passenger/student_girl/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/work/east_00.png",
+              "characters/passenger/student_girl/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/work/north_00.png",
+              "characters/passenger/student_girl/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/student_girl/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/student_girl/trolley/south_00.png",
+              "characters/passenger/student_girl/trolley/south_01.png",
+              "characters/passenger/student_girl/trolley/south_02.png",
+              "characters/passenger/student_girl/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/student_girl/trolley/west_00.png",
+              "characters/passenger/student_girl/trolley/west_01.png",
+              "characters/passenger/student_girl/trolley/west_02.png",
+              "characters/passenger/student_girl/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/student_girl/trolley/east_00.png",
+              "characters/passenger/student_girl/trolley/east_01.png",
+              "characters/passenger/student_girl/trolley/east_02.png",
+              "characters/passenger/student_girl/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/student_girl/trolley/north_00.png",
+              "characters/passenger/student_girl/trolley/north_01.png",
+              "characters/passenger/student_girl/trolley/north_02.png",
+              "characters/passenger/student_girl/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "tourist_man": {
+      "role": "passenger",
+      "file_base": "characters/passenger/tourist_man",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/tourist_man/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/tourist_man/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/walk/south_00.png",
+              "characters/passenger/tourist_man/walk/south_01.png",
+              "characters/passenger/tourist_man/walk/south_02.png",
+              "characters/passenger/tourist_man/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/walk/west_00.png",
+              "characters/passenger/tourist_man/walk/west_01.png",
+              "characters/passenger/tourist_man/walk/west_02.png",
+              "characters/passenger/tourist_man/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/walk/east_00.png",
+              "characters/passenger/tourist_man/walk/east_01.png",
+              "characters/passenger/tourist_man/walk/east_02.png",
+              "characters/passenger/tourist_man/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/walk/north_00.png",
+              "characters/passenger/tourist_man/walk/north_01.png",
+              "characters/passenger/tourist_man/walk/north_02.png",
+              "characters/passenger/tourist_man/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/tourist_man/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/tourist_man/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/tourist_man/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/carry/south_00.png",
+              "characters/passenger/tourist_man/carry/south_01.png",
+              "characters/passenger/tourist_man/carry/south_02.png",
+              "characters/passenger/tourist_man/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/carry/west_00.png",
+              "characters/passenger/tourist_man/carry/west_01.png",
+              "characters/passenger/tourist_man/carry/west_02.png",
+              "characters/passenger/tourist_man/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/carry/east_00.png",
+              "characters/passenger/tourist_man/carry/east_01.png",
+              "characters/passenger/tourist_man/carry/east_02.png",
+              "characters/passenger/tourist_man/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/carry/north_00.png",
+              "characters/passenger/tourist_man/carry/north_01.png",
+              "characters/passenger/tourist_man/carry/north_02.png",
+              "characters/passenger/tourist_man/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/tourist_man/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/work/south_00.png",
+              "characters/passenger/tourist_man/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/work/west_00.png",
+              "characters/passenger/tourist_man/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/work/east_00.png",
+              "characters/passenger/tourist_man/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/work/north_00.png",
+              "characters/passenger/tourist_man/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/tourist_man/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_man/trolley/south_00.png",
+              "characters/passenger/tourist_man/trolley/south_01.png",
+              "characters/passenger/tourist_man/trolley/south_02.png",
+              "characters/passenger/tourist_man/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_man/trolley/west_00.png",
+              "characters/passenger/tourist_man/trolley/west_01.png",
+              "characters/passenger/tourist_man/trolley/west_02.png",
+              "characters/passenger/tourist_man/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_man/trolley/east_00.png",
+              "characters/passenger/tourist_man/trolley/east_01.png",
+              "characters/passenger/tourist_man/trolley/east_02.png",
+              "characters/passenger/tourist_man/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_man/trolley/north_00.png",
+              "characters/passenger/tourist_man/trolley/north_01.png",
+              "characters/passenger/tourist_man/trolley/north_02.png",
+              "characters/passenger/tourist_man/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "tourist_woman": {
+      "role": "passenger",
+      "file_base": "characters/passenger/tourist_woman",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/tourist_woman/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/tourist_woman/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/walk/south_00.png",
+              "characters/passenger/tourist_woman/walk/south_01.png",
+              "characters/passenger/tourist_woman/walk/south_02.png",
+              "characters/passenger/tourist_woman/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/walk/west_00.png",
+              "characters/passenger/tourist_woman/walk/west_01.png",
+              "characters/passenger/tourist_woman/walk/west_02.png",
+              "characters/passenger/tourist_woman/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/walk/east_00.png",
+              "characters/passenger/tourist_woman/walk/east_01.png",
+              "characters/passenger/tourist_woman/walk/east_02.png",
+              "characters/passenger/tourist_woman/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/walk/north_00.png",
+              "characters/passenger/tourist_woman/walk/north_01.png",
+              "characters/passenger/tourist_woman/walk/north_02.png",
+              "characters/passenger/tourist_woman/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/tourist_woman/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/tourist_woman/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/tourist_woman/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/carry/south_00.png",
+              "characters/passenger/tourist_woman/carry/south_01.png",
+              "characters/passenger/tourist_woman/carry/south_02.png",
+              "characters/passenger/tourist_woman/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/carry/west_00.png",
+              "characters/passenger/tourist_woman/carry/west_01.png",
+              "characters/passenger/tourist_woman/carry/west_02.png",
+              "characters/passenger/tourist_woman/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/carry/east_00.png",
+              "characters/passenger/tourist_woman/carry/east_01.png",
+              "characters/passenger/tourist_woman/carry/east_02.png",
+              "characters/passenger/tourist_woman/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/carry/north_00.png",
+              "characters/passenger/tourist_woman/carry/north_01.png",
+              "characters/passenger/tourist_woman/carry/north_02.png",
+              "characters/passenger/tourist_woman/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/tourist_woman/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/work/south_00.png",
+              "characters/passenger/tourist_woman/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/work/west_00.png",
+              "characters/passenger/tourist_woman/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/work/east_00.png",
+              "characters/passenger/tourist_woman/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/work/north_00.png",
+              "characters/passenger/tourist_woman/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/tourist_woman/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/tourist_woman/trolley/south_00.png",
+              "characters/passenger/tourist_woman/trolley/south_01.png",
+              "characters/passenger/tourist_woman/trolley/south_02.png",
+              "characters/passenger/tourist_woman/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/tourist_woman/trolley/west_00.png",
+              "characters/passenger/tourist_woman/trolley/west_01.png",
+              "characters/passenger/tourist_woman/trolley/west_02.png",
+              "characters/passenger/tourist_woman/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/tourist_woman/trolley/east_00.png",
+              "characters/passenger/tourist_woman/trolley/east_01.png",
+              "characters/passenger/tourist_woman/trolley/east_02.png",
+              "characters/passenger/tourist_woman/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/tourist_woman/trolley/north_00.png",
+              "characters/passenger/tourist_woman/trolley/north_01.png",
+              "characters/passenger/tourist_woman/trolley/north_02.png",
+              "characters/passenger/tourist_woman/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "elder_man": {
+      "role": "passenger",
+      "file_base": "characters/passenger/elder_man",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/elder_man/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/elder_man/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/walk/south_00.png",
+              "characters/passenger/elder_man/walk/south_01.png",
+              "characters/passenger/elder_man/walk/south_02.png",
+              "characters/passenger/elder_man/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/walk/west_00.png",
+              "characters/passenger/elder_man/walk/west_01.png",
+              "characters/passenger/elder_man/walk/west_02.png",
+              "characters/passenger/elder_man/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/walk/east_00.png",
+              "characters/passenger/elder_man/walk/east_01.png",
+              "characters/passenger/elder_man/walk/east_02.png",
+              "characters/passenger/elder_man/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/walk/north_00.png",
+              "characters/passenger/elder_man/walk/north_01.png",
+              "characters/passenger/elder_man/walk/north_02.png",
+              "characters/passenger/elder_man/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/elder_man/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/elder_man/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/elder_man/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/carry/south_00.png",
+              "characters/passenger/elder_man/carry/south_01.png",
+              "characters/passenger/elder_man/carry/south_02.png",
+              "characters/passenger/elder_man/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/carry/west_00.png",
+              "characters/passenger/elder_man/carry/west_01.png",
+              "characters/passenger/elder_man/carry/west_02.png",
+              "characters/passenger/elder_man/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/carry/east_00.png",
+              "characters/passenger/elder_man/carry/east_01.png",
+              "characters/passenger/elder_man/carry/east_02.png",
+              "characters/passenger/elder_man/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/carry/north_00.png",
+              "characters/passenger/elder_man/carry/north_01.png",
+              "characters/passenger/elder_man/carry/north_02.png",
+              "characters/passenger/elder_man/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/elder_man/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/work/south_00.png",
+              "characters/passenger/elder_man/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/work/west_00.png",
+              "characters/passenger/elder_man/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/work/east_00.png",
+              "characters/passenger/elder_man/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/work/north_00.png",
+              "characters/passenger/elder_man/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/elder_man/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_man/trolley/south_00.png",
+              "characters/passenger/elder_man/trolley/south_01.png",
+              "characters/passenger/elder_man/trolley/south_02.png",
+              "characters/passenger/elder_man/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/elder_man/trolley/west_00.png",
+              "characters/passenger/elder_man/trolley/west_01.png",
+              "characters/passenger/elder_man/trolley/west_02.png",
+              "characters/passenger/elder_man/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/elder_man/trolley/east_00.png",
+              "characters/passenger/elder_man/trolley/east_01.png",
+              "characters/passenger/elder_man/trolley/east_02.png",
+              "characters/passenger/elder_man/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/elder_man/trolley/north_00.png",
+              "characters/passenger/elder_man/trolley/north_01.png",
+              "characters/passenger/elder_man/trolley/north_02.png",
+              "characters/passenger/elder_man/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "elder_woman": {
+      "role": "passenger",
+      "file_base": "characters/passenger/elder_woman",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/elder_woman/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/elder_woman/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/walk/south_00.png",
+              "characters/passenger/elder_woman/walk/south_01.png",
+              "characters/passenger/elder_woman/walk/south_02.png",
+              "characters/passenger/elder_woman/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/walk/west_00.png",
+              "characters/passenger/elder_woman/walk/west_01.png",
+              "characters/passenger/elder_woman/walk/west_02.png",
+              "characters/passenger/elder_woman/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/walk/east_00.png",
+              "characters/passenger/elder_woman/walk/east_01.png",
+              "characters/passenger/elder_woman/walk/east_02.png",
+              "characters/passenger/elder_woman/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/walk/north_00.png",
+              "characters/passenger/elder_woman/walk/north_01.png",
+              "characters/passenger/elder_woman/walk/north_02.png",
+              "characters/passenger/elder_woman/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/elder_woman/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/elder_woman/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/elder_woman/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/carry/south_00.png",
+              "characters/passenger/elder_woman/carry/south_01.png",
+              "characters/passenger/elder_woman/carry/south_02.png",
+              "characters/passenger/elder_woman/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/carry/west_00.png",
+              "characters/passenger/elder_woman/carry/west_01.png",
+              "characters/passenger/elder_woman/carry/west_02.png",
+              "characters/passenger/elder_woman/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/carry/east_00.png",
+              "characters/passenger/elder_woman/carry/east_01.png",
+              "characters/passenger/elder_woman/carry/east_02.png",
+              "characters/passenger/elder_woman/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/carry/north_00.png",
+              "characters/passenger/elder_woman/carry/north_01.png",
+              "characters/passenger/elder_woman/carry/north_02.png",
+              "characters/passenger/elder_woman/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/elder_woman/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/work/south_00.png",
+              "characters/passenger/elder_woman/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/work/west_00.png",
+              "characters/passenger/elder_woman/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/work/east_00.png",
+              "characters/passenger/elder_woman/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/work/north_00.png",
+              "characters/passenger/elder_woman/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/elder_woman/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/elder_woman/trolley/south_00.png",
+              "characters/passenger/elder_woman/trolley/south_01.png",
+              "characters/passenger/elder_woman/trolley/south_02.png",
+              "characters/passenger/elder_woman/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/elder_woman/trolley/west_00.png",
+              "characters/passenger/elder_woman/trolley/west_01.png",
+              "characters/passenger/elder_woman/trolley/west_02.png",
+              "characters/passenger/elder_woman/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/elder_woman/trolley/east_00.png",
+              "characters/passenger/elder_woman/trolley/east_01.png",
+              "characters/passenger/elder_woman/trolley/east_02.png",
+              "characters/passenger/elder_woman/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/elder_woman/trolley/north_00.png",
+              "characters/passenger/elder_woman/trolley/north_01.png",
+              "characters/passenger/elder_woman/trolley/north_02.png",
+              "characters/passenger/elder_woman/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "child_boy": {
+      "role": "passenger",
+      "file_base": "characters/passenger/child_boy",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/child_boy/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/child_boy/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/walk/south_00.png",
+              "characters/passenger/child_boy/walk/south_01.png",
+              "characters/passenger/child_boy/walk/south_02.png",
+              "characters/passenger/child_boy/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/walk/west_00.png",
+              "characters/passenger/child_boy/walk/west_01.png",
+              "characters/passenger/child_boy/walk/west_02.png",
+              "characters/passenger/child_boy/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/walk/east_00.png",
+              "characters/passenger/child_boy/walk/east_01.png",
+              "characters/passenger/child_boy/walk/east_02.png",
+              "characters/passenger/child_boy/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/walk/north_00.png",
+              "characters/passenger/child_boy/walk/north_01.png",
+              "characters/passenger/child_boy/walk/north_02.png",
+              "characters/passenger/child_boy/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/child_boy/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/child_boy/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/child_boy/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/carry/south_00.png",
+              "characters/passenger/child_boy/carry/south_01.png",
+              "characters/passenger/child_boy/carry/south_02.png",
+              "characters/passenger/child_boy/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/carry/west_00.png",
+              "characters/passenger/child_boy/carry/west_01.png",
+              "characters/passenger/child_boy/carry/west_02.png",
+              "characters/passenger/child_boy/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/carry/east_00.png",
+              "characters/passenger/child_boy/carry/east_01.png",
+              "characters/passenger/child_boy/carry/east_02.png",
+              "characters/passenger/child_boy/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/carry/north_00.png",
+              "characters/passenger/child_boy/carry/north_01.png",
+              "characters/passenger/child_boy/carry/north_02.png",
+              "characters/passenger/child_boy/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/child_boy/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/work/south_00.png",
+              "characters/passenger/child_boy/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/work/west_00.png",
+              "characters/passenger/child_boy/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/work/east_00.png",
+              "characters/passenger/child_boy/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/work/north_00.png",
+              "characters/passenger/child_boy/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/child_boy/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_boy/trolley/south_00.png",
+              "characters/passenger/child_boy/trolley/south_01.png",
+              "characters/passenger/child_boy/trolley/south_02.png",
+              "characters/passenger/child_boy/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/child_boy/trolley/west_00.png",
+              "characters/passenger/child_boy/trolley/west_01.png",
+              "characters/passenger/child_boy/trolley/west_02.png",
+              "characters/passenger/child_boy/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/child_boy/trolley/east_00.png",
+              "characters/passenger/child_boy/trolley/east_01.png",
+              "characters/passenger/child_boy/trolley/east_02.png",
+              "characters/passenger/child_boy/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/child_boy/trolley/north_00.png",
+              "characters/passenger/child_boy/trolley/north_01.png",
+              "characters/passenger/child_boy/trolley/north_02.png",
+              "characters/passenger/child_boy/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "child_girl": {
+      "role": "passenger",
+      "file_base": "characters/passenger/child_girl",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/child_girl/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/child_girl/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/walk/south_00.png",
+              "characters/passenger/child_girl/walk/south_01.png",
+              "characters/passenger/child_girl/walk/south_02.png",
+              "characters/passenger/child_girl/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/walk/west_00.png",
+              "characters/passenger/child_girl/walk/west_01.png",
+              "characters/passenger/child_girl/walk/west_02.png",
+              "characters/passenger/child_girl/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/walk/east_00.png",
+              "characters/passenger/child_girl/walk/east_01.png",
+              "characters/passenger/child_girl/walk/east_02.png",
+              "characters/passenger/child_girl/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/walk/north_00.png",
+              "characters/passenger/child_girl/walk/north_01.png",
+              "characters/passenger/child_girl/walk/north_02.png",
+              "characters/passenger/child_girl/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/child_girl/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/child_girl/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/child_girl/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/carry/south_00.png",
+              "characters/passenger/child_girl/carry/south_01.png",
+              "characters/passenger/child_girl/carry/south_02.png",
+              "characters/passenger/child_girl/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/carry/west_00.png",
+              "characters/passenger/child_girl/carry/west_01.png",
+              "characters/passenger/child_girl/carry/west_02.png",
+              "characters/passenger/child_girl/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/carry/east_00.png",
+              "characters/passenger/child_girl/carry/east_01.png",
+              "characters/passenger/child_girl/carry/east_02.png",
+              "characters/passenger/child_girl/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/carry/north_00.png",
+              "characters/passenger/child_girl/carry/north_01.png",
+              "characters/passenger/child_girl/carry/north_02.png",
+              "characters/passenger/child_girl/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/child_girl/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/work/south_00.png",
+              "characters/passenger/child_girl/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/work/west_00.png",
+              "characters/passenger/child_girl/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/work/east_00.png",
+              "characters/passenger/child_girl/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/work/north_00.png",
+              "characters/passenger/child_girl/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/child_girl/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/child_girl/trolley/south_00.png",
+              "characters/passenger/child_girl/trolley/south_01.png",
+              "characters/passenger/child_girl/trolley/south_02.png",
+              "characters/passenger/child_girl/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/child_girl/trolley/west_00.png",
+              "characters/passenger/child_girl/trolley/west_01.png",
+              "characters/passenger/child_girl/trolley/west_02.png",
+              "characters/passenger/child_girl/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/child_girl/trolley/east_00.png",
+              "characters/passenger/child_girl/trolley/east_01.png",
+              "characters/passenger/child_girl/trolley/east_02.png",
+              "characters/passenger/child_girl/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/child_girl/trolley/north_00.png",
+              "characters/passenger/child_girl/trolley/north_01.png",
+              "characters/passenger/child_girl/trolley/north_02.png",
+              "characters/passenger/child_girl/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "office_man": {
+      "role": "passenger",
+      "file_base": "characters/passenger/office_man",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/office_man/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/office_man/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/walk/south_00.png",
+              "characters/passenger/office_man/walk/south_01.png",
+              "characters/passenger/office_man/walk/south_02.png",
+              "characters/passenger/office_man/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/walk/west_00.png",
+              "characters/passenger/office_man/walk/west_01.png",
+              "characters/passenger/office_man/walk/west_02.png",
+              "characters/passenger/office_man/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/walk/east_00.png",
+              "characters/passenger/office_man/walk/east_01.png",
+              "characters/passenger/office_man/walk/east_02.png",
+              "characters/passenger/office_man/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/walk/north_00.png",
+              "characters/passenger/office_man/walk/north_01.png",
+              "characters/passenger/office_man/walk/north_02.png",
+              "characters/passenger/office_man/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/office_man/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/office_man/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/office_man/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/carry/south_00.png",
+              "characters/passenger/office_man/carry/south_01.png",
+              "characters/passenger/office_man/carry/south_02.png",
+              "characters/passenger/office_man/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/carry/west_00.png",
+              "characters/passenger/office_man/carry/west_01.png",
+              "characters/passenger/office_man/carry/west_02.png",
+              "characters/passenger/office_man/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/carry/east_00.png",
+              "characters/passenger/office_man/carry/east_01.png",
+              "characters/passenger/office_man/carry/east_02.png",
+              "characters/passenger/office_man/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/carry/north_00.png",
+              "characters/passenger/office_man/carry/north_01.png",
+              "characters/passenger/office_man/carry/north_02.png",
+              "characters/passenger/office_man/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/office_man/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/work/south_00.png",
+              "characters/passenger/office_man/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/work/west_00.png",
+              "characters/passenger/office_man/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/work/east_00.png",
+              "characters/passenger/office_man/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/work/north_00.png",
+              "characters/passenger/office_man/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/office_man/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_man/trolley/south_00.png",
+              "characters/passenger/office_man/trolley/south_01.png",
+              "characters/passenger/office_man/trolley/south_02.png",
+              "characters/passenger/office_man/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/office_man/trolley/west_00.png",
+              "characters/passenger/office_man/trolley/west_01.png",
+              "characters/passenger/office_man/trolley/west_02.png",
+              "characters/passenger/office_man/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/office_man/trolley/east_00.png",
+              "characters/passenger/office_man/trolley/east_01.png",
+              "characters/passenger/office_man/trolley/east_02.png",
+              "characters/passenger/office_man/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/office_man/trolley/north_00.png",
+              "characters/passenger/office_man/trolley/north_01.png",
+              "characters/passenger/office_man/trolley/north_02.png",
+              "characters/passenger/office_man/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "office_woman": {
+      "role": "passenger",
+      "file_base": "characters/passenger/office_woman",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/office_woman/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/office_woman/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/walk/south_00.png",
+              "characters/passenger/office_woman/walk/south_01.png",
+              "characters/passenger/office_woman/walk/south_02.png",
+              "characters/passenger/office_woman/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/walk/west_00.png",
+              "characters/passenger/office_woman/walk/west_01.png",
+              "characters/passenger/office_woman/walk/west_02.png",
+              "characters/passenger/office_woman/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/walk/east_00.png",
+              "characters/passenger/office_woman/walk/east_01.png",
+              "characters/passenger/office_woman/walk/east_02.png",
+              "characters/passenger/office_woman/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/walk/north_00.png",
+              "characters/passenger/office_woman/walk/north_01.png",
+              "characters/passenger/office_woman/walk/north_02.png",
+              "characters/passenger/office_woman/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/office_woman/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/office_woman/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/office_woman/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/carry/south_00.png",
+              "characters/passenger/office_woman/carry/south_01.png",
+              "characters/passenger/office_woman/carry/south_02.png",
+              "characters/passenger/office_woman/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/carry/west_00.png",
+              "characters/passenger/office_woman/carry/west_01.png",
+              "characters/passenger/office_woman/carry/west_02.png",
+              "characters/passenger/office_woman/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/carry/east_00.png",
+              "characters/passenger/office_woman/carry/east_01.png",
+              "characters/passenger/office_woman/carry/east_02.png",
+              "characters/passenger/office_woman/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/carry/north_00.png",
+              "characters/passenger/office_woman/carry/north_01.png",
+              "characters/passenger/office_woman/carry/north_02.png",
+              "characters/passenger/office_woman/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/office_woman/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/work/south_00.png",
+              "characters/passenger/office_woman/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/work/west_00.png",
+              "characters/passenger/office_woman/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/work/east_00.png",
+              "characters/passenger/office_woman/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/work/north_00.png",
+              "characters/passenger/office_woman/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/office_woman/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/office_woman/trolley/south_00.png",
+              "characters/passenger/office_woman/trolley/south_01.png",
+              "characters/passenger/office_woman/trolley/south_02.png",
+              "characters/passenger/office_woman/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/office_woman/trolley/west_00.png",
+              "characters/passenger/office_woman/trolley/west_01.png",
+              "characters/passenger/office_woman/trolley/west_02.png",
+              "characters/passenger/office_woman/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/office_woman/trolley/east_00.png",
+              "characters/passenger/office_woman/trolley/east_01.png",
+              "characters/passenger/office_woman/trolley/east_02.png",
+              "characters/passenger/office_woman/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/office_woman/trolley/north_00.png",
+              "characters/passenger/office_woman/trolley/north_01.png",
+              "characters/passenger/office_woman/trolley/north_02.png",
+              "characters/passenger/office_woman/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "traveler_man": {
+      "role": "passenger",
+      "file_base": "characters/passenger/traveler_man",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/traveler_man/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/traveler_man/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/walk/south_00.png",
+              "characters/passenger/traveler_man/walk/south_01.png",
+              "characters/passenger/traveler_man/walk/south_02.png",
+              "characters/passenger/traveler_man/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/walk/west_00.png",
+              "characters/passenger/traveler_man/walk/west_01.png",
+              "characters/passenger/traveler_man/walk/west_02.png",
+              "characters/passenger/traveler_man/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/walk/east_00.png",
+              "characters/passenger/traveler_man/walk/east_01.png",
+              "characters/passenger/traveler_man/walk/east_02.png",
+              "characters/passenger/traveler_man/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/walk/north_00.png",
+              "characters/passenger/traveler_man/walk/north_01.png",
+              "characters/passenger/traveler_man/walk/north_02.png",
+              "characters/passenger/traveler_man/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/traveler_man/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/traveler_man/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/traveler_man/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/carry/south_00.png",
+              "characters/passenger/traveler_man/carry/south_01.png",
+              "characters/passenger/traveler_man/carry/south_02.png",
+              "characters/passenger/traveler_man/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/carry/west_00.png",
+              "characters/passenger/traveler_man/carry/west_01.png",
+              "characters/passenger/traveler_man/carry/west_02.png",
+              "characters/passenger/traveler_man/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/carry/east_00.png",
+              "characters/passenger/traveler_man/carry/east_01.png",
+              "characters/passenger/traveler_man/carry/east_02.png",
+              "characters/passenger/traveler_man/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/carry/north_00.png",
+              "characters/passenger/traveler_man/carry/north_01.png",
+              "characters/passenger/traveler_man/carry/north_02.png",
+              "characters/passenger/traveler_man/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/traveler_man/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/work/south_00.png",
+              "characters/passenger/traveler_man/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/work/west_00.png",
+              "characters/passenger/traveler_man/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/work/east_00.png",
+              "characters/passenger/traveler_man/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/work/north_00.png",
+              "characters/passenger/traveler_man/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/traveler_man/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_man/trolley/south_00.png",
+              "characters/passenger/traveler_man/trolley/south_01.png",
+              "characters/passenger/traveler_man/trolley/south_02.png",
+              "characters/passenger/traveler_man/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_man/trolley/west_00.png",
+              "characters/passenger/traveler_man/trolley/west_01.png",
+              "characters/passenger/traveler_man/trolley/west_02.png",
+              "characters/passenger/traveler_man/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_man/trolley/east_00.png",
+              "characters/passenger/traveler_man/trolley/east_01.png",
+              "characters/passenger/traveler_man/trolley/east_02.png",
+              "characters/passenger/traveler_man/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_man/trolley/north_00.png",
+              "characters/passenger/traveler_man/trolley/north_01.png",
+              "characters/passenger/traveler_man/trolley/north_02.png",
+              "characters/passenger/traveler_man/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "traveler_woman": {
+      "role": "passenger",
+      "file_base": "characters/passenger/traveler_woman",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/traveler_woman/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/traveler_woman/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/walk/south_00.png",
+              "characters/passenger/traveler_woman/walk/south_01.png",
+              "characters/passenger/traveler_woman/walk/south_02.png",
+              "characters/passenger/traveler_woman/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/walk/west_00.png",
+              "characters/passenger/traveler_woman/walk/west_01.png",
+              "characters/passenger/traveler_woman/walk/west_02.png",
+              "characters/passenger/traveler_woman/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/walk/east_00.png",
+              "characters/passenger/traveler_woman/walk/east_01.png",
+              "characters/passenger/traveler_woman/walk/east_02.png",
+              "characters/passenger/traveler_woman/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/walk/north_00.png",
+              "characters/passenger/traveler_woman/walk/north_01.png",
+              "characters/passenger/traveler_woman/walk/north_02.png",
+              "characters/passenger/traveler_woman/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/traveler_woman/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/traveler_woman/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/traveler_woman/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/carry/south_00.png",
+              "characters/passenger/traveler_woman/carry/south_01.png",
+              "characters/passenger/traveler_woman/carry/south_02.png",
+              "characters/passenger/traveler_woman/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/carry/west_00.png",
+              "characters/passenger/traveler_woman/carry/west_01.png",
+              "characters/passenger/traveler_woman/carry/west_02.png",
+              "characters/passenger/traveler_woman/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/carry/east_00.png",
+              "characters/passenger/traveler_woman/carry/east_01.png",
+              "characters/passenger/traveler_woman/carry/east_02.png",
+              "characters/passenger/traveler_woman/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/carry/north_00.png",
+              "characters/passenger/traveler_woman/carry/north_01.png",
+              "characters/passenger/traveler_woman/carry/north_02.png",
+              "characters/passenger/traveler_woman/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/traveler_woman/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/work/south_00.png",
+              "characters/passenger/traveler_woman/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/work/west_00.png",
+              "characters/passenger/traveler_woman/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/work/east_00.png",
+              "characters/passenger/traveler_woman/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/work/north_00.png",
+              "characters/passenger/traveler_woman/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/traveler_woman/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/traveler_woman/trolley/south_00.png",
+              "characters/passenger/traveler_woman/trolley/south_01.png",
+              "characters/passenger/traveler_woman/trolley/south_02.png",
+              "characters/passenger/traveler_woman/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/traveler_woman/trolley/west_00.png",
+              "characters/passenger/traveler_woman/trolley/west_01.png",
+              "characters/passenger/traveler_woman/trolley/west_02.png",
+              "characters/passenger/traveler_woman/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/traveler_woman/trolley/east_00.png",
+              "characters/passenger/traveler_woman/trolley/east_01.png",
+              "characters/passenger/traveler_woman/trolley/east_02.png",
+              "characters/passenger/traveler_woman/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/traveler_woman/trolley/north_00.png",
+              "characters/passenger/traveler_woman/trolley/north_01.png",
+              "characters/passenger/traveler_woman/trolley/north_02.png",
+              "characters/passenger/traveler_woman/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "casual_man": {
+      "role": "passenger",
+      "file_base": "characters/passenger/casual_man",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/casual_man/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/casual_man/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/walk/south_00.png",
+              "characters/passenger/casual_man/walk/south_01.png",
+              "characters/passenger/casual_man/walk/south_02.png",
+              "characters/passenger/casual_man/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/walk/west_00.png",
+              "characters/passenger/casual_man/walk/west_01.png",
+              "characters/passenger/casual_man/walk/west_02.png",
+              "characters/passenger/casual_man/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/walk/east_00.png",
+              "characters/passenger/casual_man/walk/east_01.png",
+              "characters/passenger/casual_man/walk/east_02.png",
+              "characters/passenger/casual_man/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/walk/north_00.png",
+              "characters/passenger/casual_man/walk/north_01.png",
+              "characters/passenger/casual_man/walk/north_02.png",
+              "characters/passenger/casual_man/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/casual_man/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/casual_man/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/casual_man/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/carry/south_00.png",
+              "characters/passenger/casual_man/carry/south_01.png",
+              "characters/passenger/casual_man/carry/south_02.png",
+              "characters/passenger/casual_man/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/carry/west_00.png",
+              "characters/passenger/casual_man/carry/west_01.png",
+              "characters/passenger/casual_man/carry/west_02.png",
+              "characters/passenger/casual_man/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/carry/east_00.png",
+              "characters/passenger/casual_man/carry/east_01.png",
+              "characters/passenger/casual_man/carry/east_02.png",
+              "characters/passenger/casual_man/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/carry/north_00.png",
+              "characters/passenger/casual_man/carry/north_01.png",
+              "characters/passenger/casual_man/carry/north_02.png",
+              "characters/passenger/casual_man/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/casual_man/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/work/south_00.png",
+              "characters/passenger/casual_man/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/work/west_00.png",
+              "characters/passenger/casual_man/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/work/east_00.png",
+              "characters/passenger/casual_man/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/work/north_00.png",
+              "characters/passenger/casual_man/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/casual_man/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_man/trolley/south_00.png",
+              "characters/passenger/casual_man/trolley/south_01.png",
+              "characters/passenger/casual_man/trolley/south_02.png",
+              "characters/passenger/casual_man/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/casual_man/trolley/west_00.png",
+              "characters/passenger/casual_man/trolley/west_01.png",
+              "characters/passenger/casual_man/trolley/west_02.png",
+              "characters/passenger/casual_man/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/casual_man/trolley/east_00.png",
+              "characters/passenger/casual_man/trolley/east_01.png",
+              "characters/passenger/casual_man/trolley/east_02.png",
+              "characters/passenger/casual_man/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/casual_man/trolley/north_00.png",
+              "characters/passenger/casual_man/trolley/north_01.png",
+              "characters/passenger/casual_man/trolley/north_02.png",
+              "characters/passenger/casual_man/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "casual_woman": {
+      "role": "passenger",
+      "file_base": "characters/passenger/casual_woman",
+      "animations": {
+        "idle": {
+          "sheet": "characters/passenger/casual_woman/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/idle/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/idle/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/idle/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/passenger/casual_woman/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/walk/south_00.png",
+              "characters/passenger/casual_woman/walk/south_01.png",
+              "characters/passenger/casual_woman/walk/south_02.png",
+              "characters/passenger/casual_woman/walk/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/walk/west_00.png",
+              "characters/passenger/casual_woman/walk/west_01.png",
+              "characters/passenger/casual_woman/walk/west_02.png",
+              "characters/passenger/casual_woman/walk/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/walk/east_00.png",
+              "characters/passenger/casual_woman/walk/east_01.png",
+              "characters/passenger/casual_woman/walk/east_02.png",
+              "characters/passenger/casual_woman/walk/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/walk/north_00.png",
+              "characters/passenger/casual_woman/walk/north_01.png",
+              "characters/passenger/casual_woman/walk/north_02.png",
+              "characters/passenger/casual_woman/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/passenger/casual_woman/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/queue/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/queue/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/queue/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/passenger/casual_woman/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/sit/south_00.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/sit/west_00.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/sit/east_00.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/passenger/casual_woman/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/carry/south_00.png",
+              "characters/passenger/casual_woman/carry/south_01.png",
+              "characters/passenger/casual_woman/carry/south_02.png",
+              "characters/passenger/casual_woman/carry/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/carry/west_00.png",
+              "characters/passenger/casual_woman/carry/west_01.png",
+              "characters/passenger/casual_woman/carry/west_02.png",
+              "characters/passenger/casual_woman/carry/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/carry/east_00.png",
+              "characters/passenger/casual_woman/carry/east_01.png",
+              "characters/passenger/casual_woman/carry/east_02.png",
+              "characters/passenger/casual_woman/carry/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/carry/north_00.png",
+              "characters/passenger/casual_woman/carry/north_01.png",
+              "characters/passenger/casual_woman/carry/north_02.png",
+              "characters/passenger/casual_woman/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/passenger/casual_woman/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/work/south_00.png",
+              "characters/passenger/casual_woman/work/south_01.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/work/west_00.png",
+              "characters/passenger/casual_woman/work/west_01.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/work/east_00.png",
+              "characters/passenger/casual_woman/work/east_01.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/work/north_00.png",
+              "characters/passenger/casual_woman/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/passenger/casual_woman/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/passenger/casual_woman/trolley/south_00.png",
+              "characters/passenger/casual_woman/trolley/south_01.png",
+              "characters/passenger/casual_woman/trolley/south_02.png",
+              "characters/passenger/casual_woman/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/passenger/casual_woman/trolley/west_00.png",
+              "characters/passenger/casual_woman/trolley/west_01.png",
+              "characters/passenger/casual_woman/trolley/west_02.png",
+              "characters/passenger/casual_woman/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/passenger/casual_woman/trolley/east_00.png",
+              "characters/passenger/casual_woman/trolley/east_01.png",
+              "characters/passenger/casual_woman/trolley/east_02.png",
+              "characters/passenger/casual_woman/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/passenger/casual_woman/trolley/north_00.png",
+              "characters/passenger/casual_woman/trolley/north_01.png",
+              "characters/passenger/casual_woman/trolley/north_02.png",
+              "characters/passenger/casual_woman/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "station_master": {
+      "role": "staff",
+      "file_base": "characters/staff/station_master",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/station_master/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/station_master/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/station_master/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/station_master/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/station_master/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/walk/south_00.png",
+              "characters/staff/station_master/walk/south_01.png",
+              "characters/staff/station_master/walk/south_02.png",
+              "characters/staff/station_master/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/station_master/walk/west_00.png",
+              "characters/staff/station_master/walk/west_01.png",
+              "characters/staff/station_master/walk/west_02.png",
+              "characters/staff/station_master/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/station_master/walk/east_00.png",
+              "characters/staff/station_master/walk/east_01.png",
+              "characters/staff/station_master/walk/east_02.png",
+              "characters/staff/station_master/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/station_master/walk/north_00.png",
+              "characters/staff/station_master/walk/north_01.png",
+              "characters/staff/station_master/walk/north_02.png",
+              "characters/staff/station_master/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/station_master/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/station_master/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/station_master/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/station_master/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/station_master/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/station_master/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/station_master/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/station_master/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/station_master/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/carry/south_00.png",
+              "characters/staff/station_master/carry/south_01.png",
+              "characters/staff/station_master/carry/south_02.png",
+              "characters/staff/station_master/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/station_master/carry/west_00.png",
+              "characters/staff/station_master/carry/west_01.png",
+              "characters/staff/station_master/carry/west_02.png",
+              "characters/staff/station_master/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/station_master/carry/east_00.png",
+              "characters/staff/station_master/carry/east_01.png",
+              "characters/staff/station_master/carry/east_02.png",
+              "characters/staff/station_master/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/station_master/carry/north_00.png",
+              "characters/staff/station_master/carry/north_01.png",
+              "characters/staff/station_master/carry/north_02.png",
+              "characters/staff/station_master/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/station_master/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/work/south_00.png",
+              "characters/staff/station_master/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/station_master/work/west_00.png",
+              "characters/staff/station_master/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/station_master/work/east_00.png",
+              "characters/staff/station_master/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/station_master/work/north_00.png",
+              "characters/staff/station_master/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/station_master/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/station_master/trolley/south_00.png",
+              "characters/staff/station_master/trolley/south_01.png",
+              "characters/staff/station_master/trolley/south_02.png",
+              "characters/staff/station_master/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/station_master/trolley/west_00.png",
+              "characters/staff/station_master/trolley/west_01.png",
+              "characters/staff/station_master/trolley/west_02.png",
+              "characters/staff/station_master/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/station_master/trolley/east_00.png",
+              "characters/staff/station_master/trolley/east_01.png",
+              "characters/staff/station_master/trolley/east_02.png",
+              "characters/staff/station_master/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/station_master/trolley/north_00.png",
+              "characters/staff/station_master/trolley/north_01.png",
+              "characters/staff/station_master/trolley/north_02.png",
+              "characters/staff/station_master/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "ticket_clerk": {
+      "role": "staff",
+      "file_base": "characters/staff/ticket_clerk",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/ticket_clerk/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/ticket_clerk/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/walk/south_00.png",
+              "characters/staff/ticket_clerk/walk/south_01.png",
+              "characters/staff/ticket_clerk/walk/south_02.png",
+              "characters/staff/ticket_clerk/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/walk/west_00.png",
+              "characters/staff/ticket_clerk/walk/west_01.png",
+              "characters/staff/ticket_clerk/walk/west_02.png",
+              "characters/staff/ticket_clerk/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/walk/east_00.png",
+              "characters/staff/ticket_clerk/walk/east_01.png",
+              "characters/staff/ticket_clerk/walk/east_02.png",
+              "characters/staff/ticket_clerk/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/walk/north_00.png",
+              "characters/staff/ticket_clerk/walk/north_01.png",
+              "characters/staff/ticket_clerk/walk/north_02.png",
+              "characters/staff/ticket_clerk/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/ticket_clerk/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/ticket_clerk/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/ticket_clerk/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/carry/south_00.png",
+              "characters/staff/ticket_clerk/carry/south_01.png",
+              "characters/staff/ticket_clerk/carry/south_02.png",
+              "characters/staff/ticket_clerk/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/carry/west_00.png",
+              "characters/staff/ticket_clerk/carry/west_01.png",
+              "characters/staff/ticket_clerk/carry/west_02.png",
+              "characters/staff/ticket_clerk/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/carry/east_00.png",
+              "characters/staff/ticket_clerk/carry/east_01.png",
+              "characters/staff/ticket_clerk/carry/east_02.png",
+              "characters/staff/ticket_clerk/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/carry/north_00.png",
+              "characters/staff/ticket_clerk/carry/north_01.png",
+              "characters/staff/ticket_clerk/carry/north_02.png",
+              "characters/staff/ticket_clerk/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/ticket_clerk/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/work/south_00.png",
+              "characters/staff/ticket_clerk/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/work/west_00.png",
+              "characters/staff/ticket_clerk/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/work/east_00.png",
+              "characters/staff/ticket_clerk/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/work/north_00.png",
+              "characters/staff/ticket_clerk/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/ticket_clerk/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/ticket_clerk/trolley/south_00.png",
+              "characters/staff/ticket_clerk/trolley/south_01.png",
+              "characters/staff/ticket_clerk/trolley/south_02.png",
+              "characters/staff/ticket_clerk/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/ticket_clerk/trolley/west_00.png",
+              "characters/staff/ticket_clerk/trolley/west_01.png",
+              "characters/staff/ticket_clerk/trolley/west_02.png",
+              "characters/staff/ticket_clerk/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/ticket_clerk/trolley/east_00.png",
+              "characters/staff/ticket_clerk/trolley/east_01.png",
+              "characters/staff/ticket_clerk/trolley/east_02.png",
+              "characters/staff/ticket_clerk/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/ticket_clerk/trolley/north_00.png",
+              "characters/staff/ticket_clerk/trolley/north_01.png",
+              "characters/staff/ticket_clerk/trolley/north_02.png",
+              "characters/staff/ticket_clerk/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "train_driver": {
+      "role": "staff",
+      "file_base": "characters/staff/train_driver",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/train_driver/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/train_driver/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/walk/south_00.png",
+              "characters/staff/train_driver/walk/south_01.png",
+              "characters/staff/train_driver/walk/south_02.png",
+              "characters/staff/train_driver/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/walk/west_00.png",
+              "characters/staff/train_driver/walk/west_01.png",
+              "characters/staff/train_driver/walk/west_02.png",
+              "characters/staff/train_driver/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/walk/east_00.png",
+              "characters/staff/train_driver/walk/east_01.png",
+              "characters/staff/train_driver/walk/east_02.png",
+              "characters/staff/train_driver/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/walk/north_00.png",
+              "characters/staff/train_driver/walk/north_01.png",
+              "characters/staff/train_driver/walk/north_02.png",
+              "characters/staff/train_driver/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/train_driver/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/train_driver/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/train_driver/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/carry/south_00.png",
+              "characters/staff/train_driver/carry/south_01.png",
+              "characters/staff/train_driver/carry/south_02.png",
+              "characters/staff/train_driver/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/carry/west_00.png",
+              "characters/staff/train_driver/carry/west_01.png",
+              "characters/staff/train_driver/carry/west_02.png",
+              "characters/staff/train_driver/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/carry/east_00.png",
+              "characters/staff/train_driver/carry/east_01.png",
+              "characters/staff/train_driver/carry/east_02.png",
+              "characters/staff/train_driver/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/carry/north_00.png",
+              "characters/staff/train_driver/carry/north_01.png",
+              "characters/staff/train_driver/carry/north_02.png",
+              "characters/staff/train_driver/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/train_driver/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/work/south_00.png",
+              "characters/staff/train_driver/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/work/west_00.png",
+              "characters/staff/train_driver/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/work/east_00.png",
+              "characters/staff/train_driver/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/work/north_00.png",
+              "characters/staff/train_driver/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/train_driver/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/train_driver/trolley/south_00.png",
+              "characters/staff/train_driver/trolley/south_01.png",
+              "characters/staff/train_driver/trolley/south_02.png",
+              "characters/staff/train_driver/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/train_driver/trolley/west_00.png",
+              "characters/staff/train_driver/trolley/west_01.png",
+              "characters/staff/train_driver/trolley/west_02.png",
+              "characters/staff/train_driver/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/train_driver/trolley/east_00.png",
+              "characters/staff/train_driver/trolley/east_01.png",
+              "characters/staff/train_driver/trolley/east_02.png",
+              "characters/staff/train_driver/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/train_driver/trolley/north_00.png",
+              "characters/staff/train_driver/trolley/north_01.png",
+              "characters/staff/train_driver/trolley/north_02.png",
+              "characters/staff/train_driver/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "conductor": {
+      "role": "staff",
+      "file_base": "characters/staff/conductor",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/conductor/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/conductor/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/conductor/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/conductor/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/conductor/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/walk/south_00.png",
+              "characters/staff/conductor/walk/south_01.png",
+              "characters/staff/conductor/walk/south_02.png",
+              "characters/staff/conductor/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/conductor/walk/west_00.png",
+              "characters/staff/conductor/walk/west_01.png",
+              "characters/staff/conductor/walk/west_02.png",
+              "characters/staff/conductor/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/conductor/walk/east_00.png",
+              "characters/staff/conductor/walk/east_01.png",
+              "characters/staff/conductor/walk/east_02.png",
+              "characters/staff/conductor/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/conductor/walk/north_00.png",
+              "characters/staff/conductor/walk/north_01.png",
+              "characters/staff/conductor/walk/north_02.png",
+              "characters/staff/conductor/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/conductor/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/conductor/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/conductor/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/conductor/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/conductor/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/conductor/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/conductor/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/conductor/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/conductor/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/carry/south_00.png",
+              "characters/staff/conductor/carry/south_01.png",
+              "characters/staff/conductor/carry/south_02.png",
+              "characters/staff/conductor/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/conductor/carry/west_00.png",
+              "characters/staff/conductor/carry/west_01.png",
+              "characters/staff/conductor/carry/west_02.png",
+              "characters/staff/conductor/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/conductor/carry/east_00.png",
+              "characters/staff/conductor/carry/east_01.png",
+              "characters/staff/conductor/carry/east_02.png",
+              "characters/staff/conductor/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/conductor/carry/north_00.png",
+              "characters/staff/conductor/carry/north_01.png",
+              "characters/staff/conductor/carry/north_02.png",
+              "characters/staff/conductor/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/conductor/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/work/south_00.png",
+              "characters/staff/conductor/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/conductor/work/west_00.png",
+              "characters/staff/conductor/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/conductor/work/east_00.png",
+              "characters/staff/conductor/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/conductor/work/north_00.png",
+              "characters/staff/conductor/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/conductor/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/conductor/trolley/south_00.png",
+              "characters/staff/conductor/trolley/south_01.png",
+              "characters/staff/conductor/trolley/south_02.png",
+              "characters/staff/conductor/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/conductor/trolley/west_00.png",
+              "characters/staff/conductor/trolley/west_01.png",
+              "characters/staff/conductor/trolley/west_02.png",
+              "characters/staff/conductor/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/conductor/trolley/east_00.png",
+              "characters/staff/conductor/trolley/east_01.png",
+              "characters/staff/conductor/trolley/east_02.png",
+              "characters/staff/conductor/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/conductor/trolley/north_00.png",
+              "characters/staff/conductor/trolley/north_01.png",
+              "characters/staff/conductor/trolley/north_02.png",
+              "characters/staff/conductor/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "security": {
+      "role": "staff",
+      "file_base": "characters/staff/security",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/security/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/security/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/security/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/security/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/security/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/walk/south_00.png",
+              "characters/staff/security/walk/south_01.png",
+              "characters/staff/security/walk/south_02.png",
+              "characters/staff/security/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/security/walk/west_00.png",
+              "characters/staff/security/walk/west_01.png",
+              "characters/staff/security/walk/west_02.png",
+              "characters/staff/security/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/security/walk/east_00.png",
+              "characters/staff/security/walk/east_01.png",
+              "characters/staff/security/walk/east_02.png",
+              "characters/staff/security/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/security/walk/north_00.png",
+              "characters/staff/security/walk/north_01.png",
+              "characters/staff/security/walk/north_02.png",
+              "characters/staff/security/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/security/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/security/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/security/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/security/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/security/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/security/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/security/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/security/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/security/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/carry/south_00.png",
+              "characters/staff/security/carry/south_01.png",
+              "characters/staff/security/carry/south_02.png",
+              "characters/staff/security/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/security/carry/west_00.png",
+              "characters/staff/security/carry/west_01.png",
+              "characters/staff/security/carry/west_02.png",
+              "characters/staff/security/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/security/carry/east_00.png",
+              "characters/staff/security/carry/east_01.png",
+              "characters/staff/security/carry/east_02.png",
+              "characters/staff/security/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/security/carry/north_00.png",
+              "characters/staff/security/carry/north_01.png",
+              "characters/staff/security/carry/north_02.png",
+              "characters/staff/security/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/security/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/work/south_00.png",
+              "characters/staff/security/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/security/work/west_00.png",
+              "characters/staff/security/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/security/work/east_00.png",
+              "characters/staff/security/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/security/work/north_00.png",
+              "characters/staff/security/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/security/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/security/trolley/south_00.png",
+              "characters/staff/security/trolley/south_01.png",
+              "characters/staff/security/trolley/south_02.png",
+              "characters/staff/security/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/security/trolley/west_00.png",
+              "characters/staff/security/trolley/west_01.png",
+              "characters/staff/security/trolley/west_02.png",
+              "characters/staff/security/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/security/trolley/east_00.png",
+              "characters/staff/security/trolley/east_01.png",
+              "characters/staff/security/trolley/east_02.png",
+              "characters/staff/security/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/security/trolley/north_00.png",
+              "characters/staff/security/trolley/north_01.png",
+              "characters/staff/security/trolley/north_02.png",
+              "characters/staff/security/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "cleaner": {
+      "role": "staff",
+      "file_base": "characters/staff/cleaner",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/cleaner/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/cleaner/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/walk/south_00.png",
+              "characters/staff/cleaner/walk/south_01.png",
+              "characters/staff/cleaner/walk/south_02.png",
+              "characters/staff/cleaner/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/walk/west_00.png",
+              "characters/staff/cleaner/walk/west_01.png",
+              "characters/staff/cleaner/walk/west_02.png",
+              "characters/staff/cleaner/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/walk/east_00.png",
+              "characters/staff/cleaner/walk/east_01.png",
+              "characters/staff/cleaner/walk/east_02.png",
+              "characters/staff/cleaner/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/walk/north_00.png",
+              "characters/staff/cleaner/walk/north_01.png",
+              "characters/staff/cleaner/walk/north_02.png",
+              "characters/staff/cleaner/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/cleaner/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/cleaner/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/cleaner/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/carry/south_00.png",
+              "characters/staff/cleaner/carry/south_01.png",
+              "characters/staff/cleaner/carry/south_02.png",
+              "characters/staff/cleaner/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/carry/west_00.png",
+              "characters/staff/cleaner/carry/west_01.png",
+              "characters/staff/cleaner/carry/west_02.png",
+              "characters/staff/cleaner/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/carry/east_00.png",
+              "characters/staff/cleaner/carry/east_01.png",
+              "characters/staff/cleaner/carry/east_02.png",
+              "characters/staff/cleaner/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/carry/north_00.png",
+              "characters/staff/cleaner/carry/north_01.png",
+              "characters/staff/cleaner/carry/north_02.png",
+              "characters/staff/cleaner/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/cleaner/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/work/south_00.png",
+              "characters/staff/cleaner/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/work/west_00.png",
+              "characters/staff/cleaner/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/work/east_00.png",
+              "characters/staff/cleaner/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/work/north_00.png",
+              "characters/staff/cleaner/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/cleaner/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cleaner/trolley/south_00.png",
+              "characters/staff/cleaner/trolley/south_01.png",
+              "characters/staff/cleaner/trolley/south_02.png",
+              "characters/staff/cleaner/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/cleaner/trolley/west_00.png",
+              "characters/staff/cleaner/trolley/west_01.png",
+              "characters/staff/cleaner/trolley/west_02.png",
+              "characters/staff/cleaner/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/cleaner/trolley/east_00.png",
+              "characters/staff/cleaner/trolley/east_01.png",
+              "characters/staff/cleaner/trolley/east_02.png",
+              "characters/staff/cleaner/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/cleaner/trolley/north_00.png",
+              "characters/staff/cleaner/trolley/north_01.png",
+              "characters/staff/cleaner/trolley/north_02.png",
+              "characters/staff/cleaner/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "porter": {
+      "role": "staff",
+      "file_base": "characters/staff/porter",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/porter/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/porter/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/porter/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/porter/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/porter/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/walk/south_00.png",
+              "characters/staff/porter/walk/south_01.png",
+              "characters/staff/porter/walk/south_02.png",
+              "characters/staff/porter/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/porter/walk/west_00.png",
+              "characters/staff/porter/walk/west_01.png",
+              "characters/staff/porter/walk/west_02.png",
+              "characters/staff/porter/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/porter/walk/east_00.png",
+              "characters/staff/porter/walk/east_01.png",
+              "characters/staff/porter/walk/east_02.png",
+              "characters/staff/porter/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/porter/walk/north_00.png",
+              "characters/staff/porter/walk/north_01.png",
+              "characters/staff/porter/walk/north_02.png",
+              "characters/staff/porter/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/porter/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/porter/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/porter/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/porter/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/porter/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/porter/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/porter/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/porter/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/porter/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/carry/south_00.png",
+              "characters/staff/porter/carry/south_01.png",
+              "characters/staff/porter/carry/south_02.png",
+              "characters/staff/porter/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/porter/carry/west_00.png",
+              "characters/staff/porter/carry/west_01.png",
+              "characters/staff/porter/carry/west_02.png",
+              "characters/staff/porter/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/porter/carry/east_00.png",
+              "characters/staff/porter/carry/east_01.png",
+              "characters/staff/porter/carry/east_02.png",
+              "characters/staff/porter/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/porter/carry/north_00.png",
+              "characters/staff/porter/carry/north_01.png",
+              "characters/staff/porter/carry/north_02.png",
+              "characters/staff/porter/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/porter/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/work/south_00.png",
+              "characters/staff/porter/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/porter/work/west_00.png",
+              "characters/staff/porter/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/porter/work/east_00.png",
+              "characters/staff/porter/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/porter/work/north_00.png",
+              "characters/staff/porter/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/porter/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/porter/trolley/south_00.png",
+              "characters/staff/porter/trolley/south_01.png",
+              "characters/staff/porter/trolley/south_02.png",
+              "characters/staff/porter/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/porter/trolley/west_00.png",
+              "characters/staff/porter/trolley/west_01.png",
+              "characters/staff/porter/trolley/west_02.png",
+              "characters/staff/porter/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/porter/trolley/east_00.png",
+              "characters/staff/porter/trolley/east_01.png",
+              "characters/staff/porter/trolley/east_02.png",
+              "characters/staff/porter/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/porter/trolley/north_00.png",
+              "characters/staff/porter/trolley/north_01.png",
+              "characters/staff/porter/trolley/north_02.png",
+              "characters/staff/porter/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    },
+    "cafe_worker": {
+      "role": "staff",
+      "file_base": "characters/staff/cafe_worker",
+      "animations": {
+        "idle": {
+          "sheet": "characters/staff/cafe_worker/idle_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/idle/south_00.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/idle/west_00.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/idle/east_00.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/idle/north_00.png"
+            ]
+          }
+        },
+        "walk": {
+          "sheet": "characters/staff/cafe_worker/walk_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/walk/south_00.png",
+              "characters/staff/cafe_worker/walk/south_01.png",
+              "characters/staff/cafe_worker/walk/south_02.png",
+              "characters/staff/cafe_worker/walk/south_03.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/walk/west_00.png",
+              "characters/staff/cafe_worker/walk/west_01.png",
+              "characters/staff/cafe_worker/walk/west_02.png",
+              "characters/staff/cafe_worker/walk/west_03.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/walk/east_00.png",
+              "characters/staff/cafe_worker/walk/east_01.png",
+              "characters/staff/cafe_worker/walk/east_02.png",
+              "characters/staff/cafe_worker/walk/east_03.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/walk/north_00.png",
+              "characters/staff/cafe_worker/walk/north_01.png",
+              "characters/staff/cafe_worker/walk/north_02.png",
+              "characters/staff/cafe_worker/walk/north_03.png"
+            ]
+          }
+        },
+        "queue": {
+          "sheet": "characters/staff/cafe_worker/queue_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/queue/south_00.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/queue/west_00.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/queue/east_00.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/queue/north_00.png"
+            ]
+          }
+        },
+        "sit": {
+          "sheet": "characters/staff/cafe_worker/sit_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/sit/south_00.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/sit/west_00.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/sit/east_00.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/sit/north_00.png"
+            ]
+          }
+        },
+        "carry": {
+          "sheet": "characters/staff/cafe_worker/carry_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/carry/south_00.png",
+              "characters/staff/cafe_worker/carry/south_01.png",
+              "characters/staff/cafe_worker/carry/south_02.png",
+              "characters/staff/cafe_worker/carry/south_03.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/carry/west_00.png",
+              "characters/staff/cafe_worker/carry/west_01.png",
+              "characters/staff/cafe_worker/carry/west_02.png",
+              "characters/staff/cafe_worker/carry/west_03.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/carry/east_00.png",
+              "characters/staff/cafe_worker/carry/east_01.png",
+              "characters/staff/cafe_worker/carry/east_02.png",
+              "characters/staff/cafe_worker/carry/east_03.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/carry/north_00.png",
+              "characters/staff/cafe_worker/carry/north_01.png",
+              "characters/staff/cafe_worker/carry/north_02.png",
+              "characters/staff/cafe_worker/carry/north_03.png"
+            ]
+          }
+        },
+        "work": {
+          "sheet": "characters/staff/cafe_worker/work_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/work/south_00.png",
+              "characters/staff/cafe_worker/work/south_01.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/work/west_00.png",
+              "characters/staff/cafe_worker/work/west_01.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/work/east_00.png",
+              "characters/staff/cafe_worker/work/east_01.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/work/north_00.png",
+              "characters/staff/cafe_worker/work/north_01.png"
+            ]
+          }
+        },
+        "trolley": {
+          "sheet": "characters/staff/cafe_worker/trolley_sheet.png",
+          "frames": {
+            "south": [
+              "characters/staff/cafe_worker/trolley/south_00.png",
+              "characters/staff/cafe_worker/trolley/south_01.png",
+              "characters/staff/cafe_worker/trolley/south_02.png",
+              "characters/staff/cafe_worker/trolley/south_03.png"
+            ],
+            "west": [
+              "characters/staff/cafe_worker/trolley/west_00.png",
+              "characters/staff/cafe_worker/trolley/west_01.png",
+              "characters/staff/cafe_worker/trolley/west_02.png",
+              "characters/staff/cafe_worker/trolley/west_03.png"
+            ],
+            "east": [
+              "characters/staff/cafe_worker/trolley/east_00.png",
+              "characters/staff/cafe_worker/trolley/east_01.png",
+              "characters/staff/cafe_worker/trolley/east_02.png",
+              "characters/staff/cafe_worker/trolley/east_03.png"
+            ],
+            "north": [
+              "characters/staff/cafe_worker/trolley/north_00.png",
+              "characters/staff/cafe_worker/trolley/north_01.png",
+              "characters/staff/cafe_worker/trolley/north_02.png",
+              "characters/staff/cafe_worker/trolley/north_03.png"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "counts": {
+    "characters": 24,
+    "individual_frames": 1632,
+    "spritesheets": 168
+  }
+}

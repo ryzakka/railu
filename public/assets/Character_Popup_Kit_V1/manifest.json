@@ -1,0 +1,206 @@
+{
+  "version": "1.0",
+  "canvas": [
+    384,
+    384
+  ],
+  "anchor": {
+    "x": 192,
+    "y": 384
+  },
+  "texture_filter": "nearest",
+  "characters": [
+    {
+      "id": "manager_male",
+      "label": "Manajer stasiun",
+      "category": "staff",
+      "path": "characters/staff/manager_male.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "manager_female",
+      "label": "Manajer stasiun wanita",
+      "category": "staff",
+      "path": "characters/staff/manager_female.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "senior_conductor",
+      "label": "Kondektur senior",
+      "category": "staff",
+      "path": "characters/staff/senior_conductor.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "ticket_clerk",
+      "label": "Petugas loket",
+      "category": "staff",
+      "path": "characters/staff/ticket_clerk.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "mechanic",
+      "label": "Teknisi bengkel",
+      "category": "staff",
+      "path": "characters/staff/mechanic.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "platform_officer",
+      "label": "Petugas peron",
+      "category": "staff",
+      "path": "characters/staff/platform_officer.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "business_commuter",
+      "label": "Penumpang bisnis",
+      "category": "passengers",
+      "path": "characters/passengers/business_commuter.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "tourist",
+      "label": "Wisatawan",
+      "category": "passengers",
+      "path": "characters/passengers/tourist.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "elderly_man",
+      "label": "Penumpang lansia pria",
+      "category": "passengers",
+      "path": "characters/passengers/elderly_man.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "elderly_woman",
+      "label": "Penumpang lansia wanita",
+      "category": "passengers",
+      "path": "characters/passengers/elderly_woman.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "student",
+      "label": "Pelajar",
+      "category": "passengers",
+      "path": "characters/passengers/student.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    },
+    {
+      "id": "backpacker",
+      "label": "Backpacker",
+      "category": "passengers",
+      "path": "characters/passengers/backpacker.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary"
+    }
+  ]
+}

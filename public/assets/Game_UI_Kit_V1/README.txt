@@ -1,0 +1,2 @@
+GAME UI KIT V1
+Native pixel RGBA PNGs; all previews static. Use nearest neighbor and integer scaling for sprites. Panels and controls have 9-slice margins in manifest (left/top/right/bottom). HUD text is live data; previews show examples only. Glyph atlas covers uppercase Latin, digits and common punctuation; use a separate runtime text font for other scripts. For portrait, use collapsible bottom sheet and scrollable tool groups; touch target >=44 CSS px, independently of pixel-art scale. No game code or runtime wiring included.

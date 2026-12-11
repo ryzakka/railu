@@ -1,0 +1,5 @@
+GAME UI KIT V3 - FLEET MANAGEMENT
+
+142 modular PNG assets: 6 panel skins, 18 slot/card states, 36 icons, 18 status assets, 4 bay backdrops, 60 train previews. Uses V1 UI palette and existing V1/V2 rolling stock sprites. Train previews are padded, not stretched; thumbnails alone are downscaled 2:1. All UI mockups are static examples; money, stats, prices, queue times and IDs are fictional placeholders. Reuse V1 control skins and bitmap font for text/buttons (not included again). Native logical desktop 640x360; portrait 320x568. Use integer scaling and nearest neighbor for textures, independently enforce readable text and 44 CSS px touch targets. Keep catalog and inspector scrollable on small screens.
+
+Runtime suggestions: buying -> confirm quote and funds -> garage; replacing -> preview capacity and route compatibility -> confirm -> return old unit to garage; service -> select job -> check quote -> mark unavailable until completed; selling -> check assignment -> confirm. Do not treat UI mockups as implemented logic. All source variants are indexed by volume and path in manifest. Backdrops have train baseline metadata.

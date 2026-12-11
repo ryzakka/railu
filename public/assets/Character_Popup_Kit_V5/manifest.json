@@ -1,0 +1,218 @@
+{
+  "version": "5.0",
+  "canvas": [
+    384,
+    384
+  ],
+  "anchor": {
+    "x": 192,
+    "y": 384
+  },
+  "texture_filter": "nearest",
+  "characters": [
+    {
+      "id": "actor_m",
+      "label": "Aktor",
+      "category": "celebrities",
+      "path": "characters/celebrities/actor_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "violinist_m",
+      "label": "Pemain biola",
+      "category": "artists",
+      "path": "characters/artists/violinist_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "historian_m",
+      "label": "Sejarawan kereta",
+      "category": "special_guests",
+      "path": "characters/special_guests/historian_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "aristocrat_m",
+      "label": "Bangsawan",
+      "category": "vip",
+      "path": "characters/vip/aristocrat_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "photographer_m",
+      "label": "Fotografer perjalanan",
+      "category": "special_guests",
+      "path": "characters/special_guests/photographer_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "event_host_m",
+      "label": "Pembawa acara",
+      "category": "events",
+      "path": "characters/events/event_host_m.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "male"
+    },
+    {
+      "id": "singer_f",
+      "label": "Penyanyi",
+      "category": "artists",
+      "path": "characters/artists/singer_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "noblewoman_f",
+      "label": "Bangsawati",
+      "category": "vip",
+      "path": "characters/vip/noblewoman_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "novelist_f",
+      "label": "Novelis",
+      "category": "artists",
+      "path": "characters/artists/novelist_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "vip_traveler_f",
+      "label": "Wisatawan VIP",
+      "category": "vip",
+      "path": "characters/vip/vip_traveler_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "traditional_dancer_f",
+      "label": "Penari tradisional",
+      "category": "artists",
+      "path": "characters/artists/traditional_dancer_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    },
+    {
+      "id": "event_organizer_f",
+      "label": "Penyelenggara acara",
+      "category": "events",
+      "path": "characters/events/event_organizer_f.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchor": [
+        192,
+        384
+      ],
+      "expression": "default",
+      "alpha": "binary",
+      "gender": "female"
+    }
+  ]
+}

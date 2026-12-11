@@ -1,0 +1,23 @@
+{
+  "name": "rail-u",
+  "version": "1.0.0-rc.11.3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/prepare-release.mjs",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "sim:economy": "node --experimental-strip-types scripts/economy-simulation.mjs",
+    "sim:contracts": "node --experimental-strip-types scripts/contract-simulation.mjs",
+    "sim:early": "node --experimental-strip-types scripts/early-game-simulation.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vite": "6.4.6"
+  }
+}

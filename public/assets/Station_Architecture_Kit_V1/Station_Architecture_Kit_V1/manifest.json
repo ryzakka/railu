@@ -1,0 +1,987 @@
+{
+  "kit": "Station Architecture Kit V1",
+  "theme": "classic_metropolitan",
+  "tile_px": 16,
+  "texture_filter": "nearest",
+  "anchor_convention": "top-left floor tiles: [0,0]; elevated sprites: [0,height-1] aligned to ground row; x is left edge",
+  "assets": [
+    {
+      "id": "floor_limestone_01",
+      "file": "01_floors/floor_limestone_01.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_limestone_02",
+      "file": "01_floors/floor_limestone_02.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_limestone_03",
+      "file": "01_floors/floor_limestone_03.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_limestone_04",
+      "file": "01_floors/floor_limestone_04.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_slate_01",
+      "file": "01_floors/floor_slate_01.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_slate_02",
+      "file": "01_floors/floor_slate_02.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_slate_03",
+      "file": "01_floors/floor_slate_03.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_terracotta_01",
+      "file": "01_floors/floor_terracotta_01.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_terracotta_02",
+      "file": "01_floors/floor_terracotta_02.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_terracotta_03",
+      "file": "01_floors/floor_terracotta_03.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_oak_01",
+      "file": "01_floors/floor_oak_01.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_oak_02",
+      "file": "01_floors/floor_oak_02.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "floor_checker",
+      "file": "01_floors/floor_checker.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy"
+    },
+    {
+      "id": "wall_brick_green",
+      "file": "02_walls/wall_brick_green.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "repeat": "x",
+      "collision": "solid"
+    },
+    {
+      "id": "wall_end_left",
+      "file": "02_walls/wall_end_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "wall_end_right",
+      "file": "02_walls/wall_end_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "wall_pilaster",
+      "file": "02_walls/wall_pilaster.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "wall_plaster_green",
+      "file": "02_walls/wall_plaster_green.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "repeat": "x",
+      "collision": "solid"
+    },
+    {
+      "id": "wall_full_brick",
+      "file": "02_walls/wall_full_brick.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "repeat": "x",
+      "collision": "solid"
+    },
+    {
+      "id": "wall_side_cutaway_left",
+      "file": "02_walls/wall_side_cutaway_left.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "y",
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "wall_side_cutaway_right",
+      "file": "02_walls/wall_side_cutaway_right.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "y",
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "wall_corner_back_left",
+      "file": "02_walls/wall_corner_back_left.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "wall_corner_back_right",
+      "file": "02_walls/wall_corner_back_right.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "wall_front_cutaway",
+      "file": "02_walls/wall_front_cutaway.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "x",
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "wall_corner_front_left",
+      "file": "02_walls/wall_corner_front_left.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "wall_corner_front_right",
+      "file": "02_walls/wall_corner_front_right.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "window_single",
+      "file": "03_windows/window_single.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "window_bank_2",
+      "file": "03_windows/window_bank_2.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "window_bank_3",
+      "file": "03_windows/window_bank_3.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "window_rectangular",
+      "file": "03_windows/window_rectangular.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "window_transom",
+      "file": "03_windows/window_transom.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    },
+    {
+      "id": "door_glass_double_closed",
+      "file": "04_doors/door_glass_double_closed.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "state": "closed",
+      "collision": "door"
+    },
+    {
+      "id": "door_glass_double_open",
+      "file": "04_doors/door_glass_double_open.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "state": "open",
+      "collision": "passable"
+    },
+    {
+      "id": "door_staff_closed",
+      "file": "04_doors/door_staff_closed.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "state": "closed",
+      "collision": "door"
+    },
+    {
+      "id": "door_staff_open",
+      "file": "04_doors/door_staff_open.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "state": "open",
+      "collision": "passable"
+    },
+    {
+      "id": "portal_open_2tile",
+      "file": "04_doors/portal_open_2tile.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "passable",
+      "opening_px": [
+        4,
+        27
+      ]
+    },
+    {
+      "id": "portal_open_3tile",
+      "file": "04_doors/portal_open_3tile.png",
+      "size_px": [
+        48,
+        32
+      ],
+      "footprint_tiles": [
+        3,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "passable",
+      "opening_px": [
+        4,
+        43
+      ]
+    },
+    {
+      "id": "door_service_shutter_closed",
+      "file": "04_doors/door_service_shutter_closed.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "state": "closed",
+      "collision": "door"
+    },
+    {
+      "id": "door_service_shutter_open",
+      "file": "04_doors/door_service_shutter_open.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "footprint_tiles": [
+        2,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "state": "open",
+      "collision": "passable"
+    },
+    {
+      "id": "partition_green_panel_left",
+      "file": "05_partitions/partition_green_panel_left.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": null
+    },
+    {
+      "id": "partition_green_panel_middle",
+      "file": "05_partitions/partition_green_panel_middle.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": "x"
+    },
+    {
+      "id": "partition_green_panel_right",
+      "file": "05_partitions/partition_green_panel_right.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": null
+    },
+    {
+      "id": "partition_glass_left",
+      "file": "05_partitions/partition_glass_left.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": null
+    },
+    {
+      "id": "partition_glass_middle",
+      "file": "05_partitions/partition_glass_middle.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": "x"
+    },
+    {
+      "id": "partition_glass_right",
+      "file": "05_partitions/partition_glass_right.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": null
+    },
+    {
+      "id": "partition_wood_left",
+      "file": "05_partitions/partition_wood_left.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": null
+    },
+    {
+      "id": "partition_wood_middle",
+      "file": "05_partitions/partition_wood_middle.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": "x"
+    },
+    {
+      "id": "partition_wood_right",
+      "file": "05_partitions/partition_wood_right.png",
+      "size_px": [
+        16,
+        20
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        19
+      ],
+      "collision": "solid",
+      "repeat": null
+    },
+    {
+      "id": "partition_green_panel_vertical",
+      "file": "05_partitions/partition_green_panel_vertical.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "y",
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "partition_glass_vertical",
+      "file": "05_partitions/partition_glass_vertical.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "y",
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "partition_wood_vertical",
+      "file": "05_partitions/partition_wood_vertical.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "y",
+      "collision": "solid",
+      "placement": "floor_grid"
+    },
+    {
+      "id": "threshold_stone",
+      "file": "06_trim/threshold_stone.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "x",
+      "collision": "passable"
+    },
+    {
+      "id": "entrance_mat",
+      "file": "06_trim/entrance_mat.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy",
+      "collision": "passable"
+    },
+    {
+      "id": "rug_terracotta",
+      "file": "06_trim/rug_terracotta.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "repeat": "xy",
+      "collision": "passable"
+    },
+    {
+      "id": "support_column",
+      "file": "06_trim/support_column.png",
+      "size_px": [
+        16,
+        32
+      ],
+      "footprint_tiles": [
+        1,
+        1
+      ],
+      "anchor_px": [
+        0,
+        31
+      ],
+      "collision": "solid"
+    }
+  ]
+}

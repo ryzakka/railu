@@ -1,0 +1,13 @@
+{
+  "manifest_keys": 4862,
+  "manifest_unique_paths": 4610,
+  "png_count": 8714,
+  "atlas_frames": 3120,
+  "atlas_groups": 56,
+  "new_staff_frames_pixel_verified": 96,
+  "original_asset_files_crc_verified": 8785,
+  "missing_manifest_paths": 0,
+  "tests_passed": 178,
+  "new_tests": 12,
+  "notes": "Static reference audit, not runtime usage. UI and portraits may load outside manifest."
+}
