@@ -1,4 +1,4 @@
-import {ensureDepot,unitOwner,workshopReady,assembleFleet,fleetEditable,length,locoPrice,carPrice,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
+import {ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
 export type DepotJob={name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type Depot={storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
 export const depotTrackLength=48, depotStart=96, depotEnd=144, depotWidth=148, depotExtendCost=900, deliveryMinutes=12, parkingGap=45;
@@ -14,7 +14,37 @@ export function unitReady(r:Rail,id:number){return !r.depot||((r.depot.delivery[
 export function depotFleetBusy(r:Rail,id:number){const d=r.depot,f=r.fleet.find(f=>f.id===id);return !!d&&(d.job?.fleetId===id||(d.returning[id]??-100)+12>r.lastTick||!!f?.unitIds?.some(id=>!unitReady(r,id)));}
 export function setParking(r:Rail,id:number,track:number){const d=r.depot;if(!d||d.job||!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||!Number.isInteger(track)||track<0||track>d.parking)return false;if(track&&layoutDepot(r).berths.some(b=>b.fleetId!==undefined&&b.fleetId!==id&&b.track===track))return false;if(track)d.preferred[id]=track;else delete d.preferred[id];return true;}
 export function cancelAssembly(r:Rail){if(!r.depot?.job)return false;delete r.depot.job;return true;}
-export function queueAssembly(w:Wallet,name:string,ids:number[],fleetId?:number){const r=w.rail,d=r.depot;if(!d)return assembleFleet(w,name,ids,fleetId);if(d.job||!ids.every(id=>unitReady(r,id))||!workshopReady(w))return false;const copy=structuredClone(w);if(!assembleFleet(copy,name,ids,fleetId)||layoutDepot(copy.rail).overflow.length)return false;const total=ids.length*8;d.job={name,ids:[...ids],fleetId,remaining:total,total};return true;}
+export function queueAssemblyIssue(w:Wallet,name:string,ids:number[],fleetId?:number):AssemblyIssue|undefined{
+ const r=w.rail,d=r.depot;
+ if(d?.job)return {code:'job',name:d.job.name};
+ const plan=fleetAssemblyPlan(w,name,ids,fleetId);
+ if('issue' in plan)return plan.issue;
+ if(!d)return;
+ const proposed={...plan.consist,id:plan.fleet?.id??r.nextId,name};
+ const targetId=plan.fleet?.id;
+ const fleet=targetId===undefined?[...r.fleet,proposed]:r.fleet.map(f=>f.id===targetId?proposed:f);
+ const preview={...r,fleet};
+ const overflow=layoutDepot(preview).overflow;
+ if(overflow.some(id=>unitOwner(preview,id)))return {code:'parking'};
+ if(overflow.length)return {code:'storage'};
+}
+export function queueAssembly(w:Wallet,name:string,ids:number[],fleetId?:number){
+ if(queueAssemblyIssue(w,name,ids,fleetId))return false;
+ const d=w.rail.depot;
+ if(!d)return assembleFleet(w,name,ids,fleetId);
+ const total=ids.length*8;
+ d.job={name,ids:[...ids],fleetId,remaining:total,total};
+ return true;
+}
+export function assemblyJobIssue(w:Wallet):AssemblyIssue|undefined{
+ const d=w.rail.depot,job=d?.job;
+ if(!d||!job)return;
+ const staff=workshopAssemblyIssue(w);
+ if(staff||job.remaining>0)return staff;
+ const rail={...w.rail,depot:{...d,job:undefined}};
+ const plan=fleetAssemblyPlan({...w,rail},job.name,job.ids,job.fleetId);
+ if('issue' in plan)return plan.issue;
+}
 export function tickDepot(w:Wallet,now:number){const r=w.rail,d=r.depot;if(!d)return;for(const [id,end] of Object.entries(d.delivery))if(end<=now)delete d.delivery[Number(id)];const j=d.job;if(j&&workshopReady(w)){j.remaining=Math.max(0,j.remaining-1);if(!j.remaining){delete d.job;if(!assembleFleet(w,j.name,j.ids,j.fleetId)){d.job=j;}else{const id=j.fleetId??r.fleet.at(-1)!.id;d.returning[id]=now;(d.workshopReturn??={})[id]=true;}}}for(const [id,end] of Object.entries(d.returning))if(end+12<=now){delete d.returning[Number(id)];if(d.workshopReturn)delete d.workshopReturn[Number(id)];}for(const id of Object.keys(d.staged??{}).map(Number))if(!r.trips.some(t=>t.service.fleetId===id)&&nextFleetArrival(r,id,now)-now>=parkingGap){delete d.staged![id];d.returning[id]=now;}}
 export function nextFleetArrival(r:Rail,id:number,now=r.lastTick){const day=Math.floor(now/1440);let best=Infinity;for(let i=0;i<=7;i++)for(const v of r.services)if(v.enabled&&v.fleetId===id&&v.days.includes((day+i)%7)){const at=(day+i)*1440+v.minute;if(at>=now)best=Math.min(best,at);}return best;}
 export function parkedFleet(r:Rail,id:number){return !((r.away[id]??0)>r.lastTick)&&!r.trips.some(t=>t.service.fleetId===id&&t.phase!=='waiting')&&r.depot?.job?.fleetId!==id&&!r.depot?.staged?.[id];}
