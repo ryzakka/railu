@@ -1,3 +1,4 @@
+import {gatePassKey,ticketGateCorridor,ticketGateSite} from './ticket-gates.ts';
 import {waitingSeatCells,waitingSeatOccupied} from './waiting-seats.ts';
 import {awardStationGrants} from './station-grants.ts';
 import type {IncomeListener} from './station-income.ts';
@@ -38,7 +39,13 @@ export function railCell(s:State,x:number,y:number):boolean {return s.rail.lanes
 export function reservedCell(s:State,x:number,y:number):boolean {if(s.progress.architecture?.shell[`${x},${y}`]!==undefined)return railCell(s,x,y)||s.progress.architecture.shell[`${x},${y}`]!=="open";return railCell(s,x,y)||((x===18||x===65)&&y>=9&&y<21)||((y===9||y===20||y===21)&&x>=18&&x<66)||((x===40||x===41)&&y===8)||sideDoor(s.progress,x,y);}
 export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
  const a=catalog[kind];if(!a||!Number.isInteger(x*(isSubgrid(kind)?2:1))||!Number.isInteger(y*(isSubgrid(kind)?2:1)))return false;
- const covered=cells(kind,x,y);if(!covered.every(p=>inLand(s.progress,p.x,p.y)&&!railCell(s,p.x,p.y)&&(isFloor(kind)||!reservedCell(s,p.x,p.y))))return false;
+ if(kind==='ticketGate'){
+  if(!ticketGateSite(topology(s).walkable,x,y))return false;
+  if(s.items.some(i=>waitingSeatCells(i).some(p=>ticketGateCorridor({x,y},p))))return false;
+ }
+ const covered=cells(kind,x,y);
+ const gate=s.items.find(i=>i.kind==='ticketGate');
+ if(gate&&!isPassable(kind)&&[...covered,...waitingSeatCells({kind,x,y})].some(p=>ticketGateCorridor(gate,p)))return false;if(!covered.every(p=>inLand(s.progress,p.x,p.y)&&!railCell(s,p.x,p.y)&&(isFloor(kind)||kind==='ticketGate'||!reservedCell(s,p.x,p.y))))return false;
  if(!isFloor(kind)&&customWarehouse(s.progress)&&covered.some(p=>[...warehouseCells(s.progress,s.commerce.capacity),warehousePoint(s.progress)].some(q=>p.x===q.x&&p.y===q.y)))return false;
  if(s.items.some(b=>{if(b.id===ignore||isFloor(kind)!==isFloor(b.kind)||isFloor(kind)&&!ignore)return false;const c=catalog[b.kind];return x<b.x+c.w&&x+a.w>b.x&&y<b.y+c.h&&y+a.h>b.y;}))return false;
  if(isFloor(kind)&&!ignore&&s.items.some(i=>i.kind===kind&&i.x===x&&i.y===y))return false;
@@ -54,7 +61,11 @@ export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
  if(s.progress.architecture&&!isFloor(kind)){const d=makeDraft(s);d.items=[...s.items.filter(i=>i.id!==ignore),{id:ignore||s.nextId,kind,x,y}];const old=new Set(validateDraft(s,makeDraft(s)));if(validateDraft(s,d).some(e=>!old.has(e)))return false;}
  return true;
 }
-export function build(s:State,k:Kind,x:number,y:number){if(k==='shopModule')return false;if(k==='doorway')return placeDoor(s,x,y);if(!valid(s,k,x,y)||s.money<catalog[k].cost)return false;if(isFloor(k)){const old=s.items.find(i=>isFloor(i.kind)&&i.x===x&&i.y===y);if(old?.kind===k)return false;if(old){s.money-=catalog[k].cost;old.kind=k;delete old.variant;return true;}}s.money-=catalog[k].cost;s.items.push({id:s.nextId++,kind:k,x,y});reconcile(s);return true;}
+export function build(s:State,k:Kind,x:number,y:number){if(k==='shopModule')return false;if(k==='doorway')return placeDoor(s,x,y);if(!valid(s,k,x,y)||s.money<catalog[k].cost)return false;if(isFloor(k)){const old=s.items.find(i=>isFloor(i.kind)&&i.x===x&&i.y===y);if(old?.kind===k)return false;if(old){s.money-=catalog[k].cost;old.kind=k;delete old.variant;return true;}}s.money-=catalog[k].cost;s.items.push({id:s.nextId++,kind:k,x,y});
+ if(k==='ticketGate')for(const p of s.passengers.people){
+  if(p.ticket&&p.phase!=='exit'&&p.pos.y>y&&(p.kind==='departure'||p.kind==='transit'))p.gatePass=gatePassKey(p);
+ }
+ reconcile(s);return true;}
 // A doorway replaces only user-built wall/sekat pieces; the original shell is preserved.
 function doorPlan(s:State,x:number,y:number){if(s.money<catalog.doorway.cost||!Number.isInteger(x)||!Number.isInteger(y))return;const hits=s.items.filter(i=>!isFloor(i.kind)&&x<i.x+catalog[i.kind].w&&x+2>i.x&&y<i.y+catalog[i.kind].h&&y+1>i.y);if(hits.some(i=>!['wallH','partitionH','glassH'].includes(i.kind)))return;const items=s.items.filter(i=>!hits.includes(i));if(!valid({...s,items},'doorway',x,y))return;return items;}
 export function canPlaceDoor(s:State,x:number,y:number){return !!doorPlan(s,x,y);}
