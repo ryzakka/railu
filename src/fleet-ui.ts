@@ -97,24 +97,47 @@ export function formationEditor<T extends SlotValue>(options:{
  const tr=(id:string,en:string)=>options.lang==='id'?id:en;
  const root=el('section',undefined,'formation-editor');
  const track=el('div',undefined,'formation-editor-track');
+ const hint=el('p',tr('Seret gerbong ke kiri atau kanan untuk mengubah urutan.','Drag a car left or right to change the order.'),'formation-editor-hint');
  const slots=el('div',undefined,'formation-editor-slots');
  const optionsArea=el('div',undefined,'formation-editor-choices');
  const changes=el('div',undefined,'formation-editor-actions');
  const status=el('p',undefined,'formation-editor-status');
  status.setAttribute('role','status');
- root.append(track,slots,changes,optionsArea,status);
+ root.append(track,hint,slots,changes,optionsArea,status);
  let locomotive=options.locomotive;
  const cars=[...options.cars];
  let selected:number|undefined=!locomotive?-1:cars.length?undefined:0;
 
+ function selectSlot(index:number){
+  selected=selected===index?undefined:index;
+  draw();
+  bFocus(index);
+ }
+ function moveCar(from:number,to:number){
+  const [car]=cars.splice(from,1);
+  cars.splice(to,0,car);
+  selected=to;
+  status.textContent=tr(`Gerbong dipindah ke posisi ${to+1}.`,`Car moved to position ${to+1}.`);
+  draw();
+  bFocus(to);
+ }
  function draw(){
   const pictures=[...(locomotive?[locomotive.picture]:[]),...cars.map(car=>car.picture)];
   const labels=[...(locomotive?[locomotive.title]:[]),...cars.map(car=>car.title)];
-  track.replaceChildren(pictures.length?trainStrip(pictures,labels.join(' → ')):
-   el('span',tr('Rangkaian kosong','Empty consist'),'formation-empty'));
+  hint.hidden=cars.length<2;
+  if(pictures.length){
+   const strip=trainStrip(pictures,labels.join(' → '));
+   const images=Array.from(strip.querySelectorAll('img')).slice(locomotive?1:0);
+   images.forEach((image,index)=>{
+    image.draggable=false;
+    image.dataset.formationCar=String(index);
+    image.classList.toggle('formation-car-selected',selected===index);
+   });
+   track.replaceChildren(strip);
+  }else track.replaceChildren(el('span',tr('Rangkaian kosong','Empty consist'),'formation-empty'));
   slots.replaceChildren();
   const slotButton=(index:number,label:string)=>{
-   const b=action(label,()=>{selected=selected===index?undefined:index;draw();bFocus(index);},'formation-editor-slot');
+   const b=action(label,()=>selectSlot(index),'formation-editor-slot');
    b.dataset.formationSlot=String(index);
    b.setAttribute('aria-pressed',String(selected===index));
    return b;
@@ -165,16 +188,9 @@ export function formationEditor<T extends SlotValue>(options:{
   else optionsArea.append(gallery);
 
   if(!pickingEngine&&current){
-   const move=(target:number)=>{
-    [cars[index],cars[target]]=[cars[target],cars[index]];
-    selected=target;
-    status.textContent=tr(`Gerbong dipindah ke posisi ${target+1}.`,`Car moved to position ${target+1}.`);
-    draw();
-    bFocus(selected??index);
-   };
-   const forward=action(tr('Geser ke depan','Move forward'),()=>move(index-1));
+   const forward=action(tr('Geser ke depan','Move forward'),()=>moveCar(index,index-1));
    forward.disabled=index===0;
-   const backward=action(tr('Geser ke belakang','Move back'),()=>move(index+1));
+   const backward=action(tr('Geser ke belakang','Move back'),()=>moveCar(index,index+1));
    backward.disabled=index===cars.length-1;
    changes.append(forward,backward,action(tr('Lepas gerbong','Remove car'),()=>{
     cars.splice(index,1);
@@ -188,6 +204,64 @@ export function formationEditor<T extends SlotValue>(options:{
  function bFocus(index:number){
   slots.querySelector<HTMLButtonElement>(`[data-formation-slot="${index}"]`)?.focus({preventScroll:true});
  }
+
+ let drag:{
+  pointerId:number;
+  from:number;
+  to:number;
+  startX:number;
+  startY:number;
+  offset:number;
+  centers:number[];
+  images:HTMLImageElement[];
+  line:HTMLElement;
+  moving:boolean;
+ }|undefined;
+ track.onpointerdown=e=>{
+  const image=e.target;
+  if(drag||!e.isPrimary||e.button!==0||!(image instanceof HTMLImageElement)||image.dataset.formationCar===undefined)return;
+  const line=image.parentElement!;
+  const from=Number(image.dataset.formationCar);
+  const images=Array.from(line.querySelectorAll<HTMLImageElement>('[data-formation-car]'));
+  const centers=images.map(img=>{
+   const rect=img.getBoundingClientRect();
+   return rect.x+rect.width/2;
+  });
+  drag={pointerId:e.pointerId,from,to:from,startX:e.clientX,startY:e.clientY,offset:e.clientX-centers[from],centers,images,line,moving:false};
+  track.setPointerCapture(e.pointerId);
+ };
+ track.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.pointerId||drag.images.length<2)return;
+  const dx=Math.abs(e.clientX-drag.startX);
+  const dy=Math.abs(e.clientY-drag.startY);
+  if(!drag.moving){
+   if(dx<7||dx<dy)return;
+   drag.moving=true;
+   track.classList.add('formation-dragging');
+   drag.images[drag.from].classList.add('formation-car-dragged');
+  }
+  const x=e.clientX-drag.offset;
+  const to=drag.centers.reduce((closest,center,i,centers)=>Math.abs(center-x)<Math.abs(centers[closest]-x)?i:closest,drag.from);
+  if(to===drag.to)return;
+  drag.to=to;
+  const order=[...drag.images];
+  const [image]=order.splice(drag.from,1);
+  order.splice(to,0,image);
+  drag.line.append(...order);
+ };
+ function finishDrag(e:PointerEvent,complete:boolean){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const {from,to,moving,images,line,startX,startY}=drag;
+  drag=undefined;
+  track.classList.remove('formation-dragging');
+  images[from].classList.remove('formation-car-dragged');
+  if(complete&&moving&&from!==to){moveCar(from,to);return;}
+  if(moving)line.append(...images);
+  if(complete&&!moving&&Math.hypot(e.clientX-startX,e.clientY-startY)<7)selectSlot(from);
+ }
+ track.onpointerup=e=>finishDrag(e,true);
+ track.onpointercancel=e=>finishDrag(e,false);
+ track.onlostpointercapture=e=>finishDrag(e,false);
  draw();
  return root;
 }
