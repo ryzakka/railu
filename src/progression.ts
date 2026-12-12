@@ -147,8 +147,8 @@ function derivedCampaignStages(metrics:CampaignMetrics){
  for(const chapter of campaignChapters){if(chapter.objectives.every(o=>(values[o.id]??0)>=o.target))completed++;else break;}
  return completed;
 }
-export function campaignStatus(s:CampaignWorld){
- const m=campaignMetrics(s),values=stageObjectiveValues(m);
+export function campaignStatus(s:CampaignWorld,m=campaignMetrics(s)){
+ const values=stageObjectiveValues(m);
  const recorded=Math.max(0,Math.min(campaignChapters.length,Math.floor(s.progress?.campaign?.completedStages??0)));
  const completedStages=Math.max(recorded,derivedCampaignStages(m));
  const stages=campaignChapters.map(c=>({...c,objectives:c.objectives.map(o=>({...o,value:values[o.id]??0}))}));
@@ -157,10 +157,10 @@ export function campaignStatus(s:CampaignWorld){
 }
 // Record milestones once earned. Later staffing, timetable, reputation or construction changes
 // must not move a station backwards through the main campaign.
-export function syncCampaignProgress(s:CampaignWorld){
+export function syncCampaignProgress(s:CampaignWorld,metrics?:CampaignMetrics){
  if(!s.progress)return 0;
  const previous=Math.max(0,Math.min(campaignChapters.length,Math.floor(s.progress.campaign?.completedStages??0)));
- const completed=Math.max(previous,campaignStatus(s).completedStages);
+ const completed=Math.max(previous,campaignStatus(s,metrics).completedStages);
  s.progress.campaign={completedStages:completed};
  return completed;
 }

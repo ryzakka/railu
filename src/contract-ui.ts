@@ -1,3 +1,4 @@
+import {recommendedSecondOffer} from './station-grants.ts';
 import {dialogueCast} from './dialogue-cast';
 import {pagePicker} from './navigation';
 import {openingArrivalTime,recommendedOpeningOffer} from './opening-mission';
@@ -15,7 +16,7 @@ type ContractView='catalog'|'active'|'history';
 type ContractFilter='all'|'passenger'|'freight'|'special';
 
 export type ContractListPosition={view:ContractView;filter:ContractFilter;scroll:number;focus?:string};
-export type ContractTarget={id?:number;window?:string;opening?:boolean;renewal?:boolean};
+export type ContractTarget={id?:number;window?:string;opening?:boolean;renewal?:boolean;offer?:number;daily?:boolean;active?:boolean};
 
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string){
  const node=document.createElement(tag);
@@ -61,7 +62,7 @@ export function contractPanel(
  status.className='contract-feedback';
  status.setAttribute('role','status');
  panel.append(head,body,status);
- let offerId:number|undefined;
+ let offerId=target.offer;
  let contractId=target.id;
  let windowId=target.window;
  let activated=false;
@@ -73,10 +74,11 @@ export function contractPanel(
   if(list.view!==view)list.scroll=0;
   list.view=view;
   list.focus=`contract-${contractId}`;
- }else if(target.opening){
-  list.view='catalog';
-  list.filter='all';
+ }else if(target.opening||target.daily||target.offer!==undefined||target.active){
+  list.view=target.active?'active':'catalog';
+  list.filter=target.opening?'all':'passenger';
   list.scroll=0;
+  list.focus=offerId===undefined?undefined:`offer-${offerId}`;
  }
 
  function button(text:string,onClick:()=>void,primary=false){
@@ -165,7 +167,7 @@ export function contractPanel(
    const slots=el('p',tr(`Slot kontrak ${used}/${limit}`,`Contract slots ${used}/${limit}`));
    slots.className='contract-summary';
    body.append(filters,slots);
-   const recommended=target.opening?recommendedOpeningOffer(s):undefined;
+   const recommended=target.opening?recommendedOpeningOffer(s):target.daily?recommendedSecondOffer(s):undefined;
    const offers=s.regional.offers.filter(o=>list.filter==='all'||(list.filter==='special'?!!o.specialEvent:o.category===list.filter))
     .sort((a,b)=>Number(b.id===recommended?.id)-Number(a.id===recommended?.id)||Number(!!b.specialEvent)-Number(!!a.specialEvent)||a.tier-b.tier||b.fee-a.fee);
    for(const o of offers){
@@ -195,7 +197,7 @@ export function contractPanel(
   back();
   detailTitle(o.operatorName);
   body.append(contractRouteBoard(lang,s.name,o.origin,o.destination));
-  body.append(el('p',`${category(o)} · ${o.durationDays} ${tr('hari','days')} · +${money(o.fee)} ${tr('per kedatangan','per arrival')}`));
+  body.append(el('p',`${category(o)} · ${o.durationDays} ${tr('hari','days')} · +${money(o.fee)} ${tr('per perjalanan','per trip')}`));
   describeFreight(o.freight);
   const reasons=offerEligibility(s,o);
   const reasonText:Record<string,string>={
@@ -266,7 +268,7 @@ export function contractPanel(
   back();
   detailTitle(titleFor(c));
   body.append(contractRouteBoard(lang,s.name,c.origin,c.destination??c.city));
-  body.append(el('p',`${labelFor(c)} · +${money(c.fee)} ${tr('per kedatangan','per arrival')}`));
+  body.append(el('p',`${labelFor(c)} · +${money(c.fee)} ${tr('per perjalanan','per trip')}`));
   if(activated)body.append(note(tr('Layanan sudah aktif. Jadwal masuk ke papan Kereta.','The service is active and appears on the train timetable.')));
   if(c.status==='setup')body.append(note(tr(`Selesaikan jadwal dalam ${remaining(c.setupDeadlineAt??s.minute)}.`,`Finish setup within ${remaining(c.setupDeadlineAt??s.minute)}.`)));
 
@@ -276,7 +278,7 @@ export function contractPanel(
    offer.className='game-profile contract-renewal';
    offer.tabIndex=-1;
    offer.append(el('h4',tr('Perpanjangan kontrak','Contract renewal')),
-    el('p',`+${renewal.durationDays} ${tr('hari','days')} · ${money(renewal.fee)} ${tr('per kedatangan','per arrival')} · ${tr('berlaku','expires in')} ${remaining(renewal.expiresAt)}`),
+    el('p',`+${renewal.durationDays} ${tr('hari','days')} · ${money(renewal.fee)} ${tr('per perjalanan','per trip')} · ${tr('berlaku','expires in')} ${remaining(renewal.expiresAt)}`),
     button(tr('Terima perpanjangan','Accept renewal'),()=>update(acceptRenewal(s,c.id)),true),
     button(tr('Tolak','Decline'),()=>update(declineRenewal(s,c.id))));
    body.append(offer);

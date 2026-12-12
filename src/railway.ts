@@ -1,3 +1,4 @@
+import type {IncomeListener} from './station-income.ts';
 import {canStore,markDelivery,unitReady,depotFleetBusy,tickDepot,layoutDepot,nextFleetArrival,parkingGap,parkedFleet,type Depot} from './depot.ts';
 import {journeyCost} from './balancing.ts';
 import {worker,work,presentWorker,credit,onShift,type Staff} from './employees.ts';
@@ -80,16 +81,20 @@ function fleetBusy(r:Rail,t:Trip,now:number){const id=t.service.fleetId;return t
 export function availableDriver(s:Wallet,t:Trip,now:number){return s.staff?.employees.filter(e=>e.role==='driver'&&onShift(e,now)&&!e.resting&&e.energy>=20&&(!e.driverFleet||e.driverFleet===t.service.fleetId)&&(e.drivingUntil??0)<=now&&!s.rail.trips.some(x=>x.phase!=='waiting'&&x.driverId===e.id)).sort((a,b)=>Number(b.driverFleet===t.service.fleetId)-Number(a.driverFleet===t.service.fleetId)||b.skill-a.skill||a.id-b.id)[0];}
 export function waitingReason(s:Wallet,t:Trip){const r=s.rail;if(t.service.owner==='owned'&&s.staff&&!availableDriver(s,t,r.lastTick))return 'driver';if(fleetBusy(r,t,r.lastTick))return 'fleet';if(!trackOrder(r,t.service).length)return 'platform';if(movementBusy(r))return 'movement';if(!trackOrder(r,t.service).some(id=>available(s,t,id)))return 'track';if(r.mode==='manual')return 'manual';if(s.staff&&!worker({money:s.money,items:s.items??[],staff:s.staff},'dispatcher',r.lastTick))return 'dispatcher';return 'ready';}
 export function assign(s:Wallet,trip:number,lane:number){const t=s.rail.trips.find(a=>a.id===trip);if(!t||t.phase!=='waiting'||(t.service.owner==='owned'&&s.staff&&!availableDriver(s,t,s.rail.lastTick))||movementBusy(s.rail)||fleetBusy(s.rail,t,s.rail.lastTick)||!available(s,t,lane))return false;if(t.service.owner==='owned'&&s.staff){const e=availableDriver(s,t,s.rail.lastTick)!;t.driverId=e.id;e.drivingUntil=s.rail.lastTick+2*movement+(t.service.pass?0:t.service.dwell)+t.service.travel;}const r=s.rail,fromDepot=t.service.owner==='owned'&&t.service.fleetId!==undefined&&!!r.depot&&parkedFleet(r,t.service.fleetId);if(t.service.fleetId!==undefined&&r.depot?.staged)delete r.depot.staged[t.service.fleetId];t.lane=lane;t.phase='entering';t.since=r.lastTick+(fromDepot?12:0);if(fromDepot){t.shuntFrom=r.lastTick;const e=s.staff?.employees.find(e=>e.id===t.driverId);if(e)e.drivingUntil=(e.drivingUntil??r.lastTick)+12;}if(s.staff)work({money:s.money,items:s.items??[],staff:s.staff},'dispatcher',s.rail.lastTick);return true;}
-export function tickRail(s:Wallet,minute:number){const r=s.rail;for(let now=r.lastTick+1;now<=Math.floor(minute);now++){r.lastTick=now;for(const [id,end] of Object.entries(r.away))if(end<=now){delete r.away[Number(id)];if(r.depot){if(nextFleetArrival(r,Number(id),now)-now>=parkingGap)r.depot.returning[Number(id)]=now;else (r.depot.staged??={})[Number(id)]=true;}}tickDepot(s,now);for(const v of r.services){const shunt=v.owner==='owned'&&v.fleetId!==undefined&&!!r.depot&&parkedFleet(r,v.fleetId)?12:0;const arrival=now+movement+shunt;if(v.enabled&&v.minute===arrival%1440&&v.days.includes(Math.floor(arrival/1440)%7))r.trips.push({id:r.nextId++,service:structuredClone(v),scheduled:arrival,lane:0,phase:'waiting',since:now});}
+export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){const r=s.rail;for(let now=r.lastTick+1;now<=Math.floor(minute);now++){r.lastTick=now;for(const [id,end] of Object.entries(r.away))if(end<=now){delete r.away[Number(id)];if(r.depot){if(nextFleetArrival(r,Number(id),now)-now>=parkingGap)r.depot.returning[Number(id)]=now;else (r.depot.staged??={})[Number(id)]=true;}}tickDepot(s,now);for(const v of r.services){const shunt=v.owner==='owned'&&v.fleetId!==undefined&&!!r.depot&&parkedFleet(r,v.fleetId)?12:0;const arrival=now+movement+shunt;if(v.enabled&&v.minute===arrival%1440&&v.days.includes(Math.floor(arrival/1440)%7))r.trips.push({id:r.nextId++,service:structuredClone(v),scheduled:arrival,lane:0,phase:'waiting',since:now});}
  for(const t of [...r.trips]){
   const driving=s.staff?.employees.find(e=>e.id===t.driverId);
   if(driving&&t.phase!=='waiting')driving.drivingUntil=Math.max(driving.drivingUntil??0,now+1);
-  if(t.phase==='entering'&&now-t.since>=movement){t.phase='stopped';t.since=now;}
+  if(t.phase==='entering'&&now-t.since>=movement){
+   t.phase='stopped';t.since=now;
+   if(t.service.owner==='external'&&t.service.fee>0)onIncome?.({kind:'arrival',lane:t.lane,amount:t.service.fee});
+  }
   else if(t.phase==='leaving'&&now-t.since>=movement){
    const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
    if(v.owner==='external'){
     const multiplier=contract&&!contract.legacy?(delay ? .9 : 1.05):1,payout=Math.round(v.fee*multiplier);
     s.money+=payout;r.fees+=payout;routeDay(r,v,now).fees+=payout;
+    if(payout>0)onIncome?.({kind:'contract',lane:t.lane,amount:payout});
     if(contract?.finance){contract.finance.serviceIncome+=v.fee;contract.finance.qualityAdjustment+=payout-v.fee;contract.finance.settledTrips++;}
    }else{
     const cost=journeyCost(v,!!s.progress?.research.includes("rail"));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;

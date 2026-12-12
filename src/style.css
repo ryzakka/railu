@@ -735,3 +735,20 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
   gap: 6px;
   margin-bottom: 8px;
 }
+
+.station-grants{display:grid;gap:7px;margin:12px 0}
+.station-grants h4{margin:0;color:#f8e7b5}
+.station-grant{display:grid;gap:7px;padding:10px 12px;border:1px solid #89c8b68c;border-left:3px solid #88dbb9;border-radius:8px;background:#173d3a;color:#eefbf6}
+.station-grant-head,.station-grant li{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.station-grant-head span{color:#ffdb85;font-weight:700;text-align:right}
+.station-grant ul{display:grid;gap:5px;padding:0;margin:0;list-style:none}
+.station-grant li{color:#c8e3d8;font-size:.84rem}
+.station-grant li strong{color:#fff;white-space:nowrap}
+.station-grant button{justify-self:start}
+.station-income-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.station-income{position:absolute;transform:translate(-50%,-100%);padding:4px 8px;border-radius:7px;border:1px solid #a9e7cf;background:#15433b;color:#e6fff1;box-shadow:0 2px 4px #0f292a88;text-align:center;font-size:12px;line-height:1.25;white-space:nowrap}
+.station-income[hidden]{display:none}
+.station-income small{display:block;color:#c9f3df;font-size:10px}
+.station-income[data-income-kind="arrival"]{background:#204664;border-color:#a5ddff;color:#eef9ff}
+.station-income[data-income-kind="contract"]{background:#165148}
+.station-income[data-income-kind="grant"]{top:12px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#fff2ba;color:#352b15;border:2px solid #e8b859;font-size:14px;box-shadow:0 3px 0 #7c582c}
