@@ -4998,5 +4998,11 @@
   "variant_luggageTrolley_1": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/luggage_trolley_empty.png",
   "suitcaseDisplay": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/suitcase_blue.png",
   "variant_suitcaseDisplay_1": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/suitcase_brown.png",
-  "variant_suitcaseDisplay_2": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/suitcase_red.png"
+  "variant_suitcaseDisplay_2": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/suitcase_red.png",
+  "waitingSeat": "./assets/Passenger_Furniture_Kit_V1/01_seating/waiting_seat_blue_single.png",
+  "waitingSeatRow": "./assets/Rail_U_Station_Facilities/waiting_seat_blue_row.png",
+  "variant_waitingSeat_1": "./assets/Passenger_Furniture_Kit_V1/01_seating/waiting_seat_green_single.png",
+  "variant_waitingSeatRow_1": "./assets/Rail_U_Station_Facilities/waiting_seat_green_row.png",
+  "variant_waitingSeat_2": "./assets/Passenger_Furniture_Kit_V1/01_seating/waiting_seat_red_single.png",
+  "variant_waitingSeatRow_2": "./assets/Rail_U_Station_Facilities/waiting_seat_red_row.png"
 }

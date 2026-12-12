@@ -1,4 +1,4 @@
-import {isDecoration} from '../src/catalog.ts';
+import {isDecoration,isWaitingSeat} from '../src/catalog.ts';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
 import {appearances} from '../src/passengers.ts';import {variants,variantKey,moduleSide,passengerPose} from '../src/asset-variants.ts';import {rollingTexture} from '../src/rolling-visuals.ts';import {carPrice,carCapacity,locoPrice,liveries,classCapacity,capacity,isCargoCar,buyUnit,buyFleet,type Car,type LocoModel} from '../src/railway.ts';import {fresh,build,migrate,catalog} from '../src/state.ts';
 const manifest=JSON.parse(readFileSync(new URL('../src/assets.json',import.meta.url),'utf8')) as Record<string,string>;const atlases=JSON.parse(readFileSync(new URL('../src/actor-atlases.json',import.meta.url),'utf8')) as Record<string,string>;
@@ -13,7 +13,7 @@ test('shop extension left, middle, right and closed assets exist for all themes'
 test('appearance selectors retain stable footprint, support all six themes and save roundtrip',()=>{
  for(const [kind,looks] of Object.entries(variants))for(let i=1;i<=looks.length;i++){
   const key=variantKey(kind,i);
-  if(isDecoration(kind))assert.ok(manifest[key],key);
+  if(isDecoration(kind)||isWaitingSeat(kind))assert.ok(manifest[key],key);
   else for(let level=1;level<=6;level++)assert.ok(manifest[`theme${level}_${key}`],key);
  }
  assert.equal(variantKey('bench',900),'bench');const s=fresh(),b=s.items.find(i=>i.kind==='bench')!;b.variant=2;assert.equal(migrate(JSON.parse(JSON.stringify(s)))?.items.find(i=>i.id===b.id)?.variant,2);assert.equal(catalog.bench.w,2);});
