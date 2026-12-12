@@ -1,3 +1,4 @@
+import {standingLampShowsGlow,standingLampTexture} from './facility-lighting.ts';
 import {isCargoCar} from './railway';
 import type Phaser from 'phaser';
 import {trainMotion,carIndex} from './train-motion';
@@ -24,7 +25,7 @@ export class WorldVisuals {
   let p=this.pool.get(id);if(!p){p=this.scene.add.image(x,y,key);this.pool.set(id,p);}this.seen.add(id);
   if(p.texture.key!==key)p.setTexture(key);p.setVisible(true).setPosition(x,y).setDepth(depth).setAlpha(alpha);if(w!==undefined&&h!==undefined)p.setDisplaySize(w,h);return p;
  }
- update(s:State,delta:number,speed:number,people:Map<number,{sprite:Phaser.GameObjects.Sprite}>,staff:Map<number,Actor>,trains:Map<number,Image[]>,roofs:boolean){
+ update(s:State,delta:number,speed:number,people:Map<number,{sprite:Phaser.GameObjects.Sprite}>,staff:Map<number,Actor>,trains:Map<number,Image[]>,roofs:boolean,standingLamps:ReadonlyMap<number,Image>){
   this.seen.clear();if(speed>0&&preferences.motion)this.elapsed+=Math.min(delta,100);const time=this.elapsed,env=preferences.weather;const light=lightingAt(s.minute);const budget=visualBudget(this.scene.scale.width,this.scene.scale.height);
   this.ambientA.setVisible(env).setAlpha(1-light.mix);this.ambientB.setVisible(env).setAlpha(light.mix);
   const a='fx_ambient_'+light.from,b='fx_ambient_'+light.to;
@@ -37,10 +38,16 @@ export class WorldVisuals {
   // Shadows follow sprite feet, not heads; keep all FX non-interactive.
   for(const [id,o] of people){const p=o.sprite;this.image('person'+id,'fx_shadow_person',p.x,p.y-1,p.depth-.15,.7*p.alpha);}
   for(const [id,o] of staff){const p=o.image;this.image('staff'+id,'fx_shadow_person',p.x,p.y-1,p.depth-.15,.7*p.alpha);}
+  const standingLampsOn=standingLampShowsGlow(light.night,env);
   for(const item of s.items){if(isFloor(item.kind))continue;const k=item.kind,c=catalog[k],x=(item.x+c.w/2)*TILE,y=(item.y+c.h)*TILE;
    const shadow=k==='lamp'?'lamp':k==='pillar'?'column':isShop(k)||k==='ticket'||k==='infoDesk'||k==='shopModule'?'kiosk':['bench','premiumBench','staffRest','diningTable'].includes(k)?'bench':null;
    if(shadow)this.image('item'+item.id,'fx_shadow_'+shadow,x,y-2,y-.2,.7,c.w*TILE+4,Math.min(14,c.h*TILE));
-   if(env&&light.night>.04&&k==='lamp')this.image('lamp'+item.id,s.progress.level>=5?'fx_lamp_cool_large':'fx_lamp_warm_large',x,y-10,9000,light.night*.9);
+   if(k==='lamp'){
+    const lamp=standingLamps.get(item.id);
+    const key=standingLampTexture(s.progress.level,item.variant,standingLampsOn);
+    if(lamp&&lamp.texture.key!==key)lamp.setTexture(key);
+    if(standingLampsOn)this.image('lamp'+item.id,s.progress.level>=5?'fx_lamp_cool_large':'fx_lamp_warm_large',x,y-10,9000,light.night*.9);
+   }
   }
   if(env&&light.night>.04){for(let x=18;x<66;x+=6){if(x>=38&&x<=43)continue;this.image('window'+x,s.progress.level>=5?'fx_window_cool':'fx_window_warm',(x+2.5)*TILE,9*TILE-8,8999,light.night*.75);}
    for(const lane of s.rail.lanes)for(const x of [18,66])this.image(`signal${lane.id}:${x}`,laneSignal(s.rail,lane.id)?'fx_signal_green':'fx_signal_red',x*TILE,(lane.row+2)*TILE-19,9000,light.night*.85);
