@@ -1,3 +1,4 @@
+import {maxCars} from './rail-dimensions';
 import {vehiclePreview} from './asset-ui';
 import {action,el} from './presentation-ui';
 import {capacity,liveries,type Car,type Fleet,type Livery,type LocoModel} from './railway';
@@ -150,7 +151,7 @@ export function formationEditor<T extends SlotValue>(options:{
    b.title=cars[i].title;
    slots.append(b);
   }
-  if(cars.length<3)slots.append(slotButton(cars.length,tr('+ Gerbong','+ Car')));
+  if(cars.length<maxCars)slots.append(slotButton(cars.length,tr('+ Gerbong','+ Car')));
 
   optionsArea.replaceChildren();
   changes.replaceChildren();

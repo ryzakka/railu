@@ -1,12 +1,14 @@
+import {carTiles,locomotiveTiles,maxPlatformLength} from './rail-dimensions.ts';
 import {ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
 export type DepotJob={name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type Depot={storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
-export const depotTrackLength=48, depotStart=96, depotEnd=144, depotSpine=154, depotWidth=164;
+export const depotTrackLength=maxPlatformLength;
+export const depotStart=96,depotEnd=depotStart+depotTrackLength,depotSpine=depotEnd+10,depotWidth=depotSpine+10;
 export const depotLeadRow=40, workshopRow=46, depotExtendCost=900, shuntMinutes=12, deliveryMinutes=12, parkingGap=45;
 const firstDepotRow=52;
 export const depotTrackRow=(index:number)=>firstDepotRow+index*5;
 export const depotTrackCount=(r:Rail)=>(r.depot?.storage??2)+(r.depot?.parking??2);
-export const unitLength=(u:Unit)=>u.kind==='loco'?8:12;
+export const unitLength=(u:Unit)=>u.kind==='loco'?locomotiveTiles:carTiles;
 export type Berth={track:number,x:number,row:number,ids:number[],fleetId?:number,length:number};
 export const depotHeight=(r:Rail)=>r.depot?depotTrackRow(depotTrackCount(r)-1)+6:38;
 export function layoutDepot(r:Rail):{berths:Berth[],overflow:number[]} {const d=r.depot;if(!d)return {berths:[],overflow:[]};const units=ensureDepot(r),berths:Berth[]=[],overflow:number[]=[],used=new Set<number>();for(const f of [...r.fleet].sort((a,b)=>Number(!!d.preferred[b.id])-Number(!!d.preferred[a.id])||a.id-b.id)){const wanted=d.preferred[f.id];const n=wanted>=1&&wanted<=d.parking&&!used.has(wanted)?wanted:Array.from({length:d.parking},(_,i)=>i+1).find(i=>!used.has(i));if(!n||length(f.cars)>depotTrackLength){overflow.push(...(f.unitIds??[]));continue;}used.add(n);berths.push({track:n,x:depotStart,row:depotTrackRow(d.storage+n-1),ids:f.unitIds??[],fleetId:f.id,length:length(f.cars)});}let track=1,x=depotStart;for(const u of units.filter(u=>!unitOwner(r,u.id)).sort((a,b)=>a.id-b.id)){const w=unitLength(u);if(x+w>depotEnd){track++;x=depotStart;}if(track>d.storage){overflow.push(u.id);continue;}berths.push({track,x,row:depotTrackRow(track-1),ids:[u.id],length:w});x+=w;}return {berths,overflow};}
