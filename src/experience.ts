@@ -1,3 +1,4 @@
+import {missedCount,occurrenceKey,recentDepartures} from './departure-report.ts';
 import {busiestTicketQueue,firstContractTripCompleted} from './opening-mission.ts';
 // RC7: UI preferences are device-local and deliberately independent of cloud saves.
 import {purchaseNeeds} from './commercial.ts';
@@ -14,10 +15,12 @@ export function catalogMatches(name:string,category:string,query:string,filter:s
 export function alerts(s:State){
  const result:{id:string;count:number;route?:string}[]=[];
  if(s.progress.weather!=='clear')result.push({id:s.progress.weather,count:1});
- const missed=s.passengers.missed;
- if(missed>0)result.push({id:'missed',count:missed});
- const disruption=s.rail.delayed+s.rail.missed;
- if(disruption>0)result.push({id:'disruption',count:disruption,route:'rail:control'});
+ const reports=recentDepartures(s.rail,s.minute);
+ const withMisses=reports.filter(report=>missedCount(report)>0);
+ const disruptions=reports.filter(report=>report.delay!==0);
+ const route=(report:typeof reports[number])=>`departures:${occurrenceKey(report.serviceId,report.scheduled)}`;
+ if(withMisses.length)result.push({id:'missed',count:withMisses.reduce((sum,report)=>sum+missedCount(report),0),route:route(withMisses[0])});
+ if(disruptions.length)result.push({id:'disruption',count:disruptions.length,route:route(disruptions[0])});
  const queue=firstContractTripCompleted(s)?busiestTicketQueue(s):undefined;
  if(queue&&queue.count>=3)result.push({id:'queue',count:queue.count,route:`queue:${queue.counter}`});
  const full=s.items.filter(a=>binCapacity(a.kind)>0&&(s.staff.bins?.[a.id]??0)>=binCapacity(a.kind)).length;
@@ -29,9 +32,9 @@ export function alerts(s:State){
 }
 export const tutorialSteps=[
  {icon:'map',id:['Kenali stasiun','Geser peta dengan mouse atau satu jari. Gunakan scroll atau cubit untuk zoom. Tombol peta memusatkan kamera.'],en:['Explore your station','Drag with your mouse or one finger. Scroll or pinch to zoom. Use the map controls to recenter the camera.']},
- {icon:'clock',id:['Atur waktu','Gunakan tombol jeda dan 1×–5×. Waktu hanya berjalan saat permainan aktif. Saat mengatur fasilitas atau jadwal, permainan dijeda otomatis.'],en:['Control time','Use pause and 1×–5×. Time advances only while playing. Facility and timetable management pause the simulation automatically.']},
+ {icon:'clock',id:['Atur waktu','Gunakan tombol jeda dan 1×–5×. Waktu hanya berjalan saat permainan aktif. Waktu dijeda saat membangun atau menyunting jadwal.'],en:['Control time','Use pause and 1×–5×. Time advances only while playing. Building and editing a timetable pause the simulation.']},
  {icon:'upgrade',id:['Mulai dari stasiun perintis','Stasiun sudah memiliki loket, kafe, dan minimarket beserta stok pembuka sederhana. Kamu tidak perlu membangun semuanya lagi. Langkah pertama adalah menerima kontrak operator.'],en:['Begin as a pioneer station','Your station already has a ticket counter, cafe, and market with a small opening stock. You do not need to rebuild the basics. Your first step is accepting an operator contract.']},
- {icon:'route',id:['Terima kontrak penumpang','Buka Pengembangan → Kontrak. Mulailah dengan layanan pengumpan yang sederhana. Setelah layanan pertama berjalan, slot kontrak kedua dapat dipakai untuk menambah perjalanan dan menjaga pendapatan.'],en:['Accept a passenger contract','Open Development → Contracts. Start with a simple feeder service. Once it is running, use your second contract slot to add trips and stabilize income.']},
+ {icon:'route',id:['Terima kontrak penumpang','Buka Rencana → Kontrak. Mulailah dengan layanan pengumpan yang sederhana. Setelah layanan pertama berjalan, slot kontrak kedua dapat dipakai untuk menambah perjalanan dan menjaga pendapatan.'],en:['Accept a passenger contract','Open Development → Contracts. Start with a simple feeder service. Once it is running, use your second contract slot to add trips and stabilize income.']},
  {icon:'schedule',id:['Atur jadwal layanan','Kontrak yang diterima belum otomatis berjalan. Tentukan waktu, jalur, dan durasi berhenti. Jika kontrak memiliki beberapa jendela layanan, buat jadwal untuk semuanya. Kereta dan awak disediakan operator.'],en:['Schedule the service','An accepted contract does not start automatically. Set the time, track, and dwell duration. If a contract has multiple service windows, schedule every one. The operator provides the train and crew.']},
  {icon:'check',id:['Bangun reputasi layanan','Selesaikan lima perjalanan kontrak dan jaga ketepatan waktu. Aktivitas penumpang membantu membuka renovasi pertama. Klaim hadiah misi Awal Perjalanan saat tersedia, dan perpanjang atau ganti kontrak sebelum masa berlakunya habis.'],en:['Build a reliable service record','Complete five contract trips and stay on time. Passenger activity helps unlock your first renovation. Claim the First Journey mission reward when available, and renew or replace contracts before they expire.']},
  {icon:'shop',id:['Kembangkan bisnis stasiun','Kafe dan minimarket sudah memiliki stok awal, tetapi persediaannya terbatas. Pesan ulang saat stok habis agar pelanggan tetap datang. Setelah jaringan lokal terbentuk, kembangkan toko dan bisnis menjadi bagian penting sebelum naik ke tingkat 3.'],en:['Grow the station business','The cafe and market have a small opening stock, but supplies are limited. Reorder when stock runs out to keep customers coming. After establishing local services, expand shops as retail becomes important before level 3.']},

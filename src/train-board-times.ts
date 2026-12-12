@@ -28,7 +28,7 @@ export function liveBoardTimes(trip:Trip,minute:number):TrainBoardTimes{
       return {...schedule,arrival:trip.since,arrivalKind:'actual',departure,departureKind:'earliest'};
     }
     case 'leaving':
-      return {...schedule,departure:trip.since,departureKind:'actual'};
+      return {...schedule,arrival:trip.arrivedAt??schedule.arrival,arrivalKind:trip.arrivedAt===undefined?undefined:'actual',departure:trip.since,departureKind:'actual'};
     case 'waiting':
       return schedule;
   }

@@ -1,3 +1,4 @@
+import {saveDeparture} from './departure-report.ts';
 import {
   allowsCargo, allowsPassengers, addService, cities, isCargoCar, length,
   platformFits, platformUsage, routeDay, scheduleConflicts, servicePlatform,
@@ -186,7 +187,7 @@ export function tickRegion(w:RegionWorld,now:number){
    if(end<=now){
     for(const id of c.serviceIds??[]){const v=w.rail.services.find(v=>v.id===id);if(v)v.enabled=false;}
     const abandoned=w.rail.trips.filter(t=>t.service.contractId===c.id&&t.phase==='waiting'&&t.scheduled>=end);
-    for(const t of abandoned){w.rail.trips=w.rail.trips.filter(x=>x.id!==t.id);if(c.performance)c.performance.missedTrips++;if(!c.legacy)applyTickPenalty(w,c,t.service,Math.round(t.service.fee*(c.missedPenaltyRate??.25)),now);}
+    for(const t of abandoned){saveDeparture(w.rail,t,now,0,undefined,undefined,!t.service.pass&&allowsPassengers(t.service));w.rail.trips=w.rail.trips.filter(x=>x.id!==t.id);if(c.performance)c.performance.missedTrips++;if(!c.legacy)applyTickPenalty(w,c,t.service,Math.round(t.service.fee*(c.missedPenaltyRate??.25)),now);}
     if(w.rail.trips.some(t=>t.service.contractId===c.id))continue;
     c.status='completed';const p=c.performance??{completedTrips:0,onTimeTrips:0,delayedTrips:0,missedTrips:0};if(c.operatorId){const failedCargo=p.missedCargoTrips??0,total=p.completedTrips+p.missedTrips+failedCargo,score=total?Math.max(0,p.onTimeTrips-failedCargo)/total:0,delta=total?Math.round((score-.7)*20):-3;r.operatorTrust[c.operatorId]=Math.max(0,Math.min(100,(r.operatorTrust[c.operatorId]??50)+delta));}
    }else if(end-now<=3*1440&&c.renewalForEnd!==end){c.renewalForEnd=end;const trust=c.operatorId?(r.operatorTrust[c.operatorId]??50):50;c.renewalOffer={offeredAt:now,expiresAt:end,durationDays:c.durationDays??14,fee:Math.round(c.fee*(trust>=75?1.08:trust<35?.9:1)),status:'pending'};}

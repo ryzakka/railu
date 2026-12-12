@@ -344,6 +344,9 @@ export function contractPanel(
   }
   const form=el('form');
   form.className='schedule-editor contract-schedule';
+  const pauseNotice=el('p',tr('Waktu dijeda selama menyunting jadwal.','Time is paused while editing the timetable.'));
+  pauseNotice.className='schedule-pause';
+  body.append(pauseNotice);
   const at=el('input');
   at.type='time';
   at.min=clock(w.startMinute);

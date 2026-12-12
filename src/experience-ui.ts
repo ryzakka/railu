@@ -244,8 +244,8 @@ export function openExperience(app:HTMLElement,lang:string,kind:'settings'|'tuto
   const copy:Record<string,[string,string]>={
    rain:['Hujan hari ini. Peron terbuka dapat mengurangi kenyamanan.','Rain today. Open platforms may reduce comfort.'],
    fog:['Kabut dapat memperlambat kereta.','Fog may delay trains.'],
-   missed:['Total penumpang tertinggal sejak awal','Total missed passengers since start'],
-   disruption:['Layanan terlambat atau terlewat','Late or missed services'],
+   missed:['Penumpang tertinggal · 24 jam terakhir','Missed passengers · last 24 hours'],
+   disruption:['Layanan terlambat atau batal · 24 jam terakhir','Delayed or cancelled services · last 24 hours'],
    queue:['Antrean di loket terpadat','Passengers at the busiest counter'],
    bins:['Tempat sampah penuh','Full bins'],
    stock:['Persediaan perlu dibeli','Supplies needed'],
@@ -265,7 +265,7 @@ export function openExperience(app:HTMLElement,lang:string,kind:'settings'|'tuto
    line.append(element('span',copy[alert.id][lang==='id'?0:1]),element('strong',alert.id==='rain'||alert.id==='fog'?'':String(alert.count)));
    const route=alert.id==='stock'?'commerce:needs':alert.route;
    if(route&&onTask){
-    const label=alert.id==='queue'?tr('Periksa loket','Check counter'):alert.id==='stock'?tr('Pesan kebutuhan','Order supplies'):tr('Periksa jalur','Check tracks');
+    const label=alert.id==='queue'?tr('Periksa loket','Check counter'):alert.id==='stock'?tr('Pesan kebutuhan','Order supplies'):tr('Lihat perjalanan','View trip report');
     line.append(button(label,()=>{
      dialog.addEventListener('close',()=>onTask(route),{once:true});
      dialog.close();
