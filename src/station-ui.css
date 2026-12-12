@@ -608,3 +608,168 @@
     display: none;
   }
 }
+
+.train-strip {
+  --sprite-height: 38px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--sprite-height) + 14px);
+  padding: 4px 8px 9px;
+  box-sizing: border-box;
+  border: 1px solid #a8c6d9;
+  border-radius: 5px;
+  background:
+    linear-gradient(#8aa9bb, #8aa9bb) bottom 6px left / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, #bfd0d9 0 6px, #dbe7ee 6px 13px) bottom / 100% 6px no-repeat,
+    linear-gradient(#deedf8, #f6fbfe);
+}
+
+.train-strip-line {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  min-width: 0;
+}
+
+#app .rail-panel .train-strip img {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: var(--sprite-height);
+  margin: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+}
+
+.train-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  align-items: stretch;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+#app .rail-panel .train-card {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 9px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--ui-surface);
+  border-color: var(--ui-line);
+  box-shadow: none;
+}
+
+#app .rail-panel .train-card-full {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  margin: 6px 0;
+}
+
+.train-card-full .train-strip { grid-column: 1 / -1; }
+.train-picker .train-strip { --sprite-height: 26px; }
+
+#app .rail-panel .train-card small {
+  color: var(--ui-muted);
+  font-weight: 500;
+}
+
+#app .rail-panel .train-card small:empty { display: none; }
+
+#app .rail-panel .train-card:hover,
+#app .rail-panel .train-card[aria-pressed=true] {
+  color: var(--hub-color);
+  background: var(--hub-soft);
+  border-color: var(--hub-color);
+}
+
+#app .rail-panel .train-card[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--hub-color); }
+
+.formation-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin: 8px 0;
+}
+
+.formation-editor-track {
+  min-height: 52px;
+  border-radius: 5px;
+  background: #e1edf5;
+}
+
+.formation-empty {
+  display: block;
+  padding: 15px;
+  color: var(--ui-muted);
+  text-align: center;
+}
+
+.formation-editor-slots,
+.formation-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+#app .rail-panel :is(.formation-editor-slot,.formation-fixed-engine) {
+  min-width: 0;
+  margin: 0;
+  padding: 7px 8px;
+  font-size: .8rem;
+}
+
+.formation-fixed-engine { color: var(--ui-muted); }
+
+#app .rail-panel .formation-editor-slot[aria-pressed=true] {
+  color: var(--hub-color);
+  background: var(--hub-soft);
+  border-color: var(--hub-color);
+}
+
+.formation-editor-actions button { flex: 1 1 100px; }
+.formation-editor-choices h4 { margin: 4px 0; color: var(--hub-color); }
+.formation-editor-choices .train-picker {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 125px), 1fr));
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 3px;
+  overscroll-behavior: contain;
+}
+.formation-editor-status { margin: 0; font-size: .8rem; }
+.formation-editor-status:empty,
+.formation-editor-actions:empty,
+.formation-editor-choices:empty { display: none; }
+.paint-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.paint-picker .train-strip { --sprite-height: 22px; }
+.depot-paint .train-card { padding: 5px; font-size: .76rem; }
+
+@media (max-width: 740px) and (orientation: portrait) {
+  .train-strip { --sprite-height: 32px; }
+  .train-picker .train-strip { --sprite-height: 23px; }
+  .paint-picker .train-strip { --sprite-height: 21px; }
+}
+
+@media (max-width: 740px) and (orientation: portrait) {
+  #app .fleet-skin[data-view=assemble] {
+    max-height: calc(100dvh - var(--hud-height) - var(--nav-height) - 8px);
+  }
+
+  #app .rail-panel .formation-editor-slot {
+    padding-inline: 6px;
+  }
+}
