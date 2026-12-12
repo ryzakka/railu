@@ -2,7 +2,7 @@ import {operationsHud,operationsPanel} from './operations-board';
 import {serviceOccupancy,serviceFee,serviceSpecs} from './station-services.ts';
 import {platformNotices,platformNoticeTime} from './platform-information.ts';
 import {drawPlatformNotices} from './platform-information-ui.ts';
-import {mainGateSite,ticketGateOpen} from './ticket-gates.ts';
+import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
 import {decorations,isDecoration,isWaitingSeat,isLocker} from './catalog.ts';
 import {contractPanel,type ContractListPosition} from './contract-ui';
 import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotEnd,berthPosition,parkedFleet,unitLength,deliveryVisible,workshopUnitPosition} from './depot';
@@ -316,7 +316,9 @@ class Station extends Phaser.Scene {
   g.fillStyle(0x65d8ff,.2).fillRoundedRect(start*TILE,row*TILE,lane.platform*TILE,TILE,4);
   g.lineStyle(2,0x91ebff,1).strokeRoundedRect(start*TILE,row*TILE,lane.platform*TILE,TILE,4);
   if(access){
-   const nav=topology(state), gate={x:40,y:19};
+   const nav=topology(state,'passenger');
+   const ticketGate=state.items.find(a=>a.kind==='ticketGate');
+   const gate=ticketGate?{x:ticketGate.x,y:ticketGate.y-1}:{x:40,y:19};
    const goals=[42,41,43].map(x=>({x,y:row}));
    const path=goals.map(goal=>findPath(nav,gate,goal)).find(Boolean);
    if(path){
@@ -422,7 +424,9 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  private drawTicketGate(){
   if(!this.gateSprite)return;
   const {item,image}=this.gateSprite;
-  const texture=ticketGateOpen(item,state.passengers.people)?'ticketGateOpen':'ticketGate';
+  const open=ticketGateOpen(item,state.passengers.people)||
+  state.staff.employees.some(e=>onShift(e,state.minute)&&gateTile(item,e.pos));
+  const texture=open?'ticketGateOpen':'ticketGate';
   if(image.texture.key!==texture)image.setTexture(texture);
  }
  private drawCommerce(){for(const [id,obj] of this.shopSigns){const sh=state.commerce.shops[id];if(!sh)continue;const open=isOpen(sh,state.minute)&&staffedShop(state,sh.id,state.minute);const key=themeKey(sh.kind==='vendingDecor'?variantKey(sh.kind,state.items.find(i=>i.id===id)?.variant):open?sh.kind:`${sh.kind}_closed`);if(obj.image.texture.key!==key)obj.image.setTexture(key);obj.bubble.setVisible(isOpen(sh,state.minute)&&shopOutOfStock(sh).length>0);}for(const o of this.moduleSigns.values()){const sh=state.commerce.shops[o.parent];if(!sh)continue;const open=isOpen(sh,state.minute)&&staffedShop(state,sh.id,state.minute);const k=themeKey(open?o.texture:o.texture+'_closed');if(o.image.texture.key!==k)o.image.setTexture(k);}}

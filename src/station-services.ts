@@ -26,20 +26,20 @@ function openVisitSlot(w:PassengerWorld,p:Passenger,id:number,slot:number){
 }
 
 // Optional station services reserve capacity while the passenger walks to the fixture.
-export function tickFacilityVisit(w:PassengerWorld,p:Passenger,now:number,nav:Navigation,dest:Cell|undefined,trainReady:boolean,go:(g:Cell)=>boolean):boolean{
+export function tickFacilityVisit(w:PassengerWorld,p:Passenger,now:number,nav:Navigation&{onward?:Navigation['path']},dest:Cell|undefined,trainReady:boolean,go:(g:Cell)=>boolean):boolean{
  if(!w.staff||!['wait','facility'].includes(p.phase))return false;
  const visitor=p.kind==='visitor'||p.kind==='arrival',lead=visitor?(p.localUntil??p.scheduled)-now:p.scheduled-now;
  const safe=(g:Cell,duration:number)=>{
   const a=nav.path(p.pos,g);
   if(!a)return false;
   if(visitor)return lead>a.length+duration+10;
-  const b=dest&&nav.path(g,dest);
+  const b=dest&&(nav.onward??nav.path)(g,dest);
   return !trainReady&&!!b&&lead>a.length*2+b.length*2+duration+30;
  };
  const returnLead=(distance:number)=>Math.max(p.platformAdvice?48:45,distance+16);
  const canStore=(g:Cell,duration:number)=>{
   const approach=nav.path(p.pos,g);
-  const onward=dest&&nav.path(g,dest);
+  const onward=dest&&(nav.onward??nav.path)(g,dest);
   return !trainReady&&!!approach&&!!onward&&lead>approach.length+duration+returnLead(onward.length)+8;
  };
  const clear=()=>{p.visit=undefined;p.phase='wait';p.seated=false;};
@@ -51,7 +51,7 @@ export function tickFacilityVisit(w:PassengerWorld,p:Passenger,now:number,nav:Na
    const routes=Array.from({length:serviceVisitSlots(bank.kind)},(_,slot)=>{
     const g=servicePoint(bank,slot,nav);
     const path=g&&nav.path(p.pos,g);
-    const onward=g&&dest&&nav.path(g,dest);
+    const onward=g&&dest&&(nav.onward??nav.path)(g,dest);
     return path&&onward?{slot,distance:path.length+onward.length}:undefined;
    }).flatMap(route=>route?[route]:[]).sort((a,b)=>a.distance-b.distance);
    const nearest=routes[0];
@@ -103,7 +103,7 @@ export function tickFacilityVisit(w:PassengerWorld,p:Passenger,now:number,nav:Na
  if(!v.retrieve&&(!(isLocker(v.kind)?canStore(g,duration):safe(g,duration))
   ||v.kind==='clinic'&&!presentWorker(w,'firstAid',now,v.id))){clear();return false;}
  if(v.retrieve){
-  const path=nav.path(p.pos,g),onward=dest&&nav.path(g,dest);
+  const path=nav.path(p.pos,g),onward=dest&&(nav.onward??nav.path)(g,dest);
   if(!path||!onward||lead<path.length+onward.length+8){returnBag();return false;}
  }
  p.phase='facility';p.emotion='waiting';if(!go(g))return true;

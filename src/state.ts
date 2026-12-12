@@ -42,7 +42,7 @@ export function reservedCell(s:State,x:number,y:number):boolean {if(s.progress.a
 export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
  const a=catalog[kind];if(!a||!Number.isInteger(x*(isSubgrid(kind)?2:1))||!Number.isInteger(y*(isSubgrid(kind)?2:1)))return false;
  if(kind==='ticketGate'){
-  if(!ticketGateSite(topology(s).walkable,x,y))return false;
+  if(s.progress.architecture?.ticketBoundary||s.items.some(item=>item.kind==='ticketGate'&&item.id!==ignore)||!ticketGateSite(topology(s).walkable,x,y))return false;
   if(s.items.some(i=>waitingSeatCells(i).some(p=>ticketGateCorridor({x,y},p))))return false;
  }
  const covered=cells(kind,x,y);
@@ -59,10 +59,11 @@ export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
   for(const k of before)if(!occupied.has(k)&&!after.has(k))return false;
   if(kind==='ticketMachine'){const front=ticketMachineApproach({x,y});if(front.y>=20||!after.has(front.y*WIDTH+front.x))return false;}
   if(kind==='platformBoard'||kind==='informationKiosk'){
-   const front=platformBoardApproach({x,y,kind});if(front.y>=20||!after.has(front.y*WIDTH+front.x))return false;
+   const front=platformBoardApproach({x,y,kind});
+   if(front.y>=20&&!(kind==='platformBoard'&&s.progress.architecture?.ticketBoundary)||!after.has(front.y*WIDTH+front.x))return false;
   }
   if(isWaitingSeat(kind)&&waitingSeatCells({kind,x,y}).some(p=>!after.has(p.y*WIDTH+p.x)))return false;
-  if(isStationService(kind)){const n=topology(next);const count=serviceVisitSlots(kind);for(let i=0;i<count;i++){const g=servicePoint({kind,x,y},i,n);if(!g||!after.has(g.y*WIDTH+g.x))return false;}}
+  if(isStationService(kind)){const n=topology(next,s.progress.architecture?.ticketBoundary?'passenger':'public');const count=serviceVisitSlots(kind);for(let i=0;i<count;i++){const g=servicePoint({kind,x,y},i,n);if(!g||!after.has(g.y*WIDTH+g.x))return false;}}
  }
  if(s.progress.architecture&&!isFloor(kind)){const d=makeDraft(s);d.items=[...s.items.filter(i=>i.id!==ignore),{id:ignore||s.nextId,kind,x,y}];const old=new Set(validateDraft(s,makeDraft(s)));if(validateDraft(s,d).some(e=>!old.has(e)))return false;}
  return true;
@@ -73,7 +74,13 @@ export function build(s:State,k:Kind,x:number,y:number){if(k==='shopModule')retu
  }
  reconcile(s);return true;}
 // A doorway replaces only user-built wall/sekat pieces; the original shell is preserved.
-function doorPlan(s:State,x:number,y:number){if(s.money<catalog.doorway.cost||!Number.isInteger(x)||!Number.isInteger(y))return;const hits=s.items.filter(i=>!isFloor(i.kind)&&x<i.x+catalog[i.kind].w&&x+2>i.x&&y<i.y+catalog[i.kind].h&&y+1>i.y);if(hits.some(i=>!['wallH','partitionH','glassH'].includes(i.kind)))return;const items=s.items.filter(i=>!hits.includes(i));if(!valid({...s,items},'doorway',x,y))return;return items;}
+function doorPlan(s:State,x:number,y:number){if(s.money<catalog.doorway.cost||!Number.isInteger(x)||!Number.isInteger(y))return;const hits=s.items.filter(i=>!isFloor(i.kind)&&x<i.x+catalog[i.kind].w&&x+2>i.x&&y<i.y+catalog[i.kind].h&&y+1>i.y);if(hits.some(i=>!['wallH','partitionH','glassH'].includes(i.kind)))return;const items=s.items.filter(i=>!hits.includes(i));if(!valid({...s,items},'doorway',x,y))return;
+ if(s.progress.architecture?.ticketBoundary){
+  const draft=makeDraft(s);
+  draft.items=[...items,{id:s.nextId,kind:'doorway',x,y}];
+  if(validateDraft(s,draft).length)return;
+ }
+ return items;}
 export function canPlaceDoor(s:State,x:number,y:number){return !!doorPlan(s,x,y);}
 export function placeDoor(s:State,x:number,y:number){const items=doorPlan(s,x,y);if(!items)return false;s.items=items;s.items.push({id:s.nextId++,kind:'doorway',x,y});s.money-=catalog.doorway.cost;return true;}
 export function move(s:State,id:number,x:number,y:number){const a=s.items.find(i=>i.id===id);if(!a||isWaitingSeat(a.kind)&&waitingSeatOccupied(a,s.passengers.people)||isStationService(a.kind)&&serviceOccupancy(s.passengers.people,id)>0||a.kind==='shopModule'||s.items.some(i=>i.parent===id)||!valid(s,a.kind,x,y,id))return false;a.x=x;a.y=y;return true;}
