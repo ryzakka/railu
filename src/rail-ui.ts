@@ -1,3 +1,4 @@
+import {fleetPicker,fleetPictures,formationEditor,paintPicker,trainCard,trainStrip,type VehicleChoice,type VehiclePicture} from './fleet-ui';
 import {trainTimeBoard} from './station-board';
 import {liveBoardTimes,scheduledBoardTimes} from './train-board-times';
 import {fleetReport} from './finance';
@@ -10,7 +11,7 @@ import {choiceCard,tile,action} from './presentation-ui';
 import {pagePicker} from './navigation';
 import {assetIcon,vehiclePreview,portraitCard} from './asset-ui';
 import type {State} from './state.ts';
-import {addLane,setPlatform,shortenPlatform,shiftPlatform,configureBends,bendOptions,holdLane,laneSignal,buyFleet,buyUnit,ensureDepot,unitOwner,assembleFleet,dismantleFleet,repaintUnit,fleetEditable,locoPrice,liveries,addService,editSchedule,scheduleLocked,contractLocked,trackFits,trackOrder,scheduleConflicts,waitingReason,workshopReady,isCargoCar,setFares,classFare,ticketClasses,assign,available,capacity,price,length,cities,carPrice,laneCost,platformTileCost,type Car,type Livery,type LocoModel,type Unit,type Service} from './railway';
+import {addLane,setPlatform,shortenPlatform,shiftPlatform,configureBends,bendOptions,holdLane,laneSignal,buyFleet,buyUnit,ensureDepot,unitOwner,assembleFleet,dismantleFleet,repaintUnit,fleetEditable,locoPrice,addService,editSchedule,scheduleLocked,contractLocked,trackFits,trackOrder,scheduleConflicts,waitingReason,workshopReady,isCargoCar,setFares,classFare,ticketClasses,assign,available,capacity,price,length,cities,carPrice,laneCost,platformTileCost,type Car,type Livery,type LocoModel,type Unit,type Service} from './railway';
 export function railwayPanel(s:State,lang:string,onChange:()=>void,initialTab='control',openTask?:(route:string)=>void,world?:{focusDepot:()=>void,route:(id:number,direction:'east'|'west',mode:'entry'|'exit')=>void,staff:(id:number)=>void,crew:(id:number)=>void}){const tr=(a:string,b:string)=>lang==='id'?a:b;const panel=document.createElement('section');panel.className='rail-panel fleet-skin';panel.setAttribute('aria-label',tr('Pengelolaan kereta','Railway management'));const el=<K extends keyof HTMLElementTagNameMap>(tag:K,t?:string)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;};const button=(t:string,fn:()=>void)=>{const b=el('button',t);b.onclick=fn;return b;};const select=(options:[string,string][])=>{const x=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;x.append(o);}return x;};const field=(p:HTMLElement,t:string,input:HTMLElement)=>{const l=el('label',t);l.append(input);p.append(l);};const input=(v:string,type='text')=>{const x=el('input');x.type=type;x.value=v;return x;};const money=(n:number)=>n.toLocaleString(lang==='id'?'id-ID':'en-US');const time=(n:number)=>`${String(Math.floor(n%1440/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
 let platformId=initialTab.startsWith("platform-")?Number(initialTab.slice(9)):undefined,tripId=initialTab.startsWith("trip-")?Number(initialTab.slice(5)):undefined;let fleetDetail=initialTab.startsWith('fleet-')?Number(initialTab.slice(6)):undefined;
 let invCategory="all";
@@ -22,17 +23,234 @@ function phase(p:string){return ({waiting:tr('Menunggu','Waiting'),entering:tr('
 function infra(){const r=s.rail;const approachStart=content.children.length;const left=select(bendOptions.map(n=>[String(n),`${n} ${tr('petak','tiles')}`]));const right=select(bendOptions.map(n=>[String(n),`${n} ${tr('petak','tiles')}`]));left.value=String(r.lanes[0].leftBend??14);right.value=String(r.lanes[0].rightBend??14);content.append(el('h3',tr('Bentuk percabangan','Approach layout')));field(content,tr('Panjang percabangan kiri','Left approach length'),left);field(content,tr('Panjang percabangan kanan','Right approach length'),right);content.append(button(tr('Terapkan konfigurasi','Apply layout'),()=>change(configureBends(s,Number(left.value),Number(right.value)))),el('p',tr('Konfigurasi bersama untuk semua jalur tambahan. Ubah saat tidak ada kereta aktif.','Shared layout for all extra tracks. Edit only when no train is active.')));content.append(el('p',tr('Jalur tambahan tersambung melalui percabangan di kedua ujung peta. Panjang peron diukur dalam petak 16 px.','Additional tracks join at both map ends. Platform length uses 16 px tiles.')));foldFrom(approachStart,'approach-layout',tr('Pengaturan percabangan','Approach settings'));for(const l of s.rail.lanes.filter(l=>!platformId||l.id===platformId)){const box=el('div');box.className='rail-row';box.append(el('strong',`${tr('Jalur','Track')} ${l.id} · ${l.platform} ${tr('petak','tiles')}`));const n=select(Array.from({length:(48-2*Math.abs(l.offset??0)-l.platform)/4+1},(_,i)=>{const v=l.platform+i*4;return [String(v),`${v} · ${money((v-l.platform)*platformTileCost)}`];}));const usage=select([['passenger',tr('Penumpang','Passenger')],['mixed',tr('Campuran','Mixed')],['cargo',tr('Barang','Cargo')]]);usage.value=platformUsage(l);field(box,tr('Fungsi peron','Platform use'),usage);box.append(button(tr('Simpan fungsi','Save use'),()=>change(setPlatformUsage(s,l.id,usage.value as PlatformUsage))));const assigned=s.staff?.employees.filter(e=>e.role==='platform'&&effectiveFacility(e)===platformFacility(l.id))??[];box.append(el('p',assigned.length?assigned.map(e=>`${staffName(e)} · ${onShift(e,r.lastTick)&&!e.resting?tr('Bertugas','On duty'):tr('Di luar tugas','Off duty')}`).join(' · '):tr('Belum ada petugas peron','No assigned platform staff')));box.append(el('small',`${tr('Bongkar muat','Unloading')}: ${l.freight?30:15} ${tr('unit per perjalanan','units per trip')}`));const next=nextArrival(r.services.filter(v=>trackOrder(r,v).includes(l.id)),r.lastTick);if(next)box.append(button(`${time(next.at)} · ${next.service.name}`,()=>serviceRoute(next.service)));
 else box.append(el('p',tr('Tidak ada jadwal cocok','No matching service')));
 box.append(button(tr('Lihat jadwal peron','View platform timetable'),()=>{selectedFleet=undefined;editingSchedule=undefined;newSchedule=false;trackFilter=l.id;goto('schedule');}));if(world){box.append(button(tr('Staff peron','Platform staff'),()=>world.staff(-100-l.id)),button(tr('Lihat rute masuk','View entry route'),()=>world.route(l.id,next?.service.direction??'east','entry')));}box.append(n,button(tr('Perpanjang peron','Extend platform'),()=>change(setPlatform(s,l.id,Number(n.value)))));if(l.id>1&&l.platform>0){const offset=select([-4,-2,0,2,4].filter(x=>l.platform+2*Math.abs(x)<=48).map(x=>[String(x),x===0?tr('Tengah','Center'):`${x>0?'+':''}${x} ${tr('petak','tiles')}`]));offset.value=String(l.offset??0);field(box,tr('Posisi peron','Platform position'),offset);box.append(button(tr('Geser peron','Shift platform'),()=>change(shiftPlatform(s,l.id,Number(offset.value)))));const short=select(Array.from({length:l.platform/4},(_,i)=>[String(i*4),`${i*4} ${tr('petak','tiles')}`]));short.value=String(l.platform-4);box.append(short,button(tr('Pendekkan (tanpa pengembalian)','Shorten (no refund)'),()=>{if(confirm(tr('Pendekkan peron tanpa pengembalian uang?','Shorten platform without refund?')))change(shortenPlatform(s,l.id,Number(short.value)));}));}content.append(box);}if(platformId)content.append(button(tr("Semua peron","All platforms"),()=>{platformId=undefined;render();}));content.append(button(`${tr('Tambah jalur + wesel','Add track + switches')} · ${money(laneCost)}`,()=>change(addLane(s))));}
+const vehicleName=(key:string)=>key.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+const unitPicture=(unit:Unit):VehiclePicture=>({
+ model:unit.kind==='loco'?unit.model:unit.car,livery:unit.livery,locomotive:unit.kind==='loco',
+});
 function fleet(){
- if(fleetDetail!==undefined)content.append(button(tr('‹ Daftar rangkaian','‹ Train set list'),()=>{fleetDetail=undefined;render();}));
- else content.append(el('h3',tr('Rangkaian milikmu','Your train sets')));
- for(const f of s.rail.fleet.filter(f=>fleetDetail===undefined||f.id===fleetDetail)){const active=s.rail.trips.find(t=>t.service.fleetId===f.id&&t.phase!=='waiting');const card=el('article');card.className='game-profile';const top=el('div');top.className='game-profile-head';top.append(el('strong',f.name),el('small',active?active.shuntFrom!==undefined&&s.rail.lastTick<active.since?tr('Langsir keluar','Shunting out'):phase(active.phase):s.rail.away[f.id]?tr('Dalam perjalanan','Away'):s.rail.depot?.staged?.[f.id]?tr('Siaga di luar peta','Staged off-map'):s.rail.depot?.job?.fleetId===f.id?tr('Di bengkel','In workshop'):f.unitIds?.some(id=>!unitReady(s.rail,id))?tr('Dalam pengiriman','In delivery'):s.rail.depot?.returning[f.id]!==undefined?tr('Menuju parkir','Returning to parking'):tr('Parkir','Parked')));if(fleetDetail===undefined){
-  const row=button('',()=>{fleetDetail=f.id;render();});
-  row.className='contract-list-row';
-  row.append(el('strong',f.name),el('small',top.lastElementChild?.textContent??''),el('span','›'));
-  content.append(row);
-  continue;
+ const r=s.rail;
+ const f=r.fleet.find(f=>f.id===fleetDetail);
+ const currentStatus=(id:number)=>{
+  const train=r.fleet.find(f=>f.id===id)!;
+  const active=r.trips.find(t=>t.service.fleetId===id&&t.phase!=='waiting');
+  if(active)return active.shuntFrom!==undefined&&r.lastTick<active.since?tr('Langsir keluar','Shunting out'):phase(active.phase);
+  if(r.away[id])return tr('Dalam perjalanan','Away');
+  if(r.depot?.staged?.[id])return tr('Siaga di luar peta','Staged off-map');
+  if(r.depot?.job?.fleetId===id)return tr('Di bengkel','In workshop');
+  if(train.unitIds?.some(id=>!unitReady(r,id)))return tr('Dalam pengiriman','In delivery');
+  if(r.depot?.returning[id]!==undefined)return tr('Menuju parkir','Returning to parking');
+  return tr('Parkir','Parked');
+ };
+ if(!f){
+  content.append(el('h3',tr('Rangkaian milikmu','Your train sets')));
+  for(const train of r.fleet){
+   const item=trainCard(train.name,`${currentStatus(train.id)} · ${capacity(train.cars)} ${tr('kursi','seats')}`,
+    fleetPictures(train),()=>{fleetDetail=train.id;render();panel.scrollTop=0;});
+   item.classList.add('train-card-full');
+   content.append(item);
+  }
+  if(!r.fleet.length)content.append(el('p',tr('Belum ada rangkaian pribadi. Rakit di bengkel atau beli paket siap pakai.','No owned trains yet. Assemble one or buy a complete set.')));
+  purchaseOptions();
+  return;
  }
- const train=el('div');train.className='formation-preview';train.append(vehiclePreview(f.locoModel??'heritage_diesel',f.livery,true),...f.cars.map((c,i)=>vehiclePreview(c,f.carLiveries?.[i]??f.livery,false)));const metrics=el('div');metrics.className='game-kpis';metrics.append(tile(tr('Kursi','Seats'),String(capacity(f.cars))),tile(tr('Panjang','Length'),String(length(f.cars))+' '+tr('petak','tiles')));const owned=s.rail.services.filter(v=>v.owner==='owned'&&v.fleetId===f.id);const links=el('div');links.className='fleet-actions';if(world)links.append(button(tr('Kelola masinis','Manage drivers'),()=>world.crew(f.id)));links.append(button(tr('Buat jadwal','Create service'),()=>scheduleFor(f.id)),button(tr('Ubah komposisi','Edit consist'),()=>{selectedFleet=f.id;goto('assemble');}));if(owned.length)links.append(button(tr('Lihat jadwal','View services'),()=>{selectedFleet=f.id;editingSchedule=undefined;newSchedule=false;trackFilter=undefined;scheduleDay=undefined;goto('schedule');}));if(s.rail.depot){const berth=layoutDepot(s.rail).berths.find(b=>b.fleetId===f.id);const park=select([["0",tr("Otomatis","Automatic")],...Array.from({length:s.rail.depot.parking},(_,i)=>[String(i+1),`D${i+1}`] as [string,string])]);park.value=String(s.rail.depot.preferred[f.id]??0);field(links,tr("Parkir","Parking")+` · D${berth?.track??"—"}`,park);links.append(button(tr("Simpan parkir","Save parking"),()=>change(setParking(s.rail,f.id,Number(park.value)))));}const fin=fleetReport(s.rail,f.id,s.rail.lastTick);const finance=el('details');finance.className='task-detail';finance.append(el('summary',tr('Keuangan 7 hari','7-day finances')),el('p',`${tr('Pendapatan','Revenue')} ${money(fin.income)} · ${tr('Biaya perjalanan','Trip costs')} ${money(fin.cost)}`),el('p',`${tr('Penumpang naik','Boarded')} ${fin.boarded} · ${tr('Perjalanan','Trips')} ${fin.completed}`),el('p',`${tr('Kontribusi setelah estimasi pajak','Contribution after estimated tax')} ${money(fin.net)}`),el('small',tr('Belum termasuk gaji masinis dan biaya bersama.','Excludes driver wages and shared costs.')));card.append(top,train,metrics,finance,el('small',owned.length?`${owned.filter(v=>v.enabled).length}/${owned.length} ${tr('jadwal aktif','active services')}`:tr('Belum ditugaskan — belum menghasilkan pendapatan','Not scheduled — no income yet')),links);content.append(card);}if(!s.rail.fleet.length)content.append(el('p',tr('Belum ada rangkaian pribadi. Beli kendaraan atau paket siap pakai.','No owned trains yet. Buy vehicles or a complete set.')));const purchaseStart=content.children.length;const name=input('Rail U 01');field(content,tr('Nama rangkaian','Consist name'),name);const livery=select([['green_gold','Green / Gold'],['blue_cream','Blue / Cream'],['red_cream','Red / Cream']]);field(content,'Livery',livery);const cars:HTMLSelectElement[]=[];for(let i=0;i<3;i++){const c=select([['','—'],...Object.keys(carPrice).map(k=>[k,k] as [string,string])]);c.value=i<2?'economy':'';cars.push(c);field(content,`${tr('Gerbong','Car')} ${i+1}`,c);}const read=()=>cars.map(c=>c.value).filter(Boolean) as Car[];const total=el('p');const update=()=>{const a=read();total.textContent=`${money(price(a))} · ${capacity(a)} ${tr('kursi','seats')} · ${length(a)} ${tr('petak','tiles')}`;};cars.forEach(c=>c.onchange=update);update();content.append(total,button(tr('Beli rangkaian kustom','Buy custom consist'),()=>purchaseConsist(name.value,read(),livery.value as Livery)),button(tr('Paket Lokal · 2 ekonomi','Local preset · 2 economy')+' · ◉ '+money(price(['economy','economy'])),()=>purchaseConsist(name.value,['economy','economy'],livery.value as Livery)),button(tr('Paket Barang · 2 kargo','Freight preset · 2 freight')+' · ◉ '+money(price(['freight','freight'])),()=>purchaseConsist(name.value,['freight','freight'],livery.value as Livery)));foldFrom(purchaseStart,'preset-purchase',tr('+ Beli rangkaian siap pakai','+ Buy a complete train'),s.rail.fleet.length===0);}
+ content.append(button(tr('‹ Daftar rangkaian','‹ Train set list'),()=>{fleetDetail=undefined;render();}));
+ const card=el('article');
+ card.className='game-profile';
+ const top=el('div');
+ top.className='game-profile-head';
+ top.append(el('h3',f.name),el('small',currentStatus(f.id)));
+ const metrics=el('div');
+ metrics.className='game-kpis';
+ metrics.append(tile(tr('Kursi','Seats'),String(capacity(f.cars))),tile(tr('Panjang','Length'),`${length(f.cars)} ${tr('petak','tiles')}`));
+ const owned=r.services.filter(v=>v.owner==='owned'&&v.fleetId===f.id);
+ const links=el('div');
+ links.className='fleet-actions';
+ links.append(button(tr('Buat jadwal','Create service'),()=>scheduleFor(f.id)),
+  button(tr('Ubah komposisi','Edit consist'),()=>{selectedFleet=f.id;goto('assemble');}));
+ if(world)links.append(button(tr('Kelola masinis','Manage drivers'),()=>world.crew(f.id)));
+ if(owned.length)links.append(button(tr('Lihat jadwal','View services'),()=>{
+  selectedFleet=f.id;editingSchedule=undefined;newSchedule=false;trackFilter=undefined;scheduleDay=undefined;goto('schedule');
+ }));
+ card.append(top,trainStrip(fleetPictures(f),f.name),metrics,links);
+ if(r.depot){
+  const depot=r.depot;
+  const berths=layoutDepot(r).berths;
+  const berth=berths.find(b=>b.fleetId===f.id);
+  const parking=el('details');
+  parking.className='task-detail';
+  parking.append(el('summary',`${tr('Parkir','Parking')} · ${berth?`D${berth.track}`:tr('Otomatis','Automatic')}`));
+  const places=el('div');
+  places.className='game-segments';
+  places.setAttribute('role','group');
+  places.setAttribute('aria-label',tr('Jalur parkir','Parking track'));
+  let desired=depot.preferred[f.id]??0;
+  for(let i=0;i<=depot.parking;i++){
+   const pick=button(i===0?tr('Otomatis','Automatic'):`D${i}`,()=>{
+    desired=i;
+    places.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===pick)));
+   });
+   pick.setAttribute('aria-pressed',String(i===desired));
+   pick.disabled=!!i&&berths.some(b=>b.fleetId!==undefined&&b.fleetId!==f.id&&b.track===i);
+   places.append(pick);
+  }
+  const save=button(tr('Simpan parkir','Save parking'),()=>change(setParking(r,f.id,desired)));
+  save.disabled=!fleetEditable(r,f.id)||!!depot.job;
+  parking.append(places,save);
+  card.append(parking);
+ }
+ const fin=fleetReport(r,f.id,r.lastTick);
+ const finance=el('details');
+ finance.className='task-detail';
+ finance.append(el('summary',tr('Keuangan 7 hari','7-day finances')),
+  el('p',`${tr('Pendapatan','Revenue')} ${money(fin.income)} · ${tr('Biaya perjalanan','Trip costs')} ${money(fin.cost)}`),
+  el('p',`${tr('Penumpang naik','Boarded')} ${fin.boarded} · ${tr('Perjalanan','Trips')} ${fin.completed}`),
+  el('p',`${tr('Kontribusi setelah estimasi pajak','Contribution after estimated tax')} ${money(fin.net)}`),
+  el('small',tr('Gaji masinis dan biaya bersama dihitung di laporan stasiun.','Driver wages and shared costs are in the station report.')));
+ card.append(finance,el('small',owned.length?`${owned.filter(v=>v.enabled).length}/${owned.length} ${tr('jadwal aktif','active services')}`:
+  tr('Belum punya jadwal','No scheduled services')));
+ content.append(card);
+}
+
+function purchaseOptions(){
+ const section=el('details');
+ section.className='task-detail';
+ section.open=!s.rail.fleet.length;
+ section.append(el('summary',tr('Beli rangkaian siap pakai','Buy a complete train')));
+ const name=input(`Rail U ${String(s.rail.fleet.length+1).padStart(2,'0')}`);
+ field(section,tr('Nama rangkaian','Consist name'),name);
+ name.maxLength=40;
+ const templates=el('div');
+ templates.className='train-picker';
+ templates.setAttribute('role','group');
+ templates.setAttribute('aria-label',tr('Paket rangkaian','Train packages'));
+ const editor=el('div');
+ const total=el('p');
+ const buy=button(tr('Beli rangkaian','Buy train set'),()=>purchaseConsist(name.value,cars,livery));
+ buy.className='game-primary';
+ section.append(templates,editor,total,buy);
+ content.append(section);
+
+ let livery:Livery='green_gold';
+ let cars:Car[]=['economy','economy'];
+ const presets:{title:string;cars:Car[]}[]=[
+  {title:tr('Paket Lokal','Local set'),cars:['economy','economy']},
+  {title:tr('Paket Barang','Freight set'),cars:['freight','freight']},
+ ];
+ function totals(){
+  total.textContent=`◉ ${money(price(cars))} · ${capacity(cars)} ${tr('kursi','seats')} · ${length(cars)} ${tr('petak','tiles')}`;
+  buy.disabled=!name.value.trim()||!cars.length||s.money<price(cars);
+  for(const [i,b] of Array.from(templates.querySelectorAll('button')).entries()){
+   b.setAttribute('aria-pressed',String(presets[i].cars.join(',')===cars.join(',')));
+  }
+ }
+ function draw(){
+  templates.replaceChildren();
+  for(const preset of presets){
+   templates.append(trainCard(preset.title,`◉ ${money(price(preset.cars))}`,fleetPictures({livery,cars:preset.cars}),()=>{
+    cars=[...preset.cars];
+    draw();
+   },false));
+  }
+  const engine:VehicleChoice<Car|'heritage_diesel'>={
+   value:'heritage_diesel',title:vehicleName('heritage_diesel'),picture:{model:'heritage_diesel',livery,locomotive:true},
+  };
+  const choices:VehicleChoice<Car|'heritage_diesel'>[]=(Object.keys(carPrice) as Car[]).map(model=>({
+   value:model,title:vehicleName(model),detail:`◉ ${money(carPrice[model])}`,picture:{model,livery,locomotive:false},
+  }));
+  editor.replaceChildren(paintPicker(lang,engine.picture,livery,paint=>{livery=paint;draw();}),
+   formationEditor({
+    lang,locomotive:engine,cars:cars.map(car=>choices.find(choice=>choice.value===car)!),
+    locomotives:[],availableCars:choices,unique:false,
+    onChange:(_,picks)=>{cars=picks.map(car=>car.picture.model as Car);totals();},
+   }));
+  totals();
+ }
+ name.oninput=totals;
+ draw();
+}
+
+function workshop(units:Unit[]){
+ const r=s.rail;
+ const f=r.fleet.find(f=>f.id===selectedFleet);
+ const heading=el('h3',f?.name??tr('Rangkaian baru','New consist'));
+ content.append(heading);
+ if(r.fleet.length){
+  const targets=el('details');
+  targets.className='task-detail';
+  const choose=(id:number|undefined)=>{selectedFleet=id;render();panel.scrollTop=0;};
+  targets.append(el('summary',tr('Pilih rangkaian untuk dirakit','Choose a consist to assemble')),
+   fleetPicker(lang,tr('Rangkaian bengkel','Workshop train sets'),r.fleet,f?.id,choose,
+    {label:tr('+ Rangkaian baru','+ New consist'),choose:()=>choose(undefined)}));
+  content.append(targets);
+ }
+ const name=input(f?.name??`Rail U ${String(r.fleet.length+1).padStart(2,'0')}`);
+ name.maxLength=40;
+ field(content,tr('Nama','Name'),name);
+ const available=units.filter(u=>{
+  const owner=unitOwner(r,u.id);
+  return unitReady(r,u.id)&&(!owner||owner.id===f?.id);
+ });
+ const choice=(u:Unit):VehicleChoice<number>=>({
+  value:u.id,title:vehicleName(u.kind==='loco'?u.model:u.car),detail:`#${u.id}`,picture:unitPicture(u),
+ });
+ const current=f?.unitIds?.flatMap(id=>{
+  const u=units.find(u=>u.id===id);
+  return u?[choice(u)]:[];
+ })??[];
+ let engine:VehicleChoice<number>|undefined;
+ let cars:readonly VehicleChoice<number>[]=[];
+ const metrics=el('div');
+ metrics.className='game-kpis';
+ const warning=el('p');
+ warning.className='formation-note';
+ warning.setAttribute('role','status');
+ const apply=button(f?tr('Simpan komposisi','Save composition'):tr('Rakit rangkaian','Assemble consist'),()=>{
+  if(!engine||!cars.length)return;
+  const ids=[engine.value,...cars.map(car=>car.value)];
+  if(!queueAssembly(s,name.value,ids,f?.id)){change(false);return;}
+  onChange();
+  if(r.depot){
+   render();
+   note.textContent=tr('Perakitan dijadwalkan. Buka Rangkaian setelah selesai.','Assembly queued. Open Train sets when complete.');
+  }else if(f){
+   fleetDetail=f.id;
+   goto('fleet');
+  }else scheduleFor(r.fleet.at(-1)!.id);
+ });
+ apply.className='game-primary';
+ const ready=()=>{
+  const blocked=f&&!fleetEditable(r,f.id)?tr('Rangkaian masih bertugas atau sedang ditangani di depo.','This train is in service or being handled at the depot.'):
+   r.depot?.job?tr('Bengkel sedang merakit rangkaian lain.','The workshop is assembling another train.'):
+   !workshopReady(s)?tr('Teknisi belum siap. Periksa shift, energi, dan penugasan.','Workshop staff unavailable. Check shifts, energy, and assignment.'):
+   !engine||!cars.length?tr('Pilih satu lokomotif dan minimal satu gerbong.','Choose one locomotive and at least one car.'):'';
+  warning.textContent=blocked;
+  apply.disabled=!!blocked||!name.value.trim();
+ };
+ const formation=formationEditor({
+  lang,locomotive:current.find(u=>u.picture.locomotive),cars:current.filter(u=>!u.picture.locomotive),unique:true,
+  locomotives:available.filter(u=>u.kind==='loco').map(choice),
+  availableCars:available.filter(u=>u.kind==='car').map(choice),
+  onChange:(l,parts)=>{
+   engine=l;cars=parts;
+   const types=parts.map(p=>p.picture.model as Car);
+   metrics.replaceChildren(tile(tr('Kursi','Seats'),String(capacity(types))),tile(tr('Panjang','Length'),`${engine?length(types):12*types.length} ${tr('petak','tiles')}`));
+   ready();
+  },
+ });
+ name.oninput=ready;
+ content.append(formation,metrics,warning,apply);
+ if(openTask&&!workshopReady(s))content.append(button(tr('Kelola teknisi bengkel','Manage workshop staff'),()=>openTask('staff:0')));
+ if(f){
+  const dismantle=button(tr('Lepas rangkaian ke depo','Release consist to depot'),()=>{
+   if(confirm(tr('Lepaskan unit rangkaian dan pindahkan ke depo?','Release the train’s units to the depot?'))){
+    if(dismantleFleet(s,f.id)){selectedFleet=undefined;change(true);}
+    else change(false);
+   }
+  });
+  dismantle.disabled=!fleetEditable(r,f.id)||r.services.some(v=>v.fleetId===f.id)||!workshopReady(s);
+  content.append(dismantle);
+ }
+}
 function purchaseConsist(name:string,cars:Car[],livery:Livery){if(!confirm(tr('Beli rangkaian ini seharga '+money(price(cars))+'?','Buy this train set for '+money(price(cars))+'?')))return;if(!buyFleet(s,name,cars,livery)){change(false);return;}onChange();scheduleFor(s.rail.fleet.at(-1)!.id);note.textContent=tr('Rangkaian dibeli. Buat jadwal pertamanya.','Train purchased. Create its first service.');}
 function guide(){const contracts=s.regional.contracts.filter(c=>c.status==='setup'||c.status==='active');const setup=contracts.filter(c=>c.status==='setup');const active=contracts.filter(c=>c.status==='active');const box=el('div');box.className='fleet-journey';box.append(el('h3',tr('Mulai dari kerja sama operator','Start with an operator partnership')),el('p',tr('Stasiun baru belum memiliki jadwal maupun armada pribadi. Operator mitra menyediakan kereta dan awak; kamu menyiapkan jalur, peron, dan timetable.','A new station has no timetable or owned fleet. Partner operators provide trains and crews; you prepare tracks, platforms and the timetable.')));const steps:[string,string,string,()=>void][]=[
  [tr('1. Pilih penawaran kontrak','1. Choose a contract offer'),tr('Bandingkan rute, operator, rangkaian, frekuensi, jendela waktu dan masa kontrak. Slot awal hanya dua.','Compare routes, operators, train sets, frequency, time windows and contract terms. You start with two slots.'),`${active.length+setup.length}/${contractCapacity(s.progress.level)} ${tr('slot digunakan','slots used')}`,()=>openTask?.('region:1')],
@@ -40,7 +258,7 @@ function guide(){const contracts=s.regional.contracts.filter(c=>c.status==='setu
  [tr('3. Jalankan layanan','3. Operate the service'),tr('Kereta mitra datang dari kota asal, melayani penumpang di stasiun, lalu melanjutkan perjalanan ke kota tujuan.','Partner trains arrive from their origin, serve passengers at your station, then continue to their destination.'),`${active.length} ${tr('kontrak aktif','active contracts')}`,()=>goto('control')],
  [tr('4. Kembangkan armada sendiri','4. Grow into your own operator'),tr('Setelah stasiun mapan, beli lokomotif dan gerbong, rakit di bengkel, lalu buat jadwal layanan milikmu sendiri.','Once the station is established, buy locomotives and cars, assemble them in the workshop, then schedule your own services.'),`${s.rail.fleet.length} ${tr('rangkaian pribadi','owned train sets')}`,()=>goto('depot')]
  ];for(const [title,desc,status,fn] of steps){const card=el('article');card.className='game-profile';card.append(el('strong',title),el('p',desc),button(status+' →',fn));box.append(card);}content.append(box);if(!s.rail.services.length&&!contracts.length&&openTask){const primary=button(tr('Buka katalog kontrak','Open contract catalog'),()=>openTask('region:1'));primary.className='game-primary';content.prepend(primary);}else if(setup.length){const primary=button(tr('Lanjutkan pengaturan jadwal','Continue timetable setup'),()=>goto('schedule'));primary.className='game-primary';content.prepend(primary);}}
-function depot(){const r=s.rail,units=ensureDepot(r);if(tab!=="depot"&&r.depot){const d=r.depot;const summary=el("article");summary.className="game-profile";summary.append(el("strong",tr("Kompleks depo","Depot complex")),el("p",`${tr("Penyimpanan","Storage")} ${layoutDepot(r).berths.filter(b=>b.fleetId===undefined).reduce((n,b)=>n+b.length,0)}/${d.storage*depotTrackLength} · ${tr("Parkir","Parking")} ${r.fleet.length}/${d.parking}`));if(world)summary.append(button(tr("Lihat depo di peta","View depot on map"),world.focusDepot));if(d.job)summary.append(button(tr("Batalkan pekerjaan bengkel","Cancel workshop job"),()=>{if(confirm(tr("Batalkan perakitan? Unit tetap dimiliki.","Cancel assembly? Units remain owned.")))change(cancelAssembly(r));}),el("p",`${tr("Perakitan","Assembly")} ${d.job.name} · ${d.job.remaining}/${d.job.total} min · ${workshopReady(s)?tr("Berjalan","Working"):tr("Menunggu teknisi","Waiting for technician")}`));if(tab==="inventory"){for(const k of ["storage","parking"] as const)summary.append(button(`${k==="storage"?tr("Tambah jalur simpan","Add storage track"):tr("Tambah jalur parkir","Add parking track")} · ${depotExtendCost}`,()=>change(extendDepot(s,k))));}summary.append(button(tr("Perbarui status","Refresh status"),render));content.append(summary);}const unitName=(u:Unit)=>`#${u.id} · ${u.kind==='loco'?u.model:u.car} · ${u.livery}`;const liveryOptions=liveries.map(v=>[v,v.replaceAll('_',' / ')] as [string,string]);if(tab==='depot'){const showcase=el('div');showcase.className='game-showroom';const display=el('div');display.className='rolling-preview';const info=el('div');info.className='game-profile-head';const colors=el('div');colors.className='game-segments';const buy=button('',()=>{if(confirm(tr('Beli kendaraan ini?','Buy this vehicle?')))change(buyUnit(s,vehicleKind as LocoModel|Car,paintChoice));});buy.className='game-primary';const filter=el('div');filter.className='game-segments';const cats:[VehicleCategory,string][]=[['all',tr('Semua','All')],['heads',tr('Kepala','Heads')],['passenger',tr('Penumpang','Passenger')],['cargo',tr('Barang','Freight')],['utility',tr('Lainnya','Other')]];const search=input(vehicleQuery);search.type='search';search.placeholder=tr('Cari kendaraan…','Search vehicles…');search.setAttribute('aria-label',search.placeholder);const gallery=el('div');gallery.className='vehicle-gallery';const fmtName=(k:string)=>k.replaceAll('_',' ').replace(/\b\w/g,a=>a.toUpperCase());function roomFor(v:{key:string,category:VehicleCategory}){const u:Unit=v.category==='heads'?{id:r.nextId,livery:paintChoice,kind:'loco',model:v.key as LocoModel}:{id:r.nextId,livery:paintChoice,kind:'car',car:v.key as Car};return canStore(r,[u]);}function updateSelection(){const v=vehicleCatalog('all').find(x=>x.key===vehicleKind)!;display.replaceChildren(vehiclePreview(v.key,paintChoice,v.category==='heads'));info.replaceChildren(el('strong',fmtName(v.key)),el('small',v.seats?`${v.seats} ${tr('kursi','seats')}`:cats.find(c=>c[0]===v.category)![1]));buy.textContent=`${tr('Beli ke depo','Buy to depot')} · ◉ ${money(v.price)}`;buy.disabled=s.money<v.price||units.length>=240||!roomFor(v);if(!roomFor(v))info.append(el("small",tr("Ruang depo penuh atau bengkel sedang aktif. Periksa Depo.","Storage full or workshop busy. Check Depot.")));colors.replaceChildren();for(const [i,v] of liveries.entries()){const b=button(['Jade','Midnight','Burgundy'][i],()=>{paintChoice=v;updateSelection();drawGallery();});b.setAttribute('aria-pressed',String(v===paintChoice));colors.append(b);}}function drawGallery(){gallery.replaceChildren();const matches=vehicleCatalog(vehicleCategory,vehicleQuery);if(matches.length&&!matches.some(v=>v.key===vehicleKind)){vehicleKind=matches[0].key;updateSelection();}if(!matches.length){buy.disabled=true;}else{const selected=matches.find(v=>v.key===vehicleKind)!;buy.disabled=s.money<selected.price||units.length>=240||!roomFor(selected);}if(!matches.length)gallery.append(el('p',tr('Tidak ada kendaraan yang cocok.','No matching vehicles.')));for(const v of matches){const img=vehiclePreview(v.key,paintChoice,v.category==='heads');img.loading='lazy';gallery.append(choiceCard(fmtName(v.key),'◉ '+money(v.price),img,v.key===vehicleKind,()=>{vehicleKind=v.key;updateSelection();drawGallery();}));}for(const b of Array.from(filter.querySelectorAll('button')))b.setAttribute('aria-pressed',String(b.dataset.category===vehicleCategory));}for(const [k,name] of cats){const b=button(name,()=>{vehicleCategory=k;drawGallery();});b.dataset.category=k;filter.append(b);}search.oninput=()=>{vehicleQuery=search.value;drawGallery();};showcase.append(display,info,colors,buy,button(tr("Buka depo & kapasitas","Open depot & capacity"),()=>goto("inventory")));content.append(showcase,filter,search,gallery);const free=units.filter(u=>unitReady(r,u.id)&&!unitOwner(r,u.id));if(free.some(u=>u.kind==='loco')&&free.some(u=>u.kind==='car')){const b=button(tr('Kendaraan siap dirakit →','Vehicles ready to assemble →'),()=>{selectedFleet=undefined;goto('assemble');});b.className='game-primary';content.prepend(b);}else content.prepend(el('small',tr('Beli minimal satu kepala dan satu gerbong untuk merakit rangkaian.','Buy at least one head and one car to assemble a train.')));updateSelection();drawGallery();}else if(tab==='assemble'){content.append(el('h3',tr('Susun rangkaian / ubah komposisi','Assemble / edit consist')));const fleetSelect=select([['',tr('Rangkaian baru','New consist')],...r.fleet.map(f=>[String(f.id),f.name] as [string,string])]);fleetSelect.value=String(selectedFleet??'');field(content,tr('Rangkaian','Consist'),fleetSelect);const editor=el('div');content.append(editor);function form(){editor.replaceChildren();const f=r.fleet.find(f=>String(f.id)===fleetSelect.value);const name=input(f?.name??'Rail U '+(r.fleet.length+1));field(editor,tr('Nama','Name'),name);const free=units.filter(u=>{const o=unitOwner(r,u.id);return unitReady(r,u.id)&&(!o||o.id===f?.id);});const loco=select([['',tr('Pilih lokomotif','Select locomotive')],...free.filter(u=>u.kind==='loco').map(u=>[String(u.id),unitName(u)] as [string,string])]);loco.value=String(f?.unitIds?.[0]??'');field(editor,tr('Lokomotif','Locomotive'),loco);const cars=Array.from({length:3},(_,i)=>{const c=select([['','—'],...free.filter(u=>u.kind==='car').map(u=>[String(u.id),unitName(u)] as [string,string])]);c.value=String(f?.unitIds?.[i+1]??'');field(editor,`${tr('Gerbong','Car')} ${i+1}`,c);return c;});const formation=el('div');formation.className='formation-preview formation-workshop';const metrics=el('div');metrics.className='game-kpis';const formationNote=el('p');formationNote.className='formation-note';editor.prepend(formation,metrics,formationNote);const refreshFormation=()=>{formation.replaceChildren();const ids=[loco,...cars].map(c=>Number(c.value));const chosen=ids.filter(Boolean);const picked=chosen.map(id=>free.find(u=>u.id===id)).filter((u):u is Unit=>!!u);for(let i=0;i<ids.length;i++){const u=free.find(u=>u.id===ids[i]);const slot=el('div');slot.className='formation-slot';if(u)slot.append(vehiclePreview(u.kind==='loco'?u.model:u.car,u.livery,u.kind==='loco'));else slot.append(el('small',i===0?tr('Kepala','Head'):String(i)));formation.append(slot);}const cc=picked.flatMap(u=>u.kind==='car'?[u.car]:[]);metrics.replaceChildren(tile(tr('Kursi','Seats'),String(capacity(cc))),tile(tr('Panjang','Length'),String(length(cc))+' '+tr('petak','tiles')));const duplicate=new Set(chosen).size!==chosen.length;formationNote.textContent=duplicate?tr('Unit yang sama tidak boleh dipasang dua kali.','A unit cannot be used twice.'):!ids[0]||cc.length===0?tr('Pilih kepala dan sedikitnya satu gerbong.','Choose a head and at least one car.'):'';apply.disabled=duplicate||!ids[0]||!cc.length||!!f&&!fleetEditable(r,f.id)||!workshopReady(s);};const apply=button(f?tr('Simpan komposisi','Save composition'):tr('Rakit rangkaian','Assemble consist'),()=>{const ok=queueAssembly(s,name.value,[Number(loco.value),...cars.filter(c=>c.value).map(c=>Number(c.value))],f?.id);if(!ok){change(false);return;}onChange();if(r.depot){render();note.textContent=tr("Perakitan dijadwalkan. Buka Armada setelah selesai.","Assembly queued. Open Fleet when complete.");}else if(f){selectedFleet=f.id;goto('fleet');}else scheduleFor(r.fleet.at(-1)!.id);});apply.className='game-primary';editor.append(apply);[loco,...cars].forEach(c=>c.onchange=refreshFormation);refreshFormation();if(f){const dismantle=button(tr('Lepas rangkaian ke depo','Release consist to depot'),()=>{if(confirm(tr('Lepas semua unit? Tidak ada pengembalian uang.','Release all units? No refund.')))change(dismantleFleet(s,f.id));});dismantle.disabled=!fleetEditable(r,f.id)||r.services.some(v=>v.fleetId===f.id);editor.append(dismantle);}}fleetSelect.onchange=()=>{selectedFleet=Number(fleetSelect.value)||undefined;form();};form();content.append(el('p',workshopReady(s)?tr('Teknisi siap. Pilih satu kepala dan minimal satu gerbong.','Workshop staff ready. Choose a head and at least one car.'):tr('Teknisi belum siap. Periksa shift, energi, dan penugasan meja bengkel.','Workshop staff unavailable. Check shift, energy and workshop assignment.')));if(openTask)content.append(button(tr('Kelola teknisi bengkel','Manage workshop staff'),()=>openTask('staff:0')));}else{content.append(el('h3',`${tr('Inventaris depo','Depot inventory')} · ${units.length}`));const filter=select([['all',tr('Semua kendaraan','All vehicles')],['loco',tr('Lokomotif','Locomotives')],['car',tr('Gerbong penumpang & layanan','Passenger & service cars')],['cargo',tr('Gerbong barang','Freight cars')]]);filter.value=invCategory;filter.onchange=()=>{invCategory=filter.value;render();};content.append(filter);const grid=el('div');grid.className='depot-inventory-grid';content.append(grid);const berths=layoutDepot(r).berths;for(const u of units.filter(u=>invCategory==='all'||invCategory==='loco'&&u.kind==='loco'||u.kind==='car'&&(invCategory==='cargo'?isCargoCar(u.car):invCategory==='car'&&!isCargoCar(u.car)))){const row=el('div');row.className='depot-vehicle';const f=unitOwner(r,u.id);const berth=berths.find(b=>b.ids.includes(u.id));row.append(vehiclePreview(u.kind==='loco'?u.model:u.car,u.livery,u.kind==='loco'),el('strong',unitName(u)),el('span',!unitReady(r,u.id)?tr("Dalam pengiriman / bengkel","Delivering / workshop"):f?f.name:tr('Lepas di depo','Unassigned in depot')));const color=select(liveryOptions);color.value=u.livery;const b=button(tr('Cat ulang · 120','Repaint · 120'),()=>change(repaintUnit(s,u.id,color.value as Livery)));b.disabled=!!f&&!fleetEditable(r,f.id);const edit=el('details');edit.className='task-detail';edit.append(el('summary',tr('Ganti livery','Change livery')),color,b);const card=el('article');card.className='game-profile';card.append(row,el('small',berth?`${berth.fleetId===undefined?'S':'D'}${berth.track} · ${berth.length} ${tr('petak','tiles')}`:'—'),edit);if(f)card.append(button(tr('Lihat rangkaian','View train set'),()=>{fleetDetail=f.id;goto('fleet');}));if(!f){const sell=button(`${tr("Jual","Sell")} · ${saleValue(u)}`,()=>{if(confirm(tr("Jual unit ini?","Sell this unit?")))change(sellUnit(s,u.id));});sell.disabled=!unitReady(r,u.id);card.append(sell);}grid.append(card);}}}
+function depot(){const r=s.rail,units=ensureDepot(r);let workshopStatus:HTMLDetailsElement|undefined;if(tab!=="depot"&&r.depot){const d=r.depot;const summary=el("article");summary.className="game-profile";summary.append(el("strong",tr("Kompleks depo","Depot complex")),el("p",`${tr("Penyimpanan","Storage")} ${layoutDepot(r).berths.filter(b=>b.fleetId===undefined).reduce((n,b)=>n+b.length,0)}/${d.storage*depotTrackLength} · ${tr("Parkir","Parking")} ${r.fleet.length}/${d.parking}`));if(world)summary.append(button(tr("Lihat depo di peta","View depot on map"),world.focusDepot));if(d.job)summary.append(button(tr("Batalkan pekerjaan bengkel","Cancel workshop job"),()=>{if(confirm(tr("Batalkan perakitan? Unit tetap dimiliki.","Cancel assembly? Units remain owned.")))change(cancelAssembly(r));}),el("p",`${tr("Perakitan","Assembly")} ${d.job.name} · ${d.job.remaining}/${d.job.total} min · ${workshopReady(s)?tr("Berjalan","Working"):tr("Menunggu teknisi","Waiting for technician")}`));if(tab==="inventory"){for(const k of ["storage","parking"] as const)summary.append(button(`${k==="storage"?tr("Tambah jalur simpan","Add storage track"):tr("Tambah jalur parkir","Add parking track")} · ${depotExtendCost}`,()=>change(extendDepot(s,k))));}summary.append(button(tr("Perbarui status","Refresh status"),render));if(tab==='assemble'){const details=el('details');details.className='task-detail';const heading=el('summary',tr('Status bengkel & kapasitas','Workshop status & capacity'));details.append(heading,summary);if(d.job){details.open=true;content.append(details);}else workshopStatus=details;}else content.append(summary);}const unitName=(u:Unit)=>`#${u.id} · ${u.kind==='loco'?u.model:u.car} · ${u.livery}`;if(tab==='depot'){const showcase=el('div');showcase.className='game-showroom';const display=el('div');display.className='rolling-preview';const info=el('div');info.className='game-profile-head';const colors=el('div');colors.className='game-segments';const buy=button('',()=>{if(confirm(tr('Beli kendaraan ini?','Buy this vehicle?')))change(buyUnit(s,vehicleKind as LocoModel|Car,paintChoice));});buy.className='game-primary';const filter=el('div');filter.className='game-segments';const cats:[VehicleCategory,string][]=[['all',tr('Semua','All')],['heads',tr('Kepala','Heads')],['passenger',tr('Penumpang','Passenger')],['cargo',tr('Barang','Freight')],['utility',tr('Lainnya','Other')]];const search=input(vehicleQuery);search.type='search';search.placeholder=tr('Cari kendaraan…','Search vehicles…');search.setAttribute('aria-label',search.placeholder);const gallery=el('div');gallery.className='vehicle-gallery';function roomFor(v:{key:string,category:VehicleCategory}){const u:Unit=v.category==='heads'?{id:r.nextId,livery:paintChoice,kind:'loco',model:v.key as LocoModel}:{id:r.nextId,livery:paintChoice,kind:'car',car:v.key as Car};return canStore(r,[u]);}function updateSelection(){const v=vehicleCatalog('all').find(x=>x.key===vehicleKind)!;display.replaceChildren(vehiclePreview(v.key,paintChoice,v.category==='heads'));info.replaceChildren(el('strong',vehicleName(v.key)),el('small',v.seats?`${v.seats} ${tr('kursi','seats')}`:cats.find(c=>c[0]===v.category)![1]));buy.textContent=`${tr('Beli ke depo','Buy to depot')} · ◉ ${money(v.price)}`;buy.disabled=s.money<v.price||units.length>=240||!roomFor(v);if(!roomFor(v))info.append(el("small",tr("Ruang depo penuh atau bengkel sedang aktif. Periksa Depo.","Storage full or workshop busy. Check Depot.")));colors.replaceChildren(paintPicker(lang,{model:v.key as Car|LocoModel,livery:paintChoice,locomotive:v.category==='heads'},paintChoice,paint=>{paintChoice=paint;updateSelection();drawGallery();colors.querySelector<HTMLButtonElement>(`[data-livery="${paint}"]`)?.focus({preventScroll:true});}));}function drawGallery(){gallery.replaceChildren();const matches=vehicleCatalog(vehicleCategory,vehicleQuery);if(matches.length&&!matches.some(v=>v.key===vehicleKind)){vehicleKind=matches[0].key;updateSelection();}if(!matches.length){buy.disabled=true;}else{const selected=matches.find(v=>v.key===vehicleKind)!;buy.disabled=s.money<selected.price||units.length>=240||!roomFor(selected);}if(!matches.length)gallery.append(el('p',tr('Tidak ada kendaraan yang cocok.','No matching vehicles.')));for(const v of matches){const img=vehiclePreview(v.key,paintChoice,v.category==='heads');img.loading='lazy';gallery.append(choiceCard(vehicleName(v.key),'◉ '+money(v.price),img,v.key===vehicleKind,()=>{vehicleKind=v.key;updateSelection();drawGallery();}));}for(const b of Array.from(filter.querySelectorAll('button')))b.setAttribute('aria-pressed',String(b.dataset.category===vehicleCategory));}for(const [k,name] of cats){const b=button(name,()=>{vehicleCategory=k;drawGallery();});b.dataset.category=k;filter.append(b);}search.oninput=()=>{vehicleQuery=search.value;drawGallery();};showcase.append(display,info,colors,buy,button(tr("Buka depo & kapasitas","Open depot & capacity"),()=>goto("inventory")));content.append(showcase,filter,search,gallery);const free=units.filter(u=>unitReady(r,u.id)&&!unitOwner(r,u.id));if(free.some(u=>u.kind==='loco')&&free.some(u=>u.kind==='car')){const b=button(tr('Kendaraan siap dirakit →','Vehicles ready to assemble →'),()=>{selectedFleet=undefined;goto('assemble');});b.className='game-primary';content.prepend(b);}else content.prepend(el('small',tr('Beli minimal satu kepala dan satu gerbong untuk merakit rangkaian.','Buy at least one head and one car to assemble a train.')));updateSelection();drawGallery();}else if(tab==='assemble'){workshop(units);if(workshopStatus)content.append(workshopStatus);}else{content.append(el('h3',`${tr('Inventaris depo','Depot inventory')} · ${units.length}`));const filter=el('div');filter.className='rail-tabs depot-filters';pagePicker(filter,[['all',tr('Semua','All')],['loco',tr('Lokomotif','Locomotives')],['car',tr('Penumpang & layanan','Passenger & service')],['cargo',tr('Barang','Freight')]],invCategory,key=>{invCategory=key;render();},lang);content.append(filter);const grid=el('div');grid.className='depot-inventory-grid';content.append(grid);const berths=layoutDepot(r).berths;for(const u of units.filter(u=>invCategory==='all'||invCategory==='loco'&&u.kind==='loco'||u.kind==='car'&&(invCategory==='cargo'?isCargoCar(u.car):invCategory==='car'&&!isCargoCar(u.car)))){const row=el('div');row.className='depot-vehicle';const f=unitOwner(r,u.id);const berth=berths.find(b=>b.ids.includes(u.id));row.append(vehiclePreview(u.kind==='loco'?u.model:u.car,u.livery,u.kind==='loco'),el('strong',unitName(u)),el('span',!unitReady(r,u.id)?tr("Dalam pengiriman / bengkel","Delivering / workshop"):f?f.name:tr('Lepas di depo','Unassigned in depot')));let color=u.livery;const b=button(tr('Cat ulang · 120','Repaint · 120'),()=>change(repaintUnit(s,u.id,color)));const update=()=>{b.disabled=color===u.livery||s.money<120||!unitReady(r,u.id)||!workshopReady(s)||!!f&&!fleetEditable(r,f.id);};update();const edit=el('details');edit.className='task-detail depot-paint';edit.append(el('summary',tr('Ganti warna','Change color')),paintPicker(lang,unitPicture(u),color,paint=>{color=paint;update();}),b);const card=el('article');card.className='game-profile';card.append(row,el('small',berth?`${berth.fleetId===undefined?'S':'D'}${berth.track} · ${berth.length} ${tr('petak','tiles')}`:'—'),edit);if(f)card.append(button(tr('Lihat rangkaian','View train set'),()=>{fleetDetail=f.id;goto('fleet');}));if(!f){const sell=button(`${tr("Jual","Sell")} · ${saleValue(u)}`,()=>{if(confirm(tr("Jual unit ini?","Sell this unit?")))change(sellUnit(s,u.id));});sell.disabled=!unitReady(r,u.id);card.append(sell);}grid.append(card);}}}
 const expandedServices=new Set<string>();
 function foldFrom(start:number,key:string,label:string,open=false){const d=el('details');d.className='task-detail';d.dataset.detail=key;const head=el('summary',label);d.append(head);d.open=expandedServices.has(key)||open;head.onclick=()=>{if(d.open)expandedServices.delete(key);else expandedServices.add(key);};while(content.children.length>start)d.append(content.children[start]);content.append(d);}
 function serviceRoute(v:Service){
@@ -66,7 +284,16 @@ function schedule(){
  }
  const current=nextArrival(r.services,r.lastTick);const overview=el('div');overview.className='game-kpis';overview.append(tile(tr('Jadwal aktif','Active services'),String(r.services.filter(v=>v.enabled).length)),tile(tr('Kedatangan berikutnya','Next arrival'),current?time(current.at):'—',current?.service.name));content.append(overview);
  if(r.fleet.length){const add=button(tr('+ Buat jadwal armada pribadi','+ Create owned-train timetable'),()=>{newSchedule=true;editingSchedule=undefined;render();});add.className='game-primary';content.append(add);}
- const filter=select([['',tr('Semua layanan','All services')],...r.fleet.map(f=>[String(f.id),f.name] as [string,string])]);filter.value=String(selectedFleet??'');field(content,tr('Rangkaian','Train set'),filter);filter.onchange=()=>{selectedFleet=Number(filter.value)||undefined;render();};
+ if(r.fleet.length){
+  const filter=el('details');
+  filter.className='task-detail';
+  const title=r.fleet.find(f=>f.id===selectedFleet)?.name??tr('Semua layanan','All services');
+  const choose=(id:number|undefined)=>{selectedFleet=id;render();};
+  filter.append(el('summary',`${tr('Rangkaian','Train set')} · ${title}`),
+   fleetPicker(lang,tr('Saring jadwal menurut rangkaian','Filter by train set'),r.fleet,selectedFleet,choose,
+    {label:tr('Semua layanan','All services'),choose:()=>choose(undefined)}));
+  content.append(filter);
+ }
  const daysNav=el('div');daysNav.className='game-segments timetable-days';const dayNames=lang==='id'?['Sen','Sel','Rab','Kam','Jum','Sab','Min']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];for(const [d,n] of [[-1,tr('Semua','All')],...dayNames.map((n,i)=>[i,n])] as [number,string][]){const b=button(n,()=>{scheduleDay=d<0?undefined:d;render();});b.setAttribute('aria-pressed',String(scheduleDay===undefined?d===-1:d===scheduleDay));if(d===today%7)b.title=tr('Hari ini','Today');daysNav.append(b);}content.append(daysNav);
  const trackPicker=select([['',tr('Semua jalur','All tracks')],['0',tr('Bebas','Any')],...r.lanes.map(l=>[String(l.id),`${tr('Jalur','Track')} ${l.id}`] as [string,string])]);trackPicker.value=trackFilter===undefined?'':String(trackFilter);field(content,tr('Jalur terjadwal','Scheduled track'),trackPicker);trackPicker.onchange=()=>{trackFilter=trackPicker.value===''?undefined:Number(trackPicker.value);render();};
  const services=(scheduleDay===undefined?[...r.services].sort((a,b)=>a.minute-b.minute):dailyTimetable(r.services,scheduleDay)).filter(v=>(!selectedFleet||v.fleetId===selectedFleet)&&(trackFilter===undefined||v.preferred===trackFilter));
@@ -86,11 +313,23 @@ function scheduleEditor(v?:Service){
  if(locked)content.append(el('p',tr('Perjalanan atau penumpang masih aktif. Coba ubah jadwal setelah layanan selesai.','A trip or passengers are active. Try editing after the service ends.')));
  const form=el('div');
  form.className='schedule-editor';
- const owner=select(v?.owner==='external'?[['external',tr('Operator mitra','Partner operator')]]:r.fleet.map(f=>[String(f.id),f.name]));
- owner.value=v?.owner==='external'?'external':String(v?.fleetId??selectedFleet??r.fleet[0]?.id??'');
- owner.disabled=locked;
- field(form,tr('Rangkaian','Train set'),owner);
- const name=input(v?.name??r.fleet.find(f=>f.id===Number(owner.value))?.name??'Rail U 01');
+ let fleetId=r.fleet.find(f=>f.id===(v?.fleetId??selectedFleet))?.id??r.fleet[0]?.id;
+ const name=input(v?.name??r.fleet.find(f=>f.id===fleetId)?.name??'Rail U 01');
+ if(v?.owner==='external'){
+  const summary=el('div');
+  summary.className='game-profile';
+  summary.append(el('strong',tr('Operator mitra','Partner operator')),trainStrip(fleetPictures(v),v.name));
+  form.append(summary);
+ }else{
+  const picker=fleetPicker(lang,tr('Rangkaian','Train set'),r.fleet,fleetId,id=>{
+   const previous=r.fleet.find(f=>f.id===fleetId);
+   fleetId=id;
+   if(!v&&name.value===previous?.name)name.value=r.fleet.find(f=>f.id===id)?.name??name.value;
+   picker.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.fleetChoice)===id)));
+   refresh();
+  },undefined,locked);
+  form.append(el('strong',tr('Pilih rangkaian','Choose a train set')),picker);
+ }
  field(form,tr('Nama layanan','Service name'),name);
  const from=select(cities.map(x=>[x,x])),to=select(cities.map(x=>[x,x]));
  from.value=v?.from??'Lembah';to.value=v?.to??'Kirana';
@@ -151,9 +390,9 @@ function scheduleEditor(v?:Service){
  if(locked)for(const control of [from,to,direction,at,dwell,travel,usage,...checks,...fares])control.disabled=true;
  pass.disabled=!!v;
  const read=():Omit<Service,'id'>=>{
-  const f=r.fleet.find(f=>f.id===Number(owner.value));
+  const f=r.fleet.find(f=>f.id===fleetId);
   const [h,m]=at.value.split(':').map(Number);
-  return {...v,usage:usage.value as Service['usage'],name:name.value,owner:v?.owner??'owned',fleetId:f?.id,
+  return {...v,usage:usage.value as Service['usage'],name:name.value,owner:v?.owner??'owned',fleetId:v?.owner==='external'?undefined:f?.id,
    cars:f?.cars??v?.cars??['economy','economy'],livery:f?.livery??v?.livery??'blue_cream',
    from:from.value,to:to.value,direction:direction.value as Service['direction'],minute:h*60+m,
    days:checks.flatMap((c,i)=>c.checked?[i]:[]),dwell:dwell.valueAsNumber,travel:travel.valueAsNumber,
