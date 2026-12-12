@@ -35,6 +35,10 @@ import {preferences,applyPreferences,syncAudio,clickSound,catalogMatches,alerts}
 import {openExperience,openStationDialogue} from './experience-ui';
 import {firstTrainBriefing,stationDialogueQueue,type StationDialogue} from './station-dialogue';
 import {openingCatalogRoute,openingMission} from './opening-mission';
+import {refreshOffers} from './regional.ts';
+import {awardStationGrants} from './station-grants.ts';
+import {stationIncomeLayer} from './station-income-ui.ts';
+import type {StationIncome} from './station-income.ts';
 import {openingMissionHud} from './opening-mission-ui';
 import {length,platformStart,laneSignal,type Car} from './railway';
 import {railwayPanel} from './rail-ui';
@@ -70,7 +74,7 @@ function openStationTask(route:string){
  }
  if(route==='build'){app.querySelector<HTMLButtonElement>('button[data-hub=build]')?.click();return;}
  if(route.startsWith('staff:2:')){void openDestination(route,'station');return;}
- if(route.startsWith('region:1:')||route.startsWith('region:contract:')){void openDestination(route,'office');return;}
+ if(route.startsWith('region:1:')||route.startsWith('region:contract:')||route.startsWith('region:offer:')){void openDestination(route,'office');return;}
  if(route.startsWith('rail:')){void openDestination(route,'rail');return;}
  const hub=(Object.keys(hubs) as Hub[]).find(key=>hubs[key].tasks.some(task=>task.id===route));
  if(hub)void openDestination(route,hub);
@@ -118,11 +122,21 @@ function updateStationDialogue(){
 function persist(quiet=false){const target=state,currentSlot=slot,account=owner;const task=async()=>{if(target!==state||currentSlot!==slot||account!==owner)return false;try{const snapshot=structuredClone(target);await save(currentSlot,snapshot,account,cloudRevision);if(!quiet)status(tr('Tersimpan di perangkat.','Saved on device.'));if(account&&cloud&&(!quiet||performance.now()-lastCloud>120000)){cloudBusy=true;lastCloud=performance.now();try{if(cloudRevision===undefined){const existing=await remote(currentSlot,account);if(existing)throw Error('Cloud conflict');cloudRevision=null;}const revision=await push(currentSlot,account,snapshot,cloudRevision);cloudRevision=revision;await save(currentSlot,snapshot,account,revision);status(tr('Lokal dan cloud tersimpan.','Local and cloud saved.'));}catch{status(tr('Save lokal aman; cloud belum tersinkron. Periksa koneksi atau pulihkan cloud dari menu.','Local save safe; cloud not synced. Check connection or restore cloud from menu.'));}finally{cloudBusy=false;}}return true;}catch{status(tr('Penyimpanan gagal.','Save failed.'));return false;}};return saveQueue.enqueue(target,quiet,task);}
 
 
-function changed(){syncCampaignProgress(state);campaignHudAt=0;recordCash(state,state.money-cashCheckpoint);cashCheckpoint=state.money;hud();void persist(true);}
+function changed(){
+ syncCampaignProgress(state);
+ campaignHudAt=0;
+ recordCash(state,state.money-cashCheckpoint);
+ const amount=awardStationGrants(state);
+ if(amount)(game?.scene.getScene('station') as Station|undefined)?.showIncome({kind:'grant',amount});
+ cashCheckpoint=state.money;
+ hud();void persist(true);
+}
 let constructionUndo:ConstructionUndo|undefined,areaMode=false,areaStart:{x:number,y:number}|undefined,snapHalf=true;
 function rememberConstruction(before:State){changed();constructionUndo={before,after:JSON.stringify(state)};}
 function choose(t:typeof tool){tool=t;areaStart=undefined;if(t!=='select'){speed=0;refreshSpeed();}document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach(b=>{const active=b.dataset.tool===t;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});status(t==='move'?tr('Pilih fasilitas, lalu ketuk lokasi baru.','Select facility, then destination.'):t==='remove'?tr('Ketuk fasilitas untuk menghapus tanpa pengembalian uang.','Tap a facility to demolish without refund.'):t==='duplicate'?tr('Ketuk fasilitas yang ingin digandakan.','Tap a facility to duplicate.'):t==='rotate'?tr('Ketuk dinding atau sekat untuk memutar.','Tap a wall or partition to rotate.'):t==='extend'?tr('Ketuk toko untuk menambah modul di kanan (150).','Tap a shop to add a right-side module (150).'):t==='select'?'':isFloor(t)&&areaMode?tr('Ketuk dua sudut area lantai.','Tap two floor area corners.'):tr('Ketuk petak untuk membangun.','Tap a tile to build.'));document.querySelector('#construction-actions')?.classList.toggle('open',t!=='select');if(t!=='move')selected=0;const tray=document.querySelector('#build-tray');if(tray&&t==='select')tray.classList.remove('open');}
 class Station extends Phaser.Scene {
+ private income!:ReturnType<typeof stationIncomeLayer>;
+ public showIncome(event:StationIncome){this.income?.show(event);}
  private shellSprites:Phaser.GameObjects.Image[]=[];private customShell!:Phaser.GameObjects.Graphics;private warehouseSign!:Phaser.GameObjects.Image;private staticTheme:{image:Phaser.GameObjects.Image,key:string}[]=[];private sideWalls:{x:number,y:number,image:Phaser.GameObjects.Image}[]=[];private annex!:Phaser.GameObjects.Group;private canopy!:Phaser.GameObjects.Group;private roofs=false;private exterior=false;private buildingRoof!:Phaser.GameObjects.Graphics;private buildingRoofAlpha=0;private shownLevel=0;private shownLand='!';private landLayer!:Phaser.GameObjects.Graphics;private visuals!:WorldVisuals;private worldAudio!:WorldAudio;
  private themed(x:number,y:number,key:string){const image=this.add.image(x,y,themeKey(key));this.staticTheme.push({image,key});return image;}
  private drawLand(){const signature=state.progress.level+':'+state.progress.land.join(',')+':'+JSON.stringify(state.progress.architecture);if(signature===this.shownLand)return;this.shownLand=signature;for(const w of this.sideWalls)w.image.setVisible(!sideDoor(state.progress,w.x,w.y));this.landLayer.clear();this.annex.clear(true,true);for(const i of state.progress.land){const a=parcels[i];if(!a)continue;for(let y=a.y;y<a.y+a.h;y++)for(let x=a.x;x<a.x+a.w;x++){const edge=y===a.y||y===a.y+a.h-1||x===a.x||x===a.x+a.w-1;const k=i>=4?'paving':edge?'borderFloor':(y===14||y===15)?'altFloor':'floorA';this.annex.add(this.add.image(x*TILE,y*TILE,themeKey(k)).setOrigin(0).setDepth(-.4));}this.landLayer.lineStyle(1,0xe2cf9a,.8).strokeRect(a.x*TILE,a.y*TILE,a.w*TILE,a.h*TILE);}this.drawBuildingRoof();this.drawCustomShell();}
@@ -147,7 +161,7 @@ class Station extends Phaser.Scene {
  private actorTexture(key:string){return (actorAtlases as Record<string,string>)[key];}
  private actorSprite(x:number,y:number,key:string){const group=this.actorTexture(key);return this.add.sprite(x,y,group??key,group?key:undefined).setOrigin(.5,1);}
  private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){const group=this.actorTexture(key);if(group){if(sprite.texture.key!==group||sprite.frame.name!==key)sprite.setTexture(group,key);}else if(sprite.texture.key!==key)sprite.setTexture(key);}
- create(){const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();ground.fillStyle(0x7f9d60).fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);
+ create(){this.income=stationIncomeLayer(document.querySelector<HTMLElement>('#world')!,tr);const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();ground.fillStyle(0x7f9d60).fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);
  // Fine deterministic grass clusters: no frame-by-frame random flicker.
  for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){const h=terrainHash(x,y),px=x*TILE,py=y*TILE;if(h<.26)ground.fillStyle(h<.12?0x8aa965:0x739454,.55).fillRect(px,py,TILE,TILE);if(h>.32&&h<.74){const dx=2+Math.floor(terrainHash(x,y,2)*10),dy=3+Math.floor(terrainHash(x,y,3)*9);ground.fillStyle(0x557647,.62).fillRect(px+dx,py+dy,1,3).fillRect(px+dx+2,py+dy+1,1,2);ground.fillStyle(0x95ab6e,.7).fillRect(px+dx+1,py+dy-1,1,2);}if(h>.94)ground.fillStyle(0xa3b77b,.55).fillRect(px+4,py+6,2,1);}
  // Formal garden beds in the permanent northern verge.
@@ -275,7 +289,16 @@ class Station extends Phaser.Scene {
  else {const k=tool as Kind;const pos=this.tile(p,k);if(isFloor(k)&&areaMode){if(!areaStart){areaStart=pos;status(tr('Ketuk sudut akhir area lantai.','Tap final floor area corner.'));return;}ok=buildArea(state,k,areaStart.x,areaStart.y,pos.x,pos.y);if(ok)areaStart=undefined;}else ok=build(state,k,pos.x,pos.y);}
  if(!ok){status(tr('Lokasi atau tindakan tidak valid; periksa akses, dana, modul dan stok.','Invalid action; check access, funds, modules and stock.'));return;}this.redraw();rememberConstruction(before);status(tr('Konstruksi berhasil. Undo tersedia sebelum perubahan lain.','Construction complete. Undo available until another change.'));}
  private lastHud=0;
- update(_time:number,delta:number){if(document.hidden||leaving)return;if(app.querySelector('.architecture-editor')&&speed!==0){speed=0;refreshSpeed();}if(speed>0)this.motionSpeed=speed;this.buildGrid.setVisible(tool!=='select');if(tool==='select')this.preview.clear();this.ensureMotion();advance(state,Math.min(delta,100)/1000,speed,(s,paths)=>this.captureMotion(s,paths),e=>this.captureBoarding(e));this.updateCamera(delta);this.ensureMotion();cashCheckpoint=state.money;this.updateTheme();this.drawLand();this.drawRail();this.drawTrains();this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawCommerce();this.drawStaff();this.drawStreet(delta);this.drawServiceDetails();this.visuals.update(state,delta,speed,this.people,this.staffSprites,this.trainSprites,this.roofs);this.worldAudio.update(state,speed);if(progressUI?.panel.isConnected&&!progressUI.panel.contains(document.activeElement)&&performance.now()-progressRefresh>1500){progressRefresh=performance.now();progressUI.refresh();}if(managementUI?.panel.isConnected&&performance.now()-managementRefresh>1000){managementRefresh=performance.now();managementUI.refresh();}if(commerceUI?.panel.isConnected&&performance.now()-commerceRefresh>1000){commerceRefresh=performance.now();commerceUI.refresh();}if(passengerUI?.panel.isConnected&&!passengerUI.panel.contains(document.activeElement)&&performance.now()-passRefresh>1000){passRefresh=performance.now();passengerUI.refresh();}if(_time-this.lastHud>200){this.lastHud=_time;
+ update(_time:number,delta:number){if(document.hidden||leaving)return;if(app.querySelector('.architecture-editor')&&speed!==0){speed=0;refreshSpeed();}if(speed>0)this.motionSpeed=speed;this.buildGrid.setVisible(tool!=='select');if(tool==='select')this.preview.clear();this.ensureMotion();
+  let grant=0;
+  advance(state,Math.min(delta,100)/1000,speed,(s,paths)=>this.captureMotion(s,paths),e=>this.captureBoarding(e),event=>{
+   if(event.kind==='grant')grant+=event.amount;
+   else this.showIncome(event);
+  });
+  this.updateCamera(delta);
+  if(grant){this.showIncome({kind:'grant',amount:grant});void persist(true);}
+  this.income.draw(state,this.cameras.main,preferences.motion);
+  this.ensureMotion();cashCheckpoint=state.money;this.updateTheme();this.drawLand();this.drawRail();this.drawTrains();this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawCommerce();this.drawStaff();this.drawStreet(delta);this.drawServiceDetails();this.visuals.update(state,delta,speed,this.people,this.staffSprites,this.trainSprites,this.roofs);this.worldAudio.update(state,speed);if(progressUI?.panel.isConnected&&!progressUI.panel.contains(document.activeElement)&&performance.now()-progressRefresh>1500){progressRefresh=performance.now();progressUI.refresh();}if(managementUI?.panel.isConnected&&performance.now()-managementRefresh>1000){managementRefresh=performance.now();managementUI.refresh();}if(commerceUI?.panel.isConnected&&performance.now()-commerceRefresh>1000){commerceRefresh=performance.now();commerceUI.refresh();}if(passengerUI?.panel.isConnected&&!passengerUI.panel.contains(document.activeElement)&&performance.now()-passRefresh>1000){passRefresh=performance.now();passengerUI.refresh();}if(_time-this.lastHud>200){this.lastHud=_time;
   if(openingFastForward){
    const mission=openingMission(state);
    if(mission?.step!=='run'||mission.phase!=='upcoming'){
@@ -380,12 +403,16 @@ async function openDestination(route:string,hub:Hub){
  const tab=parts.join(':');
  const scene=game?.scene.getScene('station') as Station|undefined;
  let panel:HTMLElement|undefined;
- if(route===openingCatalogRoute||route.startsWith('region:contract:')||route==='region:1'){
+ if(route==='region:1'||route.startsWith('region:1:')||route.startsWith('region:contract:')||route.startsWith('region:offer:')){
   hub='office';
   const opening=route===openingCatalogRoute||parts.includes('opening');
   if(opening){openingFastForward=false;speed=0;refreshSpeed();}
+  if(tab==='1:commuter')refreshOffers(state);
+  const commuter=tab==='1:commuter'?state.regional.offers.find(o=>o.operatorId==='local_network'):undefined;
   panel=contractPanel(state,lang,changed,()=>panel?.remove(),openStationTask,contractList,{
    opening,id:parts[0]==='contract'?Number(parts[1]):undefined,
+   offer:parts[0]==='offer'?Number(parts[1]):commuter?.id,
+   daily:tab==='1:daily'||tab==='1:commuter',active:tab==='1:active',
    window:parts[2]==='renewal'?undefined:parts[2],renewal:parts[2]==='renewal',
   });
  }else if(kind==='rail'){

@@ -1,3 +1,4 @@
+import {secondDailyContractRoute} from './station-grants.ts';
 import {dialogueCast} from './dialogue-cast.ts';
 import {campaignChapters} from './progression.ts';
 import {firstContractTripCompleted,openingCatalogRoute} from './opening-mission.ts';
@@ -14,7 +15,7 @@ export type StationDialogue = {
   action?:{label:Localized;route:string};
 };
 
-type Milestone = StationDialogue & { reached:(state:State)=>boolean };
+type Milestone = StationDialogue & { reached:(state:State)=>boolean; route?:(state:State)=>string };
 
 export const firstTrainBriefing:StationDialogue={
   id:'opening-briefing',
@@ -32,17 +33,19 @@ const milestones:readonly Milestone[] = [
     lines:[
       {speaker:'bayu',copy:['Peron sudah kosong. Layanan kita tercatat di riwayat perjalanan.','The platform is clear. Our service is on the books.']},
       {speaker:'nisa',copy:['Saat kereta berikutnya datang, perhatikan antrean loket. Kalau mulai padat, buka Informasi untuk melihat loket mana yang perlu dibantu.','Watch the ticket line when the next train comes in. If it gets busy, open Information to see which counter needs help.']},
-      {speaker:'ratri',pose:'smile',copy:['Bagus. Sekarang pertahankan jadwal yang andal. Target kampanye berikutnya menunjukkan syarat untuk renovasi stasiun.','Well done. Now keep the timetable running reliably. The next campaign goals show what you need for a station upgrade.']},
+      {speaker:'ratri',pose:'smile',copy:['Bagus. Jalankan dua kontrak harian, masing-masing dengan satu perjalanan tepat waktu. Setelah 100 penumpang naik atau turun, kita mendapat bantuan renovasi 3.000 koin.','Well done. Run two daily contracts, each with an on-time trip. Once 100 passengers have boarded or alighted, we’ll earn a 3,000-coin renovation grant.']},
     ],
-    action:{label:['Lihat target berikutnya','View next goals'],route:'progress:0'},
+    action:{label:['Lanjutkan ke kontrak harian','Continue to daily contracts'],route:'progress:0'},
+    route:secondDailyContractRoute,
   },
   {
     id:'first-renovation',
     reached:s=>s.progress.level>=2,
     lines:[
-      {speaker:'ratri',pose:'smile',copy:['Renovasi pertama selesai! Kita sudah siap melayani lebih banyak tujuan. Lihat tawaran kontrak lokal yang baru terbuka.','Our first renovation is complete! We’re ready to serve more destinations. Look for the newly available local contracts.']},
+      {speaker:'ratri',pose:'smile',copy:['Renovasi pertama selesai! Kita sudah siap melayani lebih banyak tujuan. Kita bisa membuka layanan Komuter Lokal untuk perjalanan siang dan sore.','Our first renovation is complete! We’re ready to serve more destinations. We can now run Local Commuter services in the afternoon and evening.']},
       {speaker:'sari',copy:['Kalau kontrak lokalnya punya dua jendela, atur keduanya agar tidak berbenturan dengan layanan pengumpan.','If the local contract has two windows, schedule both around the feeder service.']},
     ],
+    action:{label:['Lihat rute Komuter Lokal','View Local Commuter route'],route:'region:1:commuter'},
   },
   {
     id:'first-locomotive',
@@ -84,7 +87,11 @@ export function stationDialogueQueue(initial:State){
       for(const scene of milestones){
         if(observed.has(scene.id)||!scene.reached(state))continue;
         observed.add(scene.id);
-        pending.push(scene);
+        if(scene.route&&scene.action){
+          const route=scene.route(state);
+          const label=route==='progress:0'?['Lihat bantuan renovasi','View renovation grant'] as const:scene.action.label;
+          pending.push({...scene,action:{label,route}});
+        }else pending.push(scene);
       }
     },
     next(){return pending.shift();},
