@@ -52,13 +52,15 @@ export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
  if(s.items.some(b=>{if(b.id===ignore||isFloor(kind)!==isFloor(b.kind)||isFloor(kind)&&!ignore)return false;const c=catalog[b.kind];return x<b.x+c.w&&x+a.w>b.x&&y<b.y+c.h&&y+a.h>b.y;}))return false;
  if(isFloor(kind)&&!ignore&&s.items.some(i=>i.kind===kind&&i.x===x&&i.y===y))return false;
  if(kind==='doorway'&&!covered.every(p=>topology(s).walkable(p)))return false;
- if(isStructure(kind)||isStationService(kind)||isDecoration(kind)||isWaitingSeat(kind)||(kind==='platformBoard'||kind==='ticketMachine')||['securityPost','dispatchDesk','workshopDesk'].includes(kind)||['planter','queueBarrier','clockPole','lockerDecor','recyclingDecor','vendingDecor'].includes(kind)||kind==='shopModule'||isSubgrid(kind)&&(!Number.isInteger(x)||!Number.isInteger(y))){
+ if(isStructure(kind)||isStationService(kind)||isDecoration(kind)||isWaitingSeat(kind)||['platformBoard','ticketMachine','informationKiosk'].includes(kind)||['securityPost','dispatchDesk','workshopDesk'].includes(kind)||['planter','queueBarrier','clockPole','lockerDecor','recyclingDecor','vendingDecor'].includes(kind)||kind==='shopModule'||isSubgrid(kind)&&(!Number.isInteger(x)||!Number.isInteger(y))){
   const nav=topology(s,s.progress.architecture?"allStaff":"public");if(!ignore&&!covered.every(p=>nav.walkable(p)))return false;
   if(covered.some(p=>p.x===warehousePoint(s.progress).x&&p.y===warehousePoint(s.progress).y||p.x===40&&p.y===10||s.passengers.people.some(q=>q.pos.x===p.x&&q.pos.y===p.y)||s.staff.employees.some(q=>q.pos.x===p.x&&q.pos.y===p.y)||s.commerce.deliveries.some(q=>q.pos.x===p.x&&q.pos.y===p.y)))return false;
   const before=reachable(nav,entrance),next={...s,items:[...s.items.filter(i=>i.id!==ignore),{id:ignore||-1,kind,x,y}]};const after=reachable(topology(next,s.progress.architecture?"allStaff":"public"),entrance);const occupied=new Set(covered.map(p=>p.y*WIDTH+p.x));
   for(const k of before)if(!occupied.has(k)&&!after.has(k))return false;
   if(kind==='ticketMachine'){const front=ticketMachineApproach({x,y});if(front.y>=20||!after.has(front.y*WIDTH+front.x))return false;}
-  if(kind==='platformBoard'){const front=platformBoardApproach({x,y});if(!after.has(front.y*WIDTH+front.x))return false;}
+  if(kind==='platformBoard'||kind==='informationKiosk'){
+   const front=platformBoardApproach({x,y,kind});if(front.y>=20||!after.has(front.y*WIDTH+front.x))return false;
+  }
   if(isWaitingSeat(kind)&&waitingSeatCells({kind,x,y}).some(p=>!after.has(p.y*WIDTH+p.x)))return false;
   if(isStationService(kind)){const n=topology(next);const count=kind==='lounge'?serviceSpecs.lounge.capacity:1;for(let i=0;i<count;i++){const g=servicePoint({kind,x,y},i,n);if(!g||!after.has(g.y*WIDTH+g.x))return false;}}
  }

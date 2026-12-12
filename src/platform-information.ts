@@ -11,8 +11,8 @@ export type PlatformNotice={
  phase:Exclude<Trip['phase'],'leaving'>|'scheduled';
 };
 
-export function platformBoardApproach(board:Cell):Cell{
- return {x:board.x+1,y:board.y+1};
+export function platformBoardApproach(board:Cell&{kind?:string}):Cell{
+ return {x:board.x+(board.kind==='informationKiosk'?0:1),y:board.y+1};
 }
 
 function notice(rail:Rail,service:Service,scheduled:number,minute:number,trip?:Trip):PlatformNotice{
