@@ -13,7 +13,7 @@ import {initialStaff,tickStaff,ensureWorkforce,type Staff} from './employees.ts'
 import {initialRegional,migrateRegional,tickRegion,tickCargo,scheduleSupply,type Regional} from './regional.ts';
 import {initialCommerce,reconcile,tickCommerce,isShop,shopUsed,type Commerce} from './commercial.ts';
 import {topology,findPath,reachable,entrance,type Cell} from './passengers.ts';
-import {initialRail,tickRail,trackRow,ensureDepot,type Rail} from './railway.ts';
+import {initialRail,tickRail,ensureDepot,type Rail} from './railway.ts';
 import {initialPassengers,tickPassengers,type PassengerState} from './passengers.ts';
 export const TILE=16, WIDTH=84, HEIGHT=38;
 import {catalog,isFloor,isStructure,isSubgrid,isPassable,cells,isDecoration,isWaitingSeat,type Kind} from './catalog.ts';
@@ -37,7 +37,7 @@ export function freshGame(name='Rail U'):State {
  return s;
 }
 // Reserve the built-in hall entrances and track tiles; floor decoration may cover walking areas.
-export function railCell(s:State,x:number,y:number):boolean {return s.rail.lanes.some(l=>{const a=trackRow(l,x),b=trackRow(l,x+1);return y+1>Math.min(a,b)&&y<Math.max(a,b)+2;});}
+export function railCell(s:State,_x:number,y:number):boolean{return s.rail.lanes.some(lane=>y+1>lane.row&&y<lane.row+2);}
 export function reservedCell(s:State,x:number,y:number):boolean {if(s.progress.architecture?.shell[`${x},${y}`]!==undefined)return railCell(s,x,y)||s.progress.architecture.shell[`${x},${y}`]!=="open";return railCell(s,x,y)||((x===18||x===65)&&y>=9&&y<21)||((y===9||y===20||y===21)&&x>=18&&x<66)||((x===40||x===41)&&y===8)||sideDoor(s.progress,x,y);}
 export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
  const a=catalog[kind];if(!a||!Number.isInteger(x*(isSubgrid(kind)?2:1))||!Number.isInteger(y*(isSubgrid(kind)?2:1)))return false;

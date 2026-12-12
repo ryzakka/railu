@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {fresh,migrate,railCell} from '../src/state.ts';
-import {addLane,setPlatform,shiftPlatform,configureBends,trackRow,platformStart,platformFits,holdLane,laneSignal,assign,available,tickRail,buyFleet,buyUnit,assembleFleet,dismantleFleet,repaintUnit,ensureDepot,unitOwner,addService,type Service} from '../src/railway.ts';
+import {fresh,migrate} from '../src/state.ts';
+import {addLane,setPlatform,shiftPlatform,platformStart,platformFits,holdLane,laneSignal,assign,available,tickRail,buyFleet,buyUnit,assembleFleet,dismantleFleet,repaintUnit,ensureDepot,unitOwner,addService,type Service} from '../src/railway.ts';
 import {topology} from '../src/passengers.ts';
 const seed=()=>{const s=fresh();s.rail.services=[];return s;};
 const service=(patch:Partial<Service>={}):Omit<Service,'id'>=>({name:'Test',owner:'external',cars:['economy','economy'],livery:'green_gold',from:'Kirana',to:'Arunika',direction:'east',minute:390,days:[0,1,2,3,4,5,6],dwell:20,travel:120,preferred:0,pass:false,fare:25,fee:360,enabled:true,...patch});
@@ -11,8 +11,16 @@ test('editing consist updates scheduled service; released unit stays in depot',(
 test('consist and repaint locked while trip or virtual journey exists',()=>{const s=seed();buyFleet(s,'A',['economy'],'green_gold');const f=s.rail.fleet[0];addService(s,service({owner:'owned',fleetId:f.id,minute:420}));tickRail(s,402);const n=s.money;assert.equal(assembleFleet(s,'B',f.unitIds!,f.id),false);assert.equal(repaintUnit(s,f.unitIds![0],'red_cream'),false);assert.equal(s.money,n);tickRail(s,450);assert.equal(assembleFleet(s,'B',f.unitIds!,f.id),false);tickRail(s,600);assert.ok(repaintUnit(s,f.unitIds![0],'red_cream'));assert.equal(s.rail.services[0].livery,'red_cream');});
 test('workshop staff required and repaint preserves inventory',()=>{const s=seed();buyFleet(s,'A',['economy'],'green_gold');const f=s.rail.fleet[0];s.staff.employees=s.staff.employees.filter(e=>e.role!=='workshop');const n=s.money;assert.equal(repaintUnit(s,f.unitIds![1],'blue_cream'),false);assert.equal(dismantleFleet(s,f.id),false);assert.equal(s.money,n);});
 test('release unused consist preserves all units without refund',()=>{const s=seed();buyFleet(s,'A',['economy'],'green_gold');const f=s.rail.fleet[0],ids=[...f.unitIds!],n=s.money;assert.ok(dismantleFleet(s,f.id));assert.equal(s.money,n);assert.ok(ids.every(id=>!unitOwner(s.rail,id)));assert.ok(assembleFleet(s,'B',ids));});
-test('custom approaches match track geometry and propagate to additional track',()=>{const s=seed();assert.ok(addLane(s));assert.ok(configureBends(s,10,16));const l=s.rail.lanes[1];assert.equal(trackRow(l,12),30);assert.equal(trackRow(l,66),30);assert.ok(trackRow(l,70)<30);assert.ok(railCell(s,12,30));assert.ok(addLane(s));assert.equal(s.rail.lanes[2].leftBend,10);assert.equal(s.rail.lanes[2].rightBend,16);assert.equal(configureBends(s,50,16),false);});
-test('active trip blocks approach edits',()=>{const s=seed();addService(s,service());tickRail(s,372);assert.equal(configureBends(s,10,16),false);});
+test('a moving train changes only its own signal',()=>{
+ const s=seed();
+ assert.ok(addLane(s));
+ assert.ok(setPlatform(s,2,32));
+ addService(s,service({preferred:2,trackPolicy:'fixed'}));
+ tickRail(s,372);
+ assert.equal(s.rail.trips[0].lane,2);
+ assert.equal(laneSignal(s.rail,1),true);
+ assert.equal(laneSignal(s.rail,2),false);
+});
 test('held lane prevents arrivals but can reopen; visual signal follows movement',()=>{const s=seed();s.rail.mode='manual';addService(s,service());tickRail(s,372);const t=s.rail.trips[0];assert.ok(laneSignal(s.rail,1));assert.ok(holdLane(s,1,true));assert.equal(laneSignal(s.rail,1),false);assert.equal(assign(s,t.id,1),false);assert.ok(holdLane(s,1,false));assert.ok(assign(s,t.id,1));assert.equal(laneSignal(s.rail,1),false);tickRail(s,430);assert.ok(laneSignal(s.rail,1));});
 test('platform shift affects visual start, routing and length compatibility',()=>{const s=seed();addLane(s);setPlatform(s,2,32);assert.ok(shiftPlatform(s,2,4));const l=s.rail.lanes[1];assert.equal(platformStart(l),30);assert.equal(topology(s).walkable({x:26,y:28}),false);assert.ok(topology(s).walkable({x:30,y:28}));assert.equal(platformFits(l,['economy','economy']),false);assert.ok(platformFits(l,['economy']));assert.equal(setPlatform(s,2,48),false);assert.ok(setPlatform(s,2,40));assert.ok(platformFits(l,['economy','economy']));assert.equal(shiftPlatform(s,1,2),false);});
 test('pending freight orders prevent converting cargo consist to passengers',()=>{const s=seed();buyFleet(s,'Cargo',['freight'],'green_gold');const f=s.rail.fleet[0];addService(s,service({owner:'owned',fleetId:f.id}));buyUnit(s,'economy','green_gold');s.regional.cargoOrders.push({id:1,city:'Kirana',sku:'water',qty:2,cost:10});assert.equal(assembleFleet(s,'Cargo',[f.unitIds![0],s.rail.units!.at(-1)!.id],f.id),false);});

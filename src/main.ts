@@ -5,8 +5,8 @@ import {drawPlatformNotices} from './platform-information-ui.ts';
 import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
 import {decorations,isDecoration,isWaitingSeat,isLocker} from './catalog.ts';
 import {contractPanel,type ContractListPosition} from './contract-ui';
-import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotEnd,berthPosition,parkedFleet,unitLength,deliveryVisible,workshopUnitPosition} from './depot';
-import {trackRow,platformUsage} from './railway';
+import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotEnd,depotSpine,depotLeadRow,depotTrackRow,depotTrackCount,depotConnector,workshopRow,berthPosition,parkedFleet,unitLength,deliveryVisible,workshopUnitPosition} from './depot';
+import {platformUsage} from './railway';
 import {architectureEditor} from './architecture-ui';
 import {shellCell,shapedRoof,warehousePoint,warehouseCells,customWarehouse} from './architecture';
 import {workforceView} from './workforce-ui';
@@ -340,17 +340,122 @@ class Station extends Phaser.Scene {
   if(counter.kind==='ticketMachine')this.inspectItem(id);
   else this.openWorkforce(id);
  }
- public focusDepot(){railUI?.panel.remove();this.cameras.main.centerOn(115*TILE,Math.min(25,depotHeight(state.rail)/2)*TILE);}
- public showRailRoute(id:number,direction:'east'|'west',mode:'entry'|'exit'){this.routeChoice={id,direction,mode};railUI?.panel.remove();this.cameras.main.centerOn(42*TILE,(state.rail.lanes.find(l=>l.id===id)?.row??25)*TILE);status(tr('Rute ditampilkan. Ketuk lahan kosong untuk menutup.','Route shown. Tap empty ground to clear.'));}
- private drawDepot(){const r=state.rail,d=r.depot;if(!d)return;const sig=`${d.storage}:${d.parking}:${state.progress.level}`;if(sig!==this.depotSignature){this.depotSignature=sig;this.cameras.main.setBounds(0,0,depotWidth*TILE,depotHeight(r)*TILE);this.depotGround??=this.add.graphics().setDepth(-1);this.depotText??=this.add.group();this.depotText.clear(true,true);const g=this.depotGround;g.clear();g.fillStyle(0x7f9d60).fillRect(84*TILE,0,(depotWidth-84)*TILE,depotHeight(r)*TILE);g.fillStyle(0xa99c7d).fillRect(86*TILE,5*TILE,60*TILE,(depotHeight(r)-7)*TILE);const line=(x1:number,y1:number,x2:number,y2:number)=>{g.lineStyle(11,0x746c5c).lineBetween(x1*TILE,y1*TILE,x2*TILE,y2*TILE);for(const dy of [-3,3])g.lineStyle(2,0xd0d1c4).lineBetween(x1*TILE,y1*TILE+dy,x2*TILE,y2*TILE+dy);};line(83,25.8,89,25.8);for(let i=-1;i<d.storage+d.parking;i++){const y=i===-1?7:13+i*5;line(89,25.8,96,y+1.2);line(96,y+1.2,144,y+1.2);for(let x=96;x<144;x++)g.fillStyle(0x5b554a).fillRect(x*TILE,y*TILE+12,3,14);line(96,y+1.2,144,y+1.2);const label=i===-1?tr('BENGKEL','WORKSHOP'):i<d.storage?`S${i+1} · ${tr('SIMPAN','STORAGE')}`:`D${i-d.storage+1} · ${tr('PARKIR','PARKING')}`;this.depotText.add(this.add.text(96*TILE,(y-1)*TILE,label,{fontSize:'10px',color:'#f4e8c8',backgroundColor:'#4c604b'}).setDepth(20));}g.fillStyle(0x8b7354).fillRect(99*TILE,4*TILE,42*TILE,2*TILE);this.depotText.add(this.add.text(100*TILE,4*TILE,tr('KOMPLEKS DEPO RAIL U','RAIL U DEPOT'),{fontSize:'13px',color:'#f4e5c7'}).setDepth(20));}
- const visible=new Set<number>(),job=d.job;for(const b of layoutDepot(r).berths){if(!deliveryVisible(r,b,state.minute))continue;if(b.fleetId!==undefined&&!parkedFleet(r,b.fleetId)&&!r.trips.some(t=>t.service.fleetId===b.fleetId&&t.shuntFrom!==undefined&&state.minute<t.since))continue;const pos=berthPosition(r,b,state.minute);let cursor=pos.x;for(const id of b.ids){if(job?.ids.includes(id))continue;const u=r.units?.find(x=>x.id===id);if(!u)continue;const w=unitLength(u);const tex=rollingTexture(u.kind==='loco'?'loco':u.car,u.livery,u.kind==='loco'?u.model:undefined,false,0,assets);let img=this.depotSprites.get(id);if(!img){img=this.add.image(0,0,tex).setOrigin(.5,1);this.depotSprites.set(id,img);}if(img.texture.key!==tex)img.setTexture(tex);img.setDisplaySize(w*TILE,img.height).setPosition((cursor+w/2)*TILE,pos.y*TILE+2*TILE).setDepth((pos.y+2)*TILE);cursor+=w;visible.add(id);}}
- if(job){for(const [index,id] of job.ids.entries()){const u=r.units?.find(x=>x.id===id);if(!u)continue;const w=unitLength(u),tex=rollingTexture(u.kind==='loco'?'loco':u.car,u.livery,u.kind==='loco'?u.model:undefined,false,0,assets);let img=this.depotSprites.get(id);if(!img){img=this.add.image(0,0,tex).setOrigin(.5,1);this.depotSprites.set(id,img);}if(img.texture.key!==tex)img.setTexture(tex);const pos=workshopUnitPosition(r,id,index,state.minute)!;img.setDisplaySize(w*TILE,img.height).setPosition((pos.x+w/2)*TILE,(pos.y+2)*TILE).setDepth((pos.y+2)*TILE);visible.add(id);}}
- for(const [id,img] of this.depotSprites)if(!visible.has(id)){img.destroy();this.depotSprites.delete(id);}this.routeLayer??=this.add.graphics().setDepth(1800);this.routeLayer.clear();const c=this.routeChoice,lane=r.lanes.find(l=>l.id===c?.id);if(c&&lane){const start=c.mode==='entry'?(c.direction==='east'?0:84):42,end=c.mode==='entry'?42:(c.direction==='east'?84:0),step=end>start?1:-1;const g=this.routeLayer;g.lineStyle(4,c.mode==='entry'?0x85e6a0:0x88c8ff,.85);g.beginPath().moveTo(start*TILE,(trackRow(lane,start)+1)*TILE);for(let x=start+step;step>0?x<=end:x>=end;x+=step)g.lineTo(x*TILE,(trackRow(lane,x)+1)*TILE);g.strokePath();}}
+ public focusDepot(){
+  railUI?.panel.remove();
+  this.routeChoice=undefined;
+  this.zoomAnchor=undefined;
+  this.centerTarget=false;
+  const camera=this.cameras.main;
+  const left=depotStart-12,top=24;
+  const bottom=Math.min(depotHeight(state.rail),depotTrackRow(5)+6);
+  const fit=Math.min(camera.width/((depotWidth-left)*TILE),camera.height/((bottom-top)*TILE));
+  this.zoomTarget=Phaser.Math.Clamp(fit,.5,1.2);
+  camera.setZoom(this.zoomTarget);
+  camera.centerOn((left+depotWidth)/2*TILE,(top+bottom)/2*TILE);
+ }
+ public showRailRoute(id:number,direction:'east'|'west',mode:'entry'|'exit'){
+  this.routeChoice={id,direction,mode};
+  railUI?.panel.remove();
+  this.cameras.main.centerOn(42*TILE,(state.rail.lanes.find(l=>l.id===id)?.row??25)*TILE);
+  status(tr('Rute ditampilkan. Ketuk lahan kosong untuk menutup.','Route shown. Tap empty ground to clear.'));
+ }
+ private drawDepot(){
+  const r=state.rail,d=r.depot;
+  if(!d)return;
+  const sig=`${d.storage}:${d.parking}:${state.progress.level}`;
+  if(sig!==this.depotSignature){
+   this.depotSignature=sig;
+   const height=depotHeight(r);
+   this.cameras.main.setBounds(0,0,depotWidth*TILE,height*TILE);
+   this.depotGround??=this.add.graphics().setDepth(-1);
+   this.depotText??=this.add.group();
+   this.depotText.clear(true,true);
+   const g=this.depotGround;
+   g.clear();
+   g.fillStyle(0x7f9d60).fillRect(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE);
+   const yardLeft=depotStart-5,yardTop=depotLeadRow-1;
+   g.fillStyle(0x7b8872).fillRoundedRect(yardLeft*TILE,yardTop*TILE,(depotWidth-yardLeft)*TILE,(height-yardTop-1)*TILE,6);
+   g.fillStyle(0xb1a48a).fillRoundedRect((yardLeft+.5)*TILE,(yardTop+.5)*TILE,(depotSpine-yardLeft+2)*TILE,(height-yardTop-2)*TILE,5);
+   const label=(text:string,x:number,y:number,background='#344e4e',size=11)=>{
+    this.depotText!.add(this.add.text(x*TILE,y*TILE,text,{
+     fontFamily:'sans-serif',fontSize:`${size}px`,fontStyle:'bold',color:'#fff2d5',backgroundColor:background,
+     padding:{x:4,y:3},
+    }).setDepth(20));
+   };
+   label(tr('DEPO RAIL U','RAIL U DEPOT'),yardLeft+1,yardTop+1,'#2c454d',15);
+   label(tr('AKSES LANGSIR','YARD LEAD'),depotSpine+.25,depotLeadRow-1.2,'#745426',10);
+   const track=(a:Cell,b:Cell)=>{
+    const x=a.x*TILE,y=(a.y+1.2)*TILE,dx=(b.x-a.x)*TILE,dy=(b.y-a.y)*TILE,h=Math.hypot(dx,dy);
+    const nx=-dy/h,ny=dx/h;
+    g.lineStyle(15,0x776d5d).lineBetween(x,y,x+dx,y+dy);
+    g.lineStyle(3,0x554638);
+    for(let i=5;i<h;i+=11){
+     const sx=x+i*dx/h,sy=y+i*dy/h;
+     g.lineBetween(sx-6*nx,sy-6*ny,sx+6*nx,sy+6*ny);
+    }
+    g.lineStyle(2,0xe2dad0);
+    for(const offset of [-4,4])g.lineBetween(x+offset*nx,y+offset*ny,x+dx+offset*nx,y+dy+offset*ny);
+   };
+   const lastRow=depotTrackRow(depotTrackCount(r)-1);
+   track({x:depotSpine,y:depotLeadRow},{x:depotWidth,y:depotLeadRow});
+   track({x:depotSpine,y:depotLeadRow},{x:depotSpine,y:lastRow-5});
+   for(let index=-1;index<depotTrackCount(r);index++){
+    const row=index===-1?workshopRow:depotTrackRow(index);
+    const branch=depotConnector(row);
+    const bay=index===-1?0xc0b08f:index<d.storage?0xc0b69a:0xb7bda4;
+    g.fillStyle(bay).fillRoundedRect((depotStart-1)*TILE,(row-1)*TILE,(depotEnd-depotStart+2)*TILE,3.4*TILE,4);
+    track({x:depotStart,y:row},branch[0]);
+    for(let i=1;i<branch.length;i++)track(branch[i-1],branch[i]);
+    g.fillStyle(0x715845).fillRect(depotStart*TILE-3,(row+.68)*TILE,4,16);
+    const name=index===-1?tr('BENGKEL','WORKSHOP'):index<d.storage
+     ?`S${index+1} · ${tr('PENYIMPANAN','STORAGE')}`
+     :`P${index-d.storage+1} · ${tr('PARKIR','PARKING')}`;
+    label(name,depotStart,row-1.5,index===-1?'#805a2c':index<d.storage?'#365f65':'#496042');
+   }
+  }
+  const visible=new Set<number>(),job=d.job;
+  const drawUnit=(id:number,pose:{x:number;y:number;angle:number})=>{
+   const unit=r.units?.find(u=>u.id===id);
+   if(!unit)return;
+   const texture=rollingTexture(unit.kind==='loco'?'loco':unit.car,unit.livery,unit.kind==='loco'?unit.model:undefined,false,0,assets);
+   let image=this.depotSprites.get(id);
+   if(!image){image=this.add.image(0,0,texture).setOrigin(.5,1);this.depotSprites.set(id,image);}
+   if(image.texture.key!==texture)image.setTexture(texture);
+   const y=(pose.y+2)*TILE;
+   image.setDisplaySize(unitLength(unit)*TILE,image.height).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);
+   visible.add(id);
+  };
+  for(const berth of layoutDepot(r).berths){
+   if(!deliveryVisible(r,berth,state.minute))continue;
+   const id=berth.fleetId;
+   if(id!==undefined&&!parkedFleet(r,id)&&!r.trips.some(t=>t.service.fleetId===id&&t.shuntFrom!==undefined&&state.minute<t.since))continue;
+   let offset=0;
+   for(const unitId of berth.ids){
+    const unit=r.units?.find(u=>u.id===unitId);
+    if(!unit)continue;
+    const width=unitLength(unit);
+    if(!job?.ids.includes(unitId))drawUnit(unitId,berthPosition(r,berth,state.minute,offset+width/2,width));
+    offset+=width;
+   }
+  }
+  if(job)for(const [index,id] of job.ids.entries()){
+   const pose=workshopUnitPosition(r,id,index);
+   if(pose)drawUnit(id,pose);
+  }
+  for(const [id,img] of this.depotSprites)if(!visible.has(id)){img.destroy();this.depotSprites.delete(id);}
+  this.routeLayer??=this.add.graphics().setDepth(1800);
+  this.routeLayer.clear();
+  const choice=this.routeChoice,lane=r.lanes.find(l=>l.id===choice?.id);
+  if(choice&&lane){
+   const edge=choice.direction===(choice.mode==='entry'?'east':'west')?0:depotWidth;
+   this.routeLayer.lineStyle(4,choice.mode==='entry'?0x85e6a0:0x88c8ff,.85)
+    .lineBetween(42*TILE,(lane.row+1)*TILE,edge*TILE,(lane.row+1)*TILE);
+  }
+ }
  private drawRail(){
  const key=JSON.stringify([state.rail.lanes,state.progress.level]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
- const count=state.rail.lanes.length,l=state.rail.lanes[0].leftBend??14,r=state.rail.lanes[0].rightBend??14;const field=count===1||l===14&&r===14?`railfield${count}`:`railfield${count}_${l}_${r}`;
- this.railLayer.add(this.add.image(0,25*TILE,themeKey(field)).setOrigin(0).setDepth(0));
- for(const lane of state.rail.lanes){const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
+ for(const lane of state.rail.lanes){
+ this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,themeKey('railfield1')).setOrigin(0).setDepth(0));const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
  for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.add.image(x*TILE,(lane.row-3)*TILE-10,themeKey(k)).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
  for(let x=start;x<end;x++){const k=(lane.id===1?'south':'islandFit')+(x===start?'L':x===end-1?'R':'M');this.railLayer.add(this.add.image(x*TILE,(lane.row-3)*TILE,themeKey(k)).setOrigin(0).setDepth(-.1));}
  // Narrow paved access links short platforms to the shared crossing.
@@ -380,8 +485,8 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   for(const lane of state.rail.lanes){const g=this.signals.get(lane.id);if(!g)continue;g.clear();const green=laneSignal(state.rail,lane.id);for(const x of [18,66]){const px=x*TILE,py=(lane.row+2)*TILE;g.fillStyle(0x39463d).fillRect(px-2,py-19,4,19).fillRect(px-5,py-24,10,12);g.fillStyle(green?0x6add8d:0xe76755).fillRect(px-3,py-22,6,6);g.fillStyle(green?0xbff2c7:0xffb1a5).fillRect(px-2,py-22,2,2);}}
   const active=state.rail.trips.filter(t=>t.phase!=='waiting'&&!(t.phase==='entering'&&state.minute<t.since)),ids=new Set(active.map(t=>t.id));for(const [id,parts] of this.trainSprites)if(!ids.has(id)){parts.forEach(p=>p.destroy());this.trainSprites.delete(id);}
   for(const t of active){const lane=state.rail.lanes.find(l=>l.id===t.lane);if(!lane)continue;const v=t.service,east=v.direction==='east';const ordered=orderedCars(v.cars,east);const cars:(Car|'loco')[]=east?[...ordered,'loco']:['loco',...ordered];let parts=this.trainSprites.get(t.id);if(!parts){parts=cars.map(()=>this.add.image(0,0,'car').setOrigin(.5,1));this.trainSprites.set(t.id,parts);}
-   let cursor=trainMotion(t,state.minute).center-length(v.cars)/2;
-   for(let i=0;i<cars.length;i++){const c=cars[i],w=c==='loco'?8:12,pose=vehiclePose(lane,cursor+w/2,w),paint=v.carLiveries?.[carIndex(i,v.cars.length,east)]??v.livery;
+   let cursor=trainMotion(t,state.minute,depotWidth).center-length(v.cars)/2;
+   for(let i=0;i<cars.length;i++){const c=cars[i],w=c==='loco'?8:12,pose=vehiclePose(lane,cursor+w/2),paint=v.carLiveries?.[carIndex(i,v.cars.length,east)]??v.livery;
     const tex=rollingTexture(c,c==='loco'?v.livery:paint,v.locoModel,east,doorFrame(t,state.minute),assets);
     const p=parts[i],y=pose.y*TILE;if(p.texture.key!==tex)p.setTexture(tex);p.setDisplaySize(w*TILE,p.height).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);cursor+=w;
    }

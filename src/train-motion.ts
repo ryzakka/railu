@@ -1,5 +1,5 @@
 // Render-only fictional railway motion. No change to schedules, fares or dispatch.
-import {length,movement,trackRow,type Lane,type Trip} from './railway.ts';
+import {length,movement,type Lane,type Trip} from './railway.ts';
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const brakeStart=.48;
 export const doorDuration=.7;
@@ -9,7 +9,9 @@ const norm=brakeStart+ramp/2;
 export function arrivalCurve(t:number){const f=clamp(t);if(f<=brakeStart)return f/norm;const u=(f-brakeStart)/ramp;return (brakeStart+ramp*(u/2+Math.sin(Math.PI*u)/(2*Math.PI)))/norm;}
 export function departureCurve(t:number){return 1-arrivalCurve(1-clamp(t));}
 export function arrivalSpeed(t:number){const f=clamp(t);return (f<=brakeStart?1:(1+Math.cos(Math.PI*(f-brakeStart)/ramp))/2)/norm;}
-export function trainMotion(t:Trip,minute:number){const elapsed=Math.max(0,minute-t.since),f=clamp(elapsed/movement),east=t.service.direction==='east',dir=east?1:-1,half=length(t.service.cars)/2,distance=42+half;
+export function trainMotion(t:Trip,minute:number,eastEdge=84){const elapsed=Math.max(0,minute-t.since),f=clamp(elapsed/movement),east=t.service.direction==='east',dir=east?1:-1,half=length(t.service.cars)/2;
+ const edgeDir=t.phase==='entering'?-dir:dir;
+ const distance=(t.service.pass?Math.max(eastEdge-42,42):edgeDir>0?eastEdge-42:42)+half;
  const moving=t.phase==='entering'||t.phase==='leaving';
  const duration=t.phase==='leaving'&&!t.service.pass?movement-doorDuration:movement;
  const travelF=t.phase==='leaving'&&!t.service.pass?clamp((elapsed-doorDuration)/duration):f;
@@ -18,8 +20,7 @@ export function trainMotion(t:Trip,minute:number){const elapsed=Math.max(0,minut
  const velocity=!moving?0:t.service.pass?distance/movement:distance/duration*(t.phase==='entering'?arrivalSpeed(f):arrivalSpeed(1-travelF));
  return {center,velocity,progress:f,braking:t.phase==='entering'&&!t.service.pass&&f>brakeStart&&f<.97,departing:t.phase==='leaving'&&!t.service.pass&&f<.23};
 }
-// The centre of a rigid vehicle follows the chord between both ends of the bend.
-export function vehiclePose(lane:Lane,center:number,width:number){const a=trackRow(lane,center-width/2),b=trackRow(lane,center+width/2);return {x:center,y:(a+b)/2+2,angle:Math.atan2(b-a,width)};}
+export function vehiclePose(lane:Lane,center:number){return {x:center,y:lane.row+2,angle:0};}
 export function orderedCars<T>(cars:readonly T[],east:boolean){return east?[...cars].reverse():[...cars];}
 export function carIndex(index:number,count:number,east:boolean){return east?count-1-index:index-1;}
 // Five discrete pixel frames; doors open once stopped and close before visible motion builds.
