@@ -37,6 +37,7 @@ import {TILE,WIDTH,HEIGHT,catalog,freshGame,valid,build,move,remove,advance,cloc
 import {save,load,loadRecord} from './save';
 import './style.css';
 import './station-ui.css';
+import './event-time.css';
 import {preferences,applyPreferences,syncAudio,clickSound,catalogMatches,alerts} from './experience';
 import {openExperience,openStationDialogue} from './experience-ui';
 import {firstTrainBriefing,stationDialogueQueue,type StationDialogue} from './station-dialogue';
@@ -45,6 +46,8 @@ import {refreshOffers} from './regional.ts';
 import {awardStationGrants} from './station-grants.ts';
 import {stationIncomeLayer} from './station-income-ui.ts';
 import type {StationIncome} from './station-income.ts';
+import {eventSpeed,timeGoalResult,type TimeGoal} from './event-time';
+import {eventTimePanel} from './event-time-ui';
 import {openingMissionHud} from './opening-mission-ui';
 import {length,platformStart,laneSignal,type Car} from './railway';
 import {railwayPanel} from './rail-ui';
@@ -97,6 +100,7 @@ function openStationTask(route:string){
   (game?.scene.getScene('station') as Station|undefined)?.focusTicketCounter(Number(route.split(':')[1]));
   return;
  }
+ if(route==='time:events'){openEventTime();return;}
  if(route==='build'){app.querySelector<HTMLButtonElement>('button[data-hub=build]')?.click();return;}
  if(route.startsWith('staff:2:')){void openDestination(route,'station');return;}
  if(route.startsWith('region:1:')||route.startsWith('region:contract:')||route.startsWith('region:offer:')){void openDestination(route,'office');return;}
@@ -105,8 +109,55 @@ function openStationTask(route:string){
  if(hub)void openDestination(route,hub);
 }
 
+function refreshEventClock(){
+ const clockButton=app.querySelector<HTMLButtonElement>('.hud-clock');
+ if(!clockButton)return;
+ app.classList.toggle('time-jump-active',!!timeGoal);
+ clockButton.title=timeGoal?tr('Hentikan percepatan waktu','Stop fast-forward'):tr('Percepat ke kejadian','Fast-forward to event');
+ clockButton.setAttribute('aria-label',clockButton.title);
+ clockButton.querySelector('span')!.textContent=timeGoal?'■':'»';
+}
+function configureEventClock(){
+ const existing=app.querySelector<HTMLElement>('.hud-clock');
+ if(!existing)return;
+ const button=document.createElement('button');
+ button.type='button';
+ button.className=existing.className;
+ const arrow=document.createElement('span');
+ arrow.setAttribute('aria-hidden','true');
+ button.append(...Array.from(existing.childNodes),arrow);
+ button.onclick=()=>timeGoal?cancelTimeGoal():openEventTime();
+ existing.replaceWith(button);
+ timeGoal=undefined;
+ refreshEventClock();
+}
+function cancelTimeGoal(nextSpeed=0){
+ if(!timeGoal)return;
+ timeGoal=undefined;
+ refreshEventClock();
+ speed=nextSpeed;
+ refreshSpeed();
+}
+function openEventTime(){
+ const alreadyOpen=!!app.querySelector('#event-time-menu');
+ if(!closeWorkspaces())return;
+ cancelTimeGoal();
+ if(alreadyOpen)return;
+ const panel=eventTimePanel(state,lang,goal=>{
+  if(tool!=='select')choose('select');
+  openingFastForward=false;
+  timeGoal=goal;
+  refreshEventClock();
+  speed=eventSpeed;
+  refreshSpeed();
+  status(goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
+ },openStationTask);
+ mountWorkspace(panel,'menu','time:events');
+}
+
 function showExperience(kind:'settings'|'tutorial'|'alerts'){
  if(app.querySelector('dialog[open]'))return;
+ cancelTimeGoal();
  const session=game,previousSpeed=speed;
  if(session){speed=0;refreshSpeed();}
  openExperience(app,lang,kind,session?state:undefined,()=>{
@@ -125,10 +176,12 @@ let operations:ReturnType<typeof operationsHud>;
 function scheduleEditing(){return !!app.querySelector('.rail-panel .schedule-editor');}
 let needsOpeningBriefing=false;
 let openingFastForward=false;
+let timeGoal:TimeGoal|undefined;
 
 function playStationDialogue(scene:StationDialogue){
  const session=game;
  if(!session||leaving||app.querySelector('dialog[open]'))return;
+ cancelTimeGoal();
  const previousSpeed=speed;
  speed=0;
  refreshSpeed();
@@ -142,7 +195,7 @@ function playStationDialogue(scene:StationDialogue){
 
 function updateStationDialogue(){
  stationDialogues.observe(state);
- if(tool!=='select'||app.querySelector('dialog[open],.rail-panel,.architecture-editor,#build-tray.open'))return;
+ if(timeGoal||tool!=='select'||app.querySelector('dialog[open],.rail-panel,.architecture-editor,#build-tray.open'))return;
  const scene=stationDialogues.next();
  if(scene)playStationDialogue(scene);
 }
@@ -192,7 +245,7 @@ class Station extends Phaser.Scene {
  private actorTexture(key:string){return (actorAtlases as Record<string,string>)[key];}
  private actorSprite(x:number,y:number,key:string){const group=this.actorTexture(key);return this.add.sprite(x,y,group??key,group?key:undefined).setOrigin(.5,1);}
  private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){const group=this.actorTexture(key);if(group){if(sprite.texture.key!==group||sprite.frame.name!==key)sprite.setTexture(group,key);}else if(sprite.texture.key!==key)sprite.setTexture(key);}
- create(){this.income=stationIncomeLayer(document.querySelector<HTMLElement>('#world')!,tr);const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();ground.fillStyle(0x7f9d60).fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);
+ create(){configureEventClock();this.income=stationIncomeLayer(document.querySelector<HTMLElement>('#world')!,tr);const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();ground.fillStyle(0x7f9d60).fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);
  // Fine deterministic grass clusters: no frame-by-frame random flicker.
  for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){const h=terrainHash(x,y),px=x*TILE,py=y*TILE;if(h<.26)ground.fillStyle(h<.12?0x8aa965:0x739454,.55).fillRect(px,py,TILE,TILE);if(h>.32&&h<.74){const dx=2+Math.floor(terrainHash(x,y,2)*10),dy=3+Math.floor(terrainHash(x,y,3)*9);ground.fillStyle(0x557647,.62).fillRect(px+dx,py+dy,1,3).fillRect(px+dx+2,py+dy+1,1,2);ground.fillStyle(0x95ab6e,.7).fillRect(px+dx+1,py+dy-1,1,2);}if(h>.94)ground.fillStyle(0xa3b77b,.55).fillRect(px+4,py+6,2,1);}
  // Formal garden beds in the permanent northern verge.
@@ -335,6 +388,16 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  private captureMotion(s:State,staffPaths:ReadonlyMap<number,readonly Cell[]>){
   const passengerIds=new Set<number>();for(const p of s.passengers.people){passengerIds.add(p.id);this.passengerMotion.record(p.id,p.pos,p.dir,p.seated,[],p.walked?p.prev:undefined);}this.passengerMotion.retain(passengerIds);
   const staffIds=new Set<number>();for(const e of s.staff.employees){if((e.drivingUntil??0)>s.minute)continue;staffIds.add(e.id);this.staffMotion.record(e.id,e.pos,undefined,false,staffPaths.get(e.id));}this.staffMotion.retain(staffIds);
+  if(!timeGoal||speed!==eventSpeed)return;
+  const result=timeGoalResult(s,timeGoal);
+  if(!result)return;
+  cancelTimeGoal();
+  this.time.delayedCall(0,()=>status(result==='departure'
+   ?tr('Kereta telah berangkat. Waktu dijeda.','The train departed. Time is paused.')
+   :result==='renewal'
+    ?tr('Perpanjangan siap ditinjau. Ketuk jam untuk membukanya.','A renewal offer is ready. Tap the clock to open it.')
+    :tr('Kejadian belum tercapai. Periksa jadwal atau kontrak.','The event hasn’t occurred. Check the timetable or contracts.')));
+  return false;
  }
  private ensureMotion(){for(const p of state.passengers.people)this.passengerMotion.ensure(p.id,p.pos,p.dir,p.seated);for(const e of state.staff.employees)if((e.drivingUntil??0)<=state.minute)this.staffMotion.ensure(e.id,e.pos);}
  setPassengerOverlay(mode:PassengerOverlay){this.passengerOverlay=mode;}
@@ -396,6 +459,10 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    if(event.kind==='grant')grant+=event.amount;
    else this.showIncome(event);
   });
+  if(timeGoal){
+   if(speed!==eventSpeed)cancelTimeGoal(speed);
+   else if(tool!=='select'||app.querySelector('.rail-panel,dialog[open],#build-tray.open'))cancelTimeGoal();
+  }
   this.updateCamera(delta);
   if(grant){this.showIncome({kind:'grant',amount:grant});void persist(true);}
   this.income.draw(state,this.cameras.main,preferences.motion);
@@ -478,6 +545,7 @@ function openHub(hub:Hub){
  app.append(panel);
 }
 async function openDestination(route:string,hub:Hub){
+ cancelTimeGoal();
  if(route==='save'){await persist();return;}
  if(route==='settings'||route==='tutorial'){showExperience(route);return;}
  if(route==='exit'){

@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {advance,fresh,freshGame} from '../src/state.ts';
+import {nextDepartureGoal,nextRenewalGoal,timeGoalResult} from '../src/event-time.ts';
+import {acceptOffer,addContractService} from '../src/regional.ts';
+import {renovationBudget} from '../src/renovation-budget.ts';
+
+test('fast-forward stops exactly after a completed departure, preserving all simulation effects',()=>{
+ const state=fresh();
+ const goal=nextDepartureGoal(state)!;
+ const reference=structuredClone(state);
+ let result;
+ advance(state,300,30,tick=>{
+  result=timeGoalResult(tick,goal);
+  if(result)return false;
+ });
+ assert.equal(result,'departure');
+ assert.equal(state.rail.completed,1);
+ advance(reference,(state.minute-reference.minute)/2,1);
+ assert.deepEqual(state,reference);
+});
+
+test('fast-forward can stop at a real contract renewal offer',()=>{
+ const state=freshGame();
+ const offer=state.regional.offers[0];
+ assert.ok(acceptOffer(state,offer.id));
+ const contract=state.regional.contracts[0];
+ const win=contract.windows![0];
+ assert.ok(addContractService(state,contract.id,win.id,{
+  name:contract.operatorName??'Operator',owner:'external',usage:'passenger',cars:offer.cars,livery:offer.livery,
+  from:offer.origin,to:offer.destination,direction:offer.direction,minute:480,days:win.days,dwell:win.minDwell,
+  travel:120,preferred:1,trackPolicy:'fixed',pass:false,fare:0,fee:offer.fee,enabled:false,
+ }));
+ contract.endAt=state.minute+3*1440+20;
+ const goal=nextRenewalGoal(state)!;
+ assert.equal(goal.at,state.minute+20);
+ let result;
+ advance(state,2,30,tick=>{
+  result=timeGoalResult(tick,goal);
+  if(result)return false;
+ });
+ assert.equal(state.minute,goal.at);
+ assert.equal(result,'renewal');
+ assert.equal(contract.renewalOffer?.status,'pending');
+ assert.equal(nextRenewalGoal(state),undefined);
+});
+
+test('renovation estimate uses complete days and includes days without sales',()=>{
+ const state=freshGame();
+ assert.equal(renovationBudget(state)?.estimate,undefined);
+ state.money=20_000;
+ assert.equal(renovationBudget(state)?.remaining,0);
+ state.money=14_000;
+ state.minute=4*1440+360;
+ state.rail.routeDays=[{day:4,serviceId:2,name:'Lokal',from:'Kirana',to:'Wana',tickets:0,boarded:0,revenue:0,fees:3000,cost:0,completed:1}];
+ assert.deepEqual(renovationBudget(state),{remaining:4000,cost:18_000,days:3,net:3000,estimate:4});
+});

@@ -1,0 +1,19 @@
+#app button.hud-clock { cursor: pointer; font: inherit; }
+#app button.hud-clock:hover { background: #3979a7; }
+#app button.hud-clock:focus-visible { outline: 2px solid #ffe094; }
+#app button.hud-clock > span { color: #ffe094; font-weight: 800; }
+#app.time-jump-active button.hud-clock { background: #ffe094; color: #173654; }
+#app.time-jump-active button.hud-clock > span { color: inherit; }
+.event-time-panel > p { margin: 3px 0 10px; }
+.renovation-budget {
+  border: 1px solid #91badd;
+  border-radius: 7px;
+  background: #e7f4ff;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+#app .rail-panel .renovation-budget h3 { margin: 0; padding: 0; border: 0; color: #154571; }
+.renovation-budget p { margin: 6px 0; }
+.renovation-budget progress { width: 100%; accent-color: #1b7498; }
+.budget-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.budget-actions > button { min-height: 40px; margin: 0; }
