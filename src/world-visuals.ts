@@ -9,6 +9,7 @@ import {laneSignal,platformStart} from './railway';
 import {preferences} from './experience';
 import {isFloor} from './catalog';
 import {isShop} from './commercial';
+import {depotHeight,depotWidth} from './depot';
 const W=WIDTH*TILE,H=HEIGHT*TILE;
 type Image=Phaser.GameObjects.Image;
 type Actor={image:Phaser.GameObjects.Sprite};
@@ -30,8 +31,13 @@ export class WorldVisuals {
   this.ambientA.setVisible(env).setAlpha(1-light.mix);this.ambientB.setVisible(env).setAlpha(light.mix);
   const a='fx_ambient_'+light.from,b='fx_ambient_'+light.to;
   if(a===b){this.ambientA.setAlpha(1);this.ambientB.setAlpha(0);}
-  if(this.ambientA.texture.key!==a)this.ambientA.setTexture(a).setDisplaySize(W,H);
-  if(this.ambientB.texture.key!==b)this.ambientB.setTexture(b).setDisplaySize(W,H);
+  if(this.ambientA.texture.key!==a)this.ambientA.setTexture(a);
+  if(this.ambientB.texture.key!==b)this.ambientB.setTexture(b);
+  const ambientWidth=s.rail.depot?depotWidth*TILE:W;
+  const ambientHeight=s.rail.depot?depotHeight(s.rail)*TILE:H;
+  for(const image of [this.ambientA,this.ambientB]){
+   if(image.displayWidth!==ambientWidth||image.displayHeight!==ambientHeight)image.setDisplaySize(ambientWidth,ambientHeight);
+  }
   const rainy=env&&s.progress.weather==='rain',foggy=env&&s.progress.weather==='fog';const blend=Math.min(1,Math.max(0,delta)/650);if(!this.weatherInit){this.rainAlpha=Number(rainy);this.fogAlpha=Number(foggy);this.weatherInit=true;}if(speed>0){this.rainAlpha+=(Number(rainy)-this.rainAlpha)*blend;this.fogAlpha+=(Number(foggy)-this.fogAlpha)*blend;}this.rain.setVisible(env&&this.rainAlpha>.015);this.fog.setVisible(env&&this.fogAlpha>.015);
   if(env&&this.rainAlpha>.015){const key=frameKey('rain_light',frameAt(time,16,85));if(this.rain.texture.key!==key)this.rain.setTexture(key);this.rain.setTileScale(budget.weatherScale,budget.weatherScale).setAlpha(.65*this.rainAlpha);this.rain.tilePositionX=-time*.035;this.rain.tilePositionY=time*.09;}
   if(env&&this.fogAlpha>.015){const key=frameKey('fog_low',frameAt(time,8,220));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}

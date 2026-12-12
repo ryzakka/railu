@@ -1,0 +1,161 @@
+{
+  "frames": {
+    "switch": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 208,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "switch_end": {
+      "frame": {
+        "x": 214,
+        "y": 2,
+        "w": 208,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "lead_turn": {
+      "frame": {
+        "x": 426,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "buffer": {
+      "frame": {
+        "x": 494,
+        "y": 2,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "service_ground": {
+      "frame": {
+        "x": 530,
+        "y": 2,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "service_walk": {
+      "frame": {
+        "x": 566,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "fence": {
+      "frame": {
+        "x": 586,
+        "y": 2,
+        "w": 16,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "inspection_track": {
+      "frame": {
+        "x": 606,
+        "y": 2,
+        "w": 16,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "parking_marker": {
+      "frame": {
+        "x": 626,
+        "y": 2,
+        "w": 24,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "workshop": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 352,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "workshop_roof": {
+      "frame": {
+        "x": 358,
+        "y": 134,
+        "w": 352,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "rack": {
+      "frame": {
+        "x": 714,
+        "y": 134,
+        "w": 48,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "crates": {
+      "frame": {
+        "x": 2,
+        "y": 250,
+        "w": 32,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "cart": {
+      "frame": {
+        "x": 38,
+        "y": 250,
+        "w": 26,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": false
+    },
+    "cabin": {
+      "frame": {
+        "x": 68,
+        "y": 250,
+        "w": 56,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false
+    }
+  },
+  "meta": {
+    "size": {
+      "w": 768,
+      "h": 320
+    },
+    "scale": "1"
+  }
+}

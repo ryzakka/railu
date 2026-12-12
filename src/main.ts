@@ -1,3 +1,5 @@
+import {drawDepotArt,preloadDepotArt,updateDepotArt,type DepotArt} from './depot-art';
+import {drawGrass} from './terrain-art';
 import {operationsHud,operationsPanel} from './operations-board';
 import {serviceOccupancy,serviceFee,serviceSpecs} from './station-services.ts';
 import {platformNotices,platformNoticeTime} from './platform-information.ts';
@@ -5,7 +7,7 @@ import {drawPlatformNotices} from './platform-information-ui.ts';
 import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
 import {decorations,isDecoration,isWaitingSeat,isLocker} from './catalog.ts';
 import {contractPanel,type ContractListPosition} from './contract-ui';
-import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotEnd,depotSpine,depotLeadRow,depotTrackRow,depotTrackCount,depotConnector,workshopRow,berthPosition,parkedFleet,unitLength,deliveryVisible,workshopUnitPosition} from './depot';
+import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotTrackRow,berthPosition,parkedFleet,unitLength,deliveryVisible,workshopUnitPosition} from './depot';
 import {platformUsage} from './railway';
 import {architectureEditor} from './architecture-ui';
 import {shellCell,shapedRoof,warehousePoint,warehouseCells,customWarehouse} from './architecture';
@@ -241,13 +243,11 @@ class Station extends Phaser.Scene {
  private drawBoarding(){for(const [id,e] of this.boardingEvents){if(!preferences.motion||state.minute-e.at>=1||!state.rail.trips.some(t=>t.id===e.tripId&&t.phase==='stopped')){this.boardingSprites.get(id)?.destroy();this.boardingSprites.delete(id);this.boardingEvents.delete(id);continue;}if(e.kind==='alight')continue;const p=sampleBoarding(e,state.minute),key=this.boardTexture(e,p);let sprite=this.boardingSprites.get(id);if(!sprite){sprite=this.actorSprite(0,0,key);this.boardingSprites.set(id,sprite);}this.updateActor(sprite,key);const y=(p.y+.9)*TILE;sprite.setPosition((p.x+.5)*TILE,y).setDepth(p.nearTrain&&e.north?(e.door.y+.9)*TILE-.1:y+1).setAlpha(p.alpha);}}
  private retiringPeople=new Map<number,{sprite:Phaser.GameObjects.Sprite,until:number}>();private passengerMotion=new ActorMotion();private staffMotion=new ActorMotion();private staffSprites=new Map<number,{image:Phaser.GameObjects.Sprite}>();private passengerOverlay:PassengerOverlay='normal';private passengerLayer!:Phaser.GameObjects.Graphics;private litterLayer!:Phaser.GameObjects.Graphics;private taskLayer!:Phaser.GameObjects.Graphics;private warehouseLayer!:Phaser.GameObjects.Graphics;private warehouseLabel!:Phaser.GameObjects.Text;private shopSigns=new Map<number,{image:Phaser.GameObjects.Image,bubble:Phaser.GameObjects.Image}>();  private moduleSigns=new Map<number,{image:Phaser.GameObjects.Image,parent:number,texture:string}>(); private placed!:Phaser.GameObjects.Group; private preview!:Phaser.GameObjects.Graphics;private buildGrid!:Phaser.GameObjects.Graphics;private railLayer!:Phaser.GameObjects.Group; private trainSprites=new Map<number,Phaser.GameObjects.Image[]>(); private railSignature="";private platformBoards=new Map<number,Phaser.GameObjects.Text>();private signals=new Map<number,Phaser.GameObjects.Graphics>();private people=new Map<number,{sprite:Phaser.GameObjects.Sprite,bubble:Phaser.GameObjects.Image}>();private drag?:{x:number,y:number,sx:number,sy:number};private dragging=false;private pinch=0;private pinchZoom=1;
  constructor(){super('station');}
- preload(){for(const [key,path] of Object.entries(assets))if(!Object.hasOwn(actorAtlases,key))this.load.image(key,path);for(const group of new Set(Object.values(actorAtlases)))this.load.atlas(group,`./assets/Rail_U_RC9_3/actors/${group}.png`,`./assets/Rail_U_RC9_3/actors/${group}.json`);}
+ preload(){preloadDepotArt(this);for(const [key,path] of Object.entries(assets))if(!Object.hasOwn(actorAtlases,key))this.load.image(key,path);for(const group of new Set(Object.values(actorAtlases)))this.load.atlas(group,`./assets/Rail_U_RC9_3/actors/${group}.png`,`./assets/Rail_U_RC9_3/actors/${group}.json`);}
  private actorTexture(key:string){return (actorAtlases as Record<string,string>)[key];}
  private actorSprite(x:number,y:number,key:string){const group=this.actorTexture(key);return this.add.sprite(x,y,group??key,group?key:undefined).setOrigin(.5,1);}
  private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){const group=this.actorTexture(key);if(group){if(sprite.texture.key!==group||sprite.frame.name!==key)sprite.setTexture(group,key);}else if(sprite.texture.key!==key)sprite.setTexture(key);}
- create(){configureEventClock();this.income=stationIncomeLayer(document.querySelector<HTMLElement>('#world')!,tr);const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();ground.fillStyle(0x7f9d60).fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);
- // Fine deterministic grass clusters: no frame-by-frame random flicker.
- for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){const h=terrainHash(x,y),px=x*TILE,py=y*TILE;if(h<.26)ground.fillStyle(h<.12?0x8aa965:0x739454,.55).fillRect(px,py,TILE,TILE);if(h>.32&&h<.74){const dx=2+Math.floor(terrainHash(x,y,2)*10),dy=3+Math.floor(terrainHash(x,y,3)*9);ground.fillStyle(0x557647,.62).fillRect(px+dx,py+dy,1,3).fillRect(px+dx+2,py+dy+1,1,2);ground.fillStyle(0x95ab6e,.7).fillRect(px+dx+1,py+dy-1,1,2);}if(h>.94)ground.fillStyle(0xa3b77b,.55).fillRect(px+4,py+6,2,1);}
+ create(){configureEventClock();this.income=stationIncomeLayer(document.querySelector<HTMLElement>('#world')!,tr);const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();drawGrass(ground,WIDTH,HEIGHT);
  // Formal garden beds in the permanent northern verge.
  for(const bed of gardenBeds){const x=bed.x*TILE,y=bed.y*TILE,w=bed.w*TILE,h=bed.h*TILE;ground.fillStyle(0x536d45).fillRect(x,y,w,h).fillStyle(0x9e9170).fillRect(x+1,y+1,w-2,h-2).fillStyle(0x657e4c).fillRect(x+3,y+3,w-6,h-6);for(let i=5;i<w-5;i+=6){const v=terrainHash(bed.x+i,bed.y);ground.fillStyle(0x4c6e3d).fillRect(x+i,y+9,4,10);ground.fillStyle(v>.7?0xd8bc76:v>.4?0xb28a83:0x9eae65).fillRect(x+i+1,y+7+Math.floor(v*7),2,2);}}
 
@@ -295,7 +295,7 @@ class Station extends Phaser.Scene {
    playStationDialogue(firstTrainBriefing);
   }
  }
- private depotGround?:Phaser.GameObjects.Graphics;private depotText?:Phaser.GameObjects.Group;private depotSignature='';private depotSprites=new Map<number,Phaser.GameObjects.Image>();private routeLayer?:Phaser.GameObjects.Graphics;private routeChoice?:{id:number,direction:'east'|'west',mode:'entry'|'exit'};
+ private depotArt?:DepotArt;private depotSignature='';private depotSprites=new Map<number,Phaser.GameObjects.Image>();private routeLayer?:Phaser.GameObjects.Graphics;private routeChoice?:{id:number,direction:'east'|'west',mode:'entry'|'exit'};
  focusOpeningPlatform(id:number){
   const lane=state.rail.lanes.find(l=>l.id===id);
   if(!lane)return;
@@ -351,7 +351,9 @@ class Station extends Phaser.Scene {
   const fit=Math.min(camera.width/((depotWidth-left)*TILE),camera.height/((bottom-top)*TILE));
   this.zoomTarget=Phaser.Math.Clamp(fit,.5,1.2);
   camera.setZoom(this.zoomTarget);
-  camera.centerOn((left+depotWidth)/2*TILE,(top+bottom)/2*TILE);
+  const visibleWidth=camera.width/this.zoomTarget;
+  const centerX=Math.min((left+depotWidth)/2*TILE,left*TILE+visibleWidth/2);
+  camera.centerOn(centerX,(top+bottom)/2*TILE);
  }
  public showRailRoute(id:number,direction:'east'|'west',mode:'entry'|'exit'){
   this.routeChoice={id,direction,mode};
@@ -365,54 +367,11 @@ class Station extends Phaser.Scene {
   const sig=`${d.storage}:${d.parking}:${state.progress.level}`;
   if(sig!==this.depotSignature){
    this.depotSignature=sig;
-   const height=depotHeight(r);
-   this.cameras.main.setBounds(0,0,depotWidth*TILE,height*TILE);
-   this.depotGround??=this.add.graphics().setDepth(-1);
-   this.depotText??=this.add.group();
-   this.depotText.clear(true,true);
-   const g=this.depotGround;
-   g.clear();
-   g.fillStyle(0x7f9d60).fillRect(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE);
-   const yardLeft=depotStart-5,yardTop=depotLeadRow-1;
-   g.fillStyle(0x7b8872).fillRoundedRect(yardLeft*TILE,yardTop*TILE,(depotWidth-yardLeft)*TILE,(height-yardTop-1)*TILE,6);
-   g.fillStyle(0xb1a48a).fillRoundedRect((yardLeft+.5)*TILE,(yardTop+.5)*TILE,(depotSpine-yardLeft+2)*TILE,(height-yardTop-2)*TILE,5);
-   const label=(text:string,x:number,y:number,background='#344e4e',size=11)=>{
-    this.depotText!.add(this.add.text(x*TILE,y*TILE,text,{
-     fontFamily:'sans-serif',fontSize:`${size}px`,fontStyle:'bold',color:'#fff2d5',backgroundColor:background,
-     padding:{x:4,y:3},
-    }).setDepth(20));
-   };
-   label(tr('DEPO RAIL U','RAIL U DEPOT'),yardLeft+1,yardTop+1,'#2c454d',15);
-   label(tr('AKSES LANGSIR','YARD LEAD'),depotSpine+.25,depotLeadRow-1.2,'#745426',10);
-   const track=(a:Cell,b:Cell)=>{
-    const x=a.x*TILE,y=(a.y+1.2)*TILE,dx=(b.x-a.x)*TILE,dy=(b.y-a.y)*TILE,h=Math.hypot(dx,dy);
-    const nx=-dy/h,ny=dx/h;
-    g.lineStyle(15,0x776d5d).lineBetween(x,y,x+dx,y+dy);
-    g.lineStyle(3,0x554638);
-    for(let i=5;i<h;i+=11){
-     const sx=x+i*dx/h,sy=y+i*dy/h;
-     g.lineBetween(sx-6*nx,sy-6*ny,sx+6*nx,sy+6*ny);
-    }
-    g.lineStyle(2,0xe2dad0);
-    for(const offset of [-4,4])g.lineBetween(x+offset*nx,y+offset*ny,x+dx+offset*nx,y+dy+offset*ny);
-   };
-   const lastRow=depotTrackRow(depotTrackCount(r)-1);
-   track({x:depotSpine,y:depotLeadRow},{x:depotWidth,y:depotLeadRow});
-   track({x:depotSpine,y:depotLeadRow},{x:depotSpine,y:lastRow-5});
-   for(let index=-1;index<depotTrackCount(r);index++){
-    const row=index===-1?workshopRow:depotTrackRow(index);
-    const branch=depotConnector(row);
-    const bay=index===-1?0xc0b08f:index<d.storage?0xc0b69a:0xb7bda4;
-    g.fillStyle(bay).fillRoundedRect((depotStart-1)*TILE,(row-1)*TILE,(depotEnd-depotStart+2)*TILE,3.4*TILE,4);
-    track({x:depotStart,y:row},branch[0]);
-    for(let i=1;i<branch.length;i++)track(branch[i-1],branch[i]);
-    g.fillStyle(0x715845).fillRect(depotStart*TILE-3,(row+.68)*TILE,4,16);
-    const name=index===-1?tr('BENGKEL','WORKSHOP'):index<d.storage
-     ?`S${index+1} · ${tr('PENYIMPANAN','STORAGE')}`
-     :`P${index-d.storage+1} · ${tr('PARKIR','PARKING')}`;
-    label(name,depotStart,row-1.5,index===-1?'#805a2c':index<d.storage?'#365f65':'#496042');
-   }
+   this.cameras.main.setBounds(0,0,depotWidth*TILE,depotHeight(r)*TILE);
+   this.depotArt?.group.destroy(true);
+   this.depotArt=drawDepotArt(this,state,themeKey,tr);
   }
+  if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey);
   const visible=new Set<number>(),job=d.job;
   const drawUnit=(id:number,pose:{x:number;y:number;angle:number})=>{
    const unit=r.units?.find(u=>u.id===id);
