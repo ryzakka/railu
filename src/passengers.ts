@@ -34,6 +34,14 @@ const steps=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
 export function topology(w:PassengerWorld,role="public"){const rows=new Set<number>();for(const l of w.rail.lanes)if(l.platform)rows.add(l.row-2);const max=Math.max(23,...rows);const blocked=new Set<number>();for(const a of w.items){if(isPassable(a.kind))continue;for(const p of cells(a.kind,a.x,a.y))blocked.add(key(p));}const arch=w.progress?.architecture;const gate=role==='public'&&arch?.ticketBoundary?w.items.find(a=>a.kind==='ticketGate'):undefined;if(customWarehouse(w.progress))for(const p of warehouseCells(w.progress,w.commerce?.capacity))blocked.add(key(p));return {version:JSON.stringify([w.items.filter(a=>!isFloor(a.kind)),w.rail.lanes,w.progress?.land,arch,role,customWarehouse(w.progress)?w.commerce?.capacity:undefined]),walkable(p:Cell){if(p.x<0||p.x>=84||p.y<0||p.y>=38||blocked.has(key(p))||gate&&gateTile(gate,p))return false;if(arch){const z=arch.zones.find(z=>inZone(z,p.x,p.y));if(z&&!permits(zoneAccess(z.kind),role))return false;const override=arch.shell[cellKey(p.x,p.y)];if(override!==undefined)return override!=="wall"&&(override==="open"||permits(override,role));}if((p.x===18||p.x===65)&&p.y>=9&&p.y<21)return sideDoor(w.progress,p.x,p.y);if(w.progress?.land.length&&inLand(w.progress,p.x,p.y)&&(p.x<18||p.x>65||p.y<9))return true;if(p.x<19||p.x>64||p.y<8||p.y>max)return false;if(p.y===8||p.y===9||p.y===20||p.y===21)return p.x===40||p.x===41;if(p.y>=10&&p.y<=19)return true;if(p.y===22||p.y===23)return true;if(p.x===bridgeX)return true;const lane=w.rail.lanes.find(l=>l.platform&&l.row-2===p.y);return !!lane&&p.x>=platformStart(lane)&&p.x<=Math.max(bridgeX,platformStart(lane)+lane.platform-1);}};}
 type Topology=ReturnType<typeof topology>&{checkGate?:(p:Passenger,next:Cell)=>boolean};
 export function reachable(t:Topology,start:Cell){const seen=new Set<number>();if(!t.walkable(start))return seen;const queue=[start];seen.add(key(start));for(let i=0;i<queue.length;i++){const p=queue[i];for(const d of steps){const n={x:p.x+d.x,y:p.y+d.y};if(!t.walkable(n)||seen.has(key(n)))continue;seen.add(key(n));queue.push(n);}}return seen;}
+const publicAccessCache=new WeakMap<PassengerWorld,{version:string;tiles:Set<number>}>();
+function publicAccessFor(w:PassengerWorld,nav:Topology){
+ const cached=publicAccessCache.get(w);
+ if(cached?.version===nav.version)return cached.tiles;
+ const tiles=reachable(nav,entrance);
+ publicAccessCache.set(w,{version:nav.version,tiles});
+ return tiles;
+}
 function legacyPath(t:Topology,start:Cell,end:Cell):Cell[]|undefined {if(same(start,end))return [];if(!t.walkable(end))return;const queue=[start],seen=new Set([key(start)]),prev=new Map<number,Cell>();for(let i=0;i<queue.length;i++){const p=queue[i];for(const d of steps){const n={x:p.x+d.x,y:p.y+d.y},k=key(n);if(seen.has(k)||!t.walkable(n))continue;seen.add(k);prev.set(k,p);if(same(n,end)){const result=[n];let cur=p;while(!same(cur,start)){result.push(cur);cur=prev.get(key(cur))!;}return result.reverse();}queue.push(n);}}}
 // Integer grid BFS uses compact index buffers and preserves the original tie-break order.
 const onGrid=(p:Cell)=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<84&&p.y>=0&&p.y<38;
@@ -158,7 +166,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  const boundary=w.progress?.architecture?.ticketBoundary?ticketGate:undefined;
  const usedGateLanes=new Set<number>();
  let publicAccess:Set<number>|undefined;
- const isPublic=(p:Cell)=>(publicAccess??=reachable(publicNav,entrance)).has(key(p));
+ const isPublic=(p:Cell)=>(publicAccess??=publicAccessFor(w,publicNav)).has(key(p));
  const boardingNav=boundary?topology(w,'passenger'):publicNav;
  const passengerNav:Topology=boundary?{...boardingNav,checkGate(p,next){
   if(!gateTile(boundary,next)||gateTile(boundary,p.pos))return true;
