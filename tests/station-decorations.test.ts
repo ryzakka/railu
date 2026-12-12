@@ -10,7 +10,7 @@ import {variantKey} from '../src/asset-variants.ts';
 const manifest=JSON.parse(readFileSync(new URL('../src/assets.json',import.meta.url),'utf8')) as Record<string,string>;
 const placements=[
  ['flowerBox',34,13],['stationFountain',43,14],['stationBunting',36,18],
- ['heritageDisplay',46,18],['luggageTrolley',49,15],
+ ['heritageDisplay',46,18],['luggageTrolley',49,15],['suitcaseDisplay',51,15],
 ] as const satisfies readonly (readonly [Kind,number,number])[];
 
 test('all decoration choices point to actual sprites in the construction catalog',()=>{

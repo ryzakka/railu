@@ -4,6 +4,7 @@ export const decorations={
  stationBunting:{w:2,h:1,cost:90,name:['Umbul-umbul','Bunting'],looks:[['Warna-warni','Multicolour'],['Merah putih','Red and white']]},
  heritageDisplay:{w:2,h:1,cost:180,name:['Miniatur lokomotif','Locomotive display'],looks:[]},
  luggageTrolley:{w:2,h:1,cost:75,name:['Troli bagasi pajangan','Luggage trolley display'],looks:[['Dengan koper','Loaded'],['Kosong','Empty']]},
+ suitcaseDisplay:{w:1,h:1,cost:40,name:['Koper pajangan','Suitcase display'],looks:[['Biru','Blue'],['Cokelat','Brown'],['Merah','Red']]},
 } as const;
 export const isDecoration=(kind:string):kind is keyof typeof decorations=>Object.hasOwn(decorations,kind);
 

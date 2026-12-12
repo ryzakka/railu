@@ -42,3 +42,5 @@ Buka **Bangun → Dekorasi**. Untuk mengganti rupa, pilih objek di peta lalu buk
 | Troli bagasi pajangan | 2 × 1 | 75 | Dengan koper, kosong |
 
 Tujuh sprite baru ada di `public/assets/Rail_U_Station_Decor`. Troli berisi dan kosong memakai dua sprite yang sudah ada. Dekorasi menempati petak fisik dan memakai aturan konstruksi untuk menjaga akses penumpang serta staf. Jenis dekorasi dan pilihan rupa disimpan bersama objek stasiun.
+
+Inventaris berikutnya mengelompokkan file per set dan mencatat integrasi koper. [Inventaris set](ASSET-SETS.md)
