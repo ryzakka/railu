@@ -6,7 +6,7 @@ import {awardStationGrants} from './station-grants.ts';
 import type {IncomeListener} from './station-income.ts';
 import {warehousePoint,warehouseCells,customWarehouse,makeDraft,validateDraft} from './architecture.ts';
 import type {BoardingEvent} from './living-motion.ts';
-import {isStationService,serviceOccupancy,servicePoint,serviceSpecs} from './station-services.ts';
+import {isStationService,serviceOccupancy,servicePoint,serviceVisitSlots} from './station-services.ts';
 import {counters,samplePerformance} from './balancing.ts';
 import {initialProgress,inLand,sideDoor,tickProgress,recordCash,syncCampaignProgress,campaignMetrics,type Progress} from './progression.ts';
 import {initialStaff,tickStaff,ensureWorkforce,type Staff} from './employees.ts';
@@ -62,7 +62,7 @@ export function valid(s:State,kind:Kind,x:number,y:number,ignore=0):boolean {
    const front=platformBoardApproach({x,y,kind});if(front.y>=20||!after.has(front.y*WIDTH+front.x))return false;
   }
   if(isWaitingSeat(kind)&&waitingSeatCells({kind,x,y}).some(p=>!after.has(p.y*WIDTH+p.x)))return false;
-  if(isStationService(kind)){const n=topology(next);const count=kind==='lounge'?serviceSpecs.lounge.capacity:1;for(let i=0;i<count;i++){const g=servicePoint({kind,x,y},i,n);if(!g||!after.has(g.y*WIDTH+g.x))return false;}}
+  if(isStationService(kind)){const n=topology(next);const count=serviceVisitSlots(kind);for(let i=0;i<count;i++){const g=servicePoint({kind,x,y},i,n);if(!g||!after.has(g.y*WIDTH+g.x))return false;}}
  }
  if(s.progress.architecture&&!isFloor(kind)){const d=makeDraft(s);d.items=[...s.items.filter(i=>i.id!==ignore),{id:ignore||s.nextId,kind,x,y}];const old=new Set(validateDraft(s,makeDraft(s)));if(validateDraft(s,d).some(e=>!old.has(e)))return false;}
  return true;

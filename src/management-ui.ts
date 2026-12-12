@@ -46,7 +46,7 @@ export function managementPanel(s:State,lang:string,kind:'staff'|'region',change
   const chosen=facilities.find(item=>item.id===facility);
   const labelFor=(item:State['items'][number])=>{
    const labels:Record<string,[string,string]>={clinic:['Pos kesehatan','First aid'],lounge:['Lounge premium','Premium lounge'],
-    lockerDecor:['Loker bagasi','Luggage locker'],toilet:['Toilet','Restroom'],recyclingDecor:['Daur ulang','Recycling']};
+    lockerSmall:['Loker kecil','Small luggage locker'],lockerDecor:['Loker bagasi','Luggage locker'],lockerLarge:['Loker besar','Large luggage locker'],toilet:['Toilet','Restroom'],recyclingDecor:['Daur ulang','Recycling']};
    return `${tr(...(labels[item.kind]??['Tempat sampah','Bin']))} #${item.id}`;
   };
   if(chosen){

@@ -4406,6 +4406,8 @@
   "planter": "./assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/furniture/05_luggage_decor/plant_small.png",
   "queueBarrier": "./assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/furniture/06_queue_barriers/queue_rope_middle.png",
   "clockPole": "./assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/furniture/03_information/clock_pole.png",
+  "lockerSmall": "./assets/Passenger_Furniture_Kit_V1/07_passenger_equipment/locker_bank_1.png",
+  "lockerLarge": "./assets/Passenger_Furniture_Kit_V1/07_passenger_equipment/locker_bank_3.png",
   "lockerDecor": "./assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/furniture/07_passenger_equipment/locker_bank_2.png",
   "recyclingDecor": "./assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/furniture/04_cleanliness/recycling_station.png",
   "vendingDecor": "./assets/Station_Theme_Upgrade_Kit_V2/01_rural_heritage/furniture/07_passenger_equipment/vending_drinks.png",
