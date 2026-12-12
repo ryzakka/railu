@@ -177,6 +177,7 @@ class Station extends Phaser.Scene {
  for(let y=9;y<21;y++)for(let x=18;x<66;x++){const aisle=x>=39&&x<=42;const edge=y===9||y===20||x===18||x===65;this.themed(x*TILE,y*TILE,edge?'borderFloor':aisle?'floorB':x<=36&&y>=14?'floorA':'floor').setOrigin(0).setDepth(0);}
  for(let x=18;x<66;x++)this.themed(x*TILE,21*TILE,'paving').setOrigin(0).setDepth(-.5);
  for(const y of [8,20,21])for(const x of [40,41])this.themed(x*TILE,y*TILE,y===20?'mat':'threshold').setOrigin(0).setDepth(.15);
+ for(const x of [40,41])this.themed(x*TILE,10*TILE,'hallRug').setOrigin(0).setDepth(.15);
  // Permanent garden border; no decoration placed in expansion plots or on tracks.
  for(let x=0;x<WIDTH;x++){for(const y of [0,1,37]){if((x*7+y*11)%5===0)ground.fillStyle(0x688d4c,.7).fillRect(x*TILE,y*TILE+3,13,8);if((x+y)%7===0)ground.fillStyle(0xe0c682,.9).fillRect(x*TILE+3,y*TILE+5,2,2);}}
  for(let x=35;x<47;x++)for(const y of [7,8])if(x===35||x===46)this.themed(x*TILE,y*TILE,'borderFloor').setOrigin(0).setDepth(-.35);
