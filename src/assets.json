@@ -4918,5 +4918,14 @@
   "theme6_facadeCornerL": "./assets/Station_Theme_Upgrade_Kit_V2/06_future_terminal/architecture/02_walls/wall_corner_back_left.png",
   "theme6_facadeCornerR": "./assets/Station_Theme_Upgrade_Kit_V2/06_future_terminal/architecture/02_walls/wall_corner_back_right.png",
   "theme6_facadeFrontL": "./assets/Station_Theme_Upgrade_Kit_V2/06_future_terminal/architecture/02_walls/wall_corner_front_left.png",
-  "theme6_facadeFrontR": "./assets/Station_Theme_Upgrade_Kit_V2/06_future_terminal/architecture/02_walls/wall_corner_front_right.png"
+  "theme6_facadeFrontR": "./assets/Station_Theme_Upgrade_Kit_V2/06_future_terminal/architecture/02_walls/wall_corner_front_right.png",
+  "flowerBox": "./assets/Rail_U_Station_Decor/flower_box_daisy.png",
+  "variant_flowerBox_1": "./assets/Rail_U_Station_Decor/flower_box_bougainvillea.png",
+  "stationFountain": "./assets/Rail_U_Station_Decor/fountain_stone.png",
+  "variant_stationFountain_1": "./assets/Rail_U_Station_Decor/fountain_mosaic.png",
+  "stationBunting": "./assets/Rail_U_Station_Decor/bunting_station.png",
+  "variant_stationBunting_1": "./assets/Rail_U_Station_Decor/bunting_red_white.png",
+  "heritageDisplay": "./assets/Rail_U_Station_Decor/heritage_locomotive.png",
+  "luggageTrolley": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/luggage_trolley_loaded.png",
+  "variant_luggageTrolley_1": "./assets/Passenger_Furniture_Kit_V1/05_luggage_decor/luggage_trolley_empty.png"
 }

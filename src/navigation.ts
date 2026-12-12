@@ -1,3 +1,5 @@
+import {isDecoration} from './catalog.ts';
+
 export type Hub='rail'|'station'|'business'|'office'|'menu';
 export type Destination={id:string;icon:string;idName:string;enName:string;idHint:string;enHint:string};
 const task=(id:string,icon:string,idName:string,enName:string,idHint:string,enHint:string):Destination=>({id,icon,idName,enName,idHint,enHint});
@@ -50,4 +52,4 @@ export function pagePicker(host:HTMLElement,choices:readonly [string,string][],s
  host.replaceChildren(...buttons);
 } 
 export function localized(s:string,lang:string){const parts=s.split(' / ');return parts.length===2?parts[lang==='id'?0:1]:s;}
-export function constructionGroup(kind:string):string{if(['floor','floorA','floorB','floorPaving','wallH','wallV','partitionH','partitionV','glassH','glassV','pillar','doorway'].includes(kind))return 'architecture';if(['ticket','infoDesk','toilet','clinic','lounge','lockerDecor','securityPost','dispatchDesk','workshopDesk','staffRest'].includes(kind))return 'service';if(['bench','lamp','bin','diningTable','premiumBench','planter','queueBarrier','clockPole','recyclingDecor'].includes(kind))return 'furniture';return 'shops';}
+export function constructionGroup(kind:string):string{if(isDecoration(kind))return 'decorations';if(['floor','floorA','floorB','floorPaving','wallH','wallV','partitionH','partitionV','glassH','glassV','pillar','doorway'].includes(kind))return 'architecture';if(['ticket','infoDesk','toilet','clinic','lounge','lockerDecor','securityPost','dispatchDesk','workshopDesk','staffRest'].includes(kind))return 'service';if(['bench','lamp','bin','diningTable','premiumBench','planter','queueBarrier','clockPole','recyclingDecor'].includes(kind))return 'furniture';return 'shops';}

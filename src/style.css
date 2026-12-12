@@ -514,7 +514,7 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 }
 #opening-mission[hidden],
 #app.panel-open #opening-mission,
-#app:has(dialog[open], #build-tray.open, .architecture-editor) #opening-mission {
+#app:has(dialog[open], #build-tray.open, #construction-actions.open, .architecture-editor) #opening-mission {
   display: none;
 }
 #opening-mission h2, #opening-mission p { margin: 0; }
@@ -752,3 +752,5 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 .station-income[data-income-kind="arrival"]{background:#204664;border-color:#a5ddff;color:#eef9ff}
 .station-income[data-income-kind="contract"]{background:#165148}
 .station-income[data-income-kind="grant"]{top:12px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#fff2ba;color:#352b15;border:2px solid #e8b859;font-size:14px;box-shadow:0 3px 0 #7c582c}
+
+@media(max-width:620px){#build-tray .build-filters{flex-wrap:wrap;overflow:visible}}
