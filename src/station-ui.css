@@ -850,3 +850,36 @@
   padding: 6px 9px;
   font-weight: 700;
 }
+
+#app .architecture-tools label { align-items: stretch; min-width: 0; }
+#app .architecture-tools select { width: 100%; max-width: none; min-width: 0; }
+
+.ticket-boundary-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  background: #e6f3fd;
+  color: #17456d;
+  border: 1px solid #a4c7e5;
+  border-radius: 5px;
+}
+.ticket-boundary-controls strong { margin-right: auto; }
+.ticket-boundary-controls button { min-height: 40px; }
+.ticket-zone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.ticket-zone-legend span {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.ticket-zone-legend [data-area="public"] { background: #c4e0ae; color: #234426; }
+.ticket-zone-legend [data-area="ticket"] { background: #acd4f2; color: #183f62; }
+.ticket-zone-legend [data-area="staff"] { background: #d9caeb; color: #412c61; }
+.ticket-zone-legend [data-area="gate"] { background: #ffda94; color: #533502; }
