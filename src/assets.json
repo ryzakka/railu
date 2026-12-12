@@ -11,6 +11,7 @@
   "platformR": "./assets/Railway_Infrastructure_Kit_V1/01_platforms/platform_north_right.png",
   "bench": "./assets/Passenger_Furniture_Kit_V1/01_seating/bench_wood_classic.png",
   "platformBoard": "./assets/Passenger_Furniture_Kit_V1/03_information/departure_board_blank.png",
+  "ticketMachine": "./assets/Passenger_Furniture_Kit_V1/07_passenger_equipment/ticket_machine_classic.png",
   "ticketGate": "./assets/Passenger_Furniture_Kit_V1/06_queue_barriers/ticket_gate_closed.png",
   "ticketGateOpen": "./assets/Passenger_Furniture_Kit_V1/06_queue_barriers/ticket_gate_open.png",
   "lamp": "./assets/Passenger_Furniture_Kit_V1/02_lighting/lamp_classic_on.png",
