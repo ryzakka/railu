@@ -1,0 +1,44 @@
+import {nextArrival} from './game-flow.ts';
+import {movement} from './railway.ts';
+import type {State} from './state.ts';
+
+export const eventSpeed=30;
+
+export type TimeGoal=
+ |{kind:'departure';at:number;deadline:number;completed:number}
+ |{kind:'renewal';at:number;deadline:number;contractId:number};
+
+export function nextDepartureGoal(s:State):TimeGoal|undefined{
+ const next=nextArrival(s.rail.services,s.minute);
+ const forecast=next?next.at+(next.service.pass?0:next.service.dwell):Infinity;
+ const active=s.rail.trips.reduce((soonest,trip)=>{
+  const stop=trip.service.pass?0:trip.service.dwell;
+  const at=trip.phase==='leaving'?trip.since+movement:
+   trip.phase==='stopped'?trip.since+stop:
+   trip.phase==='entering'?trip.since+movement+stop:trip.scheduled+stop;
+  return Math.min(soonest,Math.max(s.minute,at));
+ },Infinity);
+ const at=Math.min(forecast,active);
+ if(!Number.isFinite(at))return;
+ return {kind:'departure',at,deadline:Math.ceil(at)+180,completed:s.rail.completed};
+}
+
+export function nextRenewalGoal(s:State):TimeGoal|undefined{
+ const next=s.regional.contracts.flatMap(contract=>{
+  const end=contract.endAt??contract.end;
+  if(contract.status!=='active'||!Number.isFinite(end)||end<=s.minute||contract.renewalForEnd===end)return [];
+  const at=Math.max(Math.floor(s.minute)+1,end-3*1440);
+  return at<end?[{kind:'renewal' as const,at,deadline:Math.min(at+30,end),contractId:contract.id}]:[];
+ }).sort((a,b)=>a.at-b.at)[0];
+ return next;
+}
+
+export function readyRenewal(s:State){
+ return s.regional.contracts.find(c=>c.status==='active'&&c.renewalOffer?.status==='pending'&&c.renewalOffer.expiresAt>s.minute);
+}
+
+export function timeGoalResult(s:State,goal:TimeGoal){
+ if(goal.kind==='departure'&&s.rail.completed>goal.completed)return 'departure';
+ if(goal.kind==='renewal'&&s.regional.contracts.some(c=>c.id===goal.contractId&&c.renewalOffer?.status==='pending'))return 'renewal';
+ if(s.minute>=goal.deadline)return 'timeout';
+}
