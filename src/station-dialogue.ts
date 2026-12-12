@@ -1,7 +1,9 @@
+import {catalog} from './catalog.ts';
+import {recentDepartures} from './departure-report.ts';
 import {secondDailyContractRoute} from './station-grants.ts';
 import {dialogueCast} from './dialogue-cast.ts';
 import {campaignChapters} from './progression.ts';
-import {firstContractTripCompleted,openingCatalogRoute} from './opening-mission.ts';
+import {busiestTicketQueue,firstContractTripCompleted,openingCatalogRoute} from './opening-mission.ts';
 import type {Passenger} from './passengers.ts';
 import type {State} from './state.ts';
 
@@ -37,6 +39,17 @@ const milestones:readonly Milestone[] = [
     ],
     action:{label:['Lanjutkan ke kontrak harian','Continue to daily contracts'],route:'progress:0'},
     route:secondDailyContractRoute,
+  },
+  {
+    id:'ticket-queue-help',
+    reached:s=>s.progress.level<=2&&firstContractTripCompleted(s)&&s.money>=catalog.ticketMachine.cost&&
+      !s.items.some(item=>item.kind==='ticketMachine')&&
+      ((busiestTicketQueue(s)?.count??0)>=3||recentDepartures(s.rail,s.minute).some(report=>(report.misses.ticket_queue??0)>=3)),
+    lines:[{speaker:'nisa',copy:[
+      `Antrean loket mulai padat. Mesin tiket seharga ${catalog.ticketMachine.cost} koin bisa melayani sebagian penumpang. Setelah kereta berikutnya berangkat, buka kartu di peta dan bandingkan jumlah yang berhasil naik.`,
+      `The ticket line is getting busy. A ${catalog.ticketMachine.cost}-coin ticket machine can serve some of those passengers. After the next departure, open the map card and compare how many passengers boarded.`,
+    ]}],
+    action:{label:['Tempatkan mesin tiket','Place a ticket machine'],route:'build:ticket-machine'},
   },
   {
     id:'first-renovation',

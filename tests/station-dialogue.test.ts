@@ -57,13 +57,14 @@ test('routine issues appear in Information without interrupting the opening miss
   const state=freshGame();
   const conversations=stationDialogueQueue(state);
   state.progress.weather='fog';
-  state.rail.delayed=1;
+  state.rail.departures=[{serviceId:21,name:'Lokal',to:'Kirana',scheduled:state.minute-22,at:state.minute-2,
+    boarded:12,misses:{},passengerService:true,delay:2}];
   state.commerce.warehouse={};
   for(const shop of Object.values(state.commerce.shops))shop.stock={};
   conversations.observe(state);
   assert.equal(conversations.next(),undefined);
   assert.ok(alerts(state).some(item=>item.id==='fog'));
-  assert.ok(alerts(state).some(item=>item.id==='disruption'&&item.route==='rail:control'));
+  assert.ok(alerts(state).some(item=>item.id==='disruption'&&item.route?.startsWith('departures:21:')));
   assert.ok(alerts(state).some(item=>item.id==='stock'));
 });
 

@@ -1,0 +1,169 @@
+import {catalog} from './catalog';
+import {missedCount,missCauses,occurrenceKey,recentDepartures,type DepartureReport,type MissCause} from './departure-report.ts';
+import {nextArrival} from './game-flow';
+import {servicePlatform,trackOrder,type Rail,type Trip} from './railway';
+import {el} from './presentation-ui';
+import {liveBoardTimes,scheduledBoardTimes} from './train-board-times';
+import type {State} from './state';
+
+const phasePriority:Record<Trip['phase'],number>={stopped:0,entering:1,waiting:2,leaving:3};
+
+function currentService(rail:Rail,minute:number){
+ const trip=[...rail.trips].sort((a,b)=>phasePriority[a.phase]-phasePriority[b.phase]||a.scheduled-b.scheduled)[0];
+ const next=trip?{service:trip.service,at:trip.scheduled}:nextArrival(rail.services,minute);
+ if(!next)return;
+ const {service,at}=next;
+ const lane=trip?.lane||trackOrder(rail,service)[0];
+ const platform=lane?servicePlatform(rail,service,lane)?.id:undefined;
+ const times=trip?liveBoardTimes(trip,minute):scheduledBoardTimes(at,service.dwell,service.pass);
+ const delayed=(trip?.phase==='waiting'&&minute>at)||times.arrival>at;
+ const phase:keyof typeof phases=delayed?'delayed':trip?.phase??'upcoming';
+ return {service,trip,platform,times,phase};
+}
+
+function clock(at:number|undefined,reference:number){
+ if(at===undefined)return '—';
+ const m=Math.floor(at)%1440;
+ const day=Math.floor(at/1440)-Math.floor(reference/1440);
+ return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}${day>0?` +${day}`:''}`;
+}
+
+function timeRange(times:ReturnType<typeof scheduledBoardTimes>,minute:number,tr:(id:string,en:string)=>string){
+ const day=Math.floor(times.arrival/1440);
+ const currentDay=Math.floor(minute/1440);
+ const prefix=day===currentDay+1?tr('Besok · ','Tomorrow · '):day>currentDay?tr(`Hari ${day+1} · `,`Day ${day+1} · `):'';
+ return `${prefix}${clock(times.arrival,times.arrival)} → ${clock(times.departure,times.arrival)}`;
+}
+
+function scheduleRoute(state:State,serviceId:number){
+ const service=state.rail.services.find(item=>item.id===serviceId);
+ return service?.contractId!==undefined&&service.contractWindowId
+  ?`region:contract:${service.contractId}:${service.contractWindowId}`
+  :service?`rail:service-${service.id}`:'rail:schedule';
+}
+
+const phases={
+ upcoming:['Akan tiba','Upcoming'],waiting:['Menunggu jalur','Awaiting track'],
+ entering:['Sedang masuk','Approaching'],stopped:['Di peron','At platform'],
+ leaving:['Berangkat','Departing'],delayed:['Terlambat','Delayed'],
+};
+const causes:Record<MissCause,[string,string]>={
+ ticket_queue:['Masih mengantre tiket','Still in the ticket queue'],
+ ticket_pending:['Tiket belum terbeli','Ticket not purchased'],
+ ticket_unavailable:['Layanan tiket tidak tersedia','Ticket service unavailable'],
+ capacity:['Kereta penuh','Train full'],
+ platform_access:['Jalur ke peron terhalang','Platform access blocked'],
+ boarding_time:['Belum sampai saat kereta berangkat','Did not reach the train in time'],
+ cancelled:['Perjalanan batal','Service cancelled'],
+};
+
+type BoardActions={navigate:(route:string)=>void;focus:(platform:number,access?:boolean)=>void};
+
+export function operationsHud(lang:string,open:(platform?:number)=>void){
+ const tr=(id:string,en:string)=>lang==='id'?id:en;
+ const root=el('button',undefined,'operations-hud');
+ root.type='button';
+ const title=el('strong');
+ const phase=el('span',undefined,'operations-phase');
+ const times=el('span',undefined,'operations-times');
+ root.append(title,phase,times);
+ let shownPlatform:number|undefined;
+ root.onclick=()=>open(shownPlatform);
+ function update(s:State){
+  const current=currentService(s.rail,s.minute);
+  shownPlatform=current?.platform;
+  root.hidden=!current&&!recentDepartures(s.rail,s.minute).length;
+  if(!current){
+   title.textContent=tr('Operasi stasiun','Station operations');
+   phase.textContent='';
+   times.textContent=tr('Lihat keberangkatan terakhir','View recent departures');
+   root.dataset.phase='upcoming';
+   return;
+  }
+  const {service,times:board,platform}=current;
+  const copy=phases[current.phase][lang==='id'?0:1];
+  const platformText=platform?tr(`Peron ${platform}`,`Platform ${platform}`):tr('Peron belum ditetapkan','Platform pending');
+  const timing=`${timeRange(board,s.minute,tr)} · ${platformText}`;
+  if(title.textContent!==service.name)title.textContent=service.name;
+  if(phase.textContent!==copy)phase.textContent=copy;
+  if(times.textContent!==timing)times.textContent=timing;
+  root.dataset.phase=current.phase;
+ }
+ return {root,update};
+}
+
+export function operationsPanel(s:State,lang:string,actions:BoardActions,selected?:string){
+ const tr=(id:string,en:string)=>lang==='id'?id:en;
+ const panel=el('section',undefined,'rail-panel operations-panel');
+ const head=el('div',undefined,'rail-head');
+ const close=el('button','×');
+ close.onclick=()=>panel.remove();
+ head.append(el('h2',tr('Operasi stasiun','Station operations')),close);
+ panel.append(head);
+ function action(label:string,run:()=>void){
+  const button=el('button',label);
+  button.type='button';
+  button.onclick=run;
+  return button;
+ }
+ function focus(platform:number,access=false){
+  panel.remove();
+  actions.focus(platform,access);
+ }
+ const current=currentService(s.rail,s.minute);
+ if(current){
+  const {service,platform,trip,times}=current;
+  const card=el('article',undefined,'game-profile operations-current');
+  const status=el('span',phases[current.phase][lang==='id'?0:1],'operations-phase');
+  status.dataset.phase=current.phase;
+  card.append(el('strong',`${service.name} · ${service.to}`),status,
+   el('p',`${timeRange(times,s.minute,tr)}${platform?` · ${tr('Peron','Platform')} ${platform}`:''}`));
+  if(platform)card.append(action(tr('Sorot peron','Highlight platform'),()=>focus(platform)));
+  if(trip?.phase==='waiting')card.append(action(tr('Periksa jalur','Check tracks'),()=>actions.navigate(`rail:trip-${trip.id}`)));
+  card.append(action(tr('Buka jadwal','Open timetable'),()=>actions.navigate(scheduleRoute(s,service.id))));
+  panel.append(card);
+ }
+ const reports=recentDepartures(s.rail,s.minute);
+ const selectedReport=selected&&reports.find(report=>occurrenceKey(report.serviceId,report.scheduled)===selected);
+ if(selectedReport)reports.unshift(...reports.splice(reports.indexOf(selectedReport),1));
+ panel.append(el('h3',tr('Keberangkatan · 24 jam terakhir','Departures · Last 24 hours')));
+ if(!reports.length)panel.append(el('p',tr('Ringkasan tersedia setelah kereta berangkat.','A report appears after a train departs.')));
+
+ function reportCard(report:DepartureReport){
+  const count=missedCount(report);
+  const departed=report.delay!==undefined;
+  const result=report.passengerService?tr(`${report.boarded} naik · ${count} tertinggal`,`${report.boarded} boarded · ${count} missed`)
+   :departed?tr('Berangkat','Departed'):tr('Batal','Cancelled');
+  const when=clock(departed?report.at:report.scheduled,s.minute);
+  const detail=el('details',undefined,'task-detail operations-report');
+  detail.open=report===selectedReport;
+  detail.append(el('summary',`${when} · ${report.name} · ${result}`));
+  const status=departed
+   ?report.delay?tr(`Terlambat ${report.delay} menit`,`Delayed ${report.delay} min`):tr('Tepat waktu','On time')
+   :tr('Perjalanan batal','Service cancelled');
+  detail.append(el('p',[report.to,status,report.platform&&`${tr('Peron','Platform')} ${report.platform}`].filter(Boolean).join(' · ')));
+  for(const cause of missCauses){
+   const value=report.misses[cause];
+   if(value)detail.append(el('p',`${value} · ${causes[cause][lang==='id'?0:1]}`));
+  }
+  const prior=departed&&(s.rail.departures??[]).filter(item=>item.serviceId===report.serviceId&&item.scheduled<report.scheduled&&item.delay!==undefined).at(-1);
+  if(report.passengerService&&prior){
+   const missed=missedCount(prior);
+   detail.append(el('p',tr(`Perjalanan sebelumnya · ${prior.boarded} naik · ${missed} tertinggal`,
+    `Previous trip · ${prior.boarded} boarded · ${missed} missed`)));
+  }
+  if(report.misses.ticket_queue||report.misses.ticket_pending||report.misses.ticket_unavailable){
+   const point=s.items.find(item=>item.id===report.ticketPoint);
+   detail.append(action(tr('Periksa layanan tiket','Check ticket service'),()=>actions.navigate(point?`queue:${point.id}`:'staff:0')));
+   if(report.misses.ticket_queue&&!s.items.some(item=>item.kind==='ticketMachine')&&s.money>=catalog.ticketMachine.cost){
+    detail.append(action(tr(`Bangun mesin tiket · ${catalog.ticketMachine.cost}`,`Build ticket machine · ${catalog.ticketMachine.cost}`),()=>actions.navigate('build:ticket-machine')));
+   }
+  }
+  const platform=report.platform;
+  if(platform)detail.append(action(tr('Sorot akses peron','Highlight platform access'),()=>focus(platform,true)));
+  detail.append(action(tr('Buka jadwal','Open timetable'),()=>actions.navigate(scheduleRoute(s,report.serviceId))));
+  return detail;
+ }
+ for(const report of reports)panel.append(reportCard(report));
+ return panel;
+}

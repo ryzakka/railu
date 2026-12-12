@@ -340,6 +340,9 @@ function scheduleEditor(v?:Service){
  if(locked)content.append(el('p',tr('Perjalanan atau penumpang masih aktif. Coba ubah jadwal setelah layanan selesai.','A trip or passengers are active. Try editing after the service ends.')));
  const form=el('div');
  form.className='schedule-editor';
+ const pauseNotice=el('p',tr('Waktu dijeda selama menyunting jadwal.','Time is paused while editing the timetable.'));
+ pauseNotice.className='schedule-pause';
+ content.append(pauseNotice);
  let fleetId=r.fleet.find(f=>f.id===(v?.fleetId??selectedFleet))?.id??r.fleet[0]?.id;
  const name=input(v?.name??r.fleet.find(f=>f.id===fleetId)?.name??'Rail U 01');
  if(v?.owner==='external'){

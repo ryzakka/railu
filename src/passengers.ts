@@ -1,3 +1,4 @@
+import {occurrenceKey as tripKey,recordMiss,type MissCause} from './departure-report.ts';
 import {machineTicketRate,ticketMachineApproach} from './ticket-machines.ts';
 import {platformBoardApproach,platformNotices,type PlatformNotice} from './platform-information.ts';
 import {gatePassKey} from './ticket-gates.ts';
@@ -138,8 +139,7 @@ function routeThroughGate(p:Passenger,gate:Facility|undefined,t:Topology,now:num
 }
 
 function make(ps:PassengerState,v:Service,scheduled:number,now:number,kind:Passenger['kind'],pos:Cell):Passenger {const id=ps.nextId++;const personality=personalities[id%personalities.length];return {id,appearance:appearances[id%appearances.length],kind,personality,origin:v.from,destination:v.to,serviceId:v.id,scheduled,phase:kind==='arrival'?'wait':'ticket',...(kind==='arrival'?{localUntil:now+55}:{}),events:[{at:now,reason:kind==='arrival'?'alighted':'entered'}],pos:{...pos},prev:{...pos},dir:'south',path:[],routeVersion:'',ticket:kind==='arrival',paid:0,serviceProgress:0,satisfaction:85,hunger:20+id%60,fatigue:20+id%65,thirst:25+(id*7)%65,budget:100+Math.max(0,v.fare)+(kind==='visitor'?id%5*10:0),emotion:kind==='arrival'?'alighting':'ticket_need',seated:false,walked:false,spawned:now};}
-const tripKey=(serviceId:number,scheduled:number)=>`${serviceId}:${scheduled}`;
-function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav=topology(w)):Cell|undefined {const lane=w.rail.lanes.find(l=>l.id===t.lane);if(!lane)return;const adjacent=w.rail.lanes.find(l=>l.id===lane.id+1);const l=servicePlatform(w.rail,t.service,t.lane);if(!l||!platformFits(l,t.service.cars))return;const span=Math.max(2,Math.min(length(t.service.cars)-10,l.platform-2));for(let n=0;n<span;n++){const g={x:42-Math.floor(span/2)+((p.id+n)%span),y:l.row-2};if(nav.walkable(g))return g;}}
+function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav=topology(w)):Cell|undefined {const l=servicePlatform(w.rail,t.service,t.lane);if(!l||!platformFits(l,t.service.cars))return;const span=Math.max(2,Math.min(length(t.service.cars)-10,l.platform-2));for(let n=0;n<span;n++){const g={x:42-Math.floor(span/2)+((p.id+n)%span),y:l.row-2};if(nav.walkable(g))return g;}}
 function queueSpots(a:Facility,t:Topology){const front=a.kind==='ticketMachine'?ticketMachineApproach(a):{x:a.x+1,y:a.y+2};if(a.kind==='ticketMachine'&&!t.walkable(front))return [];const spots:Cell[]=[];for(let dy=0;dy<8;dy++)for(const dx of [0,-1,1,-2,2,-3,3,-4,4]){const p={x:front.x+dx,y:front.y+dy};if(p.y<=19&&t.walkable(p))spots.push(p);}return spots;}
 function finish(ps:PassengerState,p:Passenger,now:number,outcome:string){recordExperience(ps,p,now);ps.completed++;ps.satisfactionSum+=p.satisfaction;ps.history.unshift({id:p.id,destination:p.destination,outcome,at:now,satisfaction:p.satisfaction});ps.history=ps.history.slice(0,60);ps.people=ps.people.filter(a=>a.id!==p.id);}
 function miss(ps:PassengerState,p:Passenger,reason:string,now:number){if(p.missReason)return;p.missReason=reason;p.missAt=now;p.phase='exit';p.visit=undefined;p.lockerId=undefined;p.emotion='angry';changeSatisfaction(p,now,reason,Math.min(-30,15-p.satisfaction));p.seated=false;ps.missed++;ps.byReason[reason]=(ps.byReason[reason]??0)+1;}
@@ -163,7 +163,23 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  for(const p of ps.people.filter(p=>p.phase==='ticket')){if(!w.rail.trips.some(t=>t.service.id===p.serviceId&&t.scheduled===p.scheduled&&t.phase==='leaving')&&now<p.scheduled+180)chooseAlternative(w,p,now);const current=counters.find(a=>a.id===p.counter&&queueSpots(a,t).length);if(current&&(p.serviceProgress>0||now-(p.lastQueueChoice??-1000)<12))continue;const candidates=counters.flatMap(a=>{const g=queueSpots(a,t)[0],path=g&&findPath(t,p.pos,g);if(!path)return [];const rate=a.kind==='ticketMachine'?machineTicketRate:productivity(w,'ticket',now,a.id);const q=ps.people.filter(q=>q.id!==p.id&&q.phase==='ticket'&&q.counter===a.id&&(!current||current.id!==a.id||(q.queueSince??q.spawned)<(p.queueSince??p.spawned)||(q.queueSince??q.spawned)===(p.queueSince??p.spawned)&&q.id<p.id)).length;return [{a,score:path.length+q*3/Math.max(.35,rate)+(a.kind==='ticket'&&w.staff&&!presentWorker(w,'ticket',now,a.id)?8:0)}];}).sort((a,b)=>a.score-b.score||a.a.id-b.a.id);p.lastQueueChoice=now;const best=candidates[0],old=candidates.find(c=>c.a.id===p.counter);if(current&&old&&(!best||!queueImprovement(old.score,best.score)))continue;if(p.counter!==best?.a.id){if(p.counter!==undefined&&best)note(p,now,'queue_changed');p.counter=best?.a.id;p.queueSince=now;p.serviceProgress=0;}}
  const shopQueues=new Map<number,number[]>();for(const p of ps.people.filter(p=>p.phase==='shop').sort((a,b)=>(a.shopSince??a.spawned)-(b.shopSince??b.spawned)||a.id-b.id)){if(p.shopId===undefined)continue;const q=shopQueues.get(p.shopId)??[];q.push(p.id);shopQueues.set(p.shopId,q);}
  const queues=new Map(counters.map(a=>[a.id,ps.people.filter(p=>p.phase==='ticket'&&p.counter===a.id).sort((a,b)=>(a.queueSince??a.spawned)-(b.queueSince??b.spawned)||a.id-b.id)]));
- for(const p of [...ps.people]){const v=w.rail.services.find(a=>a.id===p.serviceId);const trip=w.rail.trips.find(a=>a.service.id===p.serviceId&&a.scheduled===p.scheduled);const svc=trip?.service??v;const k=tripKey(p.serviceId,p.scheduled);if(!isLocal(p)&&p.phase!=='exit'&&(trip?.phase==='leaving'||(!trip&&now>=p.scheduled+180)||!svc)){miss(ps,p,p.phase==='ticket'?'ticket_queue':p.phase==='platform'?((ps.tripBoarded[k]??0)>=capacity(svc?.cars??[])?'capacity':'platform_access'):'capacity_or_access',now);}
+ for(const p of [...ps.people]){const v=w.rail.services.find(a=>a.id===p.serviceId);const trip=w.rail.trips.find(a=>a.service.id===p.serviceId&&a.scheduled===p.scheduled);const svc=trip?.service??v;const k=tripKey(p.serviceId,p.scheduled);if(!isLocal(p)&&p.phase!=='exit'&&(trip?.phase==='leaving'||(!trip&&now>=p.scheduled+180)||!svc)){
+  const full=!!svc&&(ps.tripBoarded[k]??0)>=capacity(svc.cars);
+  const counter=counters.find(a=>a.id===p.counter);
+  let cause:MissCause;
+  if(trip?.phase!=='leaving')cause='cancelled';
+  else if(full)cause='capacity';
+  else if(!p.ticket){
+   const open=counter&&(counter.kind==='ticketMachine'||!w.staff||presentWorker(w,'ticket',now,counter.id));
+   cause=open?((queues.get(counter.id)?.length??0)>1?'ticket_queue':'ticket_pending'):'ticket_unavailable';
+  }
+  else {
+   const target=platform(w,trip,p,t);
+   cause=target&&findPath(t,p.pos,target)?'boarding_time':'platform_access';
+  }
+  recordMiss(w.rail,trip,svc??{id:p.serviceId,name:p.destination,to:p.destination},p.scheduled,now,cause,!p.ticket?counter?.id:undefined);
+  miss(ps,p,p.phase==='ticket'?'ticket_queue':p.phase==='platform'?(full?'capacity':'platform_access'):'capacity_or_access',now);
+ }
  if(isLocal(p)&&p.localUntil!==undefined&&now>=p.localUntil){p.phase='exit';p.visit=undefined;p.shopId=undefined;p.toiletId=undefined;p.diningSeat=undefined;}
  if(p.phase==='exit'){if((go(p,entrance,t,now,occupancy)&&(p.missAt===undefined||now-p.missAt>=4))||(p.missAt!==undefined&&now-p.missAt>=120)||((p.kind==='arrival'||p.kind==='visitor')&&now-p.spawned>=180)){if(p.missReason)finish(ps,p,now,'missed');else{finish(ps,p,now,p.kind==='visitor'?'visited':'arrived');}}continue;}
  if(!isLocal(p)&&trip&&trip.phase==='stopped'&&trip.since-p.scheduled>28&&!p.experienceFlags?.delay){(p.experienceFlags??={}).delay=true;changeSatisfaction(p,now,'delay',-10);}if(w.progress?.weather==='rain'&&p.phase==='platform'&&now%10===0)changeSatisfaction(p,now,'rain_wait',-1);if(p.phase==='ticket'&&now-p.spawned>30&&now%15===p.id%15)changeSatisfaction(p,now,'long_queue',-2);p.hunger=Math.min(100,p.hunger+((now%1440>=660&&now%1440<840||now%1440>=1080&&now%1440<1200)?.18:.12));p.thirst=Math.min(100,(p.thirst??40)+(w.progress?.weather==='rain'?.12:.16));p.fatigue=Math.min(100,p.fatigue+.08);
