@@ -1,3 +1,4 @@
+import {maxCars,maxPlatformLength} from './rail-dimensions.ts';
 import {warehouseFits} from './architecture.ts';
 import {platformFits,platformUsage,length} from './railway.ts';
 import type {DayPerformance} from './balancing.ts';
@@ -184,7 +185,39 @@ export const parcels=[{x:12,y:10,w:6,h:10},{x:6,y:10,w:6,h:10},{x:66,y:10,w:6,h:
 export function landPrice(p:Progress){return 2500+1500*p.land.length;}
 export function buyLand(s:State,i:number){if(!Number.isInteger(i)||!parcels[i]||s.progress.land.includes(i)||i===1&&!s.progress.land.includes(0)||i===3&&!s.progress.land.includes(2)||s.money<landPrice(s.progress))return false;s.money-=landPrice(s.progress);s.progress.land.push(i);return true;}
 export function inLand(p:Progress|undefined,x:number,y:number){return x>=18&&x<66&&y>=9&&y<25||!!p?.land.some(i=>{const a=parcels[i];return !!a&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h;});}
-export const missions=[{id:'first',name:'Awal perjalanan / First journey',target:100,reward:1200,metric:(s:State)=>served(s)},{id:'network',name:'Stasiun penghubung / Hub',target:4,reward:2000,metric:(s:State)=>new Set(s.rail.services.filter(v=>v.enabled).map(v=>v.to)).size},{id:'shops',name:'Pusat perdagangan / Commerce',target:5,reward:1500,metric:(s:State)=>Object.keys(s.commerce.shops).length},{id:'reliable',name:'Tepat waktu / On schedule',target:50,reward:2500,metric:(s:State)=>Math.max(0,s.rail.completed-s.rail.delayed)},{id:'retail100',name:'Misi sampingan: pelanggan toko / Shop customers',target:100,reward:1200,metric:(s:State)=>Object.values(s.commerce.sold).reduce((n,count)=>n+count,0)},{id:'clean50',name:'Misi sampingan: stasiun bersih / Clean station',target:50,reward:800,metric:(s:State)=>s.staff.cleaned},{id:'research5',name:'Pencapaian: inovasi / Innovation',target:5,reward:2000,metric:(s:State)=>s.progress.research.length},{id:'master',name:'Pencapaian: terminal masa depan / Future terminal',target:6,reward:10000,metric:(s:State)=>s.progress.level}];
+export type MissionCategory='rail'|'commerce'|'station';
+type Mission={id:string;name:string;category:MissionCategory;target:number;reward:number;metric:(s:State)=>number};
+const goodsSold=(s:State)=>Object.values(s.commerce.sold).reduce((n,count)=>n+count,0);
+const platformsAtFullLength=(s:State)=>s.rail.lanes.filter(l=>l.platform>=maxPlatformLength&&!l.offset).length;
+const handledFreight=(s:State)=>s.regional.contracts.reduce((n,c)=>n+(c.performance?.handledCargoUnits??0),0);
+export const missions:Mission[]=[
+ {id:'passengers25',name:'Layani 25 penumpang / Serve 25 passengers',category:'rail',target:25,reward:200,metric:served},
+ {id:'first',name:'Awal perjalanan / First journey',category:'rail',target:100,reward:1200,metric:served},
+ {id:'passengers500',name:'Layani 500 penumpang / Serve 500 passengers',category:'rail',target:500,reward:1800,metric:served},
+ {id:'passengers2000',name:'Layani 2.000 penumpang / Serve 2,000 passengers',category:'rail',target:2000,reward:4500,metric:served},
+ {id:'tickets100',name:'Terbitkan 100 tiket / Issue 100 tickets',category:'rail',target:100,reward:500,metric:s=>s.passengers.tickets},
+ {id:'network',name:'Jangkau 4 tujuan aktif / Serve 4 active destinations',category:'rail',target:4,reward:2000,metric:s=>new Set(s.rail.services.filter(v=>v.enabled).map(v=>v.to)).size},
+ {id:'reliable',name:'Selesaikan 50 perjalanan tepat waktu / Complete 50 on-time trips',category:'rail',target:50,reward:2500,metric:s=>Math.max(0,s.rail.completed-s.rail.delayed)},
+ {id:'fleet1',name:'Miliki rangkaian pertama / Own your first train',category:'rail',target:1,reward:600,metric:s=>s.rail.fleet.length},
+ {id:'fleet5cars',name:'Miliki rangkaian dengan 5 gerbong / Own a train with 5 cars',category:'rail',target:maxCars,reward:1600,metric:s=>Math.max(0,...s.rail.fleet.map(f=>f.cars.length))},
+ {id:'platform68',name:'Miliki peron tengah 68 petak / Build a centered 68-tile platform',category:'rail',target:1,reward:350,metric:platformsAtFullLength},
+ {id:'contract1',name:'Selesaikan satu kontrak / Complete one contract',category:'rail',target:1,reward:1100,metric:s=>s.regional.contracts.filter(c=>c.status==='completed').length},
+ {id:'freight120',name:'Tangani 120 unit kargo kontrak / Handle 120 contracted cargo units',category:'rail',target:120,reward:1000,metric:handledFreight},
+ {id:'retail25',name:'Jual 25 produk / Sell 25 products',category:'commerce',target:25,reward:250,metric:goodsSold},
+ {id:'retail100',name:'Jual 100 produk / Sell 100 products',category:'commerce',target:100,reward:1200,metric:goodsSold},
+ {id:'retail500',name:'Jual 500 produk / Sell 500 products',category:'commerce',target:500,reward:2400,metric:goodsSold},
+ {id:'shops',name:'Miliki 5 toko / Own 5 shops',category:'commerce',target:5,reward:1500,metric:s=>Object.keys(s.commerce.shops).length},
+ {id:'locker20',name:'Layani 20 penggunaan loker / Serve 20 locker visits',category:'commerce',target:20,reward:500,metric:s=>s.staff.facilityUses?.lockerDecor??0},
+ {id:'lounge15',name:'Layani 15 kunjungan ruang tunggu premium / Serve 15 lounge visits',category:'commerce',target:15,reward:600,metric:s=>s.staff.facilityUses?.lounge??0},
+ {id:'clean15',name:'Bersihkan 15 sampah / Clean up 15 pieces of litter',category:'station',target:15,reward:200,metric:s=>s.staff.cleaned},
+ {id:'clean50',name:'Bersihkan 50 sampah / Clean up 50 pieces of litter',category:'station',target:50,reward:800,metric:s=>s.staff.cleaned},
+ {id:'clean200',name:'Bersihkan 200 sampah / Clean up 200 pieces of litter',category:'station',target:200,reward:1600,metric:s=>s.staff.cleaned},
+ {id:'research1',name:'Selesaikan satu riset / Complete one research project',category:'station',target:1,reward:350,metric:s=>s.progress.research.length},
+ {id:'research5',name:'Selesaikan 5 riset / Complete 5 research projects',category:'station',target:5,reward:2000,metric:s=>s.progress.research.length},
+ {id:'land1',name:'Beli satu petak lahan / Buy one land parcel',category:'station',target:1,reward:400,metric:s=>s.progress.land.length},
+ {id:'level3',name:'Capai stasiun tingkat 3 / Reach station level 3',category:'station',target:3,reward:2200,metric:s=>s.progress.level},
+ {id:'master',name:'Capai terminal masa depan / Reach Future Terminal',category:'station',target:6,reward:10000,metric:s=>s.progress.level},
+];
 export function claim(s:State,id:string){const m=missions.find(m=>m.id===id);if(!m||s.progress.claimed.includes(id)||m.metric(s)<m.target)return false;s.progress.claimed.push(id);s.money+=m.reward;return true;}
 export function recordCash(s:State,delta:number,minute=s.minute,taxable=0){if(!delta&&!taxable)return;const day=Math.floor(minute/1440);let row=s.progress.ledger.find(r=>r.day===day);if(!row){row={day,income:0,expense:0,tax:0,taxable:0};s.progress.ledger.push(row);}row.taxable=(row.taxable??0)+taxable;if(delta>=0)row.income+=delta;else row.expense-=delta;}
 export function tickProgress(s:State,now:number){const p=s.progress;const day=Math.floor(now/1440);if(day<=p.lastDay)return;const prev=p.ledger.find(r=>r.day===day-1);if(prev){const tax=Math.floor((prev.taxable??0)*.05);prev.tax=tax;s.money-=tax;}p.lastDay=day;p.weather=(['clear','rain','clear','fog','clear'] as const)[day%5];p.notices.push({day,id:p.weather==='rain'?'rain':p.weather==='fog'?'fog':'daily'});p.notices=p.notices.slice(-30);if(p.loan){const payment=Math.min(p.loan,p.loanInstallment??500,Math.max(0,s.money));s.money-=payment;p.loan-=payment;recordCash(s,-payment,now);}}

@@ -883,3 +883,19 @@
 .ticket-zone-legend [data-area="ticket"] { background: #acd4f2; color: #183f62; }
 .ticket-zone-legend [data-area="staff"] { background: #d9caeb; color: #412c61; }
 .ticket-zone-legend [data-area="gate"] { background: #ffda94; color: #533502; }
+
+.achievement-panel { display: grid; gap: 8px; }
+.achievement-panel :is(h3,h4) { margin: 0; }
+.achievement-ready { display: grid; gap: 5px; }
+.achievement-group summary small { margin-left: 8px; }
+.achievement-panel .achievement-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0;
+}
+.achievement-copy { display: grid; gap: 3px; }
+.achievement-copy small { font-variant-numeric: tabular-nums; }
+.achievement-copy .game-meter { width: 100%; margin: 0; }
+.achievement-row button { white-space: nowrap; }

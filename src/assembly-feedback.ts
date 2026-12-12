@@ -1,3 +1,4 @@
+import {maxCars} from './rail-dimensions.ts';
 import type {AssemblyIssue} from './railway.ts';
 
 function deliveryTime(minute:number,lang:string){
@@ -12,7 +13,7 @@ export function assemblyIssueMessage(issue:AssemblyIssue,lang:string){
  switch(issue.code){
   case 'name':return tr('Isi nama rangkaian.','Enter a name for the consist.');
   case 'locomotive':return tr('Pilih satu lokomotif di depan rangkaian.','Choose a locomotive for the front of the consist.');
-  case 'cars':return tr('Pilih 1–3 gerbong setelah lokomotif.','Choose 1–3 cars behind the locomotive.');
+  case 'cars':return tr(`Pilih 1–${maxCars} gerbong setelah lokomotif.`,`Choose 1–${maxCars} cars behind the locomotive.`);
   case 'duplicate':return tr('Gunakan setiap unit satu kali dalam satu rangkaian.','Use each unit only once in a consist.');
   case 'unit-missing':return tr(`Unit ${unit} sudah tidak ada di inventori. Pilih unit lain.`,`Unit ${unit} is no longer in inventory. Choose another unit.`);
   case 'delivery':return tr(`Unit ${unit} masih dikirim. Tiba ${deliveryTime(issue.at!,lang)}.`,`Unit ${unit} is in transit. Arrives ${deliveryTime(issue.at!,lang)}.`);
@@ -26,8 +27,16 @@ export function assemblyIssueMessage(issue:AssemblyIssue,lang:string){
   case 'technician-desk':return tr('Teknisi belum siap di meja bengkel. Periksa penugasan dan aksesnya.','No technician is at a workshop desk yet. Check assignments and access.');
   case 'service-cargo':return tr(`Layanan ${issue.name} perlu gerbong barang.`,`The ${issue.name} service requires a freight car.`);
   case 'service-passenger':return tr(`Layanan ${issue.name} perlu gerbong penumpang.`,`The ${issue.name} service requires a passenger car.`);
-  case 'platform-length':return tr(`Layanan ${issue.name} perlu ${issue.tiles} petak, sementara peron untuk jalur ${issue.platform} hanya muat ${issue.available} petak. Perpendek rangkaian atau ubah peron di Jadwal.`,`${issue.name} requires ${issue.tiles} tiles, but the platform for track ${issue.platform} fits only ${issue.available}. Shorten the consist or change the platform in Timetable.`);
-  case 'platform-usage':return tr(`Peruntukan peron untuk jalur ${issue.platform} tidak cocok dengan layanan ${issue.name}. Ubah peruntukan atau jalur di Jadwal.`,`Platform usage for track ${issue.platform} is incompatible with ${issue.name}. Change the platform usage or track assignment.`);
+  case 'platform-length':
+   if(issue.platform===undefined)return tr(
+    `Layanan ${issue.name} perlu ${issue.tiles} petak. Perpanjang peron yang sesuai sebelum merakit.`,
+    `${issue.name} needs ${issue.tiles} tiles. Extend a suitable platform before assembling.`);
+   return tr(`Layanan ${issue.name} perlu ${issue.tiles} petak, sementara peron untuk jalur ${issue.platform} hanya muat ${issue.available} petak. Perpanjang peron atau pilih jalur lain di Jadwal.`,`${issue.name} requires ${issue.tiles} tiles, but the platform for track ${issue.platform} fits only ${issue.available}. Extend the platform or choose another track in Timetable.`);
+  case 'platform-usage':
+   if(issue.platform===undefined)return tr(
+    `Belum ada peron dengan peruntukan yang sesuai untuk layanan ${issue.name}.`,
+    `No platform has a compatible use for ${issue.name}.`);
+   return tr(`Peruntukan peron untuk jalur ${issue.platform} tidak cocok dengan layanan ${issue.name}. Ubah peruntukan atau jalur di Jadwal.`,`Platform usage for track ${issue.platform} is incompatible with ${issue.name}. Change the platform usage or track assignment.`);
   case 'platform-missing':return tr(`Jalur ${issue.platform} untuk ${issue.name} sudah tidak tersedia. Pilih jalur lain di Jadwal.`,`Track ${issue.platform} for ${issue.name} is unavailable. Choose another track in Timetable.`);
   case 'cargo-orders':return tr('Pesanan kargo masih aktif. Pertahankan gerbong barang hingga pesanan selesai.','Cargo orders are still active. Keep a freight car until the orders are complete.');
   case 'job':return tr(`Bengkel sedang merakit ${issue.name}. Tunggu atau batalkan pekerjaan aktif.`,`The workshop is assembling ${issue.name}. Wait or cancel the active job.`);

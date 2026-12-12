@@ -31,7 +31,46 @@ const key=(p:Cell)=>p.y*84+p.x;
 const same=(a:Cell|undefined,b:Cell|undefined)=>!!a&&!!b&&a.x===b.x&&a.y===b.y;
 const distance=(a:Cell,b:Cell)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const steps=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
-export function topology(w:PassengerWorld,role="public"){const rows=new Set<number>();for(const l of w.rail.lanes)if(l.platform)rows.add(l.row-2);const max=Math.max(23,...rows);const blocked=new Set<number>();for(const a of w.items){if(isPassable(a.kind))continue;for(const p of cells(a.kind,a.x,a.y))blocked.add(key(p));}const arch=w.progress?.architecture;const gate=role==='public'&&arch?.ticketBoundary?w.items.find(a=>a.kind==='ticketGate'):undefined;if(customWarehouse(w.progress))for(const p of warehouseCells(w.progress,w.commerce?.capacity))blocked.add(key(p));return {version:JSON.stringify([w.items.filter(a=>!isFloor(a.kind)),w.rail.lanes,w.progress?.land,arch,role,customWarehouse(w.progress)?w.commerce?.capacity:undefined]),walkable(p:Cell){if(p.x<0||p.x>=84||p.y<0||p.y>=38||blocked.has(key(p))||gate&&gateTile(gate,p))return false;if(arch){const z=arch.zones.find(z=>inZone(z,p.x,p.y));if(z&&!permits(zoneAccess(z.kind),role))return false;const override=arch.shell[cellKey(p.x,p.y)];if(override!==undefined)return override!=="wall"&&(override==="open"||permits(override,role));}if((p.x===18||p.x===65)&&p.y>=9&&p.y<21)return sideDoor(w.progress,p.x,p.y);if(w.progress?.land.length&&inLand(w.progress,p.x,p.y)&&(p.x<18||p.x>65||p.y<9))return true;if(p.x<19||p.x>64||p.y<8||p.y>max)return false;if(p.y===8||p.y===9||p.y===20||p.y===21)return p.x===40||p.x===41;if(p.y>=10&&p.y<=19)return true;if(p.y===22||p.y===23)return true;if(p.x===bridgeX)return true;const lane=w.rail.lanes.find(l=>l.platform&&l.row-2===p.y);return !!lane&&p.x>=platformStart(lane)&&p.x<=Math.max(bridgeX,platformStart(lane)+lane.platform-1);}};}
+export function topology(w:PassengerWorld,role="public"){
+ const platforms=w.rail.lanes.filter(l=>l.platform);
+ const max=Math.max(23,...platforms.map(l=>l.row-2));
+ const primary=platforms.find(l=>l.id===1),start=primary?platformStart(primary):19;
+ const apronStart=Math.min(19,start),apronEnd=Math.max(64,start+(primary?.platform??0)-1);
+ const blocked=new Set<number>();
+ for(const a of w.items){
+  if(isPassable(a.kind))continue;
+  for(const p of cells(a.kind,a.x,a.y))blocked.add(key(p));
+ }
+ const arch=w.progress?.architecture;
+ const gate=role==='public'&&arch?.ticketBoundary?w.items.find(a=>a.kind==='ticketGate'):undefined;
+ const relocated=customWarehouse(w.progress);
+ if(relocated)for(const p of warehouseCells(w.progress,w.commerce?.capacity))blocked.add(key(p));
+ return {
+  version:JSON.stringify([w.items.filter(a=>!isFloor(a.kind)),w.rail.lanes,w.progress?.land,arch,role,relocated?w.commerce?.capacity:undefined]),
+  walkable(p:Cell){
+   if(p.x<0||p.x>=84||p.y<0||p.y>=38||blocked.has(key(p))||gate&&gateTile(gate,p))return false;
+   if(arch){
+    const z=arch.zones.find(z=>inZone(z,p.x,p.y));
+    if(z&&!permits(zoneAccess(z.kind),role))return false;
+    const override=arch.shell[cellKey(p.x,p.y)];
+    if(override!==undefined)return override!=='wall'&&(override==='open'||permits(override,role));
+   }
+   if((p.x===18||p.x===65)&&p.y>=9&&p.y<21)return sideDoor(w.progress,p.x,p.y);
+   if(w.progress?.land.length&&inLand(w.progress,p.x,p.y)&&(p.x<18||p.x>65||p.y<9))return true;
+   if(p.y<8||p.y>max)return false;
+   if(p.y<22){
+    if(p.x<19||p.x>64)return false;
+    return p.y>=10&&p.y<=19||p.x===40||p.x===41;
+   }
+   if(p.y<=23)return p.x>=apronStart&&p.x<=apronEnd;
+   if(p.x===bridgeX)return true;
+   const lane=platforms.find(l=>l.row-2===p.y);
+   if(!lane)return false;
+   const first=platformStart(lane);
+   return p.x>=first&&p.x<=Math.max(bridgeX,first+lane.platform-1);
+  },
+ };
+}
 type Topology=ReturnType<typeof topology>&{checkGate?:(p:Passenger,next:Cell)=>boolean};
 export function reachable(t:Topology,start:Cell){const seen=new Set<number>();if(!t.walkable(start))return seen;const queue=[start];seen.add(key(start));for(let i=0;i<queue.length;i++){const p=queue[i];for(const d of steps){const n={x:p.x+d.x,y:p.y+d.y};if(!t.walkable(n)||seen.has(key(n)))continue;seen.add(key(n));queue.push(n);}}return seen;}
 const publicAccessCache=new WeakMap<PassengerWorld,{version:string;tiles:Set<number>}>();
