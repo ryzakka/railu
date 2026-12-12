@@ -47,10 +47,90 @@ export function ensureDepot(r:Rail){r.units??=[];for(const f of r.fleet){if(f.un
 export function buyUnit(s:Wallet,kind:LocoModel|Car,livery:Livery){if(!liveries.includes(livery))return false;const loco=Object.hasOwn(locoPrice,kind),car=Object.hasOwn(carPrice,kind);if(!loco&&!car)return false;const cost=loco?locoPrice[kind as LocoModel]:carPrice[kind as Car];if(s.money<cost)return false;const units=ensureDepot(s.rail);if(units.length>=240)return false;const id=s.rail.nextId,u:Unit=loco?{id,kind:'loco',model:kind as LocoModel,livery}:{id,kind:'car',car:kind as Car,livery};if(!canStore(s.rail,[u]))return false;s.money-=cost;s.rail.nextId++;units.push(u);markDelivery(s.rail,[id]);return true;}
 export function unitOwner(r:Rail,id:number){return r.fleet.find(f=>f.unitIds?.includes(id));}
 export function fleetEditable(r:Rail,id:number){return !r.depot?.staged?.[id]&&!depotFleetBusy(r,id)&&!((r.away[id]??0)>r.lastTick)&&!r.trips.some(t=>t.service.fleetId===id);}
-function readConsist(r:Rail,ids:number[],owner?:number){const units=ensureDepot(r);if(ids.length<2||ids.length>4||new Set(ids).size!==ids.length)return;const a=ids.map(id=>units.find(u=>u.id===id));const loco=a[0];if(!loco||loco.kind!=='loco'||a.slice(1).some(u=>u?.kind!=='car')||ids.some(id=>{if(!unitReady(r,id))return true;const f=unitOwner(r,id);return !!f&&f.id!==owner;}))return;const cars=a.slice(1) as Extract<Unit,{kind:'car'}>[];return {unitIds:[...ids],locoModel:loco.model,livery:loco.livery,cars:cars.map(u=>u.car),carLiveries:cars.map(u=>u.livery)};}
+export type AssemblyIssue={
+ code:'name'|'locomotive'|'cars'|'duplicate'|'unit-missing'|'delivery'|'unit-busy'|'unit-owned'
+  |'fleet-missing'|'fleet-busy'|'technician-missing'|'technician-shift'|'technician-rest'|'technician-desk'
+  |'service-cargo'|'service-passenger'|'platform-length'|'platform-usage'|'platform-missing'|'cargo-orders'|'job'|'storage'|'parking';
+ name?:string;unit?:number;at?:number;platform?:number;tiles?:number;available?:number;
+};
+type Consist=Required<Pick<Fleet,'unitIds'|'locoModel'|'livery'|'cars'|'carLiveries'>>;
+function inspectConsist(r:Rail,ids:number[],owner?:number):{issue:AssemblyIssue}|{consist:Consist}{
+ const units=ensureDepot(r);
+ if(!ids.length)return {issue:{code:'locomotive'}};
+ if(ids.length<2||ids.length>4)return {issue:{code:'cars'}};
+ if(new Set(ids).size!==ids.length)return {issue:{code:'duplicate'}};
+ const picked:Unit[]=[];
+ for(const id of ids){
+  const unit=units.find(u=>u.id===id);
+  if(!unit)return {issue:{code:'unit-missing',unit:id}};
+  const until=r.depot?.delivery[id];
+  if(until!==undefined&&until>r.lastTick)return {issue:{code:'delivery',unit:id,at:until}};
+  if(!unitReady(r,id))return {issue:{code:'unit-busy',unit:id}};
+  const actual=unitOwner(r,id);
+  if(actual&&actual.id!==owner)return {issue:{code:'unit-owned',unit:id,name:actual.name}};
+  picked.push(unit);
+ }
+ const [locomotive,...cars]=picked;
+ if(locomotive.kind!=='loco')return {issue:{code:'locomotive'}};
+ if(!cars.every(u=>u.kind==='car'))return {issue:{code:'cars'}};
+ return {consist:{unitIds:[...ids],locoModel:locomotive.model,livery:locomotive.livery,cars:cars.map(u=>u.car),carLiveries:cars.map(u=>u.livery)}};
+}
+function readConsist(r:Rail,ids:number[],owner?:number){
+ const result=inspectConsist(r,ids,owner);
+ return 'consist' in result?result.consist:undefined;
+}
 function syncServices(r:Rail,f:Fleet){for(const v of r.services)if(v.fleetId===f.id&&v.owner==='owned')Object.assign(v,{cars:[...f.cars],livery:f.livery,locoModel:f.locoModel,carLiveries:f.carLiveries&&[...f.carLiveries]});}
 export function workshopReady(s:Wallet){const w={money:s.money,items:s.items??[],staff:s.staff};return !s.staff||(w.items.some(a=>a.kind==='workshopDesk')?w.items.some(a=>a.kind==='workshopDesk'&&!!presentWorker(w,'workshop',s.rail.lastTick,a.id)):!!worker(w,'workshop',s.rail.lastTick));}
-export function assembleFleet(s:Wallet,name:string,ids:number[],existing?:number){const r=s.rail;if(!name.trim()||!workshopReady(s))return false;const f=existing===undefined?undefined:r.fleet.find(f=>f.id===existing);if(existing!==undefined&&(!f||!fleetEditable(r,existing)))return false;const a=readConsist(r,ids,existing);if(!a)return false;if(f){if(r.services.some(v=>v.fleetId===f.id&&(v.usage==='cargo'&&!a.cars.some(isCargoCar)||v.usage==='passenger'&&!capacity(a.cars))))return false;if(r.services.some(v=>v.enabled&&v.fleetId===f.id&&v.trackPolicy==='fixed'&&!trackFits(r,{...v,cars:a.cars},v.preferred)))return false;if(!a.cars.some(isCargoCar)&&f.cars.some(isCargoCar)&&s.regional?.cargoOrders.some(o=>r.services.some(v=>v.fleetId===f.id&&v.from===o.city)))return false;Object.assign(f,a,{name:name.trim().slice(0,40)});syncServices(r,f);}else r.fleet.push({...a,id:r.nextId++,name:name.trim().slice(0,40)});if(s.staff)work({money:s.money,items:s.items??[],staff:s.staff},'workshop',r.lastTick);return true;}
+export function workshopAssemblyIssue(s:Wallet):AssemblyIssue|undefined{
+ if(workshopReady(s))return;
+ const techs=s.staff?.employees.filter(e=>e.role==='workshop')??[];
+ if(!techs.length)return {code:'technician-missing'};
+ const onDuty=techs.filter(e=>onShift(e,s.rail.lastTick));
+ if(!onDuty.length)return {code:'technician-shift'};
+ if(!onDuty.some(e=>!e.resting&&e.energy>=20))return {code:'technician-rest'};
+ return {code:'technician-desk'};
+}
+export function fleetAssemblyPlan(s:Wallet,name:string,ids:number[],existing?:number):{issue:AssemblyIssue}|{consist:Consist;fleet?:Fleet}{
+ const r=s.rail;
+ if(!name.trim())return {issue:{code:'name'}};
+ const workerIssue=workshopAssemblyIssue(s);
+ if(workerIssue)return {issue:workerIssue};
+ const fleet=existing===undefined?undefined:r.fleet.find(f=>f.id===existing);
+ if(existing!==undefined&&!fleet)return {issue:{code:'fleet-missing'}};
+ if(fleet&&!fleetEditable(r,fleet.id))return {issue:{code:'fleet-busy',name:fleet.name}};
+ const result=inspectConsist(r,ids,existing);
+ if('issue' in result)return result;
+ const {consist}=result;
+ if(fleet){
+  const services=r.services.filter(v=>v.fleetId===fleet.id);
+  const cargo=consist.cars.some(isCargoCar);
+  for(const service of services){
+   if(service.usage==='cargo'&&!cargo)return {issue:{code:'service-cargo',name:service.name}};
+   if(service.usage==='passenger'&&!capacity(consist.cars))return {issue:{code:'service-passenger',name:service.name}};
+   if(service.enabled&&service.trackPolicy==='fixed'&&!trackFits(r,{...service,cars:consist.cars},service.preferred)){
+    const platform=service.preferred, details={name:service.name,platform};
+    if(!r.lanes.some(l=>l.id===platform))return {issue:{code:'platform-missing',...details}};
+    const candidates=r.lanes.filter(l=>l.id===platform||l.id===platform+1);
+    if(!candidates.some(l=>platformFits(l,consist.cars))){
+     const available=Math.max(0,...candidates.map(l=>l.platform-2*Math.abs(l.offset??0)));
+     return {issue:{code:'platform-length',...details,tiles:length(consist.cars),available}};
+    }
+    return {issue:{code:'platform-usage',...details}};
+   }
+  }
+  if(!cargo&&fleet.cars.some(isCargoCar)&&s.regional?.cargoOrders.some(o=>services.some(v=>v.from===o.city)))return {issue:{code:'cargo-orders'}};
+ }
+ return {consist,fleet};
+}
+export function assembleFleet(s:Wallet,name:string,ids:number[],existing?:number){
+ const plan=fleetAssemblyPlan(s,name,ids,existing);
+ if('issue' in plan)return false;
+ const r=s.rail,label=name.trim().slice(0,40);
+ if(plan.fleet){Object.assign(plan.fleet,plan.consist,{name:label});syncServices(r,plan.fleet);}
+ else r.fleet.push({...plan.consist,id:r.nextId++,name:label});
+ if(s.staff)work({money:s.money,items:s.items??[],staff:s.staff},'workshop',r.lastTick);
+ return true;
+}
 export function dismantleFleet(s:Wallet,id:number){const r=s.rail;ensureDepot(r);if(!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||r.services.some(v=>v.fleetId===id)||!workshopReady(s))return false;if(r.depot){if(r.depot.job)return false;const copy=structuredClone(r);copy.fleet=copy.fleet.filter(f=>f.id!==id);if(layoutDepot(copy).overflow.length)return false;delete r.depot.preferred[id];}r.fleet=r.fleet.filter(f=>f.id!==id);return true;}
 export function repaintUnit(s:Wallet,id:number,livery:Livery){const r=s.rail;const u=ensureDepot(r).find(u=>u.id===id),f=unitOwner(r,id);if(!u||!unitReady(r,id)||!liveries.includes(livery)||u.livery===livery||s.money<120||!workshopReady(s)||f&&!fleetEditable(r,f.id))return false;s.money-=120;u.livery=livery;if(f){const a=readConsist(r,f.unitIds!,f.id)!;Object.assign(f,a);syncServices(r,f);}if(s.staff)work({money:s.money,items:s.items??[],staff:s.staff},'workshop',r.lastTick);return true;}
 export function buyFleet(s:Wallet,name:string,cars:Car[],livery:Livery){if(!name.trim()||!liveries.includes(livery)||cars.length<1||cars.length>3||cars.some(c=>!Object.hasOwn(carPrice,c))||s.money<price(cars))return false;const r=s.rail,units=ensureDepot(r);if(units.length+cars.length+1>240)return false;let next=r.nextId;const loco:Unit={id:next++,kind:'loco',model:'heritage_diesel',livery};const stock:Unit[]=cars.map(car=>({id:next++,kind:'car',car,livery}));const f:Fleet={id:next++,name:name.trim().slice(0,40),cars:[...cars],livery,unitIds:[loco.id,...stock.map(u=>u.id)],locoModel:loco.model,carLiveries:cars.map(()=>livery)};if(!canStore(r,[loco,...stock],f))return false;s.money-=price(cars);r.nextId=next;units.push(loco,...stock);r.fleet.push(f);markDelivery(r,f.unitIds!);return true;}
