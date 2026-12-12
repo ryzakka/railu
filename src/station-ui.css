@@ -711,6 +711,32 @@
   background: #e1edf5;
 }
 
+#app .rail-panel .formation-editor-hint {
+  margin: 0;
+  font-size: .8rem;
+}
+
+.formation-editor-hint[hidden] { display: none; }
+
+.formation-editor-track [data-formation-car] {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.formation-editor-track :is(.formation-car-selected,.formation-car-dragged) {
+  outline: 2px solid var(--hub-color);
+  outline-offset: -2px;
+  border-radius: 3px;
+}
+
+.formation-editor-track .formation-car-dragged {
+  filter: brightness(1.12);
+}
+
+.formation-editor-track.formation-dragging [data-formation-car] { cursor: grabbing; }
+
 .formation-empty {
   display: block;
   padding: 15px;
