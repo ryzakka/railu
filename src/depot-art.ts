@@ -20,7 +20,6 @@ export function preloadDepotArt(scene:Phaser.Scene){
 export type DepotArt={
  group:Phaser.GameObjects.Group;
  roof:Phaser.GameObjects.Image;
- shade:Phaser.GameObjects.Rectangle;
  lamps:{sprite:Phaser.GameObjects.Image;glow:Phaser.GameObjects.Image}[];
 };
 
@@ -121,16 +120,12 @@ export function drawDepotArt(
  image('cart',depotStart+17.6,workshopRow+1.95,-.12);
  image('crates',depotStart+23.6,workshopRow-1.4,-.14);
  const roof=image('workshop_roof',workshopX,workshopY,800);
- const shade=scene.add.rectangle(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,0x172a4f)
-  .setOrigin(0).setDepth(8992).setAlpha(0);
- group.add(shade);
- return {group,roof,shade,lamps};
+ return {group,roof,lamps};
 }
 
 export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string){
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
- depot.shade.setAlpha(dark*.38);
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){
   if(sprite.texture.key!==texture)sprite.setTexture(texture);
