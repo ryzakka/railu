@@ -758,4 +758,4 @@ footer button:focus-visible, #camera-controls button:focus-visible, .build-list 
 .platform-info-records{margin:8px 0 14px}
 .platform-info-table{width:100%;border-collapse:collapse;text-align:left;font-size:.8rem}
 .platform-info-table th,.platform-info-table td{padding:5px;border-bottom:1px solid #a39f6e66}
-.platform-info-table th{color:#ffdfa0}
+.platform-info-table th{color:#234138;background:#d4e0c9}
