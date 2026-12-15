@@ -33,7 +33,7 @@ const milestones:readonly Milestone[] = [
     id:'first-trip',
     reached:firstContractTripCompleted,
     lines:[
-      {speaker:'bayu',copy:['Peron sudah kosong. Layanan kita tercatat di riwayat perjalanan.','The platform is clear. Our service is on the books.']},
+      {speaker:'bayu',copy:['Kereta melaju! Ambil 500 koin di Tugas → Hadiah.','Off we go! Collect 500 coins in Tasks → Gifts.']},
       {speaker:'nisa',copy:['Saat kereta berikutnya datang, perhatikan antrean loket. Kalau mulai padat, buka Informasi untuk melihat loket mana yang perlu dibantu.','Watch the ticket line when the next train comes in. If it gets busy, open Information to see which counter needs help.']},
       {speaker:'ratri',pose:'smile',copy:['Bagus. Jalankan dua kontrak harian, masing-masing dengan satu perjalanan tepat waktu. Setelah 100 penumpang naik atau turun, kita mendapat bantuan renovasi 3.000 koin.','Well done. Run two daily contracts, each with an on-time trip. Once 100 passengers have boarded or alighted, we’ll earn a 3,000-coin renovation grant.']},
     ],

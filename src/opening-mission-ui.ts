@@ -1,3 +1,4 @@
+import type {Focus} from './task-book-ui';
 import {openingMission} from './opening-mission';
 import {trainTimeBoard} from './station-board';
 import {liveBoardTimes,scheduledBoardTimes} from './train-board-times';
@@ -37,7 +38,27 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
  let runAction:()=>void=()=>{};
  action.onclick=()=>runAction();
  function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
- function update(s:State,speed:number){
+ function update(s:State,speed:number,focus?:Focus){
+  if(focus){
+   if(root.dataset.step!=='task')collapse(false);
+   root.dataset.step='task';
+   root.hidden=false;
+   timing.root.hidden=true;
+   detail.hidden=true;
+   root.setAttribute('aria-label',focus.title);
+   text(title,focus.title);
+   text(progress,Math.floor(focus.value)+' / '+focus.target);
+   text(objective,focus.objective);
+   root.style.setProperty('--mission-progress',Math.min(100,focus.value/focus.target*100)+'%');
+   text(action,focus.button);
+   runAction=()=>open(focus.route);
+   return;
+  }
+  if(root.dataset.step==='task'){
+   detail.hidden=false;
+   text(title,tr('Kereta Pertama','First Train'));
+   root.setAttribute('aria-label',title.textContent!);
+  }
   const mission=openingMission(s);
   root.hidden=!mission;
   if(!mission)return;

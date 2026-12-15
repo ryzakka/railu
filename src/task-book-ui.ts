@@ -1,0 +1,387 @@
+import {el,action,meter} from './presentation-ui';
+import {beginTasks,checkLetters,acceptLetter,availableRewards,collectReward,requests,agenda,challenges} from './task-book';
+import {campaignChapters,campaignStatus,missions} from './progression';
+import {campaignTasks} from './game-flow';
+import {dialogueCast} from './dialogue-cast';
+import {secondDailyContractRoute,stationGrantProgress} from './station-grants';
+import {openingMission} from './opening-mission';
+import {stationCue} from './experience';
+import {localized} from './navigation';
+import type {State} from './state';
+import type Phaser from 'phaser';
+
+export type Page='story'|'letters'|'agenda'|'medals'|'rewards';
+export type Focus={title:string;objective:string;value:number;target:number;button:string;route:string};
+const icons:Record<Page,string>={
+ story:'./assets/Game_UI_Kit_V1/03_icons/icon_map.png',
+ letters:'./assets/station-mail.svg',
+ agenda:'./assets/Game_UI_Kit_V1/03_icons/icon_schedule.png',
+ medals:'./assets/Game_UI_Kit_V1/03_icons/icon_star.png',
+ rewards:'./assets/station-gift.svg',
+};
+function image(src:string){
+ const node=el('img');
+ node.src=src;
+ node.alt='';
+ return node;
+}
+function portrait(key:keyof typeof dialogueCast,happy=false){
+ const person=dialogueCast[key];
+ const pose=happy?person.poses.find(p=>['smile','delighted','amused','calm'].includes(p.key)):undefined;
+ const img=image(pose?.url??person.url);
+ img.className='journal-face';
+ return img;
+}
+
+export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:string)=>void){
+ let book=beginTasks(s);
+ checkLetters(s);
+ const tr=(id:string,en:string)=>lang==='id'?id:en;
+ const fmt=(n:number)=>n.toLocaleString(tr('id-ID','en-US'));
+ const pages:Record<Page,string>={
+  story:tr('Cerita','Story'),letters:tr('Surat','Mail'),agenda:tr('Agenda','Agenda'),
+  medals:tr('Medali','Medals'),rewards:tr('Hadiah','Gifts'),
+ };
+ const dialog=el('dialog',undefined,'journal');
+ const header=el('div',undefined,'journal-cover');
+ const heading=el('h2',tr('Buku Tugas','Station Journal'));
+ dialog.setAttribute('aria-label',heading.textContent!);
+ const close=action('×',()=>dialog.close());
+ close.setAttribute('aria-label',tr('Tutup','Close'));
+ header.append(image('./assets/rc10-logistics/book.png'),heading,el('small',s.name),close);
+ const nav=el('nav');
+ const paper=el('div',undefined,'journal-paper');
+ const toast=el('div',undefined,'journal-prize');
+ toast.setAttribute('role','status');
+ toast.hidden=true;
+ const links=el('div',undefined,'journal-links');
+ for(const [label,route,icon] of [
+  [tr('Renovasi','Upgrade'),'progress:0','upgrade'],
+  [tr('Kontrak','Contracts'),'region:1','ticket'],
+  [tr('Kota','Cities'),'region:0','map'],
+ ]){
+  const shortcut=link(label,route);
+  shortcut.prepend(image('./assets/Game_UI_Kit_V1/03_icons/icon_'+icon+'.png'));
+  links.append(shortcut);
+ }
+ dialog.append(header,nav,paper,links,toast);
+ const shortcuts=el('aside',undefined,'task-shortcuts');
+ const marker=action('!',()=>{
+  const selected=nextLetter.id;
+  navigate('book:letters');
+  paper.querySelector<HTMLElement>('[data-letter="'+selected+'"]')?.scrollIntoView({block:'nearest'});
+ },'letter-marker');
+ marker.hidden=true;
+ const farewell=el('div',undefined,'farewell');
+ farewell.hidden=true;
+ farewell.append(portrait('bayu',true),el('span',tr('Selamat jalan!','Safe travels!')));
+ shortcuts.append(farewell);
+ function wave(){
+  farewell.hidden=false;
+  setTimeout(()=>{farewell.hidden=true;},2600);
+ }
+ const buttons=new Map<Page,HTMLButtonElement>();
+ const badges=new Map<Page,HTMLButtonElement>();
+ let page:Page='story';
+ let toastTimer:ReturnType<typeof setTimeout>;
+ let ready=availableRewards(s,book);
+ let nextLetter=unread()[0];
+ function unread(){return requests.filter(r=>book.letters[r.id]==='new');}
+ for(const key of Object.keys(pages) as Page[]){
+  const tab=action(pages[key],()=>render(key));
+  tab.prepend(image(icons[key]));
+  buttons.set(key,tab);
+  nav.append(tab);
+  if(key!=='letters'&&key!=='rewards')continue;
+  const badge=action('',()=>navigate('book:'+key),'task-shortcut');
+  badge.append(image(icons[key]),el('strong'));
+  badge.hidden=true;
+  badges.set(key,badge);
+  shortcuts.append(badge);
+ }
+ function open(key:Page='story'){
+  render(key);
+  if(!dialog.open)dialog.showModal();
+ }
+ function go(route:string){
+  dialog.close();
+  navigate(route);
+ }
+ function link(label:string,route:string,primary=false){
+  return action(label,()=>go(route),primary?'journal-primary':'');
+ }
+ function rewardName(id:string){
+  if(id==='bank')return tr('Hadiah periode lalu','Saved rewards');
+  if(id==='firstDeparture')return tr('Kereta pertama','First train');
+  const letter=requests.find(r=>r.id===id);
+  if(letter)return tr(...letter.title);
+  const challenge=challenges(s,book).find(r=>r.id===id);
+  if(challenge)return tr(...challenge.title)+(challenge.kind==='daily'?tr(' · Harian',' · Daily'):tr(' · Mingguan',' · Weekly'));
+  const mission=missions.find(m=>m.id===id);
+  return mission?localized(mission.name,lang):'';
+ }
+ function celebrate(title:string,amount:number){
+  stationCue('reward');
+  toast.hidden=false;
+  toast.replaceChildren(image(icons.rewards),el('strong',title),el('b','+'+fmt(amount)));
+  for(let i=0;i<7;i++){
+   const coin=image('./assets/Game_UI_Kit_V1/03_icons/icon_money.png');
+   coin.style.setProperty('--coin',String(i-3));
+   toast.append(coin);
+  }
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{toast.hidden=true;},1850);
+ }
+ function collect(id:string){
+  const amount=collectReward(s,id);
+  if(!amount)return;
+  changed();
+  render(page,true);
+  celebrate(rewardName(id),amount);
+ }
+ function take(id:string){
+  return action(tr('Ambil +','Claim +')+fmt(ready.get(id)!),()=>collect(id),'journal-primary');
+ }
+ function pin(id:string){
+  const selected=book.pin===id;
+  const button=action(selected?tr('Ikuti cerita','Track story'):tr('Sematkan','Pin'),()=>{
+   if(selected)delete book.pin;
+   else book.pin=id;
+   changed();
+   render(page,true);
+  });
+  button.setAttribute('aria-pressed',String(selected));
+  return button;
+ }
+ function progress(label:string,value:number,target:number){
+  const row=el('div',undefined,'journal-progress');
+  const done=value>=target;
+  row.append(el('span',label),el('b',done?'✓':fmt(Math.floor(value))+' / '+fmt(target)),meter(value,target,label));
+  if(done)row.classList.add('complete');
+  return row;
+ }
+ function talk(key:keyof typeof dialogueCast,copy:string,happy=false){
+  const strip=el('div',undefined,'journal-talk');
+  const text=el('div');
+  const actor=dialogueCast[key];
+  text.append(el('strong',tr(...actor.name)),el('p',copy));
+  strip.append(portrait(key,happy),text);
+  return strip;
+ }
+ function track(storyOnly=false):Focus|undefined{
+  const id=storyOnly?undefined:book.pin;
+  if(id){
+   const request=requests.find(r=>r.id===id);
+   const challenge=challenges(s,book).find(row=>row.id===id);
+   if(ready.has(id))return {title:rewardName(id),objective:tr('Hadiah siap diambil','Reward ready'),value:1,target:1,button:tr('Ambil hadiah','Collect reward'),route:'book:rewards'};
+   if(request&&book.letters[id]==='accepted'){
+    const [value,target]=request.progress?.(s)??[0,1];
+    return {title:tr(...request.title),objective:tr(...request.goal),value,target,button:tr('Bantu ','Help ')+tr(...dialogueCast[request.speaker].name),route:request.route};
+   }
+   if(challenge)return {title:challenge.kind==='daily'?tr('Harian','Daily'):tr('Mingguan','Weekly'),objective:tr(...challenge.title),value:challenge.value,target:challenge.task.target,button:tr('Lihat tugas','View task'),route:challenge.route};
+  }
+  if(openingMission(s))return;
+  const chapter=campaignStatus(s).current;
+  const task=campaignTasks(s).find(t=>!t.done);
+  const goal=chapter?.objectives.find(o=>o.id===task?.id);
+  if(!chapter||!goal||!task)return;
+  let route=task.route;
+  let button=tr('Lihat tujuan','View goal');
+  if(task.id==='contract-trips'){
+   route=secondDailyContractRoute(s);
+   if(route==='progress:0'){route='rail:schedule';button=tr('Lihat jadwal','Timetable');}
+   else button=tr('Kontrak harian','Daily contracts');
+  }
+  if(task.id.startsWith('level-'))button=tr('Lihat renovasi','View renovation');
+  return {title:tr(chapter.titleId,chapter.titleEn),objective:tr(goal.labelId,goal.labelEn),value:goal.value,target:goal.target,button,route};
+ }
+ function story(){
+  const {current,completedStages,metrics}=campaignStatus(s);
+  const route=el('div',undefined,'chapter-line');
+  for(const [i,chapter] of campaignChapters.entries()){
+   const stop=el('span',i<completedStages?'✓':String(i+1));
+   stop.title=tr(chapter.titleId,chapter.titleEn);
+   if(i===completedStages)stop.setAttribute('aria-current','step');
+   if(i<completedStages)stop.className='passed';
+   route.append(stop);
+  }
+  paper.append(route);
+  const card=el('article',undefined,'journal-story');
+  if(current){
+   const cast=['ratri','bayu','sari','intan','damar','lestari','wira','ratri'] as const;
+   const first=openingMission(s);
+   const summary=first?.step==='contract'?tr('Pilih kontrak pengumpan. Mitra kita sudah menyiapkan kereta dan awaknya!','Choose a feeder contract. Our partner has the train and crew ready!'):
+    first?.step==='schedule'?tr('Tawaran sudah kita terima. Pilih jam tiba dan peron untuk mengaktifkan layanan.','Offer accepted! Choose an arrival time and platform to start the service.'):
+    first?.step==='run'?tr('Jadwal aktif! Mari ke peron untuk menyambut kereta pertama.','Timetable ready! Meet the first train at the platform.'):
+    tr(current.summaryId,current.summaryEn);
+   card.append(el('h3',tr(current.titleId,current.titleEn)),talk(cast[completedStages],summary));
+   for(const goal of current.objectives){
+    const suffix=goal.unit==='%'?' (%)':'';
+    card.append(progress(tr(goal.labelId,goal.labelEn)+suffix,goal.value,goal.target));
+   }
+   if(first)card.append(el('small',tr('Hadiah keberangkatan pertama · +500','First departure bonus · +500')));
+   if(first?.step==='run')card.append(action(tr('Pantau kereta','Watch train'),()=>{
+    delete book.pin;changed();dialog.close();
+   },'journal-primary'));
+   else if(first){
+    card.append(link(first.step==='contract'?tr('Pilih kontrak','Choose contract'):tr('Atur jadwal','Set timetable'),first.route,true));
+   }
+   else{
+    const task=track(true);
+    if(task)card.append(link(task.button,task.route,true));
+   }
+   if(book.pin&&first?.step!=='run')card.append(pin(book.pin));
+  }else card.append(talk('ratri',tr('Terminal Nasional! Kini kamu bebas menentukan arah stasiun ini.','National Terminal! Shape the future of your station.'),true));
+  paper.append(card);
+  for(const {grant,goals,paid} of stationGrantProgress(s,metrics)){
+   const box=el('article');
+   box.append(el('h4',tr(...grant.title)),el('small',tr(paid?'Diterima':'Bantuan otomatis',paid?'Received':'Automatic grant')+' · +'+fmt(grant.amount)));
+   if(!paid){
+    for(const g of goals)box.append(progress(tr(g.id,g.en),g.value,g.target));
+    if(grant.action)box.append(link(tr(grant.action[0],grant.action[1]),grant.action[2]));
+    if(grant.id==='grant-daily')box.append(link(tr('Cek kontrak harian','Check daily contracts'),secondDailyContractRoute(s)));
+   }
+   paper.append(box);
+  }
+ }
+ function letters(){
+  const order={new:0,ready:1,accepted:2,later:3,paid:4};
+  const sorted=requests.filter(r=>book.letters[r.id]).sort((a,b)=>order[book.letters[a.id]]-order[book.letters[b.id]]);
+  if(!sorted.length)paper.append(talk('ratri',tr('Belum ada surat. Temui warga saat stasiun mulai ramai!','No mail yet. Meet the locals as the station gets busier!')));
+  for(const r of sorted){
+   const status=book.letters[r.id];
+   const card=el('article',undefined,'request-letter');
+   card.dataset.letter=r.id;
+   const done=status==='paid';
+   card.append(el('h3',tr(...r.title)),talk(r.speaker,done?tr('Terima kasih sudah membantu!','Thanks for helping!'):tr(...r.message),done));
+   const label=tr(...r.goal);
+   card.append(r.progress&&!done&&!ready.has(r.id)?progress(label,...r.progress(s)):el('strong',label));
+   if(!ready.has(r.id))card.append(el('small',(done?'✓ ':'')+'+'+fmt(r.reward)));
+   if(ready.has(r.id))card.append(take(r.id));
+   else if(status==='accepted')card.append(link(tr('Ke lokasi','Go there'),r.route,true),pin(r.id));
+   else if(!done){
+    const respond=(accept:boolean)=>{
+     if(!acceptLetter(s,r.id,accept))return;
+     changed();
+     render('letters',true);
+     if(accept)paper.querySelector<HTMLElement>('[data-letter="'+r.id+'"]')?.scrollIntoView({block:'nearest'});
+    };
+    card.append(action(tr('Terima','Accept'),()=>respond(true),'journal-primary'));
+    if(status==='new')card.append(action(tr('Nanti','Later'),()=>respond(false)));
+    else card.append(el('small',tr('Ditunda','Deferred')));
+   }
+   paper.append(card);
+  }
+ }
+ function calendar(){
+  const rows=challenges(s,book);
+  for(const kind of ['daily','weekly'] as const){
+   const title=kind==='daily'?tr('Hari ','Day ')+String(book.daily.index+1):tr('Pekan ','Week ')+String(book.weekly.index+1);
+   paper.append(el('h3',title));
+   const tasks=rows.filter(r=>r.kind===kind);
+   if(!tasks.length)paper.append(el('p',tr('Aktifkan layanan atau buka toko untuk periode berikutnya.','Start a service or open a shop for the next period.')));
+   for(const row of tasks){
+    const card=el('article');
+    card.append(progress(tr(...row.title),row.value,row.task.target));
+    if(row.task.paid)card.append(el('small',tr('Sudah diambil','Collected')));
+    else if(ready.has(row.id))card.append(take(row.id));
+    else card.append(el('small','+'+fmt(row.reward)),pin(row.id),link(tr('Lihat','View'),row.route));
+    paper.append(card);
+   }
+  }
+  paper.append(el('h3',tr('Acara daerah','Regional events')));
+  const events=agenda(s);
+  if(!events.some(entry=>entry.event))paper.append(el('p',tr('Tidak ada acara dalam tujuh hari ke depan.','No events in the next seven days.')));
+  for(const {day,event} of events){
+   if(!event)continue;
+   const names={festival:tr('Festival','Festival'),trade:tr('Pekan niaga','Trade fair'),holiday:tr('Liburan','Holiday')};
+   const card=el('article',undefined,'festival-ticket');
+   card.append(el('strong',tr('Hari ','Day ')+day+' · '+names[event.id]),el('p',event.cities.join(', ')+tr(' · Permintaan +',' · Demand +')+Math.round((event.multiplier-1)*100)+'%'));
+   const offer=s.regional.offers.find(o=>o.specialEvent&&event.cities.includes(o.destination));
+   if(offer)card.append(link(tr('Lihat penawaran','View offer'),'region:offer:'+offer.id));
+   paper.append(card);
+  }
+ }
+ function medals(){
+  const count=missions.filter(m=>s.progress.claimed.includes(m.id)).length;
+  paper.append(el('h3',tr('Album medali','Medal album')+' · '+count+'/'+missions.length));
+  const grid=el('div',undefined,'medal-grid');
+  for(const m of missions){
+   const paid=s.progress.claimed.includes(m.id);
+   const card=el('article',undefined,'medal');
+   card.dataset.state=paid?'paid':ready.has(m.id)?'ready':'locked';
+   const emblem=el('div');
+   const symbol=m.id.startsWith('passengers')?'passengers':m.id.startsWith('tickets')?'ticket':
+    m.id.startsWith('platform')?'platform':m.id.startsWith('contract')?'route':
+    m.id.startsWith('retail')?'bag':{rail:'train',station:'upgrade',commerce:'shop'}[m.category];
+   emblem.append(image('./assets/Game_UI_Kit_V1/03_icons/icon_'+symbol+'.png'));
+   card.append(emblem,el('strong',localized(m.name,lang)));
+   if(paid)card.append(el('small','✓ +'+fmt(m.reward)));
+   else if(ready.has(m.id))card.append(take(m.id));
+   else card.append(meter(m.metric(s),m.target,localized(m.name,lang)),el('small',fmt(m.metric(s))+' / '+fmt(m.target)+' · +'+fmt(m.reward)));
+   grid.append(card);
+  }
+  paper.append(grid);
+ }
+ function gifts(){
+  if(!ready.size)paper.append(talk('ratri',tr('Semua hadiah sudah diambil. Cek agenda untuk tantangan berikutnya!','All caught up! Check the agenda for your next challenge.'),true));
+  for(const [id] of ready){
+   const row=el('article',undefined,'gift-row');
+   row.append(image(icons.rewards),el('strong',rewardName(id)),take(id));
+   paper.append(row);
+  }
+ }
+ function render(next:Page,keep=false){
+  page=next;
+  const scroll=keep?paper.scrollTop:0;
+  paper.replaceChildren();
+  update(true);
+  for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===page));
+  const views={story,letters,agenda:calendar,medals,rewards:gifts};
+  views[page]();
+  paper.scrollTop=scroll;
+ }
+ let lastMinute=-1;
+ let lastFocus:Focus|undefined;
+ function update(force=false){
+  const minute=Math.floor(s.minute);
+  if(!force&&lastMinute===minute&&s.progress.book===book)return lastFocus;
+  lastMinute=minute;
+  book=beginTasks(s);
+  ready=availableRewards(s,book);
+  const mail=unread();
+  nextLetter=mail[0];
+  for(const [key,badge] of badges){
+   const count=key==='letters'?mail.length:ready.size;
+   if(buttons.get(key)!.dataset.count===String(count||''))continue;
+   badge.hidden=count===0;
+   badge.querySelector('strong')!.textContent=String(count);
+   badge.title=pages[key]+' · '+count;
+   badge.setAttribute('aria-label',badge.title);
+   buttons.get(key)!.dataset.count=count?String(count):'';
+  }
+  lastFocus=track();
+  return lastFocus;
+ }
+ function placeMarker(camera:Phaser.Cameras.Scene2D.Camera,enabled:boolean,
+  people:ReadonlyMap<number,{sprite:Phaser.GameObjects.Sprite}>,
+  staff:ReadonlyMap<number,{image:Phaser.GameObjects.Sprite}>){
+  if(!enabled||!nextLetter){marker.hidden=true;return;}
+  const role=({nisa:'ticket',bayu:'platform',intan:'cook',damar:'workshop',ratri:'dispatcher'} as Record<string,string>)[nextLetter.speaker];
+  const worker=role&&s.staff.employees.find(e=>e.role===role&&e.active);
+  const actor=worker?staff.get(worker.id)?.image:!role?people.get(s.passengers.people.find(p=>{
+   const sprite=people.get(p.id)?.sprite;
+   return p.kind==='visitor'&&sprite?.active&&camera.worldView.contains(sprite.x,sprite.y);
+  })?.id??-1)?.sprite:undefined;
+  if(!actor?.active||actor.alpha<.8){marker.hidden=true;return;}
+  const px=(actor.x-camera.midPoint.x)*camera.zoom+camera.width/2;
+  const py=(actor.y-23-camera.midPoint.y)*camera.zoom+camera.height/2;
+  marker.hidden=px<22||px>camera.width-55||py<33||py>camera.height-12;
+  if(marker.hidden)return;
+  marker.style.left=Math.round(px)+'px';
+  marker.style.top=Math.round(py)+'px';
+  marker.title=tr(...nextLetter.title);
+  marker.setAttribute('aria-label',marker.title);
+ }
+ return {dialog,shortcuts,marker,open,update,placeMarker,wave};
+}

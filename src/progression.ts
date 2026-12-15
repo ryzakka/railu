@@ -8,7 +8,7 @@ export const levels=[{cost:0,people:0},{cost:18000,people:100},{cost:45000,peopl
 export const techs={ticket:{name:'Loket efisien / Efficient tickets',cost:1800},retail:{name:'Kasir efisien / Efficient checkout',cost:2200},warehouse:{name:'Gudang efisien / Efficient storage',cost:3000},logistics:{name:'Distribusi cepat / Fast logistics',cost:2500},rail:{name:'Operasional hemat / Efficient railway',cost:4000}} as const;
 export type Tech=keyof typeof techs;
 export type Weather='clear'|'rain'|'fog';
-export type Progress={architecture?:import("./architecture.ts").Architecture,performance?:DayPerformance[],loanInstallment?:number,campaign?:{completedStages:number},level:number,land:number[],research:Tech[],claimed:string[],weather:Weather,notices:{day:number,id:string}[],lastDay:number,ledger:{day:number,income:number,expense:number,tax:number,taxable:number}[],loan:number};
+export type Progress={book?:import("./task-book.ts").TaskBook,architecture?:import("./architecture.ts").Architecture,performance?:DayPerformance[],loanInstallment?:number,campaign?:{completedStages:number},level:number,land:number[],research:Tech[],claimed:string[],weather:Weather,notices:{day:number,id:string}[],lastDay:number,ledger:{day:number,income:number,expense:number,tax:number,taxable:number}[],loan:number};
 export function initialProgress(minute:number):Progress{return {level:1,land:[],research:[],claimed:[],campaign:{completedStages:0},weather:'clear',notices:[],lastDay:Math.floor(minute/1440),ledger:[],loan:0};}
 export const served=(s:State)=>s.passengers.boarded+s.passengers.alighted;
 
@@ -187,7 +187,7 @@ export function buyLand(s:State,i:number){if(!Number.isInteger(i)||!parcels[i]||
 export function inLand(p:Progress|undefined,x:number,y:number){return x>=18&&x<66&&y>=9&&y<25||!!p?.land.some(i=>{const a=parcels[i];return !!a&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h;});}
 export type MissionCategory='rail'|'commerce'|'station';
 type Mission={id:string;name:string;category:MissionCategory;target:number;reward:number;metric:(s:State)=>number};
-const goodsSold=(s:State)=>Object.values(s.commerce.sold).reduce((n,count)=>n+count,0);
+export const goodsSold=(s:State)=>Object.values(s.commerce.sold).reduce((n,count)=>n+count,0);
 const platformsAtFullLength=(s:State)=>s.rail.lanes.filter(l=>l.platform>=maxPlatformLength&&!l.offset).length;
 const handledFreight=(s:State)=>s.regional.contracts.reduce((n,c)=>n+(c.performance?.handledCargoUnits??0),0);
 export const missions:Mission[]=[

@@ -809,7 +809,7 @@
 .operations-phase:empty,
 .operations-hud[hidden],
 #app.panel-open .operations-hud,
-#app:has(#opening-mission:not([hidden]), dialog[open], #build-tray.open, #construction-actions.open) .operations-hud { display: none; }
+#app:has(#opening-mission:not([hidden]):not([data-step=task]), dialog[open], #build-tray.open, #construction-actions.open) .operations-hud { display: none; }
 .operations-panel .operations-current > strong { display: inline-block; margin-right: 8px; }
 .operations-panel .operations-report > p { margin: 6px 0; }
 .operations-panel .operations-report[open] > summary { color: #154571; }
