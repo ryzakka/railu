@@ -34,7 +34,7 @@ export const tutorialSteps=[
  {icon:'map',id:['Kenali stasiun','Geser peta dengan mouse atau satu jari. Gunakan scroll atau cubit untuk zoom. Tombol peta memusatkan kamera.'],en:['Explore your station','Drag with your mouse or one finger. Scroll or pinch to zoom. Use the map controls to recenter the camera.']},
  {icon:'clock',id:['Atur waktu','Gunakan tombol jeda dan 1×–5×. Waktu hanya berjalan saat permainan aktif. Waktu dijeda saat membangun atau menyunting jadwal.'],en:['Control time','Use pause and 1×–5×. Time advances only while playing. Building and editing a timetable pause the simulation.']},
  {icon:'upgrade',id:['Mulai dari stasiun perintis','Stasiun sudah memiliki loket, kafe, dan minimarket beserta stok pembuka sederhana. Kamu tidak perlu membangun semuanya lagi. Langkah pertama adalah menerima kontrak operator.'],en:['Begin as a pioneer station','Your station already has a ticket counter, cafe, and market with a small opening stock. You do not need to rebuild the basics. Your first step is accepting an operator contract.']},
- {icon:'route',id:['Terima kontrak penumpang','Buka Rencana → Kontrak. Mulailah dengan layanan pengumpan yang sederhana. Setelah layanan pertama berjalan, slot kontrak kedua dapat dipakai untuk menambah perjalanan dan menjaga pendapatan.'],en:['Accept a passenger contract','Open Development → Contracts. Start with a simple feeder service. Once it is running, use your second contract slot to add trips and stabilize income.']},
+ {icon:'route',id:['Terima kontrak penumpang','Buka Tugas → Kontrak. Mulailah dengan layanan pengumpan yang sederhana. Setelah layanan pertama berjalan, slot kontrak kedua dapat dipakai untuk menambah perjalanan dan menjaga pendapatan.'],en:['Accept a passenger contract','Open Development → Contracts. Start with a simple feeder service. Once it is running, use your second contract slot to add trips and stabilize income.']},
  {icon:'schedule',id:['Atur jadwal layanan','Kontrak yang diterima belum otomatis berjalan. Tentukan waktu, jalur, dan durasi berhenti. Jika kontrak memiliki beberapa jendela layanan, buat jadwal untuk semuanya. Kereta dan awak disediakan operator.'],en:['Schedule the service','An accepted contract does not start automatically. Set the time, track, and dwell duration. If a contract has multiple service windows, schedule every one. The operator provides the train and crew.']},
  {icon:'check',id:['Bangun reputasi layanan','Selesaikan lima perjalanan kontrak dan jaga ketepatan waktu. Aktivitas penumpang membantu membuka renovasi pertama. Klaim hadiah misi Awal Perjalanan saat tersedia, dan perpanjang atau ganti kontrak sebelum masa berlakunya habis.'],en:['Build a reliable service record','Complete five contract trips and stay on time. Passenger activity helps unlock your first renovation. Claim the First Journey mission reward when available, and renew or replace contracts before they expire.']},
  {icon:'shop',id:['Kembangkan bisnis stasiun','Kafe dan minimarket sudah memiliki stok awal, tetapi persediaannya terbatas. Pesan ulang saat stok habis agar pelanggan tetap datang. Setelah jaringan lokal terbentuk, kembangkan toko dan bisnis menjadi bagian penting sebelum naik ke tingkat 3.'],en:['Grow the station business','The cafe and market have a small opening stock, but supplies are limited. Reorder when stock runs out to keep customers coming. After establishing local services, expand shops as retail becomes important before level 3.']},
@@ -45,3 +45,26 @@ export const tutorialSteps=[
 let music:HTMLAudioElement|undefined, audio:AudioContext|undefined;
 export function syncAudio(){if(typeof document==='undefined')return;if(!preferences.music||document.hidden){music?.pause();return;}if(!music){music=new Audio('./audio/rail-u-theme.wav');music.loop=true;music.preload='none';}music.volume=preferences.volume/100*.55;void music.play().catch(()=>{});}
 export function clickSound(){if(!preferences.effects||!preferences.volume)return;try{audio??=new AudioContext();void audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.setValueAtTime(680,t);o.frequency.exponentialRampToValueAtTime(420,t+.07);g.gain.setValueAtTime(.045*preferences.volume/100,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.1);}catch{/* audio optional */}}
+
+// Short synthesized cues share the player's effects and volume settings.
+export function stationCue(kind:'reward'|'departure'){
+ if(!preferences.effects||!preferences.volume||document.hidden)return;
+ try{
+  audio??=new AudioContext();
+  void audio.resume().catch(()=>{});
+  const frequencies=kind==='reward'?[523,659,784,1047]:[784,988];
+  for(const [index,hz] of frequencies.entries()){
+   const tone=audio.createOscillator(),gain=audio.createGain();
+   const at=audio.currentTime+index*(kind==='reward'?.085:.025);
+   const duration=kind==='reward'?.32:.75;
+   tone.frequency.setValueAtTime(hz,at);
+   if(kind==='departure')tone.frequency.linearRampToValueAtTime(hz*.95,at+duration);
+   gain.gain.setValueAtTime(0,at);
+   gain.gain.linearRampToValueAtTime(.065*preferences.volume/100,at+.035);
+   gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+   tone.connect(gain).connect(audio.destination);
+   tone.start(at);
+   tone.stop(at+duration);
+  }
+ }catch{/* Audio is optional. */}
+}

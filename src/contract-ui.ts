@@ -1,3 +1,4 @@
+import {vehiclePreview} from './asset-ui';
 import {recommendedSecondOffer} from './station-grants.ts';
 import {dialogueCast} from './dialogue-cast';
 import {pagePicker} from './navigation';
@@ -62,7 +63,7 @@ export function contractPanel(
  status.className='contract-feedback';
  status.setAttribute('role','status');
  panel.append(head,body,status);
- let offerId=target.offer;
+ let offerId=target.offer??(target.opening&&target.id===undefined?recommendedOpeningOffer(s)?.id:undefined);
  let contractId=target.id;
  let windowId=target.window;
  let activated=false;
@@ -155,18 +156,25 @@ export function contractPanel(
   },lang);
   body.append(nav);
   if(list.view==='catalog'){
-   const filters=el('nav');
-   filters.className='rail-tabs contract-filters';
+   const filters=el('select');
+   filters.setAttribute('aria-label',tr('Jenis kontrak','Contract type'));
    const choices:[ContractFilter,string][]=[['all',tr('Semua','All')],['passenger',tr('Penumpang','Passenger')],['freight',tr('Barang','Freight')],['special',tr('Spesial','Special')]];
-   pagePicker(filters,choices,list.filter,v=>{
-    list.filter=v as ContractFilter;
+   for(const [value,label] of choices){
+    const option=el('option',label);
+    option.value=value;
+    filters.append(option);
+   }
+   filters.value=list.filter;
+   filters.onchange=()=>{
+    list.filter=filters.value as ContractFilter;
     list.scroll=0;
     render();
-   },lang);
+   };
    const used=activeContractCount(s.regional),limit=contractCapacity(s.progress.level);
    const slots=el('p',tr(`Slot kontrak ${used}/${limit}`,`Contract slots ${used}/${limit}`));
    slots.className='contract-summary';
-   body.append(filters,slots);
+   slots.append(filters);
+   body.append(slots);
    const recommended=target.opening?recommendedOpeningOffer(s):target.daily?recommendedSecondOffer(s):undefined;
    const offers=s.regional.offers.filter(o=>list.filter==='all'||(list.filter==='special'?!!o.specialEvent:o.category===list.filter))
     .sort((a,b)=>Number(b.id===recommended?.id)-Number(a.id===recommended?.id)||Number(!!b.specialEvent)-Number(!!a.specialEvent)||a.tier-b.tier||b.fee-a.fee);
@@ -195,8 +203,16 @@ export function contractPanel(
  }
  function renderOffer(o:ContractOffer){
   back();
-  detailTitle(o.operatorName);
-  body.append(contractRouteBoard(lang,s.name,o.origin,o.destination));
+  detailTitle(tr('Surat dari ','Letter from ')+o.operatorName);
+  const letter=el('article');
+  letter.className='operator-letter';
+  const consist=el('div');
+  consist.className='operator-train';
+  for(const car of o.cars)consist.append(vehiclePreview(car,o.livery,false));
+  consist.append(vehiclePreview('heritage_diesel',o.livery,true));
+  letter.append(consist,contractRouteBoard(lang,s.name,o.origin,o.destination));
+  for(const w of o.windows)letter.append(el('strong',days(w)+' · '+clock(w.startMinute)+'–'+clock(w.endMinute)));
+  body.append(letter);
   body.append(el('p',`${category(o)} · ${o.durationDays} ${tr('hari','days')} · +${money(o.fee)} ${tr('per perjalanan','per trip')}`));
   describeFreight(o.freight);
   const reasons=offerEligibility(s,o);
@@ -212,7 +228,7 @@ export function contractPanel(
    'dedicated-cargo-platform':tr('Perlu peron khusus barang','Requires a dedicated cargo platform'),
   };
   if(reasons.length)body.append(note(reasons.map(r=>reasonText[r]??r).join(' · ')));
-  const pick=button(tr('Atur peron & jadwal','Set platform & timetable'),()=>{
+  const pick=button(tr('Terima & atur jadwal','Accept & schedule'),()=>{
    if(!acceptOffer(s,o.id)){
     report(tr('Penawaran sudah berubah. Periksa kembali syaratnya.','The offer has changed. Check its requirements again.'));
     render();
@@ -351,7 +367,7 @@ export function contractPanel(
   at.type='time';
   at.min=clock(w.startMinute);
   at.max=clock(w.endMinute);
-  at.value=clock(v?.minute??(target.opening?openingArrivalTime(w,s.minute,movement):Math.round((w.startMinute+w.endMinute)/2)));
+  at.value=clock(v?.minute??openingArrivalTime(w,s.minute,movement));
   const dwell=el('input');
   dwell.type='number';
   dwell.min=String(w.minDwell);
@@ -406,6 +422,23 @@ export function contractPanel(
   const conflictRail=()=>({...s.rail,services:s.rail.services.map(service=>({
    ...service,enabled:service.enabled||s.regional.contracts.some(contract=>contract.id===service.contractId&&contract.status==='setup'),
   }))});
+  if(!v){
+   const rail=conflictRail();
+   const start=openingArrivalTime(w,s.minute,movement);
+   const lanes=rails.filter(l=>fits(l.id));
+   // Prefer the soonest available slot today, then try the next service day.
+   for(let offset=0;offset<=w.endMinute-w.startMinute;offset++){
+    const minute=w.startMinute+(start-w.startMinute+offset)%(w.endMinute-w.startMinute+1);
+    const lane=lanes.find(l=>!scheduleConflicts(rail,{...draft,minute,preferred:l.id,enabled:true}).length);
+    if(!lane)continue;
+    at.value=clock(minute);
+    platform.value=String(lane.id);
+    const suggestion=el('small',tr('Saran jadwal','Suggested slot')+' · '+clock(minute)+' · '+tr('Peron ','Platform ')+lane.id);
+    suggestion.className='slot-hint';
+    form.prepend(suggestion);
+    break;
+   }
+  }
   function validate(){
    const [h,m]=at.value.split(':').map(Number);
    draft.minute=h*60+m;
@@ -458,6 +491,7 @@ export function contractPanel(
   const o=s.regional.offers.find(o=>o.id===offerId);
   const c=s.regional.contracts.find(c=>c.id===contractId);
   const w=c?.windows?.find(w=>w.id===windowId);
+  panel.classList.toggle('contract-detail',!!o||!!c);
   if(o){showingList=false;renderOffer(o);}
   else if(c){showingList=false;if(w&&contractIsOpen(c))renderSchedule(c,w);else renderContract(c);}
   else renderList();
