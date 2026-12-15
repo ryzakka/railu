@@ -7,13 +7,24 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
  const tr=(id:string,en:string)=>lang==='id'?id:en;
  const root=document.createElement('aside');
  root.id='opening-mission';
- const title=document.createElement('h2');
+ const title=document.createElement('strong');
  title.textContent=tr('Kereta Pertama','First Train');
  root.setAttribute('aria-label',title.textContent);
  const detail=document.createElement('p');
  const timing=trainTimeBoard(lang);
  const progress=document.createElement('span');
  progress.className='opening-mission-progress';
+ const toggle=document.createElement('button');
+ toggle.className='mission-toggle';
+ toggle.type='button';
+ toggle.append(title,progress);
+ function collapse(collapsed:boolean){
+  root.classList.toggle('collapsed',collapsed);
+  toggle.setAttribute('aria-expanded',String(!collapsed));
+  toggle.title=collapsed?tr('Tampilkan misi','Show mission'):tr('Ciutkan misi','Collapse mission');
+ }
+ collapse(false);
+ toggle.onclick=()=>collapse(!root.classList.contains('collapsed'));
  const objective=document.createElement('p');
  objective.className='opening-mission-objective';
  objective.setAttribute('role','status');
@@ -22,7 +33,7 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
  const actionRow=document.createElement('div');
  actionRow.className='opening-mission-action';
  actionRow.append(action);
- root.append(title,progress,objective,timing.root,detail,actionRow);
+ root.append(toggle,objective,timing.root,detail,actionRow);
  let runAction:()=>void=()=>{};
  action.onclick=()=>runAction();
  function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
@@ -31,7 +42,13 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
   root.hidden=!mission;
   if(!mission)return;
   timing.root.hidden=mission.step!=='run';
-  text(progress,mission.step==='contract'?'1 / 3':mission.step==='schedule'?'2 / 3':'3 / 3');
+  if(root.dataset.step!==mission.step){
+   root.dataset.step=mission.step;
+   const step=mission.step==='contract'?1:mission.step==='schedule'?2:3;
+   text(progress,`${step} / 3`);
+   root.style.setProperty('--mission-progress',step/3*100+'%');
+   collapse(false);
+  }
   action.disabled=false;
   if(mission.step==='contract'){
    text(objective,tr('Terima kontrak penumpang','Accept a passenger contract'));

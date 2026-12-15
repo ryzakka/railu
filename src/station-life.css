@@ -1,0 +1,389 @@
+/* The rail stays at the same height as the illustration crops on wide screens. */
+.menu-landscape {
+  position: absolute;
+  inset: 0;
+  background: #8cceb2 url('/assets/station-morning.webp') 69% 88% / cover;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.menu-train {
+  position: absolute;
+  bottom: 11.5%;
+  height: max(13dvh, 7.3vw);
+  aspect-ratio: 512 / 44;
+  background:
+    url('/assets/Train_Rolling_Stock_Kit_V1/02_locomotives/heritage_diesel_green_gold_right.png') right / 25% 100%,
+    url('/assets/Train_Rolling_Stock_Kit_V1/01_carriages/economy_green_gold_closed.png') 60% / 37.5% 100%,
+    url('/assets/Train_Rolling_Stock_Kit_V1/01_carriages/economy_green_gold_closed.png') left / 37.5% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 1px #1e1b3255);
+  transform: translateX(-100%);
+}
+.menu-flock { position: absolute; top: 9%; left: -100px; }
+.menu-flock i {
+  position: absolute;
+  width: 30px;
+  height: 24px;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.menu-flock i:nth-child(2) { left: 36px; top: 14px; animation-delay: -.16s; }
+.menu-flock i:nth-child(3) { left: 7px; top: 29px; animation-delay: -.31s; }
+@keyframes cross-station {
+  0% { transform: translateX(-100%); }
+  62%, 100% { transform: translateX(100vw); }
+}
+@keyframes cross-sky {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(55vw, 6vh); }
+  100% { transform: translate(calc(100vw + 120px), -2vh); }
+}
+@keyframes wingbeat {
+  0%, 100% { background-image: url('/assets/Lighting_Atmosphere_Kit_V1/Lighting_Atmosphere_Kit_V1/05_environment/pigeon_right_00.png'); }
+  25% { background-image: url('/assets/Lighting_Atmosphere_Kit_V1/Lighting_Atmosphere_Kit_V1/05_environment/pigeon_right_01.png'); }
+  50% { background-image: url('/assets/Lighting_Atmosphere_Kit_V1/Lighting_Atmosphere_Kit_V1/05_environment/pigeon_right_02.png'); }
+  75% { background-image: url('/assets/Lighting_Atmosphere_Kit_V1/Lighting_Atmosphere_Kit_V1/05_environment/pigeon_right_03.png'); }
+}
+
+#app.title-screen #menu {
+  --ink: #143b53;
+  --gold: #ffcd57;
+  color: var(--ink);
+  width: min(392px, 92vw);
+  margin: 0 0 3vh 7vw;
+  align-self: flex-start;
+  padding: 0 22px 12px;
+  border: 3px solid var(--ink);
+  border-image: none;
+  border-radius: 18px;
+  background: #fff8e6;
+  box-shadow: 0 4px 0 #112d3d, 0 14px 36px #10273173, inset 0 0 0 4px #f5dfb2;
+  scrollbar-color: #6f999c transparent;
+}
+#menu .menu-brand {
+  margin: 0 -22px 14px;
+  justify-content: center;
+  gap: 14px;
+  padding: 19px 8px 22px;
+  background: linear-gradient(#1d5972, #153952);
+  border-bottom: 4px solid var(--gold);
+}
+#menu .menu-brand img {
+  width: 58px;
+  padding: 6px;
+  background: var(--gold);
+  border: 3px solid #fff1bc;
+  box-shadow: 0 3px #081e35;
+  border-radius: 50%;
+}
+#app.title-screen #menu h1 {
+  font: 1000 clamp(38px, 11vw, 56px)/1 system-ui, sans-serif;
+  letter-spacing: 1px;
+  color: #ffdf78;
+  text-shadow: 0 3px #cb7c36, 0 6px #09273d;
+  transform: skewX(-7deg);
+}
+.menu-options { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+#menu .menu-options label, #menu .new-game label {
+  margin: 2px 0 9px;
+  font-size: .85rem;
+  font-weight: 700;
+}
+#app.title-screen #menu :is(input,select,button) {
+  color: var(--ink);
+  font: inherit;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #94aeb3;
+  border-image: none;
+  border-radius: 8px;
+  background: #fffef7;
+  box-shadow: inset 0 2px #daddcf80;
+}
+#app.title-screen #menu button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: .88rem;
+  font-weight: 750;
+  background: #e1f1ed;
+  border-color: #8eb4b5;
+  box-shadow: 0 2px #83a6a8;
+}
+#menu button img { width: 20px; image-rendering: pixelated; }
+#app.title-screen #menu .slot-summary {
+  margin: 2px 0 10px;
+  padding: 8px 0 12px;
+  color: #346470;
+  font-size: .9rem;
+  font-weight: 650;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-bottom: 2px dashed #ceb993;
+  overflow-wrap: anywhere;
+}
+#app.title-screen #menu .new-game { background: none; border: none; padding: 0; margin: 12px 0; }
+#menu .new-game summary { font-size: .92rem; color: #1b5872; }
+#menu .actions:has(#continue[hidden]) { display: none; }
+#app.title-screen #menu :is(#continue,#new):enabled {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1.04rem;
+  font-weight: 850;
+  background: linear-gradient(#ffde77, #ffbf43);
+  border: 2px solid #955627;
+  box-shadow: inset 0 2px #fff4a8, 0 3px #955627;
+}
+#menu button:disabled { opacity: .58; }
+#menu #account { border-color: #dac698; }
+#menu #account.local-save { border: 0; text-align: center; color: #526a72; font-size: .8rem; padding: 2px 0; }
+#menu .menu-links { gap: 10px; margin: 12px 0 16px; }
+#menu #error { color: #9b3427; }
+#menu .release-label { color: #5d716f !important; }
+@media (max-width: 700px) and (orientation: portrait) {
+  #app.title-screen { justify-content: flex-end; }
+  #app.title-screen #menu { align-self: center; margin: 0 0 5dvh; max-height: 90dvh; }
+  .menu-landscape { background-position: 80% 88%; }
+  #menu .menu-brand { padding: 10px; margin-bottom: 9px; }
+  #menu .menu-brand img { width: 45px; }
+  #menu .menu-links { margin: 8px 0 10px; }
+}
+@media (max-height: 600px) {
+  #app.title-screen #menu { margin-block: 0; max-height: 96dvh; }
+  #menu .menu-brand { padding: 6px; margin-bottom: 6px; }
+  #app.title-screen #menu h1 { font-size: 36px; }
+  #menu .menu-brand img { width: 39px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.rail-reduced-motion) .menu-train { animation: cross-station 22s linear 2s infinite; }
+  html:not(.rail-reduced-motion) .menu-flock { animation: cross-sky 24s linear -10s infinite; }
+  html:not(.rail-reduced-motion) .menu-flock i { animation-name: wingbeat; animation-duration: .55s; animation-iteration-count: infinite; animation-timing-function: step-end; }
+}
+
+.station-loading {
+  border: 3px solid #ffcd57;
+  border-radius: 14px;
+  padding: 22px 28px;
+  color: #fff8e6;
+  font-weight: 750;
+  text-align: center;
+  background: #163b55;
+  box-shadow: 0 5px #122937;
+}
+.station-loading::backdrop {
+  background: linear-gradient(#12395166, #12395188), url('/assets/station-morning.webp') 69% 88% / cover;
+}
+.station-loading img { width: 52px; image-rendering: pixelated; }
+.station-loading label { display: block; }
+.station-loading progress {
+  display: block;
+  width: min(60vw, 260px);
+  margin: 12px auto 0;
+  accent-color: #ffc44f;
+}
+
+#app #opening-mission {
+  border: 2px solid #174361;
+  border-radius: 12px;
+  box-shadow: 0 3px #123451, 0 8px 14px #1a36443d;
+  background: #fffaed;
+  padding: 0 12px 10px;
+  gap: 6px;
+}
+#app #opening-mission.collapsed { width: fit-content; padding-bottom: 0; }
+#opening-mission.collapsed > :not(.mission-toggle) { display: none; }
+#opening-mission .mission-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 39px;
+  margin: 0 -12px 2px;
+  padding: 7px 12px 10px;
+  border: none;
+  border-radius: 9px 9px 0 0;
+  color: #fff8e6;
+  background: linear-gradient(to right, #ffcf58 var(--mission-progress), #6296ae var(--mission-progress)) bottom / 100% 4px no-repeat, #194966;
+  font-size: .95rem;
+  box-shadow: none;
+}
+#opening-mission.collapsed .mission-toggle { margin-bottom: 0; border-radius: 9px; }
+#opening-mission .mission-toggle::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  background: url('/assets/Game_UI_Kit_V1/03_icons/icon_star.png') center / contain;
+}
+#opening-mission .mission-toggle::after {
+  content: '';
+  margin: 3px 2px 0 4px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(-45deg);
+}
+#opening-mission.collapsed .mission-toggle::after { transform: rotate(135deg); margin-top: -3px; }
+#app .opening-mission-progress { margin-left: auto; color: #ffe59a; font-weight: 750; }
+#app .opening-mission-action button, #app .rpg-dialogue-actions button:last-child {
+  background: linear-gradient(#ffe382, #ffc04c);
+  border: 1px solid #ab6925;
+  color: #14374f;
+  border-radius: 8px;
+  box-shadow: inset 0 -3px #dc9236;
+  font-weight: 800;
+}
+#app .rpg-dialogue .speaker-dialogue::before { border-radius: 14px; }
+#app .rpg-dialogue .speaker-name {
+  border: none;
+  border-left: 3px solid #ffcc57;
+  border-radius: 4px;
+  background: #102f4c;
+  padding: 5px 10px;
+}
+#app .rpg-dialogue .speaker-speech p { line-height: 1.5; }
+#app .rpg-dialogue-actions button { border-radius: 8px; }
+#app .rpg-dialogue-actions { gap: 10px; }
+#app .rpg-dialogue .speaker-dialogue > img { transform-origin: 50% 100%; }
+#app.playing > header, #app.playing > footer {
+  background: linear-gradient(#22536d, #143750);
+  border-color: #edbb5e;
+}
+#app.playing .brand-icon { background: #ffda74; border-color: #fff1ad; border-radius: 50%; }
+#app.playing .hud-action, #app.playing .time-controls button, #app #camera-controls button {
+  border-radius: 8px;
+}
+#app.playing .hud-stat {
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  background: #0e304a;
+  box-shadow: none;
+}
+#app.playing button.hud-clock:hover { background: #38799c; }
+#app.playing.time-jump-active button.hud-clock { background: #ffda74; }
+#app.playing > footer button {
+  border-radius: 10px;
+  background: linear-gradient(#fffef5, var(--hub-soft));
+  border: 1px solid #fff7df;
+  box-shadow: inset 0 -3px #193b531f, 0 2px #0c253b;
+  font-weight: 800;
+}
+#app.playing > footer button .game-icon {
+  background: transparent;
+  padding: 1px;
+  filter: drop-shadow(0 2px 0 #16375226);
+}
+#app.playing > footer button[aria-expanded=true] {
+  background: #ffdc78;
+  color: #173653;
+  box-shadow: inset 0 -3px #e9aa42, 0 2px #0c253b;
+  filter: none;
+}
+#app .rail-panel { border-radius: 12px; border: 2px solid var(--hub-color); }
+#app .rail-panel .rail-head { border-bottom: 3px solid #f6c563; }
+#app .rail-panel :is(.page-tab, .contract-list-row, .game-primary) { border-radius: 8px; }
+@media (min-width: 950px) {
+  #app.playing > footer button { flex-direction: row; gap: 10px; font-size: 14px; }
+  #app.playing .hud-stat { padding: 6px 9px; gap: 5px; }
+  #app.playing .hud-metrics { gap: 6px; }
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  .station-loading::backdrop { background-position: 80% 88%; }
+  #app.playing .hud-stat { padding: 2px; }
+  #app.playing > footer button { font-size: 11px; }
+  #app #opening-mission { left: 6px; width: min(265px, calc(100% - 60px)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #app #opening-mission:not(.collapsed) { gap: 3px; padding-bottom: 5px; }
+  #opening-mission .mission-toggle { min-height: 32px; padding-block: 3px 6px; }
+}
+
+@keyframes station-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes station-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.01 1.025; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.rail-reduced-motion) #app {
+    & :is(button, summary, footer .game-icon) {
+      transition: translate .14s ease, filter .14s ease, box-shadow .14s ease;
+    }
+    & button:enabled:active { translate: 0 2px; }
+    & :is(#menu, .station-loading, .speaker-dialogue, #opening-mission, #status:not(:empty)) {
+      animation: station-rise .24s ease-out;
+    }
+    & .rpg-dialogue .speaker-dialogue > img { animation: station-breathe 3.4s ease-in-out infinite; }
+    @media (hover: hover) {
+      & :is(#menu, footer, #camera-controls, .rpg-dialogue-actions, .opening-mission-action) button:enabled:hover {
+        filter: brightness(1.06);
+      }
+      & footer button:hover .game-icon { translate: 0 -3px; }
+      & #menu button:enabled:hover:not(:active) { translate: 0 -2px; }
+    }
+  }
+}
+
+.station-chatter {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  background: #fff9e3;
+  color: #19364a;
+  border: 2px solid #254555;
+  border-radius: 10px;
+  box-shadow: 0 2px #142a3744;
+  padding: 5px 9px;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.station-chatter::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 5px);
+  bottom: -6px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border: solid #254555;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#app.panel-open .station-chatter,
+#app:has(#build-tray.open, dialog[open], .station-income) .station-chatter { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.rail-reduced-motion) .station-chatter { animation: station-rise .2s ease-out; }
+}
+
+#app #construction-actions {
+  background: #173c57;
+  border: 1px solid #99c5dc;
+  border-radius: 10px;
+  box-shadow: 0 3px #0f283c;
+}
+#app #construction-actions button {
+  color: #f4fbff;
+  background: #285a79;
+  border: 1px solid #86aec6;
+  border-image: none;
+  border-radius: 6px;
+  box-shadow: inset 0 -2px #163753;
+  min-height: 34px;
+}
+#app #construction-actions button:is(.active,:last-child) {
+  background: #ffda74;
+  color: #173653;
+  border-color: #ffebad;
+  box-shadow: inset 0 -2px #d99f34;
+}
