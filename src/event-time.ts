@@ -5,6 +5,7 @@ import type {State} from './state.ts';
 export const eventSpeed=30;
 
 export type TimeGoal=
+ |{kind:'occasion';at:number;deadline:number}
  |{kind:'departure';at:number;deadline:number;completed:number}
  |{kind:'renewal';at:number;deadline:number;contractId:number};
 
@@ -38,6 +39,7 @@ export function readyRenewal(s:State){
 }
 
 export function timeGoalResult(s:State,goal:TimeGoal){
+ if(goal.kind==='occasion'&&s.minute>=goal.at)return 'occasion';
  if(goal.kind==='departure'&&s.rail.completed>goal.completed)return 'departure';
  if(goal.kind==='renewal'&&s.regional.contracts.some(c=>c.id===goal.contractId&&c.renewalOffer?.status==='pending'))return 'renewal';
  if(s.minute>=goal.deadline)return 'timeout';

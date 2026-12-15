@@ -1,13 +1,13 @@
+import {befriend,tickCommunity,type Community,type Neighbour} from './community.ts';
 import {allowsPassengers} from './railway.ts';
 import {regionalEvent} from './balancing.ts';
 import {isWaitingSeat} from './catalog.ts';
 import {busiestTicketQueue, firstContractTripCompleted} from './opening-mission.ts';
 import {claim, goodsSold, missions, served} from './progression.ts';
-import type {dialogueCast} from './dialogue-cast.ts';
 import type {State} from './state.ts';
 
 export type TextPair = readonly [string, string];
-type Speaker = keyof typeof dialogueCast;
+type Speaker = Neighbour;
 type Request = {
   id:string; speaker:Speaker; title:TextPair; message:TextPair; goal:TextPair;
   route:string; reward:number; progress?:(s:State)=>[number,number]; available:(s:State)=>boolean; done:(s:State)=>boolean;
@@ -83,6 +83,8 @@ const goals:Record<Metric,{title:TextPair;route:string;target:number}>={
 type Challenge={metric:Metric;start:number;target:number;paid:boolean};
 type Period={index:number;tasks:Challenge[]};
 export type TaskBook={
+  community?:Community;
+  reopening?:{lastDay:number;onTime:number;days:number;bonus:number};
   daily:Period;weekly:Period;bank:number;pin?:string;nextMailAt?:number;
   letters:Record<string,'new'|'later'|'accepted'|'ready'|'paid'>;
 };
@@ -131,6 +133,18 @@ export function beginTasks(s:State,minute=s.minute){
 export function checkLetters(s:State){
   const book=s.progress.book;
   if(!book)return;
+  tickCommunity(s);
+  const opening=book.reopening;
+  if(opening&&opening.days<3){
+    const day=Math.floor(s.minute/1440);
+    const trips=s.rail.completed-s.rail.delayed;
+    if(opening.lastDay!==day&&trips>opening.onTime){
+      opening.bonus+=Math.min(150,s.staff.employees.reduce((n,e)=>n+e.wage,0));
+      opening.lastDay=day;
+      opening.days++;
+    }
+    opening.onTime=trips;
+  }
   for(const r of requests){
     if(book.letters[r.id]==='accepted'&&r.done(s))book.letters[r.id]='ready';
   }
@@ -155,6 +169,8 @@ export function acceptLetter(s:State,id:string,accept:boolean){
 export function availableRewards(s:State,book:TaskBook){
   const rewards=new Map<string,number>();
   if(firstContractTripCompleted(s)&&!s.progress.claimed.includes('firstDeparture'))rewards.set('firstDeparture',500);
+  if(book.community?.bonus)rewards.set('eventBonus',book.community.bonus);
+  if(book.reopening?.bonus)rewards.set('reopening',book.reopening.bonus);
   if(book.bank>0)rewards.set('bank',book.bank);
   for(const r of requests)if(book.letters[r.id]==='ready'||(book.letters[r.id]==='accepted'&&r.done(s)))rewards.set(r.id,r.reward);
   for(const row of challenges(s,book))if(!row.task.paid&&row.value>=row.task.target)rewards.set(row.id,row.reward);
@@ -167,7 +183,12 @@ export function collectReward(s:State,id:string){
   if(!reward)return 0;
   if(id==='firstDeparture')s.progress.claimed.push(id);
   else if(id==='bank')book.bank=0;
-  else if(requests.some(r=>r.id===id))book.letters[id]='paid';
+  else if(id==='eventBonus')book.community!.bonus=0;
+  else if(id==='reopening')book.reopening!.bonus=0;
+  else if(requests.some(r=>r.id===id)){
+    book.letters[id]='paid';
+    befriend(book,requests.find(r=>r.id===id)!.speaker,2);
+  }
   else{
     const row=challenges(s,book).find(r=>r.id===id);
     if(row)row.task.paid=true;
@@ -180,6 +201,14 @@ export function collectReward(s:State,id:string){
   if(book.pin===id)delete book.pin;
   s.money+=reward;
   return reward;
+}
+
+// Only pay the rewards already visible when the player pressed the button.
+export function collectAllRewards(s:State){
+  const ready=availableRewards(s,beginTasks(s));
+  let amount=0;
+  for(const id of ready.keys())amount+=collectReward(s,id);
+  return amount;
 }
 
 export function agenda(s:State){

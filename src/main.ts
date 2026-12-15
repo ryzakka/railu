@@ -42,6 +42,8 @@ import './station-ui.css';
 import './event-time.css';
 import './station-life.css';
 import './task-book.css';
+import './community.css';
+import {communityWorld} from './community-world';
 import {taskBook,type Page} from './task-book-ui';
 import {checkLetters} from './task-book';
 import {stationChatter} from './station-chatter';
@@ -54,7 +56,7 @@ import {refreshOffers} from './regional.ts';
 import {awardStationGrants} from './station-grants.ts';
 import {stationIncomeLayer} from './station-income-ui.ts';
 import type {StationIncome} from './station-income.ts';
-import {eventSpeed,timeGoalResult,type TimeGoal} from './event-time';
+import {eventSpeed,nextDepartureGoal,timeGoalResult,type TimeGoal} from './event-time';
 import {eventTimePanel} from './event-time-ui';
 import {openingMissionHud} from './opening-mission-ui';
 import {length,platformStart,laneSignal,type Car} from './railway';
@@ -122,6 +124,16 @@ function openStationTask(route:string){
   (game?.scene.getScene('station') as Station|undefined)?.focusTicketCounter(Number(route.split(':')[1]));
   return;
  }
+ if(route==='time:next'||route==='time:occasion'){
+  if(!closeWorkspaces())return;
+  if(timeGoal){cancelTimeGoal();return;}
+  const event=state.progress.book?.community?.event;
+  const goal:TimeGoal|undefined=route==='time:occasion'&&event&&event.from>state.minute?
+   {kind:'occasion',at:event.from,deadline:event.from}:nextDepartureGoal(state);
+  if(goal)startTimeGoal(goal);
+  else openStationTask('rail:schedule');
+  return;
+ }
  if(route==='time:events'){openEventTime();return;}
  if(route==='build'){app.querySelector<HTMLButtonElement>('button[data-hub=build]')?.click();return;}
  if(route.startsWith('staff:2:')){void openDestination(route,'station');return;}
@@ -160,20 +172,21 @@ function cancelTimeGoal(nextSpeed=0){
  speed=nextSpeed;
  refreshSpeed();
 }
-function openEventTime(){
- const alreadyOpen=!!app.querySelector('#event-time-menu');
- if(!closeWorkspaces())return;
- cancelTimeGoal();
- if(alreadyOpen)return;
- const panel=eventTimePanel(state,lang,goal=>{
+function startTimeGoal(goal:TimeGoal){
   if(tool!=='select')choose('select');
   openingFastForward=false;
   timeGoal=goal;
   refreshEventClock();
   speed=eventSpeed;
   refreshSpeed();
-  status(goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
- },openStationTask);
+  status(goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
+}
+function openEventTime(){
+ const alreadyOpen=!!app.querySelector('#event-time-menu');
+ if(!closeWorkspaces())return;
+ cancelTimeGoal();
+ if(alreadyOpen)return;
+ const panel=eventTimePanel(state,lang,startTimeGoal,openStationTask);
  mountWorkspace(panel,'menu','time:events');
 }
 
@@ -335,6 +348,7 @@ class Station extends Phaser.Scene {
  this.themed(41*TILE,7.65*TILE,'departureBoard').setOrigin(.5,1).setDepth(9*TILE+.8).setDisplaySize(64,23);
  this.add.text(41*TILE,7.65*TILE-11,(state.name.length>15?state.name.slice(0,14)+'…':state.name),{fontSize:'8px',fontStyle:'bold',color:'#f6e7bb',align:'center',fixedWidth:62}).setOrigin(.5).setDepth(9*TILE+.9);
 
+ this.town=communityWorld(this);
  this.customShell=this.add.graphics().setDepth(340);this.landLayer=this.add.graphics().setDepth(-1);this.annex=this.add.group();this.canopy=this.add.group();this.buildingRoof=this.add.graphics().setDepth(1600).setAlpha(0).setVisible(false);ground.setDepth(-2);this.visuals=new WorldVisuals(this);this.worldAudio=new WorldAudio();const stopAudio=()=>this.worldAudio.stop();const visibility=()=>{if(document.hidden)stopAudio();};document.addEventListener('visibilitychange',visibility);this.events.once('shutdown',()=>{stopAudio();document.removeEventListener('visibilitychange',visibility);});this.events.once('destroy',()=>{stopAudio();document.removeEventListener('visibilitychange',visibility);});this.railLayer=this.add.group();this.drawRail();
  this.passengerLayer=this.add.graphics().setDepth(1190);this.litterLayer=this.add.graphics().setDepth(2);this.taskLayer=this.add.graphics().setDepth(1150);
  this.warehouseLayer=this.add.graphics().setDepth(164);this.warehouseSign=this.add.image(63*TILE,10*TILE,'warehouse_sign').setOrigin(.5,1).setDepth(165);this.warehouseLabel=this.add.text(63*TILE,8.4*TILE,'',{fontSize:'9px',color:'#f5e1b6',backgroundColor:'#364c3e'}).setOrigin(.5).setDepth(166);this.placed=this.add.group();this.buildGrid=this.add.graphics().setDepth(1.5).setVisible(false);this.buildGrid.lineStyle(1,0xf6e6b6,.18);for(let x=0;x<=WIDTH;x++)this.buildGrid.lineBetween(x*TILE,7*TILE,x*TILE,25*TILE);for(let y=7;y<=25;y++)this.buildGrid.lineBetween(0,y*TILE,WIDTH*TILE,y*TILE);this.buildGrid.lineStyle(.5,0xf6e6b6,.07);for(let x=.5;x<WIDTH;x++)this.buildGrid.lineBetween(x*TILE,7*TILE,x*TILE,25*TILE);for(let y=7.5;y<25;y++)this.buildGrid.lineBetween(0,y*TILE,WIDTH*TILE,y*TILE);this.preview=this.add.graphics().setDepth(10000);this.redraw();
@@ -494,8 +508,12 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   const panel=app.querySelector<HTMLElement>('.platform-info-records');
   if(panel)drawPlatformNotices(panel,rows,state.minute,lang);
  }
+ private town!:ReturnType<typeof communityWorld>;
  private departureSeen=false;
  private drawTrains(){
+  this.town.draw(state,tool==='select'&&!this.exterior&&!Object.keys(state.progress.architecture?.shell??{}).length,preferences.motion);
+  this.town.clearEmblem();
+  const unit=state.progress.book?.community?.specialUnit;
   this.drawPlatformInformation();
   for(const lane of state.rail.lanes){const g=this.signals.get(lane.id);if(!g)continue;g.clear();const green=laneSignal(state.rail,lane.id);for(const x of [18,66]){const px=x*TILE,py=(lane.row+2)*TILE;g.fillStyle(0x39463d).fillRect(px-2,py-19,4,19).fillRect(px-5,py-24,10,12);g.fillStyle(green?0x6add8d:0xe76755).fillRect(px-3,py-22,6,6);g.fillStyle(green?0xbff2c7:0xffb1a5).fillRect(px-2,py-22,2,2);}}
   const active=state.rail.trips.filter(t=>t.phase!=='waiting'&&!(t.phase==='entering'&&state.minute<t.since)),ids=new Set(active.map(t=>t.id));for(const [id,parts] of this.trainSprites)if(!ids.has(id)){parts.forEach(p=>p.destroy());this.trainSprites.delete(id);}
@@ -516,6 +534,9 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    for(let i=0;i<cars.length;i++){const c=cars[i],w=c==='loco'?8:12,pose=vehiclePose(lane,cursor+w/2),paint=v.carLiveries?.[carIndex(i,v.cars.length,east)]??v.livery;
     const tex=rollingTexture(c,c==='loco'?v.livery:paint,v.locoModel,east,doorFrame(t,state.minute),assets);
     const p=parts[i],y=pose.y*TILE;if(p.texture.key!==tex)p.setTexture(tex);p.setDisplaySize(w*TILE,p.height).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);cursor+=w;
+    if(c==='loco'&&unit!==undefined&&state.rail.fleet.find(f=>f.id===v.fleetId)?.unitIds?.includes(unit)){
+     this.town.emblem(p.x,p.y,pose.angle,east);
+    }
    }
   }
  }
@@ -526,8 +547,13 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   const result=timeGoalResult(s,timeGoal);
   if(!result)return;
   cancelTimeGoal();
+  if(result==='occasion'){
+   this.zoomAnchor=undefined;
+   this.centerTarget=true;
+  }
   this.time.delayedCall(0,()=>status(result==='departure'
    ?tr('Kereta telah berangkat. Waktu dijeda.','The train departed. Time is paused.')
+   :result==='occasion'?tr('Acara dimulai. Waktu dijeda.','The event has started. Time is paused.')
    :result==='renewal'
     ?tr('Perpanjangan siap ditinjau. Ketuk jam untuk membukanya.','A renewal offer is ready. Tap the clock to open it.')
     :tr('Kejadian belum tercapai. Periksa jadwal atau kontrak.','The event hasn’t occurred. Check the timetable or contracts.')));
