@@ -23,7 +23,7 @@ import {variants,variantKey,moduleSide,passengerPose,waitingSeatLooks} from './a
 import {rollingTexture} from './rolling-visuals';
 import {ActorMotion} from './actor-motion';
 import {trainMotion,vehiclePose,orderedCars,carIndex,doorFrame} from './train-motion';
-import {terrainHash,gardenBeds,wallFixtures,staffPose,actorFade} from './scene-detail';
+import {terrainHash,gardenBeds,wallFixtures,windowColumns,staffPose,actorFade} from './scene-detail';
 import type {Cell} from './passengers';
 import {WorldVisuals} from './world-visuals';
 import {WorldAudio} from './world-audio';
@@ -40,6 +40,9 @@ import {save,load,loadRecord} from './save';
 import './style.css';
 import './station-ui.css';
 import './event-time.css';
+import './station-life.css';
+import {stationChatter} from './station-chatter';
+import {titleScreen} from './title-screen';
 import {preferences,applyPreferences,syncAudio,clickSound,catalogMatches,alerts} from './experience';
 import {openExperience,openStationDialogue} from './experience-ui';
 import {firstTrainBriefing,stationDialogueQueue,type StationDialogue} from './station-dialogue';
@@ -59,6 +62,7 @@ import {isOpen,isShop,assortment,availableProduct,shopNeeds,shopOutOfStock,purch
 import {passengerPanel,type PassengerOverlay} from './passenger-ui';
 import {passengerDensity} from './passenger-life.ts';
 const app=document.querySelector<HTMLDivElement>('#app')!;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 applyPreferences();
 app.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))clickSound();if(preferences.music)syncAudio();});
 document.addEventListener('visibilitychange',syncAudio);
@@ -217,6 +221,7 @@ let constructionUndo:ConstructionUndo|undefined,areaMode=false,areaStart:{x:numb
 function rememberConstruction(before:State){changed();constructionUndo={before,after:JSON.stringify(state)};}
 function choose(t:typeof tool){tool=t;areaStart=undefined;if(t!=='select'){speed=0;refreshSpeed();}document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach(b=>{const active=b.dataset.tool===t;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});status(t==='move'?tr('Pilih fasilitas, lalu ketuk lokasi baru.','Select facility, then destination.'):t==='remove'?tr('Ketuk fasilitas untuk menghapus tanpa pengembalian uang.','Tap a facility to demolish without refund.'):t==='duplicate'?tr('Ketuk fasilitas yang ingin digandakan.','Tap a facility to duplicate.'):t==='rotate'?tr('Ketuk dinding atau sekat untuk memutar.','Tap a wall or partition to rotate.'):t==='extend'?tr('Ketuk toko untuk menambah modul di kanan (150).','Tap a shop to add a right-side module (150).'):t==='ticketGate'?tr('Pasang di pintu peron utama, di tengah sisi rel.','Place at the main platform entrance, at the centre on the track side.'):t==='select'?'':isFloor(t)&&areaMode?tr('Ketuk dua sudut area lantai.','Tap two floor area corners.'):tr('Ketuk petak untuk membangun.','Tap a tile to build.'));document.querySelector('#construction-actions')?.classList.toggle('open',t!=='select');if(t!=='move')selected=0;const tray=document.querySelector('#build-tray');if(tray&&t==='select')tray.classList.remove('open');}
 class Station extends Phaser.Scene {
+ private chatter!:ReturnType<typeof stationChatter>;
  private income!:ReturnType<typeof stationIncomeLayer>;
  public showIncome(event:StationIncome){this.income?.show(event);}
  private shellSprites:Phaser.GameObjects.Image[]=[];private customShell!:Phaser.GameObjects.Graphics;private warehouseSign!:Phaser.GameObjects.Image;private staticTheme:{image:Phaser.GameObjects.Image,key:string}[]=[];private sideWalls:{x:number,y:number,image:Phaser.GameObjects.Image}[]=[];private annex!:Phaser.GameObjects.Group;private canopy!:Phaser.GameObjects.Group;private roofs=false;private exterior=false;private buildingRoof!:Phaser.GameObjects.Graphics;private buildingRoofAlpha=0;private shownLevel=0;private shownLand='!';private landLayer!:Phaser.GameObjects.Graphics;private visuals!:WorldVisuals;private worldAudio!:WorldAudio;
@@ -243,11 +248,41 @@ class Station extends Phaser.Scene {
  private drawBoarding(){for(const [id,e] of this.boardingEvents){if(!preferences.motion||state.minute-e.at>=1||!state.rail.trips.some(t=>t.id===e.tripId&&t.phase==='stopped')){this.boardingSprites.get(id)?.destroy();this.boardingSprites.delete(id);this.boardingEvents.delete(id);continue;}if(e.kind==='alight')continue;const p=sampleBoarding(e,state.minute),key=this.boardTexture(e,p);let sprite=this.boardingSprites.get(id);if(!sprite){sprite=this.actorSprite(0,0,key);this.boardingSprites.set(id,sprite);}this.updateActor(sprite,key);const y=(p.y+.9)*TILE;sprite.setPosition((p.x+.5)*TILE,y).setDepth(p.nearTrain&&e.north?(e.door.y+.9)*TILE-.1:y+1).setAlpha(p.alpha);}}
  private retiringPeople=new Map<number,{sprite:Phaser.GameObjects.Sprite,until:number}>();private passengerMotion=new ActorMotion();private staffMotion=new ActorMotion();private staffSprites=new Map<number,{image:Phaser.GameObjects.Sprite}>();private passengerOverlay:PassengerOverlay='normal';private passengerLayer!:Phaser.GameObjects.Graphics;private litterLayer!:Phaser.GameObjects.Graphics;private taskLayer!:Phaser.GameObjects.Graphics;private warehouseLayer!:Phaser.GameObjects.Graphics;private warehouseLabel!:Phaser.GameObjects.Text;private shopSigns=new Map<number,{image:Phaser.GameObjects.Image,bubble:Phaser.GameObjects.Image}>();  private moduleSigns=new Map<number,{image:Phaser.GameObjects.Image,parent:number,texture:string}>(); private placed!:Phaser.GameObjects.Group; private preview!:Phaser.GameObjects.Graphics;private buildGrid!:Phaser.GameObjects.Graphics;private railLayer!:Phaser.GameObjects.Group; private trainSprites=new Map<number,Phaser.GameObjects.Image[]>(); private railSignature="";private platformBoards=new Map<number,Phaser.GameObjects.Text>();private signals=new Map<number,Phaser.GameObjects.Graphics>();private people=new Map<number,{sprite:Phaser.GameObjects.Sprite,bubble:Phaser.GameObjects.Image}>();private drag?:{x:number,y:number,sx:number,sy:number};private dragging=false;private pinch=0;private pinchZoom=1;
  constructor(){super('station');}
- preload(){preloadDepotArt(this);for(const [key,path] of Object.entries(assets))if(!Object.hasOwn(actorAtlases,key))this.load.image(key,path);for(const group of new Set(Object.values(actorAtlases)))this.load.atlas(group,`./assets/Rail_U_RC9_3/actors/${group}.png`,`./assets/Rail_U_RC9_3/actors/${group}.json`);}
+ preload(){
+  const meter=app.querySelector<HTMLProgressElement>('.station-loading progress');
+  if(meter){
+   this.load.on('progress',(fraction:number)=>{
+    const percent=Math.round(fraction*100);
+    if(meter.value!==percent)meter.value=percent;
+   });
+  }
+  preloadDepotArt(this);
+  for(const [key,path] of Object.entries(assets)){
+   if(!Object.hasOwn(actorAtlases,key))this.load.image(key,path);
+  }
+  for(const group of new Set(Object.values(actorAtlases))){
+   this.load.atlas(group,`./assets/Rail_U_RC9_3/actors/${group}.png`,`./assets/Rail_U_RC9_3/actors/${group}.json`);
+  }
+ }
  private actorTexture(key:string){return (actorAtlases as Record<string,string>)[key];}
  private actorSprite(x:number,y:number,key:string){const group=this.actorTexture(key);return this.add.sprite(x,y,group??key,group?key:undefined).setOrigin(.5,1);}
  private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){const group=this.actorTexture(key);if(group){if(sprite.texture.key!==group||sprite.frame.name!==key)sprite.setTexture(group,key);}else if(sprite.texture.key!==key)sprite.setTexture(key);}
- create(){configureEventClock();this.income=stationIncomeLayer(document.querySelector<HTMLElement>('#world')!,tr);const cam=this.cameras.main;cam.setRoundPixels(false);cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);cam.setBackgroundColor('#7f9d60');cam.setZoom(Math.min(2.5,Math.max(.65,this.scale.width/790)));cam.centerOn(42*TILE,17.5*TILE);this.zoomTarget=cam.zoom;const ground=this.add.graphics();drawGrass(ground,WIDTH,HEIGHT);
+ create(){
+  configureEventClock();
+  const world=app.querySelector<HTMLElement>('#world')!;
+  this.chatter=stationChatter(world,tr);
+  this.income=stationIncomeLayer(world,tr);
+  const cam=this.cameras.main;
+  cam.setRoundPixels(false);
+  cam.setBounds(0,0,depotWidth*TILE,depotHeight(state.rail)*TILE);
+  cam.setBackgroundColor('#7f9d60');
+  // Keep the entrance and platform legible even on tall, narrow screens.
+  const fitHall=Math.max(this.scale.width/790,this.scale.height/(28*TILE));
+  cam.setZoom(Phaser.Math.Clamp(fitHall,.65,2.5));
+  cam.centerOn(42*TILE,17.5*TILE);
+  this.zoomTarget=cam.zoom;
+  const ground=this.add.graphics();
+  drawGrass(ground,WIDTH,HEIGHT);
  // Formal garden beds in the permanent northern verge.
  for(const bed of gardenBeds){const x=bed.x*TILE,y=bed.y*TILE,w=bed.w*TILE,h=bed.h*TILE;ground.fillStyle(0x536d45).fillRect(x,y,w,h).fillStyle(0x9e9170).fillRect(x+1,y+1,w-2,h-2).fillStyle(0x657e4c).fillRect(x+3,y+3,w-6,h-6);for(let i=5;i<w-5;i+=6){const v=terrainHash(bed.x+i,bed.y);ground.fillStyle(0x4c6e3d).fillRect(x+i,y+9,4,10);ground.fillStyle(v>.7?0xd8bc76:v>.4?0xb28a83:0x9eae65).fillRect(x+i+1,y+7+Math.floor(v*7),2,2);}}
 
@@ -268,7 +303,7 @@ class Station extends Phaser.Scene {
  // Preserve open construction parcels; trees are only on the permanent scenery strip.
  for(const [x,y] of [[5,3],[12,3],[22,3],[32,3],[51,3],[63,3],[74,3],[80,3],[3,19],[80,19],[4,36],[79,36]])this.add.image(x*TILE,y*TILE,`tree${(x+y)%3}`).setOrigin(.5,1).setDepth(y*TILE);
  const shellStart=this.staticTheme.length;
- for(let x=18;x<66;x+=6){if(x>=38&&x<=43)continue;this.themed((x+2.5)*TILE,9*TILE,`windowAlt${1+Math.floor(x/6)%3}`).setOrigin(.5,1).setDepth(9*TILE+.3);}
+ for(const x of windowColumns){this.themed((x+2.5)*TILE,9*TILE,`windowAlt${1+Math.floor(x/6)%3}`).setOrigin(.5,1).setDepth(9*TILE+.3);}
  for(const x of [18,30,48,65])this.themed((x+.5)*TILE,9*TILE,'column').setOrigin(.5,1).setDepth(9*TILE+.2);
  for(let x=18;x<66;x++){if(x!==40&&x!==41)this.themed(x*TILE,9*TILE,'wall').setOrigin(0,1).setDepth(9*TILE);if(x!==40&&x!==41)this.themed(x*TILE,21*TILE,'front').setOrigin(0,1).setDepth(21*TILE);}
  for(const [x,y,k] of [[18,9,'facadeCornerL'],[65,9,'facadeCornerR'],[18,21,'facadeFrontL'],[65,21,'facadeFrontR']] as const)this.themed(x*TILE,y*TILE,k).setOrigin(0,1).setDepth(y*TILE+.5);
@@ -290,6 +325,7 @@ class Station extends Phaser.Scene {
  this.input.keyboard?.on('keydown-SPACE',(e:KeyboardEvent)=>{if(leaving||scheduleEditing()||editing()||!preferences.keyboard||app.querySelector('.experience-dialog'))return;e.preventDefault();openingFastForward=false;if(!speed&&tool!=='select')choose('select');speed=speed?0:1;refreshSpeed();});this.input.keyboard?.on('keydown-ESC',()=>{if(!leaving&&!editing()&&preferences.keyboard&&!app.querySelector('.experience-dialog')){if(closeWorkspaces())choose('select');}});
  const controls=document.querySelector('#camera-controls');if(controls){controls.replaceChildren(iconButton(tr('Perbesar','Zoom in'),'zoom_in',()=>this.aimZoom(this.zoomTarget*1.2)),iconButton(tr('Perkecil','Zoom out'),'zoom_out',()=>this.aimZoom(this.zoomTarget/1.2)),iconButton(tr('Pusatkan','Center'),'map',()=>{this.zoomAnchor=undefined;this.zoomTarget=cam.zoom;this.centerTarget=true;}),iconButton(tr('Atap stasiun','Station roof'),'layers',()=>{if(tool!=='select')choose('select');this.exterior=!this.exterior;status(this.exterior?tr('Tampilan eksterior','Exterior view'):tr('Tampilan interior','Interior view'));}),iconButton(tr('Atap peron','Platform canopy'),'eye',()=>{this.roofs=!this.roofs;status(this.roofs?tr('Atap peron ditampilkan.','Canopies visible.'):tr('Atap peron disembunyikan.','Canopies hidden.'));}));}
 
+  app.querySelector('.station-loading')?.remove();
   if(needsOpeningBriefing){
    needsOpeningBriefing=false;
    playStationDialogue(firstTrainBriefing);
@@ -471,7 +507,8 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  private drawPassengerOverlay(){const g=this.passengerLayer;g.clear();if(this.passengerOverlay==='normal'||tool!=='select'||this.exterior)return;if(this.passengerOverlay==='service'){for(const a of state.items.filter(a=>a.kind==='ticket'||Object.hasOwn(state.commerce.shops,a.id))){const n=state.passengers.people.filter(p=>p.phase==='ticket'&&p.counter===a.id||p.phase==='shop'&&p.shopId===a.id).length;const f=catalog[a.kind];g.fillStyle(n>=5?0xc45c40:n>=2?0xe4b052:0x6dba7a,.38).fillRect(a.x*TILE,a.y*TILE,f.w*TILE,f.h*TILE);g.lineStyle(1,n>=5?0xc45c40:n>=2?0xe4b052:0x6dba7a,.9).strokeRect(a.x*TILE,a.y*TILE,f.w*TILE,f.h*TILE);}return;}for(const r of passengerDensity(state.passengers.people)){const c=this.passengerOverlay==='density'?(r.count>=5?0xd95945:r.count>=3?0xe3ab4d:0x7ab66e):(r.satisfaction/r.count<45?0xd95945:r.satisfaction/r.count<75?0xe3ab4d:0x7ab66e);g.fillStyle(c,.45).fillRect(r.x*TILE,r.y*TILE,TILE,TILE);}}
  private drawPeople(){const active=new Set(state.passengers.people.map(p=>p.id));for(const [id,obj] of this.people)if(!active.has(id)){obj.bubble.destroy();this.people.delete(id);this.passengerMotion.forget(id);if(this.boardingEvents.get(id)?.kind==='board')obj.sprite.destroy();else if(preferences.motion)this.retiringPeople.set(id,{sprite:obj.sprite,until:state.minute+.85});else obj.sprite.destroy();}
   for(const [id,o] of this.retiringPeople){const a=(o.until-state.minute)/.85;if(a<=0||!preferences.motion||active.has(id)){o.sprite.destroy();this.retiringPeople.delete(id);}else o.sprite.setAlpha(a);}
-  const f=state.minute-Math.floor(state.minute);for(const p of state.passengers.people){const pose=this.passengerMotion.sample(p.id,f,Math.max(1,this.motionSpeed/2))!;const event=this.boardingEvents.get(p.id);const alight=preferences.motion&&event?.kind==='alight'&&state.minute-event.at<1?sampleBoarding(event,state.minute,pose):undefined;const x=((alight?.x??pose.x)+.5)*TILE,y=((alight?.y??pose.y)+.9)*TILE-pose.seatBlend*TILE*.65;const base=`p_${p.appearance}`;const anim=passengerPose(p.appearance,p.kind,pose.walking,pose.seated,p.phase,p.id);const candidate=`${base}_${anim}_${pose.dir}_${pose.walking?pose.frame:0}`;const texture=alight&&event?this.boardTexture(event,alight):this.actorTexture(candidate)?candidate:`p_casual_man_${pose.walking?'walk':'idle'}_${pose.dir}_${pose.walking?pose.frame:0}`;let obj=this.people.get(p.id);if(!obj){obj={sprite:this.actorSprite(x,y,texture),bubble:this.add.image(x,y-25,`bubble_${p.emotion}`).setOrigin(.5,1).setDisplaySize(14,14)};this.people.set(p.id,obj);}const bridge=Math.abs(pose.x-bridgeX)<.35&&pose.y>=24;obj.sprite.setPosition(x,y).setDepth(alight?.nearTrain&&event?.north?(event.door.y+.9)*TILE-.1:bridge?710:y+1).setAlpha(alight?alight.alpha:preferences.motion?actorFade(state.minute,p.spawned):1);this.updateActor(obj.sprite,texture);const bubble=`bubble_${p.emotion}`;if(obj.bubble.texture.key!==bubble)obj.bubble.setTexture(bubble).setDisplaySize(14,14);obj.bubble.setPosition(x,y-23).setDepth(1200).setAlpha(obj.sprite.alpha).setVisible(p.emotion==='angry'||(p.id%3===0&&p.emotion!=='waiting'));}}
+  const f=state.minute-Math.floor(state.minute);for(const p of state.passengers.people){const pose=this.passengerMotion.sample(p.id,f,Math.max(1,this.motionSpeed/2))!;const event=this.boardingEvents.get(p.id);const alight=preferences.motion&&event?.kind==='alight'&&state.minute-event.at<1?sampleBoarding(event,state.minute,pose):undefined;const x=((alight?.x??pose.x)+.5)*TILE,y=((alight?.y??pose.y)+.9)*TILE-pose.seatBlend*TILE*.65;const base=`p_${p.appearance}`;const anim=passengerPose(p.appearance,p.kind,pose.walking,pose.seated,p.phase,p.id);const candidate=`${base}_${anim}_${pose.dir}_${pose.walking?pose.frame:0}`;const texture=alight&&event?this.boardTexture(event,alight):this.actorTexture(candidate)?candidate:`p_casual_man_${pose.walking?'walk':'idle'}_${pose.dir}_${pose.walking?pose.frame:0}`;let obj=this.people.get(p.id);if(!obj){obj={sprite:this.actorSprite(x,y,texture),bubble:this.add.image(x,y-25,`bubble_${p.emotion}`).setOrigin(.5,1).setDisplaySize(14,14)};this.people.set(p.id,obj);}const bridge=Math.abs(pose.x-bridgeX)<.35&&pose.y>=24;obj.sprite.setPosition(x,y).setDepth(alight?.nearTrain&&event?.north?(event.door.y+.9)*TILE-.1:bridge?710:y+1).setAlpha(alight?alight.alpha:preferences.motion?actorFade(state.minute,p.spawned):1);this.updateActor(obj.sprite,texture);const bubble=`bubble_${p.emotion}`;if(obj.bubble.texture.key!==bubble)obj.bubble.setTexture(bubble).setDisplaySize(14,14);const bob=preferences.motion&&!reducedMotion.matches?Math.sin(this.streetTime*.004+p.id)*1.5:0;
+  obj.bubble.setPosition(x,y-23+bob).setDepth(1200).setAlpha(obj.sprite.alpha).setVisible(p.emotion==='angry'||(p.id%3===0&&p.emotion!=='waiting'));}}
 
  private point(p:Phaser.Input.Pointer){const a=this.cameras.main.getWorldPoint(p.x,p.y);return {x:a.x/TILE,y:a.y/TILE};}
  private tile(p:Phaser.Input.Pointer,k?:Kind){
@@ -493,7 +530,28 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   const texture=open?'ticketGateOpen':'ticketGate';
   if(image.texture.key!==texture)image.setTexture(texture);
  }
- private drawCommerce(){for(const [id,obj] of this.shopSigns){const sh=state.commerce.shops[id];if(!sh)continue;const open=isOpen(sh,state.minute)&&staffedShop(state,sh.id,state.minute);const key=themeKey(sh.kind==='vendingDecor'?variantKey(sh.kind,state.items.find(i=>i.id===id)?.variant):open?sh.kind:`${sh.kind}_closed`);if(obj.image.texture.key!==key)obj.image.setTexture(key);obj.bubble.setVisible(isOpen(sh,state.minute)&&shopOutOfStock(sh).length>0);}for(const o of this.moduleSigns.values()){const sh=state.commerce.shops[o.parent];if(!sh)continue;const open=isOpen(sh,state.minute)&&staffedShop(state,sh.id,state.minute);const k=themeKey(open?o.texture:o.texture+'_closed');if(o.image.texture.key!==k)o.image.setTexture(k);}}
+ private openShops=new Set<number>();
+ private drawCommerce(){
+  this.openShops.clear();
+  for(const [id,sign] of this.shopSigns){
+   const shop=state.commerce.shops[id];
+   if(!shop)continue;
+   const withinHours=isOpen(shop,state.minute);
+   const open=withinHours&&staffedShop(state,id,state.minute);
+   if(open)this.openShops.add(id);
+   const texture=shop.kind==='vendingDecor'
+    ?variantKey(shop.kind,state.items.find(item=>item.id===id)?.variant)
+    :open?shop.kind:`${shop.kind}_closed`;
+   const key=themeKey(texture);
+   if(sign.image.texture.key!==key)sign.image.setTexture(key);
+   sign.bubble.setVisible(withinHours&&shopOutOfStock(shop).length>0);
+  }
+  for(const sign of this.moduleSigns.values()){
+   if(!state.commerce.shops[sign.parent])continue;
+   const key=themeKey(this.openShops.has(sign.parent)?sign.texture:sign.texture+'_closed');
+   if(sign.image.texture.key!==key)sign.image.setTexture(key);
+  }
+ }
  private drawStaff(){const staff=state.staff.employees.filter(e=>(e.drivingUntil??0)<=state.minute),active=new Set(staff.map(e=>e.id));for(const [id,o] of this.staffSprites)if(!active.has(id)){o.image.destroy();this.staffSprites.delete(id);this.staffMotion.forget(id);}const f=state.minute-Math.floor(state.minute);for(const e of staff){const pose=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;const anim=staffPose(e.activity,pose.walking,e.resting,pose.frame,state.minute,e.id,preferences.motion);const seated=!pose.walking&&e.activity==='rest'&&state.items.some(i=>(i.kind==='staffRest'||i.kind==='bench')&&Math.abs(i.x-pose.x)<=1.5&&Math.abs(i.y+1-pose.y)<.6);const x=(pose.x+.5)*TILE,y=(pose.y+.9)*TILE-(seated?TILE*.45:0);const usesTrolley=e.role==='porter'&&anim.pose==='carry'&&porterUsesTrolley(state.commerce,e.id);
  const texture=staffTaskTexture(e.role,e.appearance,seated?'sit':anim.pose,pose.dir,seated?0:anim.frame,preferences.motion,usesTrolley);let o=this.staffSprites.get(e.id);if(!o){o={image:this.actorSprite(x,y,texture)};this.staffSprites.set(e.id,o);}this.updateActor(o.image,texture);o.image.setPosition(x,y).setDepth(Math.abs(pose.x-bridgeX)<.35&&pose.y>=24?710:y+1);}this.litterLayer.clear();this.taskLayer.clear();for(const e of staff){if(!e.resting||!onShift(e,state.minute))continue;const p=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;this.taskLayer.fillStyle(0xc58d54).fillCircle((p.x+.5)*TILE,(p.y-.5)*TILE,2);}const c=state.commerce;this.warehouseLayer.clear();const width=Math.min(60,40+Math.floor((c.capacity-300)/100)*4);const wp=warehousePoint(state.progress),wx=wp.x*TILE-width/2,wy=(wp.y-1.3)*TILE;this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE).setDepth(wp.y*TILE+5);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-1.6)*TILE).setDepth(wp.y*TILE+6);this.warehouseLayer.setDepth(wp.y*TILE+4);this.warehouseLayer.fillStyle(0x655740).fillRect(wx,wy,width,20);this.warehouseLayer.fillStyle(0xa58b62).fillRect(wx+2,wy+2,width-4,16);this.warehouseLayer.fillStyle(0x786548).fillRect(wx-2,wy-5,width+4,7);for(let n=0;n<Math.min(6,Math.ceil(Object.values(c.warehouse).reduce((a,b)=>a+b,0)/50));n++){this.warehouseLayer.fillStyle(0xc2a373).fillRect(wx+3+n%3*8,wy+4+Math.floor(n/3)*7,7,6);}if(customWarehouse(state.progress)){this.warehouseLayer.clear();const racks=warehouseCells(state.progress,c.capacity);for(const r of racks){const x=r.x*TILE,y=r.y*TILE;this.warehouseLayer.fillStyle(0x655740).fillRect(x+1,y+1,14,14);this.warehouseLayer.fillStyle(0xa58b62).fillRect(x+2,y+2,12,11);this.warehouseLayer.fillStyle(0xc2a373).fillRect(x+4,y+4,8,6);}this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-.8)*TILE);}this.warehouseLabel.setText(lang==='id'?'GUDANG':'WAREHOUSE');for(const d of c.unloads??[]){if(d.picked)continue;const x=d.source.x*TILE+2+(d.id%3)*5,y=d.source.y*TILE+2+(Math.floor(d.id/3)%2)*6;this.taskLayer.fillStyle(0x765739).fillRect(x,y,7,6);this.taskLayer.fillStyle(0xc8a572).fillRect(x+1,y+1,5,4);}for(const l of state.rail.lanes.filter(l=>l.freight&&l.platform)){this.taskLayer.fillStyle(0xa98d59).fillRect(44*TILE,(l.row-2)*TILE,14,4);}for(const a of state.items.filter(a=>binCapacity(a.kind)>0&&(state.staff.bins?.[a.id]??0)>=binCapacity(a.kind))){this.taskLayer.fillStyle(0xc66d42).fillRect(a.x*TILE+4,a.y*TILE+1,8,3);}for(const p of state.staff.litter){this.litterLayer.fillStyle(0x807762).fillRect(p.x*TILE+5,p.y*TILE+8,7,4);this.litterLayer.fillStyle(0xe8ddc4).fillRect(p.x*TILE+5,p.y*TILE+7,5,3);}}
  private drawPreview(p:Phaser.Input.Pointer){this.preview.clear();const k=tool==='move'?state.items.find(i=>i.id===selected)?.kind:tool in catalog?tool as Kind:undefined;if(!k)return;const {x,y}=this.tile(p,k),a=catalog[k];let px=x,py=y,w=a.w,h=a.h;
@@ -510,6 +568,22 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  const fid=item.parent??item.id;const sh=state.commerce.shops[fid];const metrics=document.createElement('p');metrics.className='rail-note';if(sh){metrics.textContent=`${isOpen(sh,state.minute)?tr('Jam buka','Open hours'):tr('Di luar jam buka','Outside opening hours')} · ${tr('Penjualan','Sales')} ${sh.sales} · ${tr('Pendapatan','Revenue')} ${sh.revenue} · ${tr('Stok','Stock')} ${Object.values(sh.stock).reduce((n,v)=>n+v,0)}/${sh.capacity}`;}else if(item.kind==='ticketGate'){metrics.textContent=tr('Memeriksa tiket di pintu peron. Penumpang yang turun dapat langsung keluar.','Checks tickets at the platform entrance. Arriving passengers can exit directly.');}else if(isLocker(item.kind)){metrics.textContent=tr(`Terpakai ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Tarif simpan ${serviceFee(state,item.id,item.kind)}`,`In use ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Storage fee ${serviceFee(state,item.id,item.kind)}`);}else if(item.kind==='ticket'||item.kind==='ticketMachine'){metrics.textContent=`${tr('Antrean','Queue')}: ${state.passengers.people.filter(p=>p.counter===fid&&p.phase==='ticket').length}`;}else if(item.kind==='staffRest'){metrics.textContent=tr('Dua tempat istirahat per modul.','Two rest places per module.');}if(metrics.textContent)panel.append(metrics);const roles=facilityRoles(state,fid);if(roles.length){const info=document.createElement('div');info.className='workforce-unit';const heading=document.createElement('strong');heading.textContent=tr('Staff ditugaskan','Assigned staff');info.append(heading);for(const r of roles){const es=state.staff.employees.filter(e=>e.role===r&&(e.facility===fid||effectiveFacility(e)===fid));const row=document.createElement('small');row.textContent=`${roleLabel(r,lang)} · ${es.filter(e=>onShift(e,state.minute)&&!e.resting&&e.ready).length}/${jobSlots(state,fid,r)} ${tr('siap','ready')}`;info.append(row);for(const e of es){const b=document.createElement('button');b.textContent=staffName(e)+' · '+(e.resting?tr('Istirahat','Resting'):e.ready?tr('Bekerja','Working'):tr('Siaga / di luar shift','Available / off shift'));b.onclick=()=>this.openWorkforce(fid,e.id);info.append(b);}}const assign=document.createElement('button');assign.textContent=tr('Kelola staff unit','Manage unit staff');assign.onclick=()=>this.openWorkforce(fid);info.append(assign);panel.append(info);}panel.append(tasks);app.append(panel);}
  openWorkforce(facility?:number,employee?:number,page:'list'|'recruit'|'assign'|'shifts'='list',back?:()=>void,train?:number){if(!closeWorkspaces())return;const panel=document.createElement('section');panel.className='rail-panel management-skin';const head=document.createElement('div');head.className='rail-head';const h=document.createElement('h2');h.textContent=tr('Kepegawaian','Workforce');head.append(h,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));const body=document.createElement('div');panel.append(head,body);workforceView(state,lang,body,changed,{facility,employee,page,back,train,focus:e=>{panel.remove();this.cameras.main.centerOn((e.pos.x+.5)*TILE,(e.pos.y+.5)*TILE);},manage:facility===warehouseFacility?()=>openCommerce(undefined,'stock'):facility&&state.items.some(i=>i.id===facility)?()=>this.inspectItem(facility):undefined});mountWorkspace(panel,'station','staff:0');}
 
+ private constructionFeedback(point:{x:number,y:number},ok:boolean,cost:number){
+  const label=ok?(cost>0?'−'+cost.toLocaleString(lang==='id'?'id-ID':'en-US'):'✓'):'×';
+  const marker=this.add.text(point.x*TILE,point.y*TILE-12,label,{
+   fontFamily:'system-ui',fontSize:'13px',fontStyle:'bold',padding:{x:5,y:2},
+   backgroundColor:ok?'#13584a':'#922e34',color:ok?'#fff2a6':'#ffffff',
+  }).setResolution(2).setDepth(9100).setOrigin(.5,1);
+  if(!preferences.motion||reducedMotion.matches){
+   this.time.delayedCall(700,()=>marker.destroy());
+   return;
+  }
+  this.tweens.add({
+   targets:marker,y:marker.y-18,duration:850,ease:'Cubic.easeOut',
+   alpha:{from:1,to:0,delay:500,duration:350},
+   onComplete:()=>marker.destroy(),
+  });
+ }
  private tap(p:Phaser.Input.Pointer){if(leaving)return;const point=this.point(p),{x,y}=this.tile(p);const item=[...state.items].reverse().sort((a,b)=>Number(isFloor(a.kind))-Number(isFloor(b.kind))).find(i=>{const a=catalog[i.kind];return point.x>=i.x&&point.y>=i.y&&point.x<i.x+a.w&&point.y<i.y+a.h;});if(tool==='select'){if(x>=84){const parked=[...this.depotSprites.entries()].find(([,img])=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight);const f=parked&&state.rail.fleet.find(f=>f.unitIds?.includes(parked[0]));void openDestination(y<10?'rail:assemble':f?`rail:fleet-${f.id}`:'rail:inventory','rail');return;}if(this.exterior&&this.buildingRoofAlpha>.005){this.exterior=false;status(tr('Tampilan interior. Ketuk fasilitas untuk mengelola.','Interior view. Tap a facility to manage.'));return;}const who=state.passengers.people.find(q=>q.pos.x===x&&(q.pos.y===y||q.pos.y===y+1));if([...this.shopSigns.values()].some(o=>o.bubble.visible&&Math.abs(point.x*TILE-o.bubble.x)<9&&Math.abs(point.y*TILE-o.bubble.y)<9)){void openDestination(Object.keys(purchaseNeeds(state.commerce,state.regional.cargoOrders)).length?'commerce:needs':'commerce:stock','business');return;}if(customWarehouse(state.progress)?[warehousePoint(state.progress),...warehouseCells(state.progress,state.commerce.capacity)].some(q=>q.x===x&&q.y===y):point.x>=61&&point.x<65&&point.y>=8&&point.y<10){openCommerce(undefined,'stock');return;}const employee=state.staff.employees.find(e=>(e.drivingUntil??0)<=state.minute&&e.pos.x===x&&(e.pos.y===y||e.pos.y===y+1));if(item&&!isFloor(item.kind)){this.inspectItem(item.id);return;}if(employee){this.openWorkforce(undefined,employee.id);return;}if(who){openPassengers(who.id);return;}if(item){this.inspectItem(item.id);return;}const train=state.rail.trips.find(t=>t.phase!=='waiting'&&this.trainSprites.get(t.id)?.some(img=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight));if(train){void openDestination('rail:trip-'+train.id,'rail');return;}const lane=state.rail.lanes.find(l=>l.platform&&y===l.row-2&&x>=platformStart(l)&&x<platformStart(l)+l.platform);if(lane){void openDestination("rail:platform-"+lane.id,"rail");return;}this.routeChoice=undefined;closeWorkspaces();return;}
  if(tool==='duplicate'){if(item&&item.kind!=='shopModule')choose(item.kind);return;}
  const before=structuredClone(state);let ok=false;
@@ -518,6 +592,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  else if(tool==='extend'){if(item)ok=extendShop(state,item.parent??item.id);}
  else if(tool==='move'){if(!selected){if(item){selected=item.id;status(tr('Pilih lokasi tujuan.','Select destination.'));}return;}const k=state.items.find(i=>i.id===selected)?.kind;const pos=this.tile(p,k);ok=move(state,selected,pos.x,pos.y);if(ok)selected=0;}
  else {const k=tool as Kind;const pos=this.tile(p,k);if(isFloor(k)&&areaMode){if(!areaStart){areaStart=pos;status(tr('Ketuk sudut akhir area lantai.','Tap final floor area corner.'));return;}ok=buildArea(state,k,areaStart.x,areaStart.y,pos.x,pos.y);if(ok)areaStart=undefined;}else ok=build(state,k,pos.x,pos.y);}
+ this.constructionFeedback(point,ok,before.money-state.money);
  if(!ok){status(tr('Lokasi atau tindakan tidak valid; periksa akses, dana, modul dan stok.','Invalid action; check access, funds, modules and stock.'));return;}this.redraw();rememberConstruction(before);status(tr('Konstruksi berhasil. Undo tersedia sebelum perubahan lain.','Construction complete. Undo available until another change.'));}
  private lastHud=0;
  private schedulePaused=false;
@@ -534,7 +609,10 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.updateCamera(delta);
   if(grant){this.showIncome({kind:'grant',amount:grant});void persist(true);}
   this.income.draw(state,this.cameras.main,preferences.motion);
-  this.ensureMotion();cashCheckpoint=state.money;this.updateTheme();this.drawLand();this.drawRail();this.drawTrains();this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps);this.worldAudio.update(state,runningSpeed);if(progressUI?.panel.isConnected&&!progressUI.panel.contains(document.activeElement)&&performance.now()-progressRefresh>1500){progressRefresh=performance.now();progressUI.refresh();}if(managementUI?.panel.isConnected&&performance.now()-managementRefresh>1000){managementRefresh=performance.now();managementUI.refresh();}if(commerceUI?.panel.isConnected&&performance.now()-commerceRefresh>1000){commerceRefresh=performance.now();commerceUI.refresh();}if(passengerUI?.panel.isConnected&&!passengerUI.panel.contains(document.activeElement)&&performance.now()-passRefresh>1000){passRefresh=performance.now();passengerUI.refresh();}if(_time-this.lastHud>200){this.lastHud=_time;
+  this.ensureMotion();cashCheckpoint=state.money;this.updateTheme();this.drawLand();this.drawRail();this.drawTrains();this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps,this.openShops);
+  const showChatter=runningSpeed>0&&preferences.motion&&tool==='select'&&!this.exterior&&this.passengerOverlay==='normal';
+  this.chatter(state,this.cameras.main,this.streetTime,showChatter,this.people,this.staffSprites);
+  this.worldAudio.update(state,runningSpeed);if(progressUI?.panel.isConnected&&!progressUI.panel.contains(document.activeElement)&&performance.now()-progressRefresh>1500){progressRefresh=performance.now();progressUI.refresh();}if(managementUI?.panel.isConnected&&performance.now()-managementRefresh>1000){managementRefresh=performance.now();managementUI.refresh();}if(commerceUI?.panel.isConnected&&performance.now()-commerceRefresh>1000){commerceRefresh=performance.now();commerceUI.refresh();}if(passengerUI?.panel.isConnected&&!passengerUI.panel.contains(document.activeElement)&&performance.now()-passRefresh>1000){passRefresh=performance.now();passengerUI.refresh();}if(_time-this.lastHud>200){this.lastHud=_time;
   if(openingFastForward){
    const mission=openingMission(state);
    if(mission?.step!=='run'||mission.phase!=='upcoming'){
@@ -712,14 +790,65 @@ function start(s:State,newGame=false){state=s;contractList={view:'catalog',filte
 missionHud.update(state,speed);
 operations=operationsHud(lang,platform=>openOperations(undefined,platform));
 operations.update(state);
-app.append(h,w,cameraControls,msg,f,tray,actions,missionHud.root,operations.root);const observer=new MutationObserver(()=>{const panels=Array.from(app.querySelectorAll<HTMLElement>('.rail-panel'));app.classList.toggle('panel-open',panels.length>0);const current=panels.at(-1)?.dataset.hub??(tray.classList.contains('open')||tool!=='select'?'build':'');app.dataset.workspace=current;for(const b of Array.from(app.querySelectorAll<HTMLButtonElement>('button[data-hub]'))){const active=b.dataset.hub===current;b.classList.toggle('active',active);b.setAttribute('aria-expanded',String(active));b.setAttribute('aria-pressed',String(active));}for(const p of panels){p.setAttribute('role','region');if(!p.hasAttribute('aria-label'))p.setAttribute('aria-label',p.querySelector('h2')?.textContent??'Management');}});observer.observe(app,{childList:true});observer.observe(tray,{attributes:true,attributeFilter:['class']});observer.observe(actions,{attributes:true,attributeFilter:['class']});const resizeHUD=new ResizeObserver(()=>{app.style.setProperty('--hud-height',h.getBoundingClientRect().height+'px');app.style.setProperty('--nav-height',(f.getBoundingClientRect().height+msg.getBoundingClientRect().height)+'px');});resizeHUD.observe(h);resizeHUD.observe(f);resizeHUD.observe(msg);hud();refreshSpeed();choose('select');lastSave=performance.now();game=new Phaser.Game({type:Phaser.AUTO,parent:w,width:w.clientWidth,height:w.clientHeight,pixelArt:false,antialias:false,antialiasGL:false,roundPixels:false,backgroundColor:'#7f9d60',scale:{mode:Phaser.Scale.RESIZE},scene:Station});game.events.once('destroy',()=>{observer.disconnect();resizeHUD.disconnect();});}
-function menu(){app.className='title-screen';delete app.dataset.workspace;app.innerHTML=`<div class="menu-landscape" aria-hidden="true"><div class="menu-rail"></div><div class="menu-train"></div></div><div class="menu-scenery" aria-hidden="true"><div class="menu-station"></div><div class="menu-platform"></div></div><section id="menu"><div class="menu-brand"><img src="${uiBase}icon_train.png" alt=""><span>RAILWAY MANAGEMENT</span></div><h1>RAIL U</h1><p>${tr('Kelola stasiun dan saksikan kereta datang dan pergi.','Manage your station and watch trains come and go.')}</p><label>${tr('Bahasa','Language')}<select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label><label>${tr('Slot','Slot')}<select id="slot"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><div id="slot-summary" class="slot-summary" role="status"></div><div class="actions"><button id="continue">${tr('Lanjutkan','Continue')}</button></div><details class="new-game"><summary>${tr('Permainan baru','New game')}</summary><label>${tr('Nama stasiun','Station name')}<input id="name" maxlength="40" value="Stasiun Embun"></label><button id="new">${tr('Mulai permainan','Start game')}</button></details><section id="account"></section><p id="error" role="status"></p><div class="menu-links"><button id="settings-menu">${tr('Pengaturan','Settings')}</button><button id="help-menu">${tr('Panduan','Guide')}</button></div><small class="release-label">RAIL U · 1.0.0 RC11.3</small></section>`;
-const l=document.querySelector<HTMLSelectElement>('#lang')!;l.value=lang;l.onchange=()=>{lang=l.value;localStorage.setItem('rail-u-language',lang);document.documentElement.lang=lang;menu();};const sl=document.querySelector<HTMLSelectElement>('#slot')!;sl.value=String(slot);const summary=document.querySelector('#slot-summary')!;const showSlot=async()=>{const n=slot,account=owner;summary.textContent=tr('Memeriksa save lokal…','Checking local save…');try{const data=await load(n,account);if(!summary.isConnected||slot!==n||owner!==account)return;summary.textContent=data?`${data.name} · Lv.${data.progress.level} · ${tr('Hari','Day')} ${clock(data).day}`:tr('Slot lokal kosong (cloud mungkin tersedia).','Local slot empty (cloud may exist).');}catch{if(summary.isConnected&&slot===n&&owner===account)summary.textContent=tr('Save lokal tidak dapat dibaca.','Could not read local save.');}};sl.onchange=()=>{slot=Number(sl.value);void showSlot();};void showSlot();document.querySelector<HTMLButtonElement>('#settings-menu')!.onclick=()=>showExperience('settings');document.querySelector<HTMLButtonElement>('#help-menu')!.onclick=()=>showExperience('tutorial');const err=document.querySelector('#error')!;const account=document.querySelector('#account')!;let menuBusy=false;const button=(id:string,fn:()=>Promise<void>)=>{const b=document.querySelector<HTMLButtonElement>('#'+id)!;b.onclick=async()=>{if(cloudBusy||menuBusy)return;menuBusy=true;const unlock=lockControls(Array.from(app.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('button,input,select,textarea')));try{err.textContent='';await fn();}catch(e){err.textContent=e instanceof Error?e.message:tr('Operasi gagal.','Operation failed.');}finally{unlock();menuBusy=false;}};};
+app.append(h,w,cameraControls,msg,f,tray,actions,missionHud.root,operations.root);const observer=new MutationObserver(()=>{const panels=Array.from(app.querySelectorAll<HTMLElement>('.rail-panel'));app.classList.toggle('panel-open',panels.length>0);const current=panels.at(-1)?.dataset.hub??(tray.classList.contains('open')||tool!=='select'?'build':'');app.dataset.workspace=current;for(const b of Array.from(app.querySelectorAll<HTMLButtonElement>('button[data-hub]'))){const active=b.dataset.hub===current;b.classList.toggle('active',active);b.setAttribute('aria-expanded',String(active));b.setAttribute('aria-pressed',String(active));}for(const p of panels){p.setAttribute('role','region');if(!p.hasAttribute('aria-label'))p.setAttribute('aria-label',p.querySelector('h2')?.textContent??'Management');}});observer.observe(app,{childList:true});observer.observe(tray,{attributes:true,attributeFilter:['class']});observer.observe(actions,{attributes:true,attributeFilter:['class']});const resizeHUD=new ResizeObserver(()=>{app.style.setProperty('--hud-height',h.getBoundingClientRect().height+'px');app.style.setProperty('--nav-height',(f.getBoundingClientRect().height+msg.getBoundingClientRect().height)+'px');});resizeHUD.observe(h);resizeHUD.observe(f);resizeHUD.observe(msg);hud();refreshSpeed();choose('select');lastSave=performance.now();
+const loading=document.createElement('dialog');
+loading.className='station-loading';
+loading.setAttribute('aria-label',tr('Memuat stasiun','Loading station'));
+loading.innerHTML=`<img alt="" src="${uiBase}icon_train.png">
+ <label>${tr('Menyiapkan stasiun…','Preparing the station…')}<progress value="0" max="100"></progress></label>`;
+loading.oncancel=event=>event.preventDefault();
+app.append(loading);
+loading.showModal();
+game=new Phaser.Game({type:Phaser.AUTO,parent:w,width:w.clientWidth,height:w.clientHeight,pixelArt:false,antialias:false,antialiasGL:false,roundPixels:false,backgroundColor:'#7f9d60',scale:{mode:Phaser.Scale.RESIZE},scene:Station});game.events.once('destroy',()=>{observer.disconnect();resizeHUD.disconnect();});}
+function menu(){
+ app.className='title-screen';
+ delete app.dataset.workspace;
+ app.innerHTML=titleScreen(tr,uiBase);
+ const language=app.querySelector<HTMLSelectElement>('#lang')!;
+ language.value=lang;
+ language.onchange=()=>{
+  lang=language.value;
+  localStorage.setItem('rail-u-language',lang);
+  document.documentElement.lang=lang;
+  menu();
+ };
+ const slots=app.querySelector<HTMLSelectElement>('#slot')!;
+ const summary=app.querySelector<HTMLElement>('#slot-summary')!;
+ const resume=app.querySelector<HTMLButtonElement>('#continue')!;
+ const newGame=app.querySelector<HTMLDetailsElement>('.new-game')!;
+ slots.value=String(slot);
+ async function showSlot(){
+  const selectedSlot=slot,account=owner;
+  const current=()=>summary.isConnected&&slot===selectedSlot&&owner===account;
+  summary.textContent=tr('Memeriksa save lokal…','Checking local save…');
+  try{
+   const data=await load(selectedSlot,account);
+   if(!current())return;
+   // A signed-in player can still resume a remote save in an empty local slot.
+   const empty=!data&&!cloud;
+   resume.hidden=empty;
+   newGame.open=empty;
+   if(data){
+    summary.textContent=`${data.name} · Lv.${data.progress.level} · ${tr('Hari','Day')} ${clock(data).day}`;
+   }else{
+    summary.textContent=cloud
+     ?tr('Slot lokal kosong (cloud mungkin tersedia).','Local slot empty (cloud may exist).')
+     :tr('Slot kosong','Empty slot');
+   }
+  }catch{
+   if(!current())return;
+   resume.hidden=false;
+   summary.textContent=tr('Save lokal tidak dapat dibaca.','Could not read local save.');
+  }
+ }
+ slots.onchange=()=>{slot=Number(slots.value);void showSlot();};
+ void showSlot();
+ document.querySelector<HTMLButtonElement>('#settings-menu')!.onclick=()=>showExperience('settings');document.querySelector<HTMLButtonElement>('#help-menu')!.onclick=()=>showExperience('tutorial');const err=document.querySelector('#error')!;const account=document.querySelector('#account')!;let menuBusy=false;const button=(id:string,fn:()=>Promise<void>)=>{const b=document.querySelector<HTMLButtonElement>('#'+id)!;b.onclick=async()=>{if(cloudBusy||menuBusy)return;menuBusy=true;const unlock=lockControls(Array.from(app.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('button,input,select,textarea')));try{err.textContent='';await fn();}catch(e){err.textContent=e instanceof Error?e.message:tr('Operasi gagal.','Operation failed.');}finally{unlock();menuBusy=false;}};};
 const chooseSlot=async(base?:number|null)=>{cloudRevision=undefined;if(!owner)return;try{const r=await remote(slot,owner);if(!r){cloudRevision=null;return;}if(base===r.revision){cloudRevision=base;return;}if(confirm(tr('Slot cloud sudah terisi. Gunakan tombol Pulihkan cloud untuk mengambilnya. Lanjut lokal tanpa menimpa cloud?','Cloud slot exists. Use Restore cloud to retrieve it. Continue locally without overwriting cloud?')))return;throw Error(tr('Dibatalkan.','Cancelled.'));}catch(e){if(e instanceof Error&&e.message===tr('Dibatalkan.','Cancelled.'))throw e;if(confirm(tr('Cloud tidak tersedia. Lanjut secara lokal?','Cloud unavailable. Continue locally?'))){cloudRevision=base;return;}throw e;}};
 button('continue',async()=>{const local=await loadRecord(slot,owner),s=local?.state;if(!s){if(owner){const r=await remote(slot,owner);if(r){cloudRevision=r.revision;await save(slot,r.state,owner,r.revision);start(r.state);return;}}throw Error(tr('Slot kosong.','Empty slot.'));}await chooseSlot(local?.baseRevision);start(s);});
 button('new',async()=>{if(await load(slot,owner)&&!confirm(tr('Timpa save lokal?','Overwrite local save?')))return;await chooseSlot();const s=freshGame(document.querySelector<HTMLInputElement>('#name')!.value.trim()||'Rail U');await save(slot,s,owner,cloudRevision);start(s,true);});
 const accountCloud=cloud;
-if(!accountCloud){account.textContent=tr('Cloud belum dikonfigurasi. Mode lokal tersedia untuk pengembangan.','Cloud not configured. Local development mode available.');return;}
+if(!accountCloud){account.className='local-save';account.textContent=tr('Tersimpan di browser ini','Saved in this browser');return;}
 if(!owner){document.querySelector<HTMLButtonElement>('#continue')!.disabled=true;document.querySelector<HTMLButtonElement>('#new')!.disabled=true;account.innerHTML=`<label>Email<input id="email" type="email" autocomplete="email"></label><label>${tr('Sandi','Password')}<input id="password" type="password" autocomplete="current-password"></label><div class="actions"><button id="login">${tr('Masuk','Sign in')}</button><button id="signup">${tr('Daftar','Sign up')}</button></div>`;const auth=async(register:boolean)=>{const email=document.querySelector<HTMLInputElement>('#email')!.value.trim(),password=document.querySelector<HTMLInputElement>('#password')!.value;if(!email||password.length<6)throw Error(tr('Isi email dan sandi minimal 6 karakter.','Enter email and password of at least 6 characters.'));const result=register?await accountCloud.auth.signUp({email,password}):await accountCloud.auth.signInWithPassword({email,password});if(result.error)throw result.error;const u=await identity();if(u){owner=u.id;menu();}else err.textContent=tr('Periksa email konfirmasi, lalu masuk.','Check confirmation email, then sign in.');};button('login',()=>auth(false));button('signup',()=>auth(true));}else{account.innerHTML=`<p>${tr('Akun cloud aktif','Cloud account active')}</p><div class="actions"><button id="restore">${tr('Pulihkan cloud','Restore cloud')}</button><button id="replacecloud">${tr('Unggah lokal ke cloud','Upload local to cloud')}</button><button id="importlocal">${tr('Impor save lama','Import old save')}</button><button id="logout">${tr('Keluar akun','Sign out')}</button></div>`;button('restore',async()=>{const r=await remote(slot,owner);if(!r)throw Error(tr('Cloud kosong.','Cloud empty.'));if(!confirm(tr('Ganti save lokal dengan versi cloud?','Replace local save with cloud version?')))return;cloudRevision=r.revision;await save(slot,r.state,owner,r.revision);start(r.state);});button('replacecloud',async()=>{const s=await load(slot,owner);if(!s)throw Error(tr('Save lokal kosong.','Local save empty.'));const r=await remote(slot,owner);if(r&&!confirm(tr('Ganti versi cloud dengan save lokal?','Replace cloud version with local save?')))return;cloudRevision=await push(slot,owner,s,r?.revision??null);await save(slot,s,owner,cloudRevision);err.textContent=tr('Cloud diperbarui.','Cloud updated.');});button('importlocal',async()=>{const s=await load(slot);if(!s)throw Error(tr('Save lama kosong.','Old save empty.'));if(await load(slot,owner)&&!confirm(tr('Ganti slot lokal akun ini?','Replace this account local slot?')))return;await save(slot,s,owner);err.textContent=tr('Save lama disalin ke akun.','Old save copied to account.');});button('logout',async()=>{const {error}=await accountCloud.auth.signOut();if(error)throw error;owner='';cloudRevision=undefined;menu();});}}
 void (async()=>{try{owner=(await identity())?.id??'';}catch{owner='';}finally{menu();}})();
 
