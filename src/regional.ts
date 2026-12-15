@@ -70,7 +70,7 @@ function offerDuplicate(r:Regional,o:ContractOffer){return r.offers.some(x=>!x.s
 function addRegularOffer(r:Regional,o:ContractOffer,capacity:number){if(offerDuplicate(r,o))return false;const regular=r.offers.filter(x=>!x.specialEvent);if(regular.length>=capacity){let index=-1;for(let i=r.offers.length-1;i>=0;i--)if(!r.offers[i].specialEvent){index=i;break;}if(index>=0)r.offers.splice(index,1);}r.offers.push(o);return true;}
 function makeSpecialOffer(w:RegionWorld,now:number):ContractOffer|undefined{
  const r=w.regional;if(!r)return;const day=Math.floor(now/1440)+1,event=regionalEvent(day);if(!event)return;
- if(r.offers.some(o=>o.specialEvent?.eventId===event.id&&o.expiresAt>now)||r.contracts.some(c=>c.specialEvent?.eventId===event.id))return;
+ if(r.offers.some(o=>o.specialEvent?.eventId===event.id&&o.expiresAt>now)||r.contracts.some(c=>c.specialEvent?.eventId===event.id&&c.specialEvent.expiresAt>now))return;
  let t:Template,special:ContractSpecial;
  let lastDay=day;while(regionalEvent(lastDay+1)?.id===event.id)lastDay++;
  const expiresAt=lastDay*1440;

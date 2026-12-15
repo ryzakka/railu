@@ -1,5 +1,7 @@
+import {assortment,availableProduct,purchaseNeeds} from './commercial';
+import {communityPages,occasionName,objective} from './community-ui';
 import {el,action,meter} from './presentation-ui';
-import {beginTasks,checkLetters,acceptLetter,availableRewards,collectReward,requests,agenda,challenges} from './task-book';
+import {beginTasks,checkLetters,acceptLetter,availableRewards,collectReward,collectAllRewards,requests,agenda,challenges} from './task-book';
 import {campaignChapters,campaignStatus,missions} from './progression';
 import {campaignTasks} from './game-flow';
 import {dialogueCast} from './dialogue-cast';
@@ -83,6 +85,22 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
  const buttons=new Map<Page,HTMLButtonElement>();
  const badges=new Map<Page,HTMLButtonElement>();
  let page:Page='story';
+ let subpage=false;
+ function town(){
+  return communityPages(s,{tr,go,talk,pin,progress,refresh:()=>{
+   changed();
+   render(page,true);
+  }});
+ }
+ function switcher(primary:string,secondary:string){
+  const nav=el('div',undefined,'town-switch');
+  for(const [index,label] of [primary,secondary].entries()){
+   const b=action(label,()=>{subpage=!!index;render(page);});
+   b.setAttribute('aria-pressed',String(!!index===subpage));
+   nav.append(b);
+  }
+  paper.append(nav);
+ }
  let toastTimer:ReturnType<typeof setTimeout>;
  let ready=availableRewards(s,book);
  let nextLetter=unread()[0];
@@ -100,6 +118,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   shortcuts.append(badge);
  }
  function open(key:Page='story'){
+  subpage=false;
   render(key);
   if(!dialog.open)dialog.showModal();
  }
@@ -111,6 +130,8 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   return action(label,()=>go(route),primary?'journal-primary':'');
  }
  function rewardName(id:string){
+  if(id==='eventBonus')return tr('Hadiah acara','Event prizes');
+  if(id==='reopening')return tr('Bantuan gaji renovasi','Reopening wage grant');
   if(id==='bank')return tr('Hadiah periode lalu','Saved rewards');
   if(id==='firstDeparture')return tr('Kereta pertama','First train');
   const letter=requests.find(r=>r.id===id);
@@ -170,6 +191,13 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
  }
  function track(storyOnly=false):Focus|undefined{
   const id=storyOnly?undefined:book.pin;
+  const event=book.community?.event;
+  if(id==='event'&&event?.plan&&event.plan!=='pass'&&!event.won){
+   const early=s.minute<event.from;
+   const title=occasionName(event,tr);
+   return {title,objective:early?tr('Mulai hari ','Starts on day ')+(event.from/1440+1)+' · '+objective(event,tr):objective(event,tr),
+    value:event.value??0,target:event.goal!,button:tr('Rencana acara','Event plan'),route:'book:agenda'};
+  }
   if(id){
    const request=requests.find(r=>r.id===id);
    const challenge=challenges(s,book).find(row=>row.id===id);
@@ -189,7 +217,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   let button=tr('Lihat tujuan','View goal');
   if(task.id==='contract-trips'){
    route=secondDailyContractRoute(s);
-   if(route==='progress:0'){route='rail:schedule';button=tr('Lihat jadwal','Timetable');}
+   if(route==='progress:0'){route='time:next';button=tr('Ke keberangkatan »','Next departure »');}
    else button=tr('Kontrak harian','Daily contracts');
   }
   if(task.id.startsWith('level-'))button=tr('Lihat renovasi','View renovation');
@@ -233,6 +261,22 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    if(book.pin&&first?.step!=='run')card.append(pin(book.pin));
   }else card.append(talk('ratri',tr('Terminal Nasional! Kini kamu bebas menentukan arah stasiun ini.','National Terminal! Shape the future of your station.'),true));
   paper.append(card);
+  const out=Object.values(s.commerce.shops).filter(shop=>shop.open!==shop.close&&!assortment[shop.kind].some(sku=>availableProduct(shop,sku)));
+  if(out.length){
+   const stock=el('article');
+   const need=Object.values(purchaseNeeds(s.commerce,s.regional.cargoOrders)).some(n=>n>0);
+   stock.append(talk('intan',need?tr('Rak toko kosong. Yuk, pesan bahan sebelum pelanggan berikutnya datang.','The shelves are bare. Let’s order supplies before more customers arrive.'):
+    tr('Rak toko kosong. Periksa pengiriman dan penugasan porter, ya.','The shelves are bare. Check incoming deliveries and porter assignments.')));
+   stock.append(need?link(tr('Pesan stok','Order supplies'),'commerce:needs'):link(tr('Buka gudang','View warehouse'),'commerce:stock'));
+   paper.append(stock);
+  }
+  const reopening=book.reopening;
+  if(reopening&&reopening.days<3){
+   const grant=el('article');
+   grant.append(progress(tr('Bantuan gaji · hari dengan perjalanan tepat waktu','Wage grant · days with on-time trips'),reopening.days,3),
+    el('small',tr('Hingga 150 koin per hari. Ambil di Hadiah.','Up to 150 coins a day. Collect in Gifts.')));
+   paper.append(grant);
+  }
   for(const {grant,goals,paid} of stationGrantProgress(s,metrics)){
    const box=el('article');
    box.append(el('h4',tr(...grant.title)),el('small',tr(paid?'Diterima':'Bantuan otomatis',paid?'Received':'Automatic grant')+' · +'+fmt(grant.amount)));
@@ -245,6 +289,14 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   }
  }
  function letters(){
+  switcher(tr('Kotak surat','Inbox'),tr('Sahabat','Friends'));
+  if(subpage){paper.append(town().friends());return;}
+  const event=book.community?.event;
+  if(event&&!event.plan){
+   const b=action(occasionName(event,tr)+' ›',()=>render('agenda'),'town-invite');
+   b.prepend(portrait(event.host));
+   paper.append(b);
+  }
   const order={new:0,ready:1,accepted:2,later:3,paid:4};
   const sorted=requests.filter(r=>book.letters[r.id]).sort((a,b)=>order[book.letters[a.id]]-order[book.letters[b.id]]);
   if(!sorted.length)paper.append(talk('ratri',tr('Belum ada surat. Temui warga saat stasiun mulai ramai!','No mail yet. Meet the locals as the station gets busier!')));
@@ -274,6 +326,10 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   }
  }
  function calendar(){
+  const community=town();
+  const invitation=community.invitation(),recap=community.recap();
+  if(invitation)paper.append(invitation);
+  if(recap)paper.append(recap);
   const rows=challenges(s,book);
   for(const kind of ['daily','weekly'] as const){
    const title=kind==='daily'?tr('Hari ','Day ')+String(book.daily.index+1):tr('Pekan ','Week ')+String(book.weekly.index+1);
@@ -297,12 +353,14 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    const names={festival:tr('Festival','Festival'),trade:tr('Pekan niaga','Trade fair'),holiday:tr('Liburan','Holiday')};
    const card=el('article',undefined,'festival-ticket');
    card.append(el('strong',tr('Hari ','Day ')+day+' · '+names[event.id]),el('p',event.cities.join(', ')+tr(' · Permintaan +',' · Demand +')+Math.round((event.multiplier-1)*100)+'%'));
-   const offer=s.regional.offers.find(o=>o.specialEvent&&event.cities.includes(o.destination));
+   const offer=s.regional.offers.find(o=>o.specialEvent?.eventId===event.id&&o.expiresAt>s.minute);
    if(offer)card.append(link(tr('Lihat penawaran','View offer'),'region:offer:'+offer.id));
    paper.append(card);
   }
  }
  function medals(){
+  switcher(tr('Medali','Medals'),tr('Koleksi','Collection'));
+  if(subpage){paper.append(town().collection());return;}
   const count=missions.filter(m=>s.progress.claimed.includes(m.id)).length;
   paper.append(el('h3',tr('Album medali','Medal album')+' · '+count+'/'+missions.length));
   const grid=el('div',undefined,'medal-grid');
@@ -324,6 +382,17 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   paper.append(grid);
  }
  function gifts(){
+  if(ready.size>1){
+   const total=Array.from(ready.values()).reduce((sum,amount)=>sum+amount,0);
+   const all=action(tr('Ambil semua','Claim all')+' · +'+fmt(total),()=>{
+    const amount=collectAllRewards(s);
+    if(!amount)return;
+    changed();
+    render('rewards');
+    celebrate(tr('Semua hadiah','All rewards'),amount);
+   },'journal-primary take-all');
+   paper.append(all);
+  }
   if(!ready.size)paper.append(talk('ratri',tr('Semua hadiah sudah diambil. Cek agenda untuk tantangan berikutnya!','All caught up! Check the agenda for your next challenge.'),true));
   for(const [id] of ready){
    const row=el('article',undefined,'gift-row');
@@ -332,6 +401,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   }
  }
  function render(next:Page,keep=false){
+  if(page!==next)subpage=false;
   page=next;
   const scroll=keep?paper.scrollTop:0;
   paper.replaceChildren();
@@ -341,6 +411,20 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   views[page]();
   paper.scrollTop=scroll;
  }
+ let lastLevel=s.progress.level;
+ let lastWins=book.community?.wins??0;
+ const news=el('div',undefined,'town-news');
+ news.setAttribute('role','status');
+ news.hidden=true;
+ shortcuts.append(news);
+ let noticeTimer:ReturnType<typeof setTimeout>;
+ function announce(copy:string){
+  news.textContent=copy;
+  news.hidden=false;
+  stationCue('reward');
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>{news.hidden=true;},3900);
+ }
  let lastMinute=-1;
  let lastFocus:Focus|undefined;
  function update(force=false){
@@ -349,10 +433,18 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   lastMinute=minute;
   book=beginTasks(s);
   ready=availableRewards(s,book);
+  const wins=book.community?.wins??0;
+  if(wins>lastWins)announce(tr('Acara sukses! Hadiah siap diambil.','Event complete! Collect your reward.'));
+  if(s.progress.level>lastLevel)announce(tr('Renovasi selesai! Tingkat ','Renovation complete! Level ')+s.progress.level);
+  lastWins=wins;
+  lastLevel=s.progress.level;
+  const event=book.community?.event;
+  const invite=!!event&&!event.plan;
+  buttons.get('agenda')!.dataset.count=invite?'!':'';
   const mail=unread();
   nextLetter=mail[0];
   for(const [key,badge] of badges){
-   const count=key==='letters'?mail.length:ready.size;
+   const count=key==='letters'?mail.length+Number(invite):ready.size;
    if(buttons.get(key)!.dataset.count===String(count||''))continue;
    badge.hidden=count===0;
    badge.querySelector('strong')!.textContent=String(count);

@@ -1,0 +1,74 @@
+/* The journal uses two short ribbons within a section to preserve the five main tabs. */
+.town-switch { display:flex; gap:6px; padding-bottom:12px; }
+#app .town-switch button { flex:1; }
+#app .journal .town-invite {
+ width:100%; justify-content:flex-start; font-size:1.06em; padding:0 10px;
+ background:linear-gradient(95deg,#fcd171,#fff2b8); margin-bottom:12px;
+}
+.town-invite img { width:54px; height:56px; margin-top:-5px; }
+#app #opening-mission .mission-extra {
+ margin-top:4px; background:#d4eced; color:#184961; border:1px solid #78aab0;
+ box-shadow:inset 0 -2px #8fbdba; min-height:33px; font-size:13px;
+}
+#app .mission-extra[hidden] { display:none; }
+.journal .town-ticket { padding:0 14px 14px; overflow:hidden; border:2px solid #b17952; }
+.town-banner {
+ margin:0 -14px 12px; min-height:96px; padding:12px 15px; color:white;
+ display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:8px;
+ background:linear-gradient(transparent 12%,#142f42ee),url('/assets/station-morning.webp') center 65%/cover;
+ border-bottom:3px solid #edb957;
+}
+.town-ticket[data-kind=festival] .town-banner {
+ background:linear-gradient(0deg,#441631 0%,#832e4d73 70%,#d8694670),url('/assets/station-morning.webp') center 65%/cover;
+}
+.town-ticket[data-kind=fog] .town-banner { filter:saturate(.35); }
+.town-banner strong { font-size:1.45em; text-shadow:0 2px #282441; }
+.town-banner span { border-radius:6px; padding:3px 8px; color:#173852; background:#ffd878; font-weight:bold; }
+.town-ticket details { padding:6px 0; }
+.town-ticket summary { color:#1a625f; font-weight:700; cursor:pointer; padding:5px 0; }
+#app .journal .town-choice {
+ display:flex; flex-direction:column; gap:2px; width:100%; padding:9px 14px; text-align:left;
+ align-items:flex-start; background:linear-gradient(115deg,#286677,#133d57);
+ border:2px solid #14344a; color:#fff; box-shadow:inset 0 -3px #12344b;
+}
+#app .journal .town-choice small { color:#ffe69c; font-weight:600; }
+#app .journal .town-choice:hover { border-color:#ffbf42; }
+.town-hearts { letter-spacing:2px; font-size:1.34em; color:#b93850; vertical-align:middle; margin-right:14px; }
+.journal .town-friends article { border-left:5px solid #d88379; }
+.journal .town-friends article > button { margin-top:0; }
+.town-recap { font-weight:650; padding:7px 0 14px; }
+.town-album { text-align:center; }
+.town-stamps { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:15px 0; }
+.town-stamps span {
+ display:grid; place-content:center; border:2px dashed #ac9176; color:#736250; background:#f2e8ce;
+ border-radius:8px; min-height:69px; padding:6px; font-weight:750; font-size:.88em;
+}
+.town-stamps span[data-earned=true] { transform:rotate(-3deg); color:#13635b; background:#d2f2de; border:3px double #268578; }
+.town-stamps span[data-earned=true]::before { content:'★'; color:#c06c1f; font-size:1.4em; }
+.town-heritage {
+ display:flex; flex-direction:column; align-items:center; margin-top:16px; padding:8px;
+ background:linear-gradient(#204d64,#163749); color:#ffdb74; border-radius:7px; gap:6px;
+}
+#app .town-heritage img { width:180px; height:62px; }
+@media(max-width:480px){
+ .town-banner { min-height:78px; padding:8px 12px; gap:5px; }
+ .town-banner strong { font-size:1.24em; }
+ .town-stamps span { padding:3px; font-size:.82em; }
+ .journal .town-ticket { padding:0 9px 10px; }
+}
+@media(max-height:500px){
+ .town-banner { min-height:45px; }
+ #app #opening-mission .mission-extra { min-height:29px; }
+}
+
+.town-news {
+ position:absolute; right:0; bottom:65px; width:max-content; max-width:min(260px,77vw);
+ background:#113f51; border:2px solid #f6bd49; color:#fff6d1; pointer-events:none;
+ border-radius:11px; padding:10px 14px; font-weight:bold; box-shadow:0 4px #122f40;
+}
+.town-news::before { content:'★ '; color:#ffca61; }
+@media(prefers-reduced-motion:no-preference){
+ html:not(.rail-reduced-motion) .town-news { animation:station-rise .25s ease-out; }
+}
+
+#app .journal .take-all { width:100%; margin:0 0 14px; min-height:44px; }

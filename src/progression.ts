@@ -179,7 +179,11 @@ function renovationGate(s:State,target:number){
  return true;
 }
 export function renovationReady(s:State){const req=levels[s.progress.level];return !!req&&s.money>=req.cost&&served(s)>=req.people&&renovationGate(s,s.progress.level+1);}
-export function renovate(s:State){const req=levels[s.progress.level];if(!req||!renovationReady(s))return false;s.money-=req.cost;s.progress.level++;syncCampaignProgress(s);return true;}
+export function renovate(s:State){const req=levels[s.progress.level];if(!req||!renovationReady(s))return false;s.money-=req.cost;s.progress.level++;
+ if(s.progress.level===2&&s.progress.book){
+  s.progress.book.reopening={lastDay:-1,onTime:s.rail.completed-s.rail.delayed,days:0,bonus:0};
+ }
+ syncCampaignProgress(s);return true;}
 export function research(s:State,k:Tech){if(!Object.hasOwn(techs,k)||s.progress.research.includes(k)||s.money<techs[k].cost||k==='warehouse'&&!warehouseFits(s,s.commerce.capacity+150))return false;s.money-=techs[k].cost;s.progress.research.push(k);if(k==='warehouse')s.commerce.capacity+=150;return true;}
 export const parcels=[{x:12,y:10,w:6,h:10},{x:6,y:10,w:6,h:10},{x:66,y:10,w:6,h:10},{x:72,y:10,w:6,h:10},{x:18,y:7,w:22,h:2},{x:42,y:7,w:24,h:2}];
 export function landPrice(p:Progress){return 2500+1500*p.land.length;}

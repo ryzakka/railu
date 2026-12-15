@@ -143,7 +143,18 @@ function renovationCard(s:State,lang:string,navigate:(route:string)=>void,apply:
   hint.textContent=tr('Dana siap. Tuntaskan target kampanye untuk membuka renovasi.','Funds are ready. Complete the campaign objectives to unlock renovation.');
   card.append(hint);
  }
- if(!budget.remaining&&s.money-budget.cost<s.staff.employees.reduce((sum,employee)=>sum+employee.wage,0)*2){
+ const wages=s.staff.employees.reduce((sum,employee)=>sum+employee.wage,0);
+ if(!budget.remaining){
+  const reserve=document.createElement('strong');
+  reserve.textContent=tr('Sisa kas ','Cash left ')+number.format(s.money-budget.cost)+tr(' · Gaji harian ',' · Daily wages ')+number.format(wages);
+  card.append(reserve);
+ }
+ if(s.progress.level===1){
+  const grant=document.createElement('p');
+  grant.textContent=tr('Setelah renovasi, raih bantuan gaji hingga 150 koin pada tiga hari pertama dengan perjalanan tepat waktu.','After renovation, earn up to 150 coins in wage support on each of your first three days with on-time trips.');
+  card.append(grant);
+ }
+ if(!budget.remaining&&s.money-budget.cost<wages*2){
   const warning=document.createElement('p');
   warning.textContent=tr('Sisa kas setelah renovasi kurang dari dua hari gaji.','Cash after renovation covers less than two days of wages.');
   card.append(warning);
@@ -174,7 +185,7 @@ export function progressionPanel(s:State,lang:string,changed:()=>void,close:()=>
  if(s.progress.level===2)close();
  else refresh();
 });if(budget)body.append(budget);else text(tr('Tingkat tertinggi','Maximum level'));
- body.append(campaignPanel(s,lang,navigate));text(tr('Cuaca','Weather')+': '+p.weather);const event=regionalEvent(Math.floor(s.minute/1440));if(event)text(`${tr('Acara regional','Regional event')}: ${event.cities.join(', ')} · ×${event.multiplier}`);const notice=p.notices.at(-1);if(notice){const img=document.createElement('img');img.src='./assets/Character_Popup_Kit_V1/characters/staff/platform_officer.png';img.className='notice-portrait';body.append(img);text(notice.id==='rain'?tr('Hujan hari ini. Kenyamanan di peron dapat menurun.','Rain today. Platform comfort may fall.'):notice.id==='fog'?tr('Kabut dapat memperlambat perjalanan.','Fog may delay services.'):tr('Operasional hari ini berjalan normal.','Normal operations today.'));}}else if(tab===1){parcels.forEach((a,i)=>{text(`${tr('Petak','Parcel')} ${i+1} · ${a.w}×${a.h} · (${a.x},${a.y})`);action(p.land.includes(i)?tr('Dimiliki','Owned'):`${tr('Beli','Buy')} · ${landPrice(p)}`,()=>buyLand(s,i),p.land.includes(i)||i===1&&!p.land.includes(0)||i===3&&!p.land.includes(2)||s.money<landPrice(p));});}else if(tab===2){for(const [k,v] of Object.entries(techs)){text(localized(v.name,lang));action(p.research.includes(k as Tech)?tr('Diteliti','Researched'):`${tr('Teliti','Research')} · ${v.cost}`,()=>research(s,k as Tech),p.research.includes(k as Tech)||s.money<v.cost);}}else if(tab===3){body.append(missionPanel(s,lang,missionGroups,reward=>{
+ body.append(campaignPanel(s,lang,navigate));text(tr('Cuaca','Weather')+': '+p.weather);const event=regionalEvent(Math.floor(s.minute/1440)+1);if(event)text(`${tr('Acara regional','Regional event')}: ${event.cities.join(', ')} · ×${event.multiplier}`);const notice=p.notices.at(-1);if(notice){const img=document.createElement('img');img.src='./assets/Character_Popup_Kit_V1/characters/staff/platform_officer.png';img.className='notice-portrait';body.append(img);text(notice.id==='rain'?tr('Hujan hari ini. Kenyamanan di peron dapat menurun.','Rain today. Platform comfort may fall.'):notice.id==='fog'?tr('Kabut dapat memperlambat perjalanan.','Fog may delay services.'):tr('Operasional hari ini berjalan normal.','Normal operations today.'));}}else if(tab===1){parcels.forEach((a,i)=>{text(`${tr('Petak','Parcel')} ${i+1} · ${a.w}×${a.h} · (${a.x},${a.y})`);action(p.land.includes(i)?tr('Dimiliki','Owned'):`${tr('Beli','Buy')} · ${landPrice(p)}`,()=>buyLand(s,i),p.land.includes(i)||i===1&&!p.land.includes(0)||i===3&&!p.land.includes(2)||s.money<landPrice(p));});}else if(tab===2){for(const [k,v] of Object.entries(techs)){text(localized(v.name,lang));action(p.research.includes(k as Tech)?tr('Diteliti','Researched'):`${tr('Teliti','Research')} · ${v.cost}`,()=>research(s,k as Tech),p.research.includes(k as Tech)||s.money<v.cost);}}else if(tab===3){body.append(missionPanel(s,lang,missionGroups,reward=>{
  msg.textContent=tr('Hadiah diterima','Reward collected')+' · +'+reward.toLocaleString(tr('id-ID','en-US'));
  changed();
  refresh();

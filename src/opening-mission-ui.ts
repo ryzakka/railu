@@ -1,3 +1,4 @@
+import {eventSpeed} from './event-time';
 import type {Focus} from './task-book-ui';
 import {openingMission} from './opening-mission';
 import {trainTimeBoard} from './station-board';
@@ -33,12 +34,24 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
  action.type='button';
  const actionRow=document.createElement('div');
  actionRow.className='opening-mission-action';
- actionRow.append(action);
+ const shortcut=document.createElement('button');
+ shortcut.type='button';
+ shortcut.className='mission-extra';
+ shortcut.hidden=true;
+ actionRow.append(action,shortcut);
  root.append(toggle,objective,timing.root,detail,actionRow);
  let runAction:()=>void=()=>{};
  action.onclick=()=>runAction();
  function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
  function update(s:State,speed:number,focus?:Focus){
+  const event=s.progress.book?.community?.event;
+  const invite=event&&!event.plan;
+  const jumping=speed===eventSpeed;
+  const upcoming=event&&s.progress.book?.pin==='event'&&event.from>s.minute;
+  const canSkip=upcoming||!!focus&&focus.route!=='time:next'&&s.rail.services.some(v=>v.enabled);
+  shortcut.hidden=!focus||(!invite&&!canSkip&&!jumping)||(jumping&&focus.route==='time:next');
+  text(shortcut,jumping?tr('Hentikan ■','Stop ■'):upcoming?tr('Ke awal acara »','Skip to start »'):invite?tr('Undangan warga ✦','Town invitation ✦'):tr('Ke keberangkatan »','Next departure »'));
+  shortcut.onclick=()=>open(!jumping&&invite?'book:agenda':!jumping&&upcoming?'time:occasion':'time:next');
   if(focus){
    if(root.dataset.step!=='task')collapse(false);
    root.dataset.step='task';
@@ -50,7 +63,7 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
    text(progress,Math.floor(focus.value)+' / '+focus.target);
    text(objective,focus.objective);
    root.style.setProperty('--mission-progress',Math.min(100,focus.value/focus.target*100)+'%');
-   text(action,focus.button);
+   text(action,jumping&&focus.route==='time:next'?tr('Hentikan ■','Stop ■'):focus.button);
    runAction=()=>open(focus.route);
    return;
   }
