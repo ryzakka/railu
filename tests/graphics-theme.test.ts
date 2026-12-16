@@ -390,7 +390,7 @@ test('a missing ground texture preserves the underlying map until the next theme
 test('miniature facades load together and fail independently from the original district and yard',async()=>{
  const {theme,fail,requests}=harness();
  const paths=Object.values(manifest.town).map(asset=>asset.path);
- assert.equal(paths.length,18);
+ assert.equal(paths.length,21);
  theme.sync('classic');
  assert.equal(theme.key('town_1'),'town_1');
  assert.equal(requests.length,0);

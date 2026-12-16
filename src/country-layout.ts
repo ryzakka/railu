@@ -23,6 +23,15 @@ export function countryPlots(lanes:number){
  return plots;
 }
 export const riverLine=(x:number)=>49+1.4*Math.sin(x*.135)+.75*Math.cos(x*.23);
+// Cap the whole sprite on the far bank, including the back of the paddy
+// shelter and the canopy of each grove below the pedestrian path.
+export function countryClearance(x:number,y:number,upper:number){
+ if(y>65)return y-66.25;
+ if(y===65)return y-55;
+ if(x>=84)return y-(y>upper?upper+1:7.5);
+ return y-27.5;
+}
+
 export function boatPose(elapsed:number){
  const phase=(elapsed%60000)/60000*2*Math.PI;
  const x=40-35*Math.cos(phase);

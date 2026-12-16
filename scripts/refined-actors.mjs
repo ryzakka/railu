@@ -120,13 +120,18 @@ function sprite(group,index,key,width){
  if(cart&&!back)trolley();
  // Hair silhouette, face, collar, and role-specific uniform pieces.
  // Compact anatomical silhouette at 2x. Preserve the anchor at the shoe.
+ // More crown and less visible face from above. Keep the eyes and hands
+ // at their original heights so gestures still meet the face.
  const head=y0+3;
- panel(-6,head,12,12,hair,3);
+ panel(-7,head-2,14,14,hair,4);
+ box(-5,head,9,4,shade(hair,14),1);
+ box(-3,head-1,6,1,shade(hair,36));
+ if(back)box(-4,head+9,8,2,shade(hair,-14),1);
  if(!back){
   const x=side?-1:-5,w=side?8:10;
-  box(x,head+4,w,9,shade(skin,-34),2);
-  box(x,head+4,w-1,8,skin,2);
-  box(x+1,head+5,w-3,1,shade(skin,17));
+  box(x,head+5,w,8,shade(skin,-34),2);
+  box(x,head+5,w-1,7,skin,2);
+  box(x+1,head+6,w-3,1,shade(skin,17));
   for(const eye of side?[4]:[-3,2]){
    box(eye,head+7,2,blink?1:2,ink);
    if(elder||/executive/.test(name)){
@@ -136,7 +141,7 @@ function sprite(group,index,key,width){
   }
   box(side?4:-1,head+11,2,1,0x914930);
   if(side)box(-3,head+7,3,3,skin,1);
-  for(let i=0;i<3;i++)box(-5+i*3,head+2,4,2+(index+i)%3,hair,1);
+  for(let i=0;i<3;i++)box(-5+i*3,head+3,4,2+(index+i)%3,hair,1);
  }
  box(-4,head+1,6,2,shade(hair,32),1);
  if(long)box(-6,head+4,2,10,hair);
@@ -147,8 +152,10 @@ function sprite(group,index,key,width){
   box(-5,y0+4,10,4,white);box(-5,y0+7,10,1,0xbc4538);
  }else if(['visor','cap','helmet','straw','medic','beret'].includes(hat)){
   const c=hat==='helmet'||hat==='straw'?brass:hat==='medic'?white:hat==='beret'?0xb63d49:jacket;
-  panel(-7,y0+1,14,7,c,2);
-  if(hat!=='beret')box(side?-4:-7,y0+6,15,2,ink,1);
+  panel(-8,y0,16,9,c,3);
+  box(-5,y0+2,10,3,shade(c,19),1);
+  box(-4,y0+1,6,1,shade(c,46));
+  if(hat!=='beret'&&!back)box(side?-4:-7,y0+7,15,2,ink,1);
   if(hat==='visor'){box(-6,y0+5,12,1,brass);if(front)box(-1,y0+2,3,3,brass);}
   if(hat==='medic'){box(-2,y0+4,5,1,0xca3436);box(0,y0+2,1,5,0xca3436);}
  }

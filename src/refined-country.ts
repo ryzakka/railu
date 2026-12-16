@@ -5,7 +5,7 @@ import type {GraphicsTheme} from './graphics-theme';
 import {drawRoad} from './terrain-art';
 import {depotWidth} from './depot';
 import {TILE as T} from './state';
-import {boatPose,countryPlots,riverLine} from './country-layout';
+import {boatPose,countryPlots,countryClearance,riverLine} from './country-layout';
 
 type Graphics=Phaser.GameObjects.Graphics;
 const ink=0x293b42,cream=0xffe7ae;
@@ -92,40 +92,42 @@ export class RefinedCountry{
    for(let y=8;y<=lower;y++)rect(banks,x*T-6,y*T,12,1,0xb79e89);
   }
   for(const {model,x,y,w} of countryPlots(lanes)){
-   const base=y*T,width=w*T;
+   const base=y*T;
    // Keep fields and native groves between the new shops. Use shorter
    // buildings along narrow verges so roofs never project over a railway.
-   const clearance=x>=84?base-(y>upper?upper+1:7.5)*T:base-(y<38?27.5:55)*T;
+   const clearance=countryClearance(x,y,upper)*T;
    // Urban infill is purely decorative. Leave the rice fields across the
    // footbridge intact even after the station reaches the final level.
    const infill=level>=4&&model===1&&y<38;
    const town=theme.active('town')&&(infill||[0,2,4].includes(model));
+   const width=town?w*T:Math.min(w*T,clearance*448/332);
    const plot=x>=84?(Math.floor((x-84)/12)+Number(y>upper))%8
     :y<38?(model===0?4:model===2?5:6):(x<25?7:x<41?6:x<60?4:5);
    const lot=townFacade(level,infill?(x<84?3:0):plot,width,clearance);
    const key=theme.key(town?'town_'+lot.model:'country_'+model);
+   const footprint=town?lot.size:width;
    for(let i=0;i<7;i++){
-    const u=x*T+width*(i-3)*.13;
-    banks.fillStyle(i%2?0x8f804c:0x6d8248,.27).fillEllipse(u,base-5-i%3*4,width*.46,18+i%4*6);
+    const u=x*T+footprint*(i-3)*.13;
+    banks.fillStyle(i%2?0x8f804c:0x6d8248,.27).fillEllipse(u,base-5-i%3*4,footprint*.46,18+i%4*6);
    }
-   banks.fillStyle(0x354f3a,.28).fillEllipse(x*T+2,base-8,width*.84,14);
-   const sprite=scene.add.image(x*T,base,key).setOrigin(.5,1).setDisplaySize(town?lot.size:width,town?lot.size:width*332/448).setDepth(-.89);
+   banks.fillStyle(0x354f3a,.28).fillEllipse(x*T+2,base-8,footprint*.84,14);
+   const sprite=scene.add.image(x*T,base,key).setOrigin(.5,1).setDisplaySize(footprint,town?lot.size:width*332/448).setDepth(-.89);
    if(model===3||model===5)sprite.setFlipX(x%3===0);
    group.add(sprite);
    if(town||model===0||model===2||model===4){
     const door=x*T-(!town&&model===4?width*13/112:0);
     const street=x>=84?(y>upper?lower:upper):y<38?37:65;
     rect(banks,door-10,base-1,20,street*T-base+2,0xe2c495);
-    if(town&&[2,3,4,5,6,7,15].includes(lot.model)){
+    if(town&&lot.upper>0){
      for(const d of [-1,1]){
-      const upstairs=scene.add.image(door+lot.size*.22*d,base-lot.size*.54,
+      const upstairs=scene.add.image(door+lot.size*.25*d,base-lot.upper,
        lot.model>=6&&lot.model<=7?'fx_lamp_cool_small':'fx_lamp_warm_small')
-       .setDepth(8993).setBlendMode('ADD').setDisplaySize(lot.size*.41,lot.size*.38);
+       .setDepth(8993).setBlendMode('ADD').setDisplaySize(lot.size*.41,lot.size*.25);
       this.lamps.push(upstairs);group.add(upstairs);
      }
     }
-    const light=scene.add.image(door,base-(town?lot.size:width)*.19,'fx_lamp_warm_small')
-     .setDepth(8993).setBlendMode('ADD').setDisplaySize(width*.82,width*.54);
+    const light=scene.add.image(door,base-(town?lot.ground:width*.19),'fx_lamp_warm_small')
+     .setDepth(8993).setBlendMode('ADD').setDisplaySize(footprint*.82,footprint*(town ? .27 : .54));
     this.lamps.push(light);group.add(light);
    }
   }
@@ -134,7 +136,7 @@ export class RefinedCountry{
    for(const [x,y,w,n] of [
     [8,42,4,14],[12,42.5,3,12],[23,43,5,13],[34,43,4.5,14],[36,43.3,3,12],
     [46,42,4,13],[52,42.7,3,12],[62,43.5,5,14],[72,43,4,13],[79,43,5,14],
-    [6,59,5,13],[13,58,3,12],[37,60,5,14],[46,59,4,12],[68,58.5,4,14],[83,59,5,13],
+    [13,59,3,12],[26,58,3,13],[38,60,3,14],[44,58,2.5,12],[56,60,3.5,14],[73,58.5,4,13],
    ]){
     banks.fillStyle(0x264a38,.27).fillEllipse(x*T+4,y*T-1,w*T*.8,11);
     const tree=scene.add.image(x*T,y*T,theme.key('town_'+n)).setOrigin(.5,1)
@@ -188,7 +190,7 @@ export class RefinedCountry{
     if(n%3===1)rect(river,u,v-h-2,2,3,0x975636);
    }
   }
-  for(const [x,y,w] of [[85,43,6],[86,52,5],[75,56,6],[16,53,5],[32,52,6],[62,54,7]]){
+  for(const [x,y,w] of [[85,43,6],[86,52,5],[71,57,4],[11,56,4],[28,55,3],[58,58,4]]){
    const key=theme.key('country_5');
    group.add(scene.add.image(x*T,y*T,key).setOrigin(.5,1).setDisplaySize(w*T,w*T*.74).setDepth(-.88));
   }
