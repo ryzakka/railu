@@ -1,7 +1,7 @@
 import type {Employee} from './employees.ts';
 import type {Passenger} from './passengers.ts';
 
-export const activityPoses=['meal','purchase','luggage','photo','watch'] as const;
+export const activityPoses=['meal','purchase','luggage','photo','watch','paper','wave','clock'] as const;
 
 // Additional frames live below the original atlas, with 2px gutters on each
 // side. The existing idle, queue and sit keys still work without these rows.
@@ -19,7 +19,7 @@ export function gestureFrames(group:string,top:number){
 }
 
 // Each actor has its own cadence. Use the paused scene clock, not wall time.
-type Activity=Pick<Passenger,'phase'|'appearance'|'visit'|'shopProgress'|'serviceProgress'>;
+type Activity={farewell?:boolean;late?:boolean}&Pick<Passenger,'phase'|'appearance'|'visit'|'shopProgress'|'serviceProgress'>;
 export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
  if(!key.endsWith('_0'))return key;
  const match=/_(idle|sit|queue)_(north|east|west|south)_0$/.exec(key);
@@ -28,6 +28,8 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
   const pose=match[1],t=elapsed+id*713;
   const active=(name:typeof activityPoses[number],raised:boolean)=>
    key.slice(0,match.index)+'_'+name+'_'+match[2]+(raised?'_2':'_1');
+  if(pose==='idle'&&p.farewell)return active('wave',t%850<420);
+  if(pose==='sit'&&p.phase==='wait'&&t%9000<4500)return active('paper',t%2700<1100);
   if(pose==='sit'&&p.phase==='dining')return active('meal',t%1950<680);
   if(pose==='queue'){
    if(p.phase==='shop'&&(p.shopProgress??0)>0)return active('purchase',t%1350<640);
@@ -37,6 +39,7 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
    if(p.phase==='facility'&&p.visit?.kind.startsWith('locker')&&p.visit.progress>0)
     return active('luggage',t%1200<650);
    if(p.phase==='wait'||p.phase==='platform'){
+    if(p.late&&t%3700<2100)return active('clock',t%1100<800);
     if(/tourist|photographer/.test(p.appearance)&&t%6200<2600)return active('photo',t%6200<1500);
     if(t%5100<1550)return active('watch',t%5100<980);
    }

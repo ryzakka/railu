@@ -63,16 +63,18 @@ function sprite(group,index,key,width){
  if(cart&&back)trolley();
  // Feet are anchored at the frame bottom. The far foot passes behind the near leg.
  for(const sign of [-1,1]){
-  const x=side?sign*stride*5-3:sign*4-3;
+  const x=side?sign*stride*4-3:sign*3-3;
   const y=sitting?38:41+(side?(stride*sign<0?-2:0):Math.min(0,sign*stride*3));
-  const leg=child?38:33;
+  const leg=child?34:29;
   box(x,leg,7,y-leg+3,ink,1);box(x+1,leg,5,y-leg+2,sign===1?0x455175:0x353853);
-  panel(x-1+(sitting&&side?4:0),y,side?10:8,6,0x473441,1);
+  panel(x-1+(sitting&&side?4:0),y,side?9:7,6,0x473441,1);
   box(x+1+(sitting&&side?4:0),y+4,5,1,0xc59c71);
  }
- const shoulder=21+y0,coatH=child?11:16;
- if(long)panel(-11,y0+8,22,20,hair,4);
- panel(side?-7:-9,shoulder,side?15:18,coatH,jacket,2);
+ const shoulder=15+y0,coatH=child?12:17;
+ if(long)panel(-7,y0+6,14,15,hair,3);
+ panel(side?-6:-7,shoulder,side?12:14,coatH,jacket,2);
+ box(-3,shoulder-3,6,5,shade(skin,-24),1);
+ box(-5,shoulder+coatH-3,10,2,shade(jacket,-37));
  if(front){
   box(-2,shoulder+2,4,coatH-4,shade(jacket,-34));
   box(-5,shoulder+1,10,3,white,1);
@@ -86,11 +88,11 @@ function sprite(group,index,key,width){
  if(/backpacker|student|university|traveler/.test(name)&&!front)panel(side?-12:-7,shoulder+1,side?8:14,13,0xbc623a,2);
  const reach=activity||duty?4:gesture?5:pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
  for(const sign of side?[1]:[-1,1]){
-  const x=side?-3+reach-stride*3:sign*(reach?7:9)-3;
+  const x=side?-3+reach-stride*3:sign*(reach?6:7)-3;
   const y=shoulder+2-(raised?7:gesture?4:pose==='work'?Number(f)*3:0);
-  const len=child?7:10;
-  panel(x,y,7,len,shade(jacket,sign===1?0:-16),2);
-  panel(x+1,y+len-2,6,6,skin,1);
+  const len=child?9:12;
+  panel(x,y,6,len,shade(jacket,sign===1?0:-16),2);
+  panel(x+1,y+len-2,5,5,skin,1);
  }
  if(gesture&&!back){
   const x=side?4:-6,y=shoulder+5;
@@ -117,44 +119,54 @@ function sprite(group,index,key,width){
  if(carry)bag(side?3:4,32,worker?0xba703b:0x9e4d3a);
  if(cart&&!back)trolley();
  // Hair silhouette, face, collar, and role-specific uniform pieces.
+ // Compact anatomical silhouette at 2x. Preserve the anchor at the shoe.
  const head=y0+3;
- panel(-11,head,22,20,hair,5);
+ panel(-6,head,12,12,hair,3);
  if(!back){
-  const x=side?-3:-9,w=side?14:18;
-  box(x,head+6,w,14,shade(skin,-31),3);
-  box(x+1,head+6,w-2,12,skin,2);
-  box(x+2,head+7,w-5,2,shade(skin,18));
-  for(const eye of side?[6]:[-6,3]){
-   if(blink)box(eye,head+13,3,1,ink);
-   else {box(eye,head+10,3,5,ink,1);box(eye+1,head+10,1,1,white);}
+  const x=side?-1:-5,w=side?8:10;
+  box(x,head+4,w,9,shade(skin,-34),2);
+  box(x,head+4,w-1,8,skin,2);
+  box(x+1,head+5,w-3,1,shade(skin,17));
+  for(const eye of side?[4]:[-3,2]){
+   box(eye,head+7,2,blink?1:2,ink);
    if(elder||/executive/.test(name)){
-    box(eye-2,head+9,6,1,ink);box(eye-2,head+15,6,1,ink);
-    box(eye-2,head+10,1,5,ink);box(eye+4,head+10,1,5,ink);
-   }else box(eye-1,head+15,4,1,shade(skin,-29));
+    box(eye-1,head+6,4,1,ink);box(eye-1,head+9,4,1,ink);
+    box(eye-1,head+7,1,2,ink);
+   }
   }
-  box(side?7:-1,head+17,3,1,0x874534);
-  if(side)box(-5,head+11,4,5,skin,1);
-  for(let i=0;i<3;i++)box(-8+i*5,head+4,6,3+(index+i)%4,hair,1);
+  box(side?4:-1,head+11,2,1,0x914930);
+  if(side)box(-3,head+7,3,3,skin,1);
+  for(let i=0;i<3;i++)box(-5+i*3,head+2,4,2+(index+i)%3,hair,1);
  }
- box(-7,head+2,11,2,shade(hair,34),1);
- if(long)box(-11,head+6,4,15,hair,1);
- if(/headphone/.test(name)){box(-10,head+1,19,2,brass);panel(-12,head+9,6,8,0xcb514d);}
- if(/hoodie/.test(name)){box(-11,head+1,22,5,jacket,2);box(-12,head+5,3,13,jacket);}
+ box(-4,head+1,6,2,shade(hair,32),1);
+ if(long)box(-6,head+4,2,10,hair);
+ if(/headphone/.test(name)){box(-5,head,10,2,brass);panel(-7,head+5,5,6,0xcb514d);}
+ if(/hoodie/.test(name)){box(-6,head,12,3,jacket,1);box(-6,head+2,2,9,jacket);}
  if(hat==='chef'){
-  for(const x of [-11,-5,1])panel(x,y0,11,10,white,3);
-  box(-9,y0+5,18,6,white);box(-8,y0+10,16,2,0xbc4538);
+  for(const x of [-7,-3,1])panel(x,y0,6,7,white,2);
+  box(-5,y0+4,10,4,white);box(-5,y0+7,10,1,0xbc4538);
  }else if(['visor','cap','helmet','straw','medic','beret'].includes(hat)){
   const c=hat==='helmet'||hat==='straw'?brass:hat==='medic'?white:hat==='beret'?0xb63d49:jacket;
-  panel(-11,y0+1,22,9,c,3);
-  if(hat!=='beret')box(side?-9:-12,y0+8,24,3,ink,1);
-  if(hat==='visor'){box(-10,y0+6,20,2,brass);if(front)box(-2,y0+3,5,5,brass,1);}
-  if(hat==='medic'){box(-3,y0+4,7,2,0xca3436);box(-1,y0+2,3,6,0xca3436);}
+  panel(-7,y0+1,14,7,c,2);
+  if(hat!=='beret')box(side?-4:-7,y0+6,15,2,ink,1);
+  if(hat==='visor'){box(-6,y0+5,12,1,brass);if(front)box(-1,y0+2,3,3,brass);}
+  if(hat==='medic'){box(-2,y0+4,5,1,0xca3436);box(0,y0+2,1,5,0xca3436);}
  }
  // Props and the near hand are in front of the torso. The far hand
  // stays behind the back when the passenger faces the counter.
  if(activity){
-  const u=back?6:side?5:-5,v=shoulder+(raised?-1:6);
-  if(pose==='meal'||pose==='break'){
+  const u=back?6:side?5:-5,v=shoulder+(raised?1:7);
+  if(pose==='wave'){
+   const dx=raised?9:11;
+   panel(6,shoulder,7,6,jacket);box(dx,shoulder-7,3,10,skin);
+   panel(dx-1,shoulder-10,5,6,skin);
+  }else if(pose==='paper'){
+   panel(-10,v,21,13,white);
+   box(0,v+1,1,11,0x997a53);box(-8,v+2,7,2,0x963833);
+   for(let j=0;j<3;j++)for(const x of [-8,2])box(x,v+5+j*2,7,1,0x6c6564);
+  }else if(pose==='clock'){
+   panel(u-1,v+1,11,5,jacket);panel(u+4,v,5,6,brass);box(u+5,v+1,3,3,white);
+  }else if(pose==='meal'||pose==='break'){
    panel(u,v,10,9,0xad5735);box(u,v,10,3,white);box(u+2,v+4,6,2,brass);
    box(u+6,v-4,2,5,0xdc5d41);
   }else if(pose==='purchase'){
@@ -171,7 +183,7 @@ function sprite(group,index,key,width){
    box(u+3,v+4,4,1,0x337973);
   }
   const h=pose==='purchase'?4:pose==='photo'?1:pose==='luggage'?6:5;
-  box(u-2,v+h,5,5,ink,1);box(u-1,v+h+1,3,3,skin);
+  if(pose!=='wave'){box(u-2,v+h,5,5,ink,1);box(u-1,v+h+1,3,3,skin);}
  }
  if(duty){
   const x=back?5:side?4:-6,y=shoulder+(raised?-1:6);

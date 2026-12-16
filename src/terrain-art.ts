@@ -36,6 +36,7 @@ function landscapeNoise(seed:number){
 export function createLandscape(scene:Phaser.Scene,theme:GraphicsTheme){
  const group=scene.add.group(),width=WIDTH*TILE,random=landscapeNoise(123);
  group.add(scene.add.tileSprite(0,0,width,HEIGHT*TILE,grassExtensionTexture(scene,theme)).setOrigin(0).setDepth(-1.9));
+ group.add(meadowShade(scene,0,0,width,HEIGHT*TILE,-1.85));
  const g=scene.add.graphics().setDepth(-1.8);
  group.add(g);
  const rect=(x:number,y:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(x,y,w,h);
@@ -90,4 +91,41 @@ export function drawRoad(g:Phaser.GameObjects.Graphics,start:number,width:number
   const y=road+5+Math.floor(terrainHash(x,3)*35);
   rect(x+8,y,16,1,0x747784);rect(x+6,y+2,5,1,0x484f60);
  }
+}
+
+// Sparse transparent patches sit above the meadow, below paths and ballast.
+// One repeatable texture serves the whole map, including future yard space.
+export function meadowShade(scene:Phaser.Scene,x:number,y:number,w:number,h:number,depth:number){
+ const key='refined-meadow-shade',size=1024;
+ if(!scene.textures.exists(key)){
+  const texture=scene.textures.createCanvas(key,size,size)!;
+  const ctx=texture.context,random=landscapeNoise(2407);
+  function dab(x:number,y:number,w:number,h:number){
+   const u=(Math.round(x)+size)%size,v=(Math.round(y)+size)%size;
+   ctx.fillRect(u,v,w,h);
+   if(u+w>size)ctx.fillRect(u-size,v,w,h);
+   if(v+h>size)ctx.fillRect(u,v-size,w,h);
+  }
+  for(let i=0;i<98;i++){
+   const u=random()*size,v=random()*size;
+   const colour=['#416c48','#e6ce70','#467854','#af864c'][i%4];
+   const r=28+random()*82;
+   ctx.fillStyle=colour;
+   ctx.globalAlpha=.043;
+   for(let j=0;j<57;j++){
+    const x=u+r*(random()+random()-1),y=v+r*.55*(random()+random()-1);
+    const w=10+Math.floor(random()*26);
+    for(let k=0;k<5;k++)dab(x+Math.abs(k-2)*3,y+2*k,w-6*Math.abs(k-2)+4,2);
+   }
+   ctx.globalAlpha=.53;
+   for(let j=0;j<23;j++){
+    const x=u+r*(random()+random()-1),y=v+r*.55*(random()+random()-1);
+    ctx.fillStyle=i%4===3?'#9c834e':'#547043';
+    dab(x,y,5,1);dab(x+1,y-2,1,3);dab(x+3,y-1,1,2);
+    ctx.fillStyle=i%4===3?'#ead69a':'#c9d676';dab(x+2,y-2,1,2);
+   }
+  }
+  texture.refresh();
+ }
+ return scene.add.tileSprite(x,y,w,h,key).setOrigin(0).setTilePosition(x,y).setDepth(depth);
 }

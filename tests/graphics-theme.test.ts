@@ -39,6 +39,10 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
    assert.deepEqual([w,h],[512,key==='meadow'?512:52]);
    continue;
   }
+  if(key.startsWith('town_')){
+   assert.deepEqual([w,h],[288,288]);
+   continue;
+  }
   if(key.startsWith('yard_')){
    if(key.startsWith('yard_building'))assert.deepEqual([w,h],[384,375]);
    else{
@@ -381,4 +385,30 @@ test('a missing ground texture preserves the underlying map until the next theme
  assert.equal(theme.active('landscape'),true);
  assert.equal(theme.key('meadow'),'refined:meadow');
  assert.equal(theme.key('ballastEdge'),'refined:ballastEdge');
+});
+
+test('miniature facades load together and fail independently from the original district and yard',async()=>{
+ const {theme,fail,requests}=harness();
+ const paths=Object.values(manifest.town).map(asset=>asset.path);
+ assert.equal(paths.length,18);
+ theme.sync('classic');
+ assert.equal(theme.key('town_1'),'town_1');
+ assert.equal(requests.length,0);
+ theme.sync('refined');
+ assert.ok(!requests.some(path=>paths.includes(path)));
+ fail.add(paths[13]);
+ theme.key('town_0');
+ theme.key('yard_workshop');
+ await setImmediate();
+ assert.ok(theme.active('district')&&theme.active('yard'));
+ assert.equal(theme.active('town'),false);
+ assert.equal(theme.key('town_1'),'town_1');
+ fail.clear();
+ theme.sync('classic');
+ theme.sync('refined');
+ theme.key('town_0');
+ await setImmediate();
+ for(const key of Object.keys(manifest.town))assert.equal(theme.key(key),'refined:'+key);
+ theme.sync('classic');
+ assert.equal(theme.active('town'),false);
 });

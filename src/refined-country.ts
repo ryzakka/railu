@@ -1,3 +1,5 @@
+import {residentPose,townFacade} from './miniature-layout';
+import {terrainHash} from './scene-detail';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {drawRoad} from './terrain-art';
@@ -13,17 +15,60 @@ const rect=(g:Graphics,x:number,y:number,w:number,h:number,c:number,alpha=1)=>
 // This scenery lives on the same grass as the depot extension. Everything
 // belongs to the depot group and is removed with it on a theme/layout change.
 export class RefinedCountry{
+ private residents:{actor:Phaser.GameObjects.Sprite,group:string,x:number,y:number}[]=[];
+ private theme:GraphicsTheme;
  private live:Graphics;
  private river:Graphics;
+ private grove:Phaser.GameObjects.Image[]=[];
+ private umbrellas:Graphics;
  private lamps:Phaser.GameObjects.Image[]=[];
  private scene:Phaser.Scene;
- constructor(scene:Phaser.Scene,theme:GraphicsTheme,group:Phaser.GameObjects.Group,lanes:number){
+ constructor(scene:Phaser.Scene,theme:GraphicsTheme,group:Phaser.GameObjects.Group,lanes:number,level:number){
+  this.theme=theme;
   this.scene=scene;
   const banks=scene.add.graphics().setDepth(-.95);
   this.river=scene.add.graphics().setDepth(-.94);
   this.live=scene.add.graphics().setDepth(-.93);
   const bridge=scene.add.graphics().setDepth(-.91);
   group.addMultiple([banks,this.river,this.live,bridge]);
+  const lots=scene.add.graphics().setDepth(-.87);
+  this.umbrellas=scene.add.graphics().setDepth(-.77);
+  group.addMultiple([lots,this.umbrellas]);
+  const upper=lanes===3?12:15,lower=lanes===3?upper:23;
+  // Off-station footpaths never cross the last track reserve or depot lead.
+  const streets=[[95,upper],[139,upper],[20,65],[57,65]];
+  if(level>=3)streets.push([117,lower],[163,lower]);
+  if(level>=5)streets.push([32,65],[74,65]);
+  if(lanes===1)streets.push([29,37],[53,37]);
+  for(const [i,[x,y]] of streets.entries()){
+   const person=i%2?'p_casual_woman':'p_casual_man';
+   const actor=scene.add.sprite(x*T,y*T+9,person,person+'_idle_north_0').setOrigin(.5,1)
+    .setDepth(-.78).setVisible(false);
+   group.add(actor);
+   this.residents.push({actor,group:person,x:x*T,y:y*T+9});
+  }
+  // Thin telephone wires stay behind the eaves.
+  const wires=scene.add.graphics().setDepth(-.905);
+  group.add(wires);
+  for(const y of lanes===1?[37,65]:[65]){
+   const posts=y===37?[11,24,38,55,71]:[2,16,28,39,55,73,87];
+   for(const [i,col] of posts.entries()){
+    const x=col*T,b=y*T-1;
+    if(i){
+     const start=posts[i-1]*T;
+     for(const offset of [0,5]){
+      for(let j=0;j<18;j++){
+       const point=(k:number)=>b-47+offset+Math.round(8*Math.sin(k*Math.PI/18));
+       wires.lineStyle(1,ink,.67).lineBetween(start+(x-start)*j/18,point(j),start+(x-start)*(j+1)/18,point(j+1));
+      }
+     }
+    }
+    rect(lots,x-2,b-50,5,51,ink);rect(lots,x-1,b-50,2,49,0xba8a5b);
+    rect(lots,x-7,b-47,15,3,ink);rect(lots,x-6,b-46,13,1,0xd6b584);
+    for(const u of [-5,5])rect(lots,x+u,b-50,2,4,0x799bac);
+    rect(lots,x-3,b-21,7,9,ink);rect(lots,x-2,b-20,5,7,0x93a19b);
+   }
+  }
   drawRoad(banks,84*T,(depotWidth-84)*T);
   for(let i=0;i<20;i++){
    const key=theme.key('tree'+(i%3));
@@ -31,7 +76,6 @@ export class RefinedCountry{
    group.add(scene.add.image(x,3.4*T-i%4*3,key).setScale(theme.scale(key)).setOrigin(.5,1).setDepth(-.9));
   }
   // Connect both streets to the road through the gaps between the plots.
-  const upper=lanes===3?12:15,lower=lanes===3?upper:23;
   for(const y of new Set([upper,lower])){
    rect(banks,84*T,y*T,(depotWidth-84)*T,13,0x997a5c);
    rect(banks,84*T,y*T+1,(depotWidth-84)*T,10,0xe2c495);
@@ -48,19 +92,54 @@ export class RefinedCountry{
    for(let y=8;y<=lower;y++)rect(banks,x*T-6,y*T,12,1,0xb79e89);
   }
   for(const {model,x,y,w} of countryPlots(lanes)){
-   const key=theme.key('country_'+model);
    const base=y*T,width=w*T;
+   // Keep fields and native groves between the new shops. Use shorter
+   // buildings along narrow verges so roofs never project over a railway.
+   const clearance=x>=84?base-(y>upper?upper+1:7.5)*T:base-(y<38?27.5:55)*T;
+   // Urban infill is purely decorative. Leave the rice fields across the
+   // footbridge intact even after the station reaches the final level.
+   const infill=level>=4&&model===1&&y<38;
+   const town=theme.active('town')&&(infill||[0,2,4].includes(model));
+   const plot=x>=84?(Math.floor((x-84)/12)+Number(y>upper))%8
+    :y<38?(model===0?4:model===2?5:6):(x<25?7:x<41?6:x<60?4:5);
+   const lot=townFacade(level,infill?(x<84?3:0):plot,width,clearance);
+   const key=theme.key(town?'town_'+lot.model:'country_'+model);
+   for(let i=0;i<7;i++){
+    const u=x*T+width*(i-3)*.13;
+    banks.fillStyle(i%2?0x8f804c:0x6d8248,.27).fillEllipse(u,base-5-i%3*4,width*.46,18+i%4*6);
+   }
    banks.fillStyle(0x354f3a,.28).fillEllipse(x*T+2,base-8,width*.84,14);
-   const sprite=scene.add.image(x*T,base,key).setOrigin(.5,1).setDisplaySize(width,width*332/448).setDepth(-.89);
+   const sprite=scene.add.image(x*T,base,key).setOrigin(.5,1).setDisplaySize(town?lot.size:width,town?lot.size:width*332/448).setDepth(-.89);
    if(model===3||model===5)sprite.setFlipX(x%3===0);
    group.add(sprite);
-   if(model===0||model===2||model===4){
-    const door=x*T-(model===4?width*13/112:0);
+   if(town||model===0||model===2||model===4){
+    const door=x*T-(!town&&model===4?width*13/112:0);
     const street=x>=84?(y>upper?lower:upper):y<38?37:65;
     rect(banks,door-10,base-1,20,street*T-base+2,0xe2c495);
-    const light=scene.add.image(door,base-width*.19,'fx_lamp_warm_small')
+    if(town&&[2,3,4,5,6,7,15].includes(lot.model)){
+     for(const d of [-1,1]){
+      const upstairs=scene.add.image(door+lot.size*.22*d,base-lot.size*.54,
+       lot.model>=6&&lot.model<=7?'fx_lamp_cool_small':'fx_lamp_warm_small')
+       .setDepth(8993).setBlendMode('ADD').setDisplaySize(lot.size*.41,lot.size*.38);
+      this.lamps.push(upstairs);group.add(upstairs);
+     }
+    }
+    const light=scene.add.image(door,base-(town?lot.size:width)*.19,'fx_lamp_warm_small')
      .setDepth(8993).setBlendMode('ADD').setDisplaySize(width*.82,width*.54);
     this.lamps.push(light);group.add(light);
+   }
+  }
+  // The palms and fruit trees grow in scattered groups beside the path.
+  if(theme.active('town')){
+   for(const [x,y,w,n] of [
+    [8,42,4,14],[12,42.5,3,12],[23,43,5,13],[34,43,4.5,14],[36,43.3,3,12],
+    [46,42,4,13],[52,42.7,3,12],[62,43.5,5,14],[72,43,4,13],[79,43,5,14],
+    [6,59,5,13],[13,58,3,12],[37,60,5,14],[46,59,4,12],[68,58.5,4,14],[83,59,5,13],
+   ]){
+    banks.fillStyle(0x264a38,.27).fillEllipse(x*T+4,y*T-1,w*T*.8,11);
+    const tree=scene.add.image(x*T,y*T,theme.key('town_'+n)).setOrigin(.5,1)
+     .setDisplaySize(w*T,w*T).setDepth(-.90).setFlipX(x%2===0);
+    this.grove.push(tree);group.add(tree);
    }
   }
   // The meandering river ends in a round reed-lined pool before the yard.
@@ -82,6 +161,18 @@ export class RefinedCountry{
     river.fillStyle(0x236859).fillEllipse(x,u,11,6);
     river.fillStyle(0x7ab853).fillEllipse(x,u-2,9,5);
     if(x%5<2)rect(river,x-2,u-4,4,3,0xffadc2);
+   }
+  }
+  // Shallow stones, silt and shade where the bank meets the water.
+  for(let n=0;n<66;n++){
+   const x=Math.floor(terrainHash(n,17,4)*end);
+   if(Math.abs(x-41*T)<34)continue;
+   const y=riverLine(x/T)*T+(n%2?1:-1)*(46+terrainHash(n,7)*10);
+   for(let j=0;j<3;j++){
+    const w=3+(n+j*7)%8,u=x+6*j,v=y+(n*j)%6;
+    rect(river,u,v,w,4,0x516354);
+    rect(river,u+1,v-1,w-1,3,0xa4a183);
+    rect(river,u+1,v-1,w/2,1,0xe5d799);
    }
   }
   // Reed beds break up the regular shoreline. Leave both bridge landings clear.
@@ -116,6 +207,17 @@ export class RefinedCountry{
     }
    }
   }
+  // Mismatched stone slabs and worn shoulders leading to the bridge.
+  for(let y=38*T;y<73*T;y+=10){
+   if(Math.abs(y-cy)<57)continue;
+   rect(banks,cx-11,y,22,1,0xb69468);
+   rect(banks,cx-11,y+1,22,1,0xffdf9b);
+   for(const side of [-1,1]){
+    const x=cx+side*(12+Math.round(terrainHash(y,4)*6));
+    rect(banks,x,y,4,3,0xc59e60,.66);
+    rect(banks,x+side*4,y+3,3,2,0x688244);
+   }
+  }
   rect(bridge,cx-18,cy-57,42,122,ink,.4);
   for(let j=-60;j<60;j+=6){
    rect(bridge,cx-18,cy+j,36,6,0x603c32);
@@ -131,14 +233,37 @@ export class RefinedCountry{
    }
   }
  }
- update(elapsed:number,animate:boolean,night:number){
+ update(elapsed:number,animate:boolean,night:number,rain:boolean){
   for(const lamp of this.lamps)lamp.setVisible(night>.05).setAlpha(.76*night);
   const g=this.live.clear();
   const view=this.scene.cameras.main.worldView;
+  const time=animate?elapsed:0;
+  this.umbrellas.clear();
+  for(const [i,tree] of this.grove.entries()){
+   tree.setRotation(animate?.022*Math.sin(time*.0016+i*2):0);
+  }
+  for(const [i,r] of this.residents.entries()){
+   const visible=night<.86&&r.x>view.x-98&&r.x<view.right+98&&r.y>view.y&&r.y<view.bottom+25;
+   r.actor.setVisible(visible);
+   if(!visible)continue;
+   const p=residentPose(i,time);
+   const key=this.theme.actor(r.group);
+   const frame=r.group+'_'+p.action+'_'+p.dir+'_'+p.frame;
+   if(r.actor.texture.key!==key||r.actor.frame.name!==frame)r.actor.setTexture(key,frame);
+   r.actor.setScale(key===r.group?1:.5).setX(Math.round(r.x+(p.position-.5)*145));
+   if(rain){
+    const x=r.actor.x,y=r.actor.y-22;
+    rect(this.umbrellas,x+4,y,1,14,ink);
+    for(let j=0;j<7;j++){
+     const w=5+Math.round(8*Math.sin(j*.22));
+     rect(this.umbrellas,x-w-1,y-6+j,2*w+2,2,ink);
+     rect(this.umbrellas,x-w,y-6+j,2*w,1,i%2?0xd85542:0xe6aa47);
+    }
+   }
+  }
   const visible=view.bottom>=43*T&&view.y<=55*T&&view.x<=86*T;
   this.river.setVisible(visible);
   if(!visible)return;
-  const time=animate?elapsed:0;
   for(let i=0;i<108;i++){
    const x=((i*173+i*i*19)%1280+time*.012)%1280;
    if(x<view.x-14||x>view.right)continue;

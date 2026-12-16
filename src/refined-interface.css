@@ -631,3 +631,78 @@ html[data-graphics=refined] #app .rail-panel {
     height: clamp(48px,9dvh,86px);
   }
 }
+
+/* Viewfinder button and unobstructed photography mode. */
+#app #camera-controls .scenic-camera, #app .scenic-hint { display:none; }
+html[data-graphics=refined] #app.playing {
+  & #camera-controls .scenic-camera { display:grid; order: 1; }
+  & .scenic-camera::before {
+    content:"";
+    width:21px;
+    height:15px;
+    border:2px solid #ffe7ad;
+    border-radius:4px;
+    box-shadow:0 -6px 0 -4px #ffe7ad;
+    background: radial-gradient(circle,#6bbdc4 0 3px,#153c44 3px 4px,#ffe7ad 4px 5px,transparent 5px);
+  }
+  &[data-workspace=build] #camera-controls .scenic-camera { display:none; }
+  &.scenic {
+    & > :not(#world,dialog,.scenic-hint), & #world > :not(canvas) { display:none; }
+    & .scenic-hint {
+      display:block;
+      pointer-events:none;
+      position:absolute;
+      bottom:8%;
+      left:50%;
+      width:max-content;
+      max-width:90%;
+      transform:translateX(-50%);
+      background:#123d36eb;
+      color:#fff3c8;
+      border:1px solid #c7a467;
+      padding:7px 12px;
+      border-radius:8px;
+      font-size:13px;
+      animation:scenic-fade 2.5s both;
+    }
+  }
+  & #opening-mission[data-step=run]:not(.collapsed) {
+    background:linear-gradient(100deg,#fff9e9,#ffedc7);
+    gap:4px;
+    border-radius:10px;
+  }
+  & #opening-mission[data-step=run] .opening-mission-action {
+    position:relative;
+  }
+  & #opening-mission[data-step=run] .opening-mission-action::before,
+  & #opening-mission[data-step=run] .opening-mission-action::after {
+    content:"";
+    position:absolute;
+    top:-6px;
+    width:6px;
+    height:11px;
+    background:#15433d;
+    border-radius:0 8px 8px 0;
+    left:-12px;
+  }
+  & #opening-mission[data-step=run] .opening-mission-action::after { left:auto; right:-12px; transform:rotate(180deg); }
+  & .station-income strong::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px;
+    background:#ffcb50; box-shadow:inset 1px 1px #fff1a7,0 1px #ca7b2b; }
+  & .build-list img { image-rendering:pixelated; filter:drop-shadow(0 2px 0 #41332852); }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  html[data-graphics=refined] #app.playing #opening-mission[data-step=run]:not(.collapsed) {
+    gap:1px;
+    overflow-x:hidden;
+    width:min(304px,calc(100% - 100px));
+  }
+  html[data-graphics=refined] #app.playing #camera-controls { gap:2px; }
+  html[data-graphics=refined] #app.playing #camera-controls button { height:30px; }
+}
+@media (max-height:374px) and (orientation:landscape) {
+  html[data-graphics=refined] #app.playing #camera-controls {
+    display:grid;
+    grid-template-columns:repeat(2,32px);
+  }
+}
+@keyframes scenic-fade { 0%,75% { opacity:1; } 100% { opacity:0; } }

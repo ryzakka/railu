@@ -41,7 +41,7 @@ export class RefinedLife {
   const rain=preferences.weather&&s.progress.weather==='rain';
   this.gardens(s,time,night,motion);
   this.streetLife(cars,walkers,night,rain);
-  this.compartments(s,trains,night);
+  this.compartments(s,trains,night,time,motion);
   if(night>.04)this.concourse(s,open,night,roof,original,gable);
  }
  private gardens(s:State,time:number,night:number,motion:boolean){
@@ -139,14 +139,17 @@ export class RefinedLife {
    }
   }
  }
- private compartments(s:State,trains:Map<number,Image[]>,night:number){
+ private compartments(s:State,trains:Map<number,Image[]>,night:number,time:number,motion:boolean){
+  const minute=s.minute%1440;
+  const warm=preferences.weather&&s.progress.weather==='clear'
+   ?Math.max(0,1-Math.min(Math.abs(minute-370),Math.abs(minute-1070))/110):0;
   for(const trip of s.rail.trips){
    const parts=trains.get(trip.id);
    if(!parts)continue;
    const {cars,direction,id}=trip.service;
    const count=s.passengers.tripBoarded[occurrenceKey(id,trip.scheduled)]??0;
    const open=doorFrame(trip,s.minute);
-   if(!count&&!open&&night<=.04)continue;
+
    const occupied=occupiedPanes(cars,count);
    for(const [i,part] of parts.entries()){
     if(!part.texture.key.startsWith('refined:')||part.x<-part.displayWidth||part.x>W+part.displayWidth)continue;
@@ -156,6 +159,13 @@ export class RefinedLife {
     const left=part.x-part.displayWidth/2,top=part.y-part.displayHeight;
     for(const [n,pane] of windows.entries()){
      const x=left+pane.x,y=top+pane.y,w=pane.w,h=pane.h;
+     // Platform lights and sky catch the leading edge of each moving pane.
+     const glint=.5+.5*Math.cos(x*.037+time*.00048);
+     if(preferences.weather&&night<.7){
+      this.glass.fillStyle(warm>.3?0xffd389:0xbdeeff,(.1+.28*glint)*(1-night))
+       .fillTriangle(x+.5,y+.5,x+w*.73,y+.5,x+.5,y+h*.54);
+      if(warm>0)this.glass.fillStyle(0xff9e50,warm*.31).fillRect(x,y,w,h);
+     }
      if(night>.04){
       const light=night*(.73+.08*Math.cos(n*13+i));
       this.lights.fillStyle(0xffb752,light).fillRect(x,y,w,h);
@@ -167,6 +177,11 @@ export class RefinedLife {
      const u=x+w*(n%2?.42:.58),v=y+h;
      const g=night>.04?this.lights:this.glass;
      g.fillStyle(0x24263d,.85).fillCircle(u,v-3.7,1.65).fillRect(u-2.6,v-2.3,5.2,2.3);
+     if(motion&&trip.phase==='leaving'&&n%4===0&&w>=9&&h>=7){
+      const reach=2.8+.75*Math.sin(time*.013+i);
+      g.lineStyle(1,0x24263d,.92).lineBetween(u+1,v-1,u+reach,v-5);
+      g.fillCircle(u+reach,v-5,.85);
+     }
     }
     if(open&&windows.length){
      for(const u of [13.75,178.25]){

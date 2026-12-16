@@ -8,14 +8,51 @@ type Graphics=Phaser.GameObjects.Graphics;
 const ink=0x222637,cream=0xffefc6,gold=0xffbc4a;
 export class RefinedYard{
  private lights:Graphics;
+ private mechanic:Phaser.GameObjects.Sprite;
+ private theme:GraphicsTheme;
  private windows:Phaser.GameObjects.Image[]=[];
  private lamps:Phaser.GameObjects.Image[]=[];
  private vapour:Graphics;
  private bench:Graphics;
  private buildings:ReturnType<typeof yardBuildings>;
  constructor(scene:Phaser.Scene,theme:GraphicsTheme,group:Phaser.GameObjects.Group,lanes:number){
+  this.theme=theme;
   this.buildings=yardBuildings(lanes);
+  this.mechanic=scene.add.sprite((depotStart+15)*T,workshopRow*T+40,'employee_workshop','employee_workshop_work_west_0')
+   .setOrigin(.5,1).setDepth(workshopRow*T+43).setVisible(false);
+  group.add(this.mechanic);
   const strip=scene.add.graphics().setDepth(-.86);
+  // Cable drums, stacked sleepers, and ribbed tool chests along the apron.
+  const stores=scene.add.graphics().setDepth(-.80);
+  group.add(stores);
+  const y=(workshopRow-2)*T;
+  for(let i=0;i<5;i++){
+   const x=(depotStart+[26,33,42,51,59][i])*T;
+   if(i===2){
+    for(let j=0;j<3;j++){
+     const u=x+22*j;
+     stores.fillStyle(ink).fillRect(u,y-21,17,27);
+     stores.fillStyle(j===1?0x33717a:0x984733).fillRect(u+1,y-20,15,25);
+     for(const v of [0,6,18])stores.fillStyle(0xe4c8a1).fillRect(u+1,y-20+v,15,2);
+     stores.fillStyle(cream,.45).fillRect(u+3,y-19,3,22);
+    }
+    continue;
+   }
+   const stack=[4,2,0,3,5][i];
+   for(let j=0;j<stack;j++){
+    stores.fillStyle(ink).fillRect(x,y-j*5,43,6);
+    stores.fillStyle(j%2?0x99664a:0xba8b59).fillRect(x+1,y+1-j*5,41,4);
+    stores.fillStyle(cream,.6).fillRect(x+2,y+1-j*5,40,1);
+   }
+   for(const dx of [5,34])stores.fillStyle(ink).fillRect(x+dx,y-(stack-1)*5,3,stack*5+1);
+   if(i===4)continue;
+   stores.fillStyle(ink).fillRect(x+49,y-12,21,18);
+   stores.fillStyle(0xb54933).fillRect(x+50,y-10,19,15);
+   for(let j=0;j<3;j++)stores.fillStyle(cream).fillRect(x+55,y-8+4*j,9,1);
+   if(i===1)continue;
+   for(const [r,c] of [[13,ink],[11,0xc9985a],[9,0x9b6638],[6,0xebbc76],[3,ink]])
+    stores.fillStyle(c).fillCircle(x+86,y-6,r);
+  }
   this.lights=scene.add.graphics().setDepth(8994);
   this.vapour=scene.add.graphics().setDepth(-.81);
   this.bench=scene.add.graphics().setDepth(workshopRow*T+42);
@@ -48,7 +85,8 @@ export class RefinedYard{
    }
    strip.fillStyle(0x334338,.33).fillEllipse(x+3,base-6,w,20);
    strip.fillStyle(0xf3d59b).fillRect(x-w*.39,base-6,w*.78,8);
-   const key=theme.key('yard_building'+b.model);
+   const model=b.model===2?8:b.model===1?16:b.model===4?17:undefined;
+   const key=theme.key(model!==undefined&&theme.active('town')?'town_'+model:'yard_building'+b.model);
    group.add(scene.add.image(x,base,key).setOrigin(.5,1).setDisplaySize(w,w*375/384).setDepth(-.84));
    for(const sign of [-1,1]){
     const u=x+sign*w*.46;
@@ -65,9 +103,11 @@ export class RefinedYard{
   if(animate){
    const boiler=this.buildings.find(b=>b.model===4)!;
    const w=boiler.size*T;
+   const brick=this.theme.active('town');
    for(const sign of [-1,1])for(let i=0;i<4;i++){
     const t=((elapsed+sign*280+800+i*520)%2080)/2080;
-    const x=boiler.x*T+sign*w*.16+t*t*w*.13,y=boiler.y*T-w*(.89+t*.17);
+    const chimney=brick ? .25+sign*.06 : sign*.16;
+    const x=boiler.x*T+w*(chimney+t*t*.13),y=boiler.y*T-w*((brick ? .95 : .89)+t*.17);
     steam.fillStyle(0xf6eee1,(1-t)*.53).fillCircle(x,y,w*(.022+t*.046));
    }
   }
@@ -81,6 +121,7 @@ export class RefinedYard{
    }
   }
   const work=workshopLights(job,elapsed,animate);
+  this.mechanic.setVisible(!!work?.assembling&&roof<1).setAlpha(1-roof);
   if(!work)return;
   const x=(depotStart+11)*T,y=(workshopRow-3)*T;
   // Ten lamps above the workshop door show the actual assembly progress.
@@ -88,6 +129,15 @@ export class RefinedYard{
   board.fillStyle(ink).fillRect(x-32,y,64,10);
   for(let i=0;i<10;i++)board.fillStyle(i<work.segments?0x78efd6:0x515669).fillRect(x-29+i*6,y+2,4,6);
   if(!work.assembling||roof>=1)return;
+  const key=this.theme.actor('employee_workshop');
+  const frame=key.startsWith('refined:')?'employee_workshop_duty_west_'+(work.phase<.5?1:2)
+   :'employee_workshop_work_west_0';
+  if(this.mechanic.texture.key!==key||this.mechanic.frame.name!==frame)this.mechanic.setTexture(key,frame).setScale(key.startsWith('refined:')?.5:1);
+  if(animate&&work.phase<.4)for(let j=0;j<9;j++){
+   const t=(work.phase*3+j*.31)%1;
+   bench.fillStyle(j%2?gold:cream,1-t).fillRect(this.mechanic.x-7-t*(8+j),
+    this.mechanic.y-12-15*t+26*t*t+j%4,2,2);
+  }
   // Two travelling hoists. Keep cables and hooks inside the open bay.
   for(const sign of [-1,1]){
    const a=2*Math.PI*work.phase;
