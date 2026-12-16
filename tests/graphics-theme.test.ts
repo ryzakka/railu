@@ -34,6 +34,10 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
   seen.add(key);
   assert.equal(refinedPath(key),path);
   assert.deepEqual(dimensions(path),[w,h]);
+  if(key.startsWith('district_house')){
+   assert.deepEqual([w,h],[384,360]);
+   continue;
+  }
   if(key.startsWith('life_')){
    if(key.startsWith('life_cat'))assert.deepEqual([w,h],[112,80]);
    else if(key==='life_glow')assert.deepEqual([w,h],[128,128]);
@@ -101,6 +105,29 @@ test('scenery loads atomically, retries on reselection and stays hidden in Class
  assert.equal(theme.key('life_garden1'),'refined:life_garden1');
  theme.sync('classic');
  assert.equal(theme.active('verge'),false);
+});
+
+test('a missing district facade leaves the hall and gardens intact and retries separately',async()=>{
+ const {theme,fail,requests}=harness();
+ const path=manifest.district.district_house3.path;
+ fail.add(path);
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('district'),false);
+ assert.equal(theme.active('hall'),true);
+ assert.equal(theme.active('verge'),true);
+ fail.clear();
+ theme.sync('classic');
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('district'),true);
+ assert.equal(theme.key('district_house3'),'refined:district_house3');
+ theme.sync('classic');
+ assert.equal(theme.active('district'),false);
+ theme.sync('refined');
+ assert.equal(theme.active('district'),true);
+ assert.equal(requests.filter(p=>p===path).length,2);
+ assert.equal(requests.filter(p=>p===manifest.verge.life_cat3.path).length,1);
 });
 
 test('one missing door frame keeps its whole train Classic until a successful retry',async()=>{

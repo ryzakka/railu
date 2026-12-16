@@ -1,6 +1,6 @@
 // Draw articulated 2x sprites into the same frame rectangles as the Classic
 // atlases. The simulation owns the poses and timing, including reduced motion.
-import {gestureFrames,gestureRows} from '../src/refined-poses.ts';
+import {activityPoses,gestureFrames,gestureRows} from '../src/refined-poses.ts';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,readFileSync} from 'node:fs';
 
@@ -19,9 +19,10 @@ const hairs=[0x382838,0x704133,0x283044,0x432c27,0x8e5138];
 const ink=0x251f33,white=0xfff0d4,brass=0xf6bc46;
 const shade=(c,t)=>[16,8,0].reduce((v,s)=>v|(Math.max(0,Math.min(255,((c>>s)&255)+t))<<s),0);
 function sprite(group,index,key,width){
- const [,pose,dir,f]=key.match(/_(walk|work|idle|sit|carry|queue|trolley)_(north|east|west|south)_(\d+)$/);
+ const [,pose,dir,f]=key.match(/_([a-z]+)_(north|east|west|south)_(\d+)$/);
  const side=dir==='west'||dir==='east',back=dir==='north',front=dir==='south';
- const walking=['walk','carry','trolley'].includes(pose),sitting=pose==='sit';
+ const walking=['walk','carry','trolley'].includes(pose),sitting=pose==='sit'||pose==='meal';
+ const activity=activityPoses.includes(pose),raised=activity&&f==='2';
  const stride=walking?[0,1,0,-1][+f]:0,cart=pose==='trolley',carry=pose==='carry';
  const name=group.replace(/^(p|employee|stafflook)_/,'');
  const worker=!group.startsWith('p_'),child=/child/.test(name),elder=/elder/.test(name);
@@ -34,7 +35,7 @@ function sprite(group,index,key,width){
  const cx=width/2+(cart?(side?-10:-5):0);
  const still=['idle','sit','queue'].includes(pose);
  const blink=still&&f==='1',gesture=still&&f==='2';
- const y0=(child?7:0)+(sitting?3:0)+(stride!==0||gesture?1:0);
+ const y0=(child?7:0)+(sitting?3:0)+(stride!==0||gesture||raised?1:0);
  function box(x,y,w,h,c,r=0){
   for(let v=0;v<h;v++)for(let u=0;u<w;u++){
    if(Math.min(u,w-1-u)+Math.min(v,h-1-v)<r)continue;
@@ -83,10 +84,10 @@ function sprite(group,index,key,width){
  if(/winter/.test(name))box(-9,shoulder,18,4,0xcf3839);
  if(/photographer/.test(name)&&front){panel(-5,shoulder+5,11,8,0x323343);box(-2,shoulder+7,5,4,0x819ba3,1);}
  if(/backpacker|student|university|traveler/.test(name)&&!front)panel(side?-12:-7,shoulder+1,side?8:14,13,0xbc623a,2);
- const reach=gesture?5:pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
+ const reach=activity?4:gesture?5:pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
  for(const sign of side?[1]:[-1,1]){
   const x=side?-3+reach-stride*3:sign*(reach?7:9)-3;
-  const y=shoulder+2-(gesture?4:pose==='work'?Number(f)*3:0);
+  const y=shoulder+2-(raised?7:gesture?4:pose==='work'?Number(f)*3:0);
   const len=child?7:10;
   panel(x,y,7,len,shade(jacket,sign===1?0:-16),2);
   panel(x+1,y+len-2,6,6,skin,1);
@@ -148,6 +149,29 @@ function sprite(group,index,key,width){
   if(hat!=='beret')box(side?-9:-12,y0+8,24,3,ink,1);
   if(hat==='visor'){box(-10,y0+6,20,2,brass);if(front)box(-2,y0+3,5,5,brass,1);}
   if(hat==='medic'){box(-3,y0+4,7,2,0xca3436);box(-1,y0+2,3,6,0xca3436);}
+ }
+ // Props and the near hand are in front of the torso. The far hand
+ // stays behind the back when the passenger faces the counter.
+ if(activity){
+  const u=back?6:side?5:-5,v=shoulder+(raised?-1:6);
+  if(pose==='meal'){
+   panel(u,v,10,9,0xad5735);box(u,v,10,3,white);box(u+2,v+4,6,2,brass);
+   box(u+6,v-4,2,5,0xdc5d41);
+  }else if(pose==='purchase'){
+   box(u+2,v+2,7,7,ink,1);box(u+3,v+4,5,5,brass);
+   panel(u-1,v+7,11,11,0xefaa41);box(u+2,v+10,5,4,0xba5537);
+  }else if(pose==='luggage'){
+   bag(back?4:side?3:-6,raised?27:34,index%2?0x3d8f93:0xb95843);
+  }else if(pose==='photo'){
+   const y=v-4;
+   panel(u-2,y,12,9,0x485374);panel(u+1,y+1,7,7,0x84c7ea);
+   box(u+3,y+3,3,3,ink);box(u-1,y-1,4,2,white);
+  }else{
+   panel(u+1,v,8,12,0x273145);box(u+2,v+2,6,7,raised?0xb6f5fa:0x5093b7);
+   box(u+3,v+4,4,1,0x337973);
+  }
+  const h=pose==='purchase'?4:pose==='photo'?1:pose==='luggage'?6:5;
+  box(u-2,v+h,5,5,ink,1);box(u-1,v+h+1,3,3,skin);
  }
  return pixels;
 }

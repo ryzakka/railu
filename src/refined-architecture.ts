@@ -46,6 +46,49 @@ export function refinedRoof(g:Phaser.GameObjects.Graphics,x:number,y:number,w:nu
   box(u,v,6,8,edge);box(u+1,v+1,4,6,highlight);box(u+1,v+1,4,2,top);
  }
  if(!main)return;
+ // A raised lantern over the central hall. Leave the clock and both ranks
+ // of clerestories clear, even at the largest terminal.
+ const cx=x+w/2,base=ridge-12;
+ if(w>=700&&h>=215){
+  const glass=level>=5?0x60bfdd:0x508497;
+  const half=level===4?40:level>=5?65:52;
+  box(cx-half+4,base-37,half*2,44,0x23323b);
+  box(cx-half,base-40,half*2,40,edge);
+  box(cx-half+2,base-38,half*2-4,35,highlight);
+  box(cx-half+4,base-34,half*2-8,29,front);
+  const count=level===4?5:level>=5?9:7;
+  const step=Math.floor((half*2-8)/count);
+  for(let i=0;i<count;i++){
+   const u=cx+(i-(count-1)/2)*step-5;
+   box(u,base-30,10,23,edge);box(u+1,base-29,8,19,glass);
+   box(u+1,base-29,8,3,0xb3e2df);box(u+1,base-20,8,2,upper);
+   box(u+1,base-10,8,2,highlight);
+  }
+  box(cx-half-4,base-4,2*half+8,5,edge);
+  box(cx-half-3,base-4,2*half+6,2,highlight);
+  // Stepped silhouettes for tiled hips, pitched glass, Art Deco,
+  // a copper dome, a butterfly roof and a terraced solar canopy.
+  for(let i=0;i<9;i++){
+   const r=[0,half+6-5*i,half+4-6*i,half-14*Math.floor(i/3),
+    Math.round(half*Math.sqrt(1-(i/9)**2)),half+5,half+7-i*3][level]??half;
+   const v=base-42-i*3;
+   if(level===5){
+    for(const sign of [-1,1]){
+     const u=sign<0?cx-r:cx+6*i;
+     box(u,v,r-6*i,4,edge);box(u+1,v,r-6*i-2,2,glass);
+    }
+   }else{
+    box(cx-r,v,2*r,4,edge);
+    box(cx-r+2,v,2*r-4,2,i===0||i===8?highlight:level===6?glass:upper);
+    box(cx-r+3,v,4,2,rib);
+    if(level===4)for(const d of [-.6,0,.6])box(cx+Math.round(r*d),v,2,3,highlight);
+   }
+  }
+  if(level===1||level===4){
+   box(cx-2,base-78,4,13,edge);box(cx-1,base-78,2,12,highlight);
+   box(cx-4,base-74,8,5,edge);box(cx-3,base-74,6,4,highlight);
+  }
+ }
  // Clerestories on the later terminals, stepped brass panels on the Art Deco roof.
  for(let i=0;i<level-1;i++)for(const left of [true,false]){
   const u=left?x+38+i*56:x+w-84-i*56;
@@ -78,7 +121,7 @@ export function clockHands(minute:number){
  return {hour:2*Math.PI*(t%720)/720,minute:2*Math.PI*(t%60)/60};
 }
 
-function hands(g:Phaser.GameObjects.Graphics,x:number,y:number,r:number,minute:number){
+export function hands(g:Phaser.GameObjects.Graphics,x:number,y:number,r:number,minute:number){
  const time=clockHands(minute);
  for(const [angle,length,width] of [[time.hour,.52,.14],[time.minute,.76,.09]]){
   g.lineStyle(Math.max(1,r*width),0x302430).lineBetween(x,y,x+Math.sin(angle)*r*length,y-Math.cos(angle)*r*length);

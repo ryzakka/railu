@@ -754,6 +754,38 @@
       "h": 80
     }
   },
+  "district": {
+    "district_house0": {
+      "path": "./assets/refined/district_house0.png",
+      "w": 384,
+      "h": 360
+    },
+    "district_house1": {
+      "path": "./assets/refined/district_house1.png",
+      "w": 384,
+      "h": 360
+    },
+    "district_house2": {
+      "path": "./assets/refined/district_house2.png",
+      "w": 384,
+      "h": 360
+    },
+    "district_house3": {
+      "path": "./assets/refined/district_house3.png",
+      "w": 384,
+      "h": 360
+    },
+    "district_house4": {
+      "path": "./assets/refined/district_house4.png",
+      "w": 384,
+      "h": 360
+    },
+    "district_house5": {
+      "path": "./assets/refined/district_house5.png",
+      "w": 384,
+      "h": 360
+    }
+  },
   "fleet_steam_heritage": {
     "loco_steam_heritage_green_gold_right_closed": {
       "path": "./assets/refined/loco_steam_heritage_green_gold_right_closed.png",

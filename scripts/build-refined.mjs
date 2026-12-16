@@ -178,6 +178,12 @@ buildConcourse({cut,save,tile,flip,rect});
 buildActors();
 buildLandscape({cut,save,flip,tile});
 buildVerge({cut,tile,save});
+// Six independent streetside silhouettes. Retain the pavement baseline.
+for(let i=0;i<6;i++){
+ const x=i%3*512,y=i<3?0:512;
+ const art=cut('512x'+(i<3?480:492)+'+'+x+'+'+y,384,360,'district');
+ save('district','district_house'+i,art,true);
+}
 buildFleet({cut,save,rect,flip,doors,green});
 buildStations({manifest,cut,save,tile,rect});
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');
