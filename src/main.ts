@@ -43,6 +43,8 @@ import './event-time.css';
 import './station-life.css';
 import './task-book.css';
 import './community.css';
+import './graphics-theme.css';
+import {GraphicsTheme,titleTrain} from './graphics-theme';
 import {communityWorld} from './community-world';
 import {taskBook,type Page} from './task-book-ui';
 import {checkLetters} from './task-book';
@@ -253,6 +255,7 @@ let constructionUndo:ConstructionUndo|undefined,areaMode=false,areaStart:{x:numb
 function rememberConstruction(before:State){changed();constructionUndo={before,after:JSON.stringify(state)};}
 function choose(t:typeof tool){tool=t;areaStart=undefined;if(t!=='select'){speed=0;refreshSpeed();}document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach(b=>{const active=b.dataset.tool===t;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});status(t==='move'?tr('Pilih fasilitas, lalu ketuk lokasi baru.','Select facility, then destination.'):t==='remove'?tr('Ketuk fasilitas untuk menghapus tanpa pengembalian uang.','Tap a facility to demolish without refund.'):t==='duplicate'?tr('Ketuk fasilitas yang ingin digandakan.','Tap a facility to duplicate.'):t==='rotate'?tr('Ketuk dinding atau sekat untuk memutar.','Tap a wall or partition to rotate.'):t==='extend'?tr('Ketuk toko untuk menambah modul di kanan (150).','Tap a shop to add a right-side module (150).'):t==='ticketGate'?tr('Pasang di pintu peron utama, di tengah sisi rel.','Place at the main platform entrance, at the centre on the track side.'):t==='select'?'':isFloor(t)&&areaMode?tr('Ketuk dua sudut area lantai.','Tap two floor area corners.'):tr('Ketuk petak untuk membangun.','Tap a tile to build.'));document.querySelector('#construction-actions')?.classList.toggle('open',t!=='select');if(t!=='move')selected=0;const tray=document.querySelector('#build-tray');if(tray&&t==='select')tray.classList.remove('open');}
 class Station extends Phaser.Scene {
+ private graphicsTheme!:GraphicsTheme;
  private chatter!:ReturnType<typeof stationChatter>;
  private income!:ReturnType<typeof stationIncomeLayer>;
  public showIncome(event:StationIncome){this.income?.show(event);}
@@ -300,6 +303,7 @@ class Station extends Phaser.Scene {
  private actorSprite(x:number,y:number,key:string){const group=this.actorTexture(key);return this.add.sprite(x,y,group??key,group?key:undefined).setOrigin(.5,1);}
  private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){const group=this.actorTexture(key);if(group){if(sprite.texture.key!==group||sprite.frame.name!==key)sprite.setTexture(group,key);}else if(sprite.texture.key!==key)sprite.setTexture(key);}
  create(){
+  this.graphicsTheme=new GraphicsTheme(this);
   configureEventClock();
   const world=app.querySelector<HTMLElement>('#world')!;
   this.chatter=stationChatter(world,tr);
@@ -445,12 +449,13 @@ class Station extends Phaser.Scene {
   const drawUnit=(id:number,pose:{x:number;y:number;angle:number})=>{
    const unit=r.units?.find(u=>u.id===id);
    if(!unit)return;
-   const texture=rollingTexture(unit.kind==='loco'?'loco':unit.car,unit.livery,unit.kind==='loco'?unit.model:undefined,false,0,assets);
+   const classic=rollingTexture(unit.kind==='loco'?'loco':unit.car,unit.livery,unit.kind==='loco'?unit.model:undefined,false,0,assets);
+   const texture=this.graphicsTheme.key(classic);
    let image=this.depotSprites.get(id);
    if(!image){image=this.add.image(0,0,texture).setOrigin(.5,1);this.depotSprites.set(id,image);}
    if(image.texture.key!==texture)image.setTexture(texture);
    const y=(pose.y+2)*TILE;
-   image.setDisplaySize(unitLength(unit)*TILE,image.height).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);
+   image.setDisplaySize(unitLength(unit)*TILE,image.height*this.graphicsTheme.scale(texture)).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);
    visible.add(id);
   };
   for(const berth of layoutDepot(r).berths){
@@ -480,15 +485,21 @@ class Station extends Phaser.Scene {
     .lineBetween(42*TILE,(lane.row+1)*TILE,edge*TILE,(lane.row+1)*TILE);
   }
  }
+ private platformImage(x:number,y:number,name:string){
+  const key=this.graphicsTheme.key(themeKey(name));
+  return this.add.image(x,y,key).setScale(this.graphicsTheme.scale(key));
+ }
  private drawRail(){
- const key=JSON.stringify([state.rail.lanes,state.progress.level]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
+ this.graphicsTheme.sync(preferences.graphics);
+ const track=this.graphicsTheme.key(themeKey('railfield1'));
+ const key=JSON.stringify([state.rail.lanes,state.progress.level,track]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
  for(const lane of state.rail.lanes){
- this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,themeKey('railfield1')).setOrigin(0).setDepth(0));const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
- for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.add.image(x*TILE,(lane.row-3)*TILE-10,themeKey(k)).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
- for(let x=start;x<end;x++){const k=(lane.id===1?'south':'islandFit')+(x===start?'L':x===end-1?'R':'M');this.railLayer.add(this.add.image(x*TILE,(lane.row-3)*TILE,themeKey(k)).setOrigin(0).setDepth(-.1));}
+ this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
+ for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.platformImage(x*TILE,(lane.row-3)*TILE-10,k).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
+ for(let x=start;x<end;x++){const k=(lane.id===1?'south':'islandFit')+(x===start?'L':x===end-1?'R':'M');this.railLayer.add(this.platformImage(x*TILE,(lane.row-3)*TILE,k).setOrigin(0).setDepth(-.1));}
  // Narrow paved access links short platforms to the shared crossing.
  if(lane.id>1)for(let x=end;x<=bridgeX;x++)this.railLayer.add(this.add.image(x*TILE,(lane.row-2)*TILE,themeKey('paving')).setOrigin(0).setDepth(0));
- for(const x of [start+2,end-3]){if(x===bridgeX||x<start||x>=end)continue;this.railLayer.add(this.add.image((x+.5)*TILE,(lane.row-2)*TILE,themeKey('railMarker')).setOrigin(.5,1).setDepth(5));}this.railLayer.add(this.add.image((start+3.5)*TILE,(lane.row-2)*TILE,themeKey('railSign')).setOrigin(.5,1).setDepth(5));const board=this.add.text((start+3.5)*TILE,(lane.row-2)*TILE-24,'',{fontSize:'6px',color:'#f6e6c3',backgroundColor:'#314d40'}).setOrigin(.5).setDepth(6);this.platformBoards.set(lane.id,board);this.railLayer.add(board);this.railLayer.add(this.add.image((42+(lane.offset??0))*TILE,(lane.row-2.5)*TILE,themeKey('platform_number_blank')).setOrigin(.5).setDepth(4));this.railLayer.add(this.add.text((42+(lane.offset??0))*TILE,(lane.row-2.5)*TILE,`P${lane.id}${platformUsage(lane)==='cargo'?' B':''}`,{fontSize:'10px',color:'#37453a',backgroundColor:'#e1d5ab'}).setOrigin(.5).setDepth(5));}
+ for(const x of [start+2,end-3]){if(x===bridgeX||x<start||x>=end)continue;this.railLayer.add(this.platformImage((x+.5)*TILE,(lane.row-2)*TILE,'railMarker').setOrigin(.5,1).setDepth(5));}this.railLayer.add(this.platformImage((start+3.5)*TILE,(lane.row-2)*TILE,'railSign').setOrigin(.5,1).setDepth(5));const board=this.add.text((start+3.5)*TILE,(lane.row-2)*TILE-24,'',{fontSize:'6px',color:'#f6e6c3',backgroundColor:'#314d40'}).setOrigin(.5).setDepth(6);this.platformBoards.set(lane.id,board);this.railLayer.add(board);this.railLayer.add(this.platformImage((42+(lane.offset??0))*TILE,(lane.row-2.5)*TILE,'platform_number_blank').setOrigin(.5).setDepth(4));this.railLayer.add(this.add.text((42+(lane.offset??0))*TILE,(lane.row-2.5)*TILE,`P${lane.id}${platformUsage(lane)==='cargo'?' B':''}`,{fontSize:'10px',color:'#37453a',backgroundColor:'#e1d5ab'}).setOrigin(.5).setDepth(5));}
  const max=Math.max(23,...state.rail.lanes.filter(l=>l.platform).map(l=>l.row-2));if(max>23){for(let y=24;y<=max;y++){this.railLayer.add(this.add.image(bridgeX*TILE,y*TILE,themeKey('bridge')).setOrigin(0).setDisplaySize(TILE,TILE).setDepth(700));}}
  }
  private drawPlatformInformation(){
@@ -532,8 +543,9 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
     }
    }
    for(let i=0;i<cars.length;i++){const c=cars[i],w=c==='loco'?8:12,pose=vehiclePose(lane,cursor+w/2),paint=v.carLiveries?.[carIndex(i,v.cars.length,east)]??v.livery;
-    const tex=rollingTexture(c,c==='loco'?v.livery:paint,v.locoModel,east,doorFrame(t,state.minute),assets);
-    const p=parts[i],y=pose.y*TILE;if(p.texture.key!==tex)p.setTexture(tex);p.setDisplaySize(w*TILE,p.height).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);cursor+=w;
+    const classic=rollingTexture(c,c==='loco'?v.livery:paint,v.locoModel,east,doorFrame(t,state.minute),assets);
+    const tex=this.graphicsTheme.key(classic);
+    const p=parts[i],y=pose.y*TILE;if(p.texture.key!==tex)p.setTexture(tex);p.setDisplaySize(w*TILE,p.height*this.graphicsTheme.scale(tex)).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);cursor+=w;
     if(c==='loco'&&unit!==undefined&&state.rail.fleet.find(f=>f.id===v.fleetId)?.unitIds?.includes(unit)){
      this.town.emblem(p.x,p.y,pose.angle,east);
     }
@@ -866,6 +878,7 @@ function menu(){
  app.className='title-screen';
  delete app.dataset.workspace;
  app.innerHTML=titleScreen(tr,uiBase);
+ void titleTrain(preferences.graphics);
  const language=app.querySelector<HTMLSelectElement>('#lang')!;
  language.value=lang;
  language.onchange=()=>{

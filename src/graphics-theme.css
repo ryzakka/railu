@@ -1,0 +1,39 @@
+.graphics-picker {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.graphics-picker legend { color: #ffda81; font-weight: bold; padding: 0 0 8px; }
+.graphics-picker > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.experience-body .graphics-picker label {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 3px 6px;
+  padding: 0 0 8px;
+  border: 2px solid #507795;
+  border-radius: 7px;
+  background: #12304c;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  padding-top: 72px;
+}
+.graphics-picker img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 3px 5px 0;
+  object-fit: contain;
+  background: linear-gradient(#83bbd9 0%, #f8e4b7 60%, #8dba84 60% 78%, #685654 78% 84%, #443b49 84% 90%, #355459 90%);
+}
+.graphics-picker label:first-child img { image-rendering: pixelated; }
+.graphics-picker input { accent-color: #ffda75; width: 16px; height: 16px; margin: 0; }
+.graphics-picker small { grid-column: 1 / -1; text-align: center; color: #bce2f4; }
+.graphics-picker label:hover { border-color: #bce2f4; }
+.graphics-picker label:has(:checked) { border-color: #ffda75; color: #ffda75; background: #23547a; }
+.graphics-picker label:focus-within { outline: 2px solid white; outline-offset: 2px; }
+.graphics-picker p { margin: 9px 0 0; color: #d1e9f9; }

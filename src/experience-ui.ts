@@ -1,3 +1,5 @@
+import assets from './assets.json';
+import {refinedPath,titleTrain} from './graphics-theme';
 import {tutorialTasks} from './game-flow';
 import {characterDialogue} from './character-dialogue';
 import {dialogueCast} from './dialogue-cast';
@@ -89,8 +91,45 @@ export function openStationDialogue(app:HTMLElement,lang:string,scene:StationDia
  dialog.showModal();
 }
 
+function graphicsPicker(lang:string){
+ const tr=(id:string,en:string)=>lang==='id'?id:en;
+ const field=element('fieldset');
+ field.className='graphics-picker';
+ const cards=element('div');
+ const help=element('p',tr(
+  'Refined memperbarui lokomotif Heritage Diesel, gerbong ekonomi, dan peron level 1. Aset lainnya tetap Classic.',
+  'Refined updates the Heritage Diesel, economy coaches and level 1 platforms. Other art stays Classic.'));
+ for(const mode of ['classic','refined'] as const){
+  const label=element('label'),radio=element('input');
+  radio.type='radio';
+  radio.name='graphics';
+  radio.value=mode;
+  radio.dataset.graphics=mode;
+  radio.checked=preferences.graphics===mode;
+  radio.onchange=()=>{
+   preferences.graphics=mode;
+   savePreferences();
+   void titleTrain(mode);
+  };
+  const sample=element('img');
+  sample.alt='';
+  const classic=assets.economy_green_gold_closed;
+  sample.src=mode==='refined'?refinedPath('economy_green_gold_closed')??classic:classic;
+  if(mode==='refined')sample.addEventListener('error',()=>{
+   sample.src=classic;
+   help.textContent=tr('Pratinjau belum tersedia. Gim memakai Classic saat aset gagal dimuat.',
+    'Preview unavailable. The game uses Classic for missing artwork.');
+  },{once:true});
+  const name=element('strong',mode==='classic'?'Classic':'Refined');
+  label.append(sample,radio,name,element('small',mode==='classic'?tr('Bawaan','Default'):tr('Uji coba','Beta')));
+  cards.append(label);
+ }
+ field.append(element('legend',tr('Tema grafis','Graphics theme')),cards,help);
+ return field;
+}
+
 export function openExperience(app:HTMLElement,lang:string,kind:'settings'|'tutorial'|'alerts',state?:State,onClose?:()=>void,onLanguage?:(lang:string)=>void,onTask?:(route:string)=>void){if(app.querySelector('.experience-dialog'))return;const tr=(a:string,b:string)=>lang==='id'?a:b;const dialog=element('dialog');dialog.className='experience-dialog';if(kind==='tutorial'&&state)dialog.classList.add('in-game-guide');const top=element('div');top.className='experience-top';const title=element('h2',kind==='settings'?tr('Pengaturan','Settings'):kind==='tutorial'?tr('Panduan manajer','Manager guide'):tr('Pusat informasi','Information center'));title.id='experience-title';dialog.setAttribute('aria-labelledby',title.id);const close=element('button','×');close.setAttribute('aria-label',tr('Tutup','Close'));close.onclick=()=>dialog.close();top.append(title,close);const body=element('div');body.className='experience-body';dialog.append(top,body);app.append(dialog);dialog.addEventListener('close',()=>{if(kind==='tutorial'&&!preferences.tutorial){preferences.tutorial=true;savePreferences();}dialog.remove();onClose?.();});const button=(name:string,fn:()=>void)=>{const b=element('button',name);b.onclick=fn;return b;};
- if(kind==='settings'){const toggle=(key:'music'|'effects'|'weather'|'motion'|'largeText'|'keyboard',name:string)=>{const row=element('label',name),input=element('input');input.type='checkbox';input.checked=preferences[key];input.onchange=()=>{preferences[key]=input.checked;savePreferences();syncAudio();};row.append(input);body.append(row);};body.append(element('h3',tr('Audio','Audio')));toggle('music',tr('Musik latar','Background music'));toggle('effects',tr('Efek suara & atmosfer','Sound effects & ambience'));const volume=element('label',tr('Volume','Volume')),range=element('input');range.type='range';range.min='0';range.max='100';range.value=String(preferences.volume);const value=element('output',`${preferences.volume}%`);range.oninput=()=>{preferences.volume=Number(range.value);value.textContent=`${preferences.volume}%`;savePreferences();syncAudio();};volume.append(range,value);body.append(volume,element('h3',tr('Tampilan & kontrol','Display & controls')));toggle('weather',tr('Efek visual cuaca dan malam','Weather and night overlays'));toggle('motion',tr('Animasi UI & lingkungan','UI & environment animations'));toggle('largeText',tr('Teks lebih besar','Larger text'));toggle('keyboard',tr('Pintasan keyboard','Keyboard shortcuts'));if(onLanguage){const row=element('label',tr('Bahasa','Language')),select=element('select');for(const [v,n] of [['id','Indonesia'],['en','English']]){const opt=element('option',n);opt.value=v;select.append(opt);}select.value=lang;select.onchange=()=>{dialog.close();onLanguage(select.value);};row.append(select);body.append(row);}body.append(element('p',tr('Efek cuaca visual tidak mengubah simulasi. Pengaturan disimpan di perangkat.','Visual weather does not change simulation. Preferences are stored on this device.')));}
+ if(kind==='settings'){body.append(graphicsPicker(lang));const toggle=(key:'music'|'effects'|'weather'|'motion'|'largeText'|'keyboard',name:string)=>{const row=element('label',name),input=element('input');input.type='checkbox';input.checked=preferences[key];input.onchange=()=>{preferences[key]=input.checked;savePreferences();syncAudio();};row.append(input);body.append(row);};body.append(element('h3',tr('Audio','Audio')));toggle('music',tr('Musik latar','Background music'));toggle('effects',tr('Efek suara & atmosfer','Sound effects & ambience'));const volume=element('label',tr('Volume','Volume')),range=element('input');range.type='range';range.min='0';range.max='100';range.value=String(preferences.volume);const value=element('output',`${preferences.volume}%`);range.oninput=()=>{preferences.volume=Number(range.value);value.textContent=`${preferences.volume}%`;savePreferences();syncAudio();};volume.append(range,value);body.append(volume,element('h3',tr('Tampilan & kontrol','Display & controls')));toggle('weather',tr('Efek visual cuaca dan malam','Weather and night overlays'));toggle('motion',tr('Animasi UI & lingkungan','UI & environment animations'));toggle('largeText',tr('Teks lebih besar','Larger text'));toggle('keyboard',tr('Pintasan keyboard','Keyboard shortcuts'));if(onLanguage){const row=element('label',tr('Bahasa','Language')),select=element('select');for(const [v,n] of [['id','Indonesia'],['en','English']]){const opt=element('option',n);opt.value=v;select.append(opt);}select.value=lang;select.onchange=()=>{dialog.close();onLanguage(select.value);};row.append(select);body.append(row);}body.append(element('p',tr('Efek cuaca visual tidak mengubah simulasi. Pengaturan disimpan di perangkat.','Visual weather does not change simulation. Preferences are stored on this device.')));}
  if(kind==='tutorial'){
   let step=0;
   const languageIndex=lang==='id'?0:1;

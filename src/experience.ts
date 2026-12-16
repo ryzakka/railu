@@ -1,12 +1,13 @@
+import type {GraphicsMode} from './graphics-theme';
 import {missedCount,occurrenceKey,recentDepartures} from './departure-report.ts';
 import {busiestTicketQueue,firstContractTripCompleted} from './opening-mission.ts';
 // RC7: UI preferences are device-local and deliberately independent of cloud saves.
 import {purchaseNeeds} from './commercial.ts';
 import {binCapacity} from './employees.ts';
 import type {State} from './state.ts';
-export type Preferences={music:boolean;effects:boolean;volume:number;weather:boolean;motion:boolean;largeText:boolean;keyboard:boolean;tutorial:boolean};
-export const defaults:Preferences={music:false,effects:false,volume:40,weather:true,motion:true,largeText:false,keyboard:true,tutorial:false};
-export function normalizePreferences(raw:unknown):Preferences{const r=raw&&typeof raw==='object'?raw as Record<string,unknown>:{};const p={...defaults};for(const k of ['music','effects','weather','motion','largeText','keyboard','tutorial'] as const)if(typeof r[k]==='boolean')p[k]=r[k];if(typeof r.volume==='number'&&Number.isFinite(r.volume))p.volume=Math.min(100,Math.max(0,Math.round(r.volume)));return p;}
+export type Preferences={graphics:GraphicsMode;music:boolean;effects:boolean;volume:number;weather:boolean;motion:boolean;largeText:boolean;keyboard:boolean;tutorial:boolean};
+export const defaults:Preferences={graphics:'classic',music:false,effects:false,volume:40,weather:true,motion:true,largeText:false,keyboard:true,tutorial:false};
+export function normalizePreferences(raw:unknown):Preferences{const r=raw&&typeof raw==='object'?raw as Record<string,unknown>:{};const p={...defaults};if(r.graphics==='refined')p.graphics=r.graphics;for(const k of ['music','effects','weather','motion','largeText','keyboard','tutorial'] as const)if(typeof r[k]==='boolean')p[k]=r[k];if(typeof r.volume==='number'&&Number.isFinite(r.volume))p.volume=Math.min(100,Math.max(0,Math.round(r.volume)));return p;}
 export function readPreferences(){try{return normalizePreferences(JSON.parse(localStorage.getItem('rail-u-experience')??'null'));}catch{return {...defaults};}}
 export const preferences=readPreferences();
 export function savePreferences(){try{localStorage.setItem('rail-u-experience',JSON.stringify(preferences));}catch{/* private browsing */}applyPreferences();}

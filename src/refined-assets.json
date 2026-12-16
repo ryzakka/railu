@@ -1,0 +1,180 @@
+{
+  "green_gold": {
+    "loco_green_gold_right": {
+      "path": "./assets/refined/loco_green_gold_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_green_gold_left": {
+      "path": "./assets/refined/loco_green_gold_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "economy_green_gold_closed": {
+      "path": "./assets/refined/economy_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_green_gold_door1": {
+      "path": "./assets/refined/economy_green_gold_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_green_gold_door2": {
+      "path": "./assets/refined/economy_green_gold_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_green_gold_door3": {
+      "path": "./assets/refined/economy_green_gold_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_green_gold_open": {
+      "path": "./assets/refined/economy_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "blue_cream": {
+    "loco_blue_cream_right": {
+      "path": "./assets/refined/loco_blue_cream_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_blue_cream_left": {
+      "path": "./assets/refined/loco_blue_cream_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "economy_blue_cream_closed": {
+      "path": "./assets/refined/economy_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_blue_cream_door1": {
+      "path": "./assets/refined/economy_blue_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_blue_cream_door2": {
+      "path": "./assets/refined/economy_blue_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_blue_cream_door3": {
+      "path": "./assets/refined/economy_blue_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_blue_cream_open": {
+      "path": "./assets/refined/economy_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "red_cream": {
+    "loco_red_cream_right": {
+      "path": "./assets/refined/loco_red_cream_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_red_cream_left": {
+      "path": "./assets/refined/loco_red_cream_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "economy_red_cream_closed": {
+      "path": "./assets/refined/economy_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_red_cream_door1": {
+      "path": "./assets/refined/economy_red_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_red_cream_door2": {
+      "path": "./assets/refined/economy_red_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_red_cream_door3": {
+      "path": "./assets/refined/economy_red_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "economy_red_cream_open": {
+      "path": "./assets/refined/economy_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "platform": {
+    "theme1_southL": {
+      "path": "./assets/refined/theme1_southL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme1_islandFitL": {
+      "path": "./assets/refined/theme1_islandFitL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme1_canopyL": {
+      "path": "./assets/refined/theme1_canopyL.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_southM": {
+      "path": "./assets/refined/theme1_southM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme1_islandFitM": {
+      "path": "./assets/refined/theme1_islandFitM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme1_canopyM": {
+      "path": "./assets/refined/theme1_canopyM.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_southR": {
+      "path": "./assets/refined/theme1_southR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme1_islandFitR": {
+      "path": "./assets/refined/theme1_islandFitR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme1_canopyR": {
+      "path": "./assets/refined/theme1_canopyR.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_railMarker": {
+      "path": "./assets/refined/theme1_railMarker.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_railSign": {
+      "path": "./assets/refined/theme1_railSign.png",
+      "w": 192,
+      "h": 128
+    },
+    "theme1_platform_number_blank": {
+      "path": "./assets/refined/theme1_platform_number_blank.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_railfield1": {
+      "path": "./assets/refined/theme1_railfield1.png",
+      "w": 256,
+      "h": 128
+    }
+  }
+}
