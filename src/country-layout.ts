@@ -4,19 +4,21 @@ export function countryPlots(lanes:number){
  const plots:{model:number,x:number,y:number,w:number}[]=[];
  function place(model:number,x:number,y:number,w:number){plots.push({model,x,y,w});}
  if(lanes===1){
-  for(const [i,model] of [3,1,0,3,2,1,3].entries())place(model,6+12*i,36.8,i%2?9:10);
+  for(const [x,model,w] of [[5,3,9],[16,1,12],[29,0,9],[40,5,7],[52,2,10],[65,4,10],[79,3,9]])
+   place(model,x,36.8,w);
  }
  // Across the river. The centre is kept open for the footbridge.
  for(const [x,model,w] of [[7,3,13],[20,4,15],[32,2,10],[50,0,11],[65,1,17],[80,4,14]])
   place(model,x,65,w);
- for(const x of [5,15,26,36,49,60,71,83])place(x%2?5:3,x,73,10);
- for(const x of [5,18,30,54,66,78])place(x%3===0?5:3,x,riverLine(x)-3.1,8);
+ for(const [x,w] of [[6,12],[16,7],[33,11],[49,8],[58,10],[76,12],[85,6]])
+  place(x%2?5:3,x,72+(x%3)*.5,w);
+ for(const x of [5,18,29,54,66,77])place(x%2?5:3,x,riverLine(x)-3.1,6+x%4);
  // The upper lane continues past the old edge of the station map.
  for(const [i,model] of [3,2,4,1,5,3,0,4].entries()){
   const x=90+i*12;
   place(model,x,lanes===3?12:15-(i%2)*.25,lanes===3?6:10-i%3);
   if(lanes!==3)place([5,3,1,3,4,1,5,3][i],x+(i%2?2:-1),22.8-i%3*.6,9-i%2);
-  if(i%2===0)place(5,x+6,lanes===3?11.8:16.8,4);
+  if(i%2===0)place(5,x+6,lanes===3?11.8:14.8,4);
  }
  return plots;
 }

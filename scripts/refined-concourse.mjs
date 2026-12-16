@@ -1,3 +1,4 @@
+import {buildShop} from './refined-streets.mjs';
 // The hall uses the same 4x logical pixel grid as the rolling stock.
 // Keep open/closed states and the matching extensions in the same load group.
 export function buildConcourse({cut,save,tile,flip,rect}){
@@ -7,52 +8,8 @@ export function buildConcourse({cut,save,tile,flip,rect}){
  const booth=(box,w=192,h=128)=>cut(box,w,h,'concourse');
  furniture('ticket',booth('638x470+66+24'));
  furniture('bench',booth('712x350+794+634',128,64));
- const shutter=(a,x,y,w,h)=>{
-  rect(a,x,y,w,h,ink);
-  for(let j=y+2;j<y+h-5;j+=6){
-   rect(a,x+2,j,w-4,4,0x696474);
-   rect(a,x+2,j,w-4,1,0xaba0a1);
-  }
-  rect(a,x+3,y+h-4,w-6,3,0xba8657);
-  rect(a,x+w/2-5,y+h-8,10,7,ink);
-  rect(a,x+w/2-3,y+h-7,6,4,gold);
- };
- function extension(market,side,closed){
-  const a=tile(64,128);
-  a.band(22,103,ink);a.band(24,97,market?pine:0x8d4930);
-  a.band(41,53,0x3d2324);
-  for(const y of [66,86]){
-   for(let x=4;x<60;x+=12){
-    a.box(x,y-13,9,12,market?(x%8?0xca4a31:gold):0xd79556);
-    a.box(x+1,y-12,7,3,cream);
-   }
-   a.band(y,4,0x98603b);
-  }
-  if(closed)shutter(a,0,45,64,45);
-  a.band(90,7,gold);a.band(91,3,cream);a.band(115,3,shade);
-  for(let x=0;x<64;x+=16){
-   a.box(x,26,16,20,x%32?cream:market?pine:0xc14733);
-   a.box(x+2,46,12,3,x%32?0xe3b693:market?shade:0x8c3123);
-  }
-  if(side!=='middle'){
-   const x=side==='left'?0:56;
-   a.box(x,19,8,107,ink);a.box(x+2,21,4,101,gold);
-  }
-  return a;
- }
- for(const [kind,box,x,y,w,h] of [
-  ['cafe','682x490+807+5',18,53,156,41],
-  ['market','686x454+40+536',19,42,154,46],
- ]){
-  const art=booth(box);
-  for(const closed of [false,true]){
-   const suffix=closed?'_closed':'';
-   if(closed)shutter(art,x,y,w,h);
-   save(kind,'theme1_'+kind+suffix,art,true);
-   for(const side of ['left','middle','right']){
-    save(kind,'theme1_module_'+kind+'_'+side+suffix,extension(kind==='market',side,closed));
-   }
-  }
+ for(const [kind,box] of [['cafe','682x490+807+5'],['market','686x454+40+536']]){
+  buildShop(tile,kind,booth(box),(name,art)=>save(kind,'theme1_'+name,art,true));
  }
 
  // Wide planks, a quieter stone aisle and a contrasting inlaid edge.

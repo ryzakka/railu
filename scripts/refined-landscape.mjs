@@ -1,21 +1,15 @@
+import {roadsidePlant} from './refined-streets.mjs';
 // Preserve the original transparent bounds and bottom anchor for each plant.
 export function buildLandscape({cut,save,flip,tile}){
- function crop(box,w,h,width=w,height=h){
-  const src=cut(box,width,height,'gardens'),art=tile(w,h);
-  for(let y=0;y<height;y++)src.pixels.copy(art.pixels,((h-height+y)*w+Math.floor((w-width)/2))*4,y*width*4,(y+1)*width*4);
-  return art;
- }
  const put=(key,art)=>save('landscape',key,art,true);
- put('tree0',crop('401x319+17+71',160,216,160,160));
- put('tree1',crop('430x313+441+72',160,216,160,155));
- put('tree2',crop('138x381+990+24',160,216,92,216));
+ for(let i=0;i<3;i++)put('tree'+i,roadsidePlant(tile,160,216,i));
  for(const [i,box] of ['359x198+20+967','359x210+433+955','400x223+836+943'].entries()){
-  put('road_car_'+i,crop(box,136,68));
+  put('road_car_'+i,cut(box,136,68,'gardens'));
  }
  const plants={
-  small:crop('321x204+49+577',64,64,64,44),
-  medium:crop('349x311+461+492',64,96,64,69),
-  large:crop('169x363+960+456',96,128,68,128),
+  small:roadsidePlant(tile,64,64,3),
+  medium:roadsidePlant(tile,64,96,4),
+  large:roadsidePlant(tile,96,128,5),
  };
  const trim=[0xe4a44e,0x91b8a1,0xd78346,0xc9cfd5,0x93c5ff,0x7adeda];
  for(let level=1;level<=6;level++){

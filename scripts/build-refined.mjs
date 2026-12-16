@@ -1,3 +1,4 @@
+import {buildStreets} from './refined-streets.mjs';
 import {buildSigns,buildActivitySigns} from "./refined-signs.mjs";
 import {buildDepot,buildTurnouts} from "./refined-depot.mjs";
 import {buildVerge} from './refined-verge.mjs';
@@ -22,7 +23,7 @@ function save(group,key,{w,h,pixels},palette=false){
 }
 function cut(box,w,h,source='heritage'){
  const pixels=execFileSync('convert',['art-source/refined/'+source+'.png','-crop',box,'+repage',
-  '-channel','A','-threshold',source==='verge'?'86%':'50%','+channel','-filter','Lanczos','-resize',w+'x'+h+'!',
+  '-channel','A','-threshold','50%','+channel','-filter','Lanczos','-resize',w+'x'+h+'!',
   '-depth','8','rgba:-'],{maxBuffer:2**21});
  return {w,h,pixels};
 }
@@ -179,21 +180,12 @@ save('platform','theme1_railfield1',track);
 buildConcourse({cut,save,tile,flip,rect});
 buildActors();
 buildLandscape({cut,save,flip,tile});
-buildVerge({cut,tile,save});
+buildVerge({tile,save});
 buildDepot({cut,tile,save});
 buildTurnouts({tile,save,track});
 buildSigns({tile,save});
 buildActivitySigns({tile,save});
-for(let i=0;i<6;i++){
- const x=i%3*512,y=i<3?100:584;
- save("country","country_"+i,cut("512x380+"+x+"+"+y,448,332,"countryside"),true);
-}
-// Six independent streetside silhouettes. Retain the pavement baseline.
-for(let i=0;i<6;i++){
- const x=i%3*512,y=i<3?0:512;
- const art=cut('512x'+(i<3?480:492)+'+'+x+'+'+y,384,360,'district');
- save('district','district_house'+i,art,true);
-}
+buildStreets({tile,save});
 buildFleet({cut,save,rect,flip,doors,green});
-buildStations({manifest,cut,save,tile,rect});
+buildStations({manifest,cut,save,tile});
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');
