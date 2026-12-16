@@ -1,3 +1,4 @@
+import {visibleTrips} from './through-traffic';
 import {CounterLife} from './counter-life';
 import {windowProjection} from './diorama-layout';
 import {StationDiorama} from './station-diorama';
@@ -190,11 +191,15 @@ export class WorldVisuals {
   if(env&&light.night>.04){for(const x of windowColumns){this.image('window'+x,s.progress.level>=5?'fx_window_cool':'fx_window_warm',(x+2.5)*TILE,9*TILE-8,8999,light.night*.75*(1-roofOpacity));}
    for(const lane of s.rail.lanes)for(const x of [18,66])this.image(`signal${lane.id}:${x}`,laneSignal(s.rail,lane.id)?'fx_signal_green':'fx_signal_red',x*TILE,(lane.row+2)*TILE-19,9000,light.night*.85);
   }
-  for(const trip of s.rail.trips){const parts=trains.get(trip.id);if(!parts?.length)continue;const east=trip.service.direction==='east',loco=parts[east?parts.length-1:0];const fx=trainVisual(trip.phase,trip.service.pass,light.night),motion=trainMotion(trip,s.minute);
+  for(const trip of visibleTrips(s.rail)){const parts=trains.get(trip.id);if(!parts?.length)continue;const east=trip.service.direction==='east',loco=parts[east?parts.length-1:0];const fx=trainVisual(trip.phase,trip.service.pass,light.night),motion=trainMotion(trip,s.minute);
    for(let i=0;i<parts.length;i++){const p=parts[i];if(p.x<-p.displayWidth||p.x>W+p.displayWidth)continue;this.image(`train${trip.id}:${i}`,p===loco?'fx_shadow_locomotive':'fx_shadow_train',p.x,p.y-1,p.depth-.1,.75,p.displayWidth,12).setRotation(p.rotation);if(env&&light.night>.15&&p!==loco&&!(this.graphics.active('verge')&&p.texture.key.startsWith('refined:'))&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`windowTrain${trip.id}:${i}`,'fx_train_window',p.x,p.y-p.displayHeight*.43,9000,light.night*.5,p.displayWidth*.8,12).setRotation(p.rotation);
     if(env&&fx.doors&&(trip.phase==='stopped'||motion.departing)&&p!==loco&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`door${trip.id}:${i}`,frameKey('door_status_'+fx.doors,frameAt(time,6,130)),p.x,p.y-p.displayHeight*.7,9002,.85,24,12);
    }
    if(env&&fx.headlight){const offset=loco.displayWidth*.5;this.image('head'+trip.id,east?'fx_headlight_right':'fx_headlight_left',loco.x+(east?offset+38:-offset-38),loco.y-12,9000,light.night*.8);}
+   if(env&&preferences.motion&&trip.through&&trip.through.speed>=10){
+    const tail=parts[east?0:parts.length-1];
+    this.image('slipstream'+trip.id,frameKey('brake_dust',frameAt(time,8,85)),tail.x+(east?-1:1)*tail.displayWidth*.5,tail.y-2,tail.depth+.1,.36);
+   }
    if(env&&preferences.motion&&motion.braking&&loco.x>0&&loco.x<W)this.image('brake'+trip.id,frameKey('brake_dust',frameAt(time,8,95)),loco.x,loco.y-2,loco.depth+.1,.25+.15*Math.sin(motion.progress*Math.PI));
    if(env&&preferences.motion&&motion.departing&&!['electric','commuter_cab','highspeed_cab','airport_cab','intercity_cab','metro_cab'].includes(trip.service.locoModel??'')&&loco.x>0&&loco.x<W){const f=motion.progress/.23;this.image('diesel'+trip.id,frameKey(trip.service.locoModel==='steam_heritage'?'steam':'smoke',frameAt(time,8,120)),loco.x+(east?-1:1)*f*14,loco.y-loco.displayHeight-7-f*10,loco.depth+.2,.35*(1-f));}
 

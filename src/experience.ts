@@ -76,3 +76,13 @@ export function stationCue(kind:'reward'|'departure'){
   }
  }catch{/* Audio is optional. */}
 }
+
+// Reuse the audio context unlocked by game controls.
+export function effectsContext(){
+ if(!preferences.effects||!preferences.volume||document.hidden)return;
+ try{
+  audio??=new AudioContext();
+  if(audio.state==='suspended')void audio.resume().catch(()=>{});
+  return audio;
+ }catch{return;}
+}

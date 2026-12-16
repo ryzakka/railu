@@ -26,7 +26,7 @@ export function stationIncomeLayer(world:HTMLElement,tr:(id:string,en:string)=>s
   root.dataset.incomeKind=event.kind;
   const line=document.createElement('strong');
   const labels={
-   arrival:tr('Imbalan dasar','Base fee'),contract:tr('Imbalan kereta','Train fee'),
+   transit:tr('Hak lintas','Track access'),arrival:tr('Imbalan dasar','Base fee'),contract:tr('Imbalan kereta','Train fee'),
    shop:tr('Penjualan','Sales'),grant:tr('Bantuan renovasi','Renovation grant'),
   };
   line.textContent=`${labels[event.kind]} ${event.kind==='arrival'?format.format(event.amount):signed(event.amount)}`;

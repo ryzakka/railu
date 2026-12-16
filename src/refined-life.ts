@@ -1,3 +1,4 @@
+import {visibleTrips} from './through-traffic';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {TILE,WIDTH,HEIGHT,catalog,type State} from './state';
@@ -143,7 +144,7 @@ export class RefinedLife {
   const minute=s.minute%1440;
   const warm=preferences.weather&&s.progress.weather==='clear'
    ?Math.max(0,1-Math.min(Math.abs(minute-370),Math.abs(minute-1070))/110):0;
-  for(const trip of s.rail.trips){
+  for(const trip of visibleTrips(s.rail)){
    const parts=trains.get(trip.id);
    if(!parts)continue;
    const {cars,direction,id}=trip.service;
