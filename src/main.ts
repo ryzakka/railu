@@ -1,3 +1,6 @@
+import {Forecourt} from './forecourt';
+import {JunctionArt} from './junction-art';
+import {crossingX,junctionPose} from './junction';
 import {trafficNotice,signalStaff} from './traffic-life';
 import {visibleTrips} from './through-traffic';
 import {scenicView} from './scenic-view';
@@ -27,7 +30,7 @@ import actorAtlases from './actor-atlases.json';
 import {variants,variantKey,moduleSide,passengerPose,waitingSeatLooks} from './asset-variants';
 import {rollingTexture} from './rolling-visuals';
 import {ActorMotion} from './actor-motion';
-import {trainMotion,vehiclePose,orderedCars,carIndex,doorFrame} from './train-motion';
+import {trainMotion,orderedCars,carIndex,doorFrame} from './train-motion';
 import {terrainHash,gardenBeds,wallFixtures,windowColumns,staffPose,actorFade} from './scene-detail';
 import type {Cell,Passenger} from './passengers';
 import {WorldVisuals} from './world-visuals';
@@ -69,7 +72,7 @@ import type {StationIncome} from './station-income.ts';
 import {eventSpeed,nextDepartureGoal,timeGoalResult,type TimeGoal} from './event-time';
 import {eventTimePanel} from './event-time-ui';
 import {openingMissionHud} from './opening-mission-ui';
-import {length,platformStart,laneSignal,type Car} from './railway';
+import {length,platformStart,type Car} from './railway';
 import {railwayPanel} from './rail-ui';
 import {bridgeX,findPath,reputation,topology} from './passengers';
 import {commercialPanel} from './commercial-ui';
@@ -354,7 +357,7 @@ class Station extends Phaser.Scene {
  private captureBoarding(e:BoardingEvent){if(preferences.motion)this.boardingEvents.set(e.id,e);}
  private boardTexture(e:BoardingEvent,p:ReturnType<typeof sampleBoarding>){const key=`p_${e.appearance}_walk_${p.dir}_${p.frame}`;return this.actorTexture(key)?key:`p_casual_man_walk_${p.dir}_${p.frame}`;}
  private drawBoarding(){for(const [id,e] of this.boardingEvents){if(!preferences.motion||state.minute-e.at>=1||!state.rail.trips.some(t=>t.id===e.tripId&&t.phase==='stopped')){this.boardingSprites.get(id)?.destroy();this.boardingSprites.delete(id);this.boardingEvents.delete(id);continue;}if(e.kind==='alight')continue;const p=sampleBoarding(e,state.minute),key=this.boardTexture(e,p);let sprite=this.boardingSprites.get(id);if(!sprite){sprite=this.actorSprite(0,0,key);this.boardingSprites.set(id,sprite);}this.updateActor(sprite,key);const y=(p.y+.9)*TILE;sprite.setPosition((p.x+.5)*TILE,y).setDepth(p.nearTrain&&e.north?(e.door.y+.9)*TILE-.1:y+1).setAlpha(p.alpha);}}
- private retiringPeople=new Map<number,{sprite:Phaser.GameObjects.Sprite,until:number}>();private passengerMotion=new ActorMotion();private staffMotion=new ActorMotion();private staffSprites=new Map<number,{image:Phaser.GameObjects.Sprite}>();private passengerOverlay:PassengerOverlay='normal';private passengerLayer!:Phaser.GameObjects.Graphics;private litterLayer!:Phaser.GameObjects.Graphics;private taskLayer!:Phaser.GameObjects.Graphics;private warehouseLayer!:Phaser.GameObjects.Graphics;private warehouseLabel!:Phaser.GameObjects.Text;private shopSigns=new Map<number,{image:Phaser.GameObjects.Image,bubble:Phaser.GameObjects.Image}>();  private moduleSigns=new Map<number,{image:Phaser.GameObjects.Image,parent:number,texture:string}>(); private placed!:Phaser.GameObjects.Group; private preview!:Phaser.GameObjects.Graphics;private buildGrid!:Phaser.GameObjects.Graphics;private railLayer!:Phaser.GameObjects.Group; private trainSprites=new Map<number,Phaser.GameObjects.Image[]>(); private railSignature="";private platformBoards=new Map<number,Phaser.GameObjects.Text>();private signals=new Map<number,Phaser.GameObjects.Graphics>();private people=new Map<number,{sprite:Phaser.GameObjects.Sprite,bubble:Phaser.GameObjects.Image}>();private drag?:{x:number,y:number,sx:number,sy:number};private dragging=false;private pinch=0;private pinchZoom=1;
+ private retiringPeople=new Map<number,{sprite:Phaser.GameObjects.Sprite,until:number}>();private passengerMotion=new ActorMotion();private staffMotion=new ActorMotion();private staffSprites=new Map<number,{image:Phaser.GameObjects.Sprite}>();private passengerOverlay:PassengerOverlay='normal';private passengerLayer!:Phaser.GameObjects.Graphics;private litterLayer!:Phaser.GameObjects.Graphics;private taskLayer!:Phaser.GameObjects.Graphics;private warehouseLayer!:Phaser.GameObjects.Graphics;private warehouseLabel!:Phaser.GameObjects.Text;private shopSigns=new Map<number,{image:Phaser.GameObjects.Image,bubble:Phaser.GameObjects.Image}>();  private moduleSigns=new Map<number,{image:Phaser.GameObjects.Image,parent:number,texture:string}>(); private placed!:Phaser.GameObjects.Group; private preview!:Phaser.GameObjects.Graphics;private buildGrid!:Phaser.GameObjects.Graphics;private railLayer!:Phaser.GameObjects.Group; private trainSprites=new Map<number,Phaser.GameObjects.Image[]>(); private railSignature="";private platformBoards=new Map<number,Phaser.GameObjects.Text>();private junction!:JunctionArt;private forecourt!:Forecourt;private people=new Map<number,{sprite:Phaser.GameObjects.Sprite,bubble:Phaser.GameObjects.Image}>();private drag?:{x:number,y:number,sx:number,sy:number};private dragging=false;private pinch=0;private pinchZoom=1;
  constructor(){super('station');}
  preload(){
   const meter=app.querySelector<HTMLProgressElement>('.station-loading progress');
@@ -406,6 +409,8 @@ class Station extends Phaser.Scene {
   configureEventClock();
   const world=app.querySelector<HTMLElement>('#world')!;
   this.throughNotice=trafficNotice(world,tr,()=>void openDestination('rail:traffic','rail'));
+  this.forecourt=new Forecourt(this,this.graphicsTheme);
+  this.junction=new JunctionArt(this,this.graphicsTheme);
   this.staffSignals=this.add.graphics().setDepth(1199);
   this.chatter=stationChatter(world,tr);
   this.income=stationIncomeLayer(world,tr);
@@ -438,7 +443,7 @@ class Station extends Phaser.Scene {
  for(let x=0;x<WIDTH;x++){for(const y of [0,1,37]){if((x*7+y*11)%5===0)ground.fillStyle(0x688d4c,.7).fillRect(x*TILE,y*TILE+3,13,8);if((x+y)%7===0)ground.fillStyle(0xe0c682,.9).fillRect(x*TILE+3,y*TILE+5,2,2);}}
  for(let x=35;x<47;x++)for(const y of [7,8])if(x===35||x===46)this.themed(x*TILE,y*TILE,'borderFloor').setOrigin(0).setDepth(-.35);
  // Preserve open construction parcels; trees are only on the permanent scenery strip.
- for(const [x,y] of [[5,3],[12,3],[22,3],[32,3],[51,3],[63,3],[74,3],[80,3],[3,19],[80,19],[4,36],[79,36]]){
+ for(const [x,y] of [[5,3],[12,3],[22,3],[32,3],[51,3],[63,3],[74,3],[80,3],[3,19],[77,19],[4,36],[75,36]]){
   const key=`tree${(x+y)%3}`;
   const image=this.add.image(x*TILE,y*TILE,key).setOrigin(.5,1).setDepth(y*TILE);
   this.forest.push({image,key});
@@ -523,6 +528,16 @@ class Station extends Phaser.Scene {
   if(counter.kind==='ticketMachine')this.inspectItem(id);
   else this.openWorkforce(id);
  }
+ public focusCrossing(station=false){
+  if(!closeWorkspaces())return;
+  this.routeChoice=undefined;
+  this.zoomAnchor=undefined;
+  this.centerTarget=false;
+  const cam=this.cameras.main;
+  this.zoomTarget=Phaser.Math.Clamp(Math.min(cam.width/(46*TILE),cam.height/(27*TILE)),.65,1.65);
+  cam.setZoom(this.zoomTarget);
+  cam.centerOn((station?42:crossingX+6)*TILE,(state.rail.lanes.at(-1)!.row+(station?21:16))*TILE/2);
+ }
  public focusDepot(){
   railUI?.panel.remove();
   this.routeChoice=undefined;
@@ -601,14 +616,14 @@ class Station extends Phaser.Scene {
  }
  private drawRail(){
  const track=this.graphicsTheme.key(themeKey('railfield1'));
- const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.refinedLandscape,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
+ const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.refinedLandscape,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.platformBoards.clear();
  for(const lane of state.rail.lanes){
  if(this.refinedLandscape){
   const edge=this.graphicsTheme.key('ballastEdge');
   this.railLayer.add(this.add.tileSprite(0,lane.row*TILE-10,depotWidth*TILE,52,edge)
    .setOrigin(0).setTilePosition(lane.id*113,0).setDepth(-.48));
  }
- this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
+ this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
  for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.stationImage(x*TILE,(lane.row-3)*TILE-10,k).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
  for(let x=start;x<end;x++){const k=(lane.id===1?'south':'islandFit')+(x===start?'L':x===end-1?'R':'M');this.railLayer.add(this.stationImage(x*TILE,(lane.row-3)*TILE,k).setOrigin(0).setDepth(-.1));}
  // Narrow paved access links short platforms to the shared crossing.
@@ -621,13 +636,17 @@ class Station extends Phaser.Scene {
   if(this.platformNoticesAt>now)return;
   this.platformNoticesAt=now+250;
   const rows=platformNotices(state.rail,state.minute);
+  const runs=visibleTrips(state.rail);
   const next=rows[0];
   const summary=next?`${platformNoticeTime(next.arrival,state.minute)}  ${next.destination.slice(0,10)}
 ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA','TRAIN TIMES');
   for(const text of this.hallBoardTexts)if(text.text!==summary)text.setText(summary);
   for(const [lane,text] of this.platformBoards){
    const row=rows.find(r=>r.platform===lane);
-   const label=row?row.destination.slice(0,9):`P${lane}`;
+   const run=runs.find(t=>t.lane===lane&&t.phase!=='waiting');
+   const label=run?.through?tr('LANGSUNG','NONSTOP')+(run.service.direction==='east'?' →':' ←'):
+    run?.meeting&&run.phase==='stopped'&&run.meeting.until>state.minute?(run.meeting.kind==='pass'?tr('DISUSUL','PASS'):tr('SILANG','MEET')):
+    row?row.destination.slice(0,9):`P${lane}`;
    if(text.text!==label)text.setText(label);
   }
   const panel=app.querySelector<HTMLElement>('.platform-info-records');
@@ -642,7 +661,8 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.town.clearEmblem();
   const unit=state.progress.book?.community?.specialUnit;
   this.drawPlatformInformation();
-  for(const lane of state.rail.lanes){const g=this.signals.get(lane.id);if(!g)continue;g.clear();const green=laneSignal(state.rail,lane.id);for(const x of [18,66]){const px=x*TILE,py=(lane.row+2)*TILE;g.fillStyle(0x39463d).fillRect(px-2,py-19,4,19).fillRect(px-5,py-24,10,12);g.fillStyle(green?0x6add8d:0xe76755).fillRect(px-3,py-22,6,6);g.fillStyle(green?0xbff2c7:0xffb1a5).fillRect(px-2,py-22,2,2);}}
+  this.forecourt.update(state,this.streetTime,tool==='select'&&preferences.motion&&!reducedMotion.matches);
+  this.junction.update(state,preferences.motion&&!reducedMotion.matches);
   const active=visibleTrips(state.rail).filter(t=>t.phase!=='waiting'&&!(t.phase==='entering'&&state.minute<t.since)),ids=new Set(active.map(t=>t.id));for(const [id,parts] of this.trainSprites)if(!ids.has(id)){parts.forEach(p=>p.destroy());this.trainSprites.delete(id);}
   for(const t of active){const lane=state.rail.lanes.find(l=>l.id===t.lane);if(!lane)continue;const v=t.service,east=v.direction==='east';const ordered=orderedCars(v.cars,east);const cars:(Car|'loco')[]=east?[...ordered,'loco']:['loco',...ordered];let parts=this.trainSprites.get(t.id);if(!parts){parts=cars.map(()=>this.add.image(0,0,'car').setOrigin(.5,1));this.trainSprites.set(t.id,parts);}
    const center=trainMotion(t,state.minute,depotWidth).center;
@@ -658,10 +678,10 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
      journal.wave();
     }
    }
-   for(let i=0;i<cars.length;i++){const c=cars[i],w=c==='loco'?8:12,pose=vehiclePose(lane,cursor+w/2),paint=v.carLiveries?.[carIndex(i,v.cars.length,east)]??v.livery;
+   for(let i=0;i<cars.length;i++){const c=cars[i],w=c==='loco'?8:12,pose=junctionPose(t,lane,cursor+w/2,w),paint=v.carLiveries?.[carIndex(i,v.cars.length,east)]??v.livery;
     const classic=rollingTexture(c,c==='loco'?v.livery:paint,v.locoModel,east,doorFrame(t,state.minute),assets);
     const tex=this.graphicsTheme.key(classic);
-    const p=parts[i],y=pose.y*TILE;if(p.texture.key!==tex)p.setTexture(tex);p.setDisplaySize(w*TILE,p.height*this.graphicsTheme.scale(tex)).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);cursor+=w;
+    const p=parts[i],y=pose.y*TILE;if(p.texture.key!==tex)p.setTexture(tex);p.setDisplaySize(pose.span*TILE,p.height*this.graphicsTheme.scale(tex)).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);cursor+=w;
     if(c==='loco'&&unit!==undefined&&state.rail.fleet.find(f=>f.id===v.fleetId)?.unitIds?.includes(unit)){
      this.town.emblem(p.x,p.y,pose.angle,east);
     }
@@ -669,7 +689,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   }
  }
  private captureMotion(s:State,staffPaths:ReadonlyMap<number,readonly Cell[]>){
-  const passengerIds=new Set<number>();for(const p of s.passengers.people){passengerIds.add(p.id);this.passengerMotion.record(p.id,p.pos,p.dir,p.seated,[],p.walked?p.prev:undefined);}this.passengerMotion.retain(passengerIds);
+  const passengerIds=new Set<number>();for(const p of s.passengers.people){passengerIds.add(p.id);this.passengerMotion.record(p.id,p.pos,p.dir,p.seated,p.sprintVia?[p.sprintVia]:[],p.walked?p.prev:undefined);}this.passengerMotion.retain(passengerIds);
   const staffIds=new Set<number>();for(const e of s.staff.employees){if((e.drivingUntil??0)>s.minute)continue;staffIds.add(e.id);this.staffMotion.record(e.id,e.pos,undefined,false,staffPaths.get(e.id));}this.staffMotion.retain(staffIds);
   if(!timeGoal||speed!==eventSpeed)return;
   const result=timeGoalResult(s,timeGoal);
@@ -693,7 +713,8 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  private drawPassengerOverlay(){const g=this.passengerLayer;g.clear();if(this.passengerOverlay==='normal'||tool!=='select'||this.exterior)return;if(this.passengerOverlay==='service'){for(const a of state.items.filter(a=>a.kind==='ticket'||Object.hasOwn(state.commerce.shops,a.id))){const n=state.passengers.people.filter(p=>p.phase==='ticket'&&p.counter===a.id||p.phase==='shop'&&p.shopId===a.id).length;const f=catalog[a.kind];g.fillStyle(n>=5?0xc45c40:n>=2?0xe4b052:0x6dba7a,.38).fillRect(a.x*TILE,a.y*TILE,f.w*TILE,f.h*TILE);g.lineStyle(1,n>=5?0xc45c40:n>=2?0xe4b052:0x6dba7a,.9).strokeRect(a.x*TILE,a.y*TILE,f.w*TILE,f.h*TILE);}return;}for(const r of passengerDensity(state.passengers.people)){const c=this.passengerOverlay==='density'?(r.count>=5?0xd95945:r.count>=3?0xe3ab4d:0x7ab66e):(r.satisfaction/r.count<45?0xd95945:r.satisfaction/r.count<75?0xe3ab4d:0x7ab66e);g.fillStyle(c,.45).fillRect(r.x*TILE,r.y*TILE,TILE,TILE);}}
  private drawPeople(){const active=new Set(state.passengers.people.map(p=>p.id));for(const [id,obj] of this.people)if(!active.has(id)){obj.bubble.destroy();this.people.delete(id);this.passengerMotion.forget(id);if(this.boardingEvents.get(id)?.kind==='board')obj.sprite.destroy();else if(preferences.motion)this.retiringPeople.set(id,{sprite:obj.sprite,until:state.minute+.85});else obj.sprite.destroy();}
   for(const [id,o] of this.retiringPeople){const a=(o.until-state.minute)/.85;if(a<=0||!preferences.motion||active.has(id)){o.sprite.destroy();this.retiringPeople.delete(id);}else o.sprite.setAlpha(a);}
-  const f=state.minute-Math.floor(state.minute);for(const p of state.passengers.people){const pose=this.passengerMotion.sample(p.id,f,Math.max(1,this.motionSpeed/2))!;const event=this.boardingEvents.get(p.id);const alight=preferences.motion&&event?.kind==='alight'&&state.minute-event.at<1?sampleBoarding(event,state.minute,pose):undefined;const x=((alight?.x??pose.x)+.5)*TILE,y=((alight?.y??pose.y)+.9)*TILE-pose.seatBlend*TILE*.65;const base=`p_${p.appearance}`;const anim=passengerPose(p.appearance,p.kind,pose.walking,pose.seated,p.phase,p.id);const candidate=`${base}_${anim}_${pose.dir}_${pose.walking?pose.frame:0}`;const texture=alight&&event?this.boardTexture(event,alight):this.actorTexture(candidate)?candidate:`p_casual_man_${pose.walking?'walk':'idle'}_${pose.dir}_${pose.walking?pose.frame:0}`;let obj=this.people.get(p.id);if(!obj){obj={sprite:this.actorSprite(x,y,texture),bubble:this.add.image(x,y-25,`bubble_${p.emotion}`).setOrigin(.5,1).setDisplaySize(14,14)};this.people.set(p.id,obj);}const bridge=Math.abs(pose.x-bridgeX)<.35&&pose.y>=24;obj.sprite.setPosition(x,y).setDepth(alight?.nearTrain&&event?.north?(event.door.y+.9)*TILE-.1:bridge?710:y+1).setAlpha(alight?alight.alpha:preferences.motion?actorFade(state.minute,p.spawned):1);this.updateActor(obj.sprite,texture,p.id,alight?undefined:p);const bubble=this.graphicsTheme.key(`bubble_${p.emotion}`);if(obj.bubble.texture.key!==bubble)obj.bubble.setTexture(bubble).setDisplaySize(14,14);const bob=preferences.motion&&!reducedMotion.matches?Math.sin(this.streetTime*.004+p.id)*1.5:0;
+  const f=state.minute-Math.floor(state.minute);for(const p of state.passengers.people){const hurry=preferences.motion&&!reducedMotion.matches&&p.phase==='platform'&&state.rail.trips.some(t=>t.service.id===p.serviceId&&t.scheduled===p.scheduled&&t.phase==='stopped'&&Math.max(t.since+t.service.dwell,t.meeting?.until??0)-state.minute<7);
+  const pose=this.passengerMotion.sample(p.id,f,hurry?.65:Math.max(1,this.motionSpeed/2))!;const event=this.boardingEvents.get(p.id);const alight=preferences.motion&&event?.kind==='alight'&&state.minute-event.at<1?sampleBoarding(event,state.minute,pose):undefined;const x=((alight?.x??pose.x)+.5)*TILE,y=((alight?.y??pose.y)+.9)*TILE-pose.seatBlend*TILE*.65-(hurry&&pose.walking?Math.abs(Math.sin(f*Math.PI*2))*2:0);const base=`p_${p.appearance}`;const anim=passengerPose(p.appearance,p.kind,pose.walking,pose.seated,p.phase,p.id);const candidate=`${base}_${anim}_${pose.dir}_${pose.walking?pose.frame:0}`;const texture=alight&&event?this.boardTexture(event,alight):this.actorTexture(candidate)?candidate:`p_casual_man_${pose.walking?'walk':'idle'}_${pose.dir}_${pose.walking?pose.frame:0}`;let obj=this.people.get(p.id);if(!obj){obj={sprite:this.actorSprite(x,y,texture),bubble:this.add.image(x,y-25,`bubble_${p.emotion}`).setOrigin(.5,1).setDisplaySize(14,14)};this.people.set(p.id,obj);}const bridge=Math.abs(pose.x-bridgeX)<.35&&pose.y>=24;obj.sprite.setPosition(x,y).setDepth(alight?.nearTrain&&event?.north?(event.door.y+.9)*TILE-.1:bridge?710:y+1).setAlpha(alight?alight.alpha:preferences.motion?actorFade(state.minute,p.spawned):1);this.updateActor(obj.sprite,texture,p.id,alight?undefined:p);const bubble=this.graphicsTheme.key(`bubble_${p.emotion}`);if(obj.bubble.texture.key!==bubble)obj.bubble.setTexture(bubble).setDisplaySize(14,14);const bob=preferences.motion&&!reducedMotion.matches?Math.sin(this.streetTime*.004+p.id)*1.5:0;
   obj.bubble.setPosition(x,y-23+bob).setDepth(1200).setAlpha(obj.sprite.alpha).setVisible(!this.scenic?.active()&&(p.emotion==='angry'||(p.id%3===0&&p.emotion!=='waiting')));}}
 
  private point(p:Phaser.Input.Pointer){const a=this.cameras.main.getWorldPoint(p.x,p.y);return {x:a.x/TILE,y:a.y/TILE};}
@@ -785,6 +806,9 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  }
  private tap(p:Phaser.Input.Pointer){if(leaving)return;if(this.scenic?.active()){this.scenic.exit();return;}const point=this.point(p),{x,y}=this.tile(p);const item=[...state.items].reverse().sort((a,b)=>Number(isFloor(a.kind))-Number(isFloor(b.kind))).find(i=>{const a=catalog[i.kind];return point.x>=i.x&&point.y>=i.y&&point.x<i.x+a.w&&point.y<i.y+a.h;});if(tool==='select'){
   if(state.rail.traffic?.active.some(t=>this.trainSprites.get(t.id)?.some(img=>img.getBounds().contains(point.x*TILE,point.y*TILE)))){
+   void openDestination('rail:traffic','rail');return;
+  }
+  if((Math.abs(x-crossingX)<3&&y>=22&&y<38)||(y>=20&&y<=23&&(Math.abs(x-77)<2||Math.abs(x-8)<2))){
    void openDestination('rail:traffic','rail');return;
   }
   if(x>=84){const parked=[...this.depotSprites.entries()].find(([,img])=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight);const f=parked&&state.rail.fleet.find(f=>f.unitIds?.includes(parked[0]));void openDestination(y<10?'rail:assemble':f?`rail:fleet-${f.id}`:'rail:inventory','rail');return;}if(this.exterior&&this.buildingRoofAlpha>.005){this.exterior=false;status(tr('Tampilan interior. Ketuk fasilitas untuk mengelola.','Interior view. Tap a facility to manage.'));return;}const who=state.passengers.people.find(q=>q.pos.x===x&&(q.pos.y===y||q.pos.y===y+1));if([...this.shopSigns.values()].some(o=>o.bubble.visible&&Math.abs(point.x*TILE-o.bubble.x)<9&&Math.abs(point.y*TILE-o.bubble.y)<9)){void openDestination(Object.keys(purchaseNeeds(state.commerce,state.regional.cargoOrders)).length?'commerce:needs':'commerce:stock','business');return;}if(customWarehouse(state.progress)?[warehousePoint(state.progress),...warehouseCells(state.progress,state.commerce.capacity)].some(q=>q.x===x&&q.y===y):point.x>=61&&point.x<65&&point.y>=8&&point.y<10){openCommerce(undefined,'stock');return;}const employee=state.staff.employees.find(e=>(e.drivingUntil??0)<=state.minute&&e.pos.x===x&&(e.pos.y===y||e.pos.y===y+1));if(item&&!isFloor(item.kind)){this.inspectItem(item.id);return;}if(employee){this.openWorkforce(undefined,employee.id);return;}if(who){openPassengers(who.id);return;}if(item){this.inspectItem(item.id);return;}const train=state.rail.trips.find(t=>t.phase!=='waiting'&&this.trainSprites.get(t.id)?.some(img=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight));if(train){void openDestination('rail:trip-'+train.id,'rail');return;}const lane=state.rail.lanes.find(l=>l.platform&&y===l.row-2&&x>=platformStart(l)&&x<platformStart(l)+l.platform);if(lane){void openDestination("rail:platform-"+lane.id,"rail");return;}this.routeChoice=undefined;closeWorkspaces();return;}
@@ -944,6 +968,7 @@ async function openDestination(route:string,hub:Hub){
  }else if(kind==='rail'){
   railUI=railwayPanel(state,lang,changed,tab,openStationTask,{
    focusDepot:()=>scene?.focusDepot(),
+   focusCrossing:station=>scene?.focusCrossing(station),
    route:(id,direction,mode)=>scene?.showRailRoute(id,direction,mode),
    staff:id=>scene?.openWorkforce(id,undefined,'assign',()=>openStationTask(id===warehouseFacility?'commerce:stock':`rail:platform-${-100-id}`)),
    crew:id=>scene?.openWorkforce(undefined,undefined,'list',()=>openStationTask(`rail:fleet-${id}`),id),

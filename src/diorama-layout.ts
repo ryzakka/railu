@@ -9,7 +9,8 @@ export function neighbourhood(level:number,land:readonly number[]){
  for(const right of [false,true]){
   const inner=right?2:0;
   const room=land.includes(inner+1)?6:land.includes(inner)?12:18;
-  const plots=room===18?[[4,15,7],[12.5,18,9]]:room===12?[[5.5,18,10]]:[[3,14,5]];
+  // The eastern level crossing occupies columns 79–83.
+  const plots=right?(room===18?[[12,18,10]]:room===12?[[8.5,17,5]]:[]):room===18?[[4,15,7],[12.5,18,9]]:room===12?[[5.5,18,10]]:[[3,14,5]];
   for(const [i,[u,y,size]] of plots.entries()){
    const variety=(level-1+(right?1:0)+(i===1?2:0))%6;
    buildings.push({x:right?84-u:u,y,size,model:variety});

@@ -11,7 +11,8 @@ import {trainMotion,carIndex} from './train-motion';
 import {streetLamps,wallFixtures,windowColumns} from './scene-detail';
 import {lightingAt,frameAt,frameKey,visualBudget,trainVisual} from './atmosphere';
 import {TILE,WIDTH,HEIGHT,catalog,type State} from './state';
-import {laneSignal,platformStart} from './railway';
+import {signalAspect} from './junction';
+import {platformStart} from './railway';
 import {preferences} from './experience';
 import {roofAt} from './architecture';
 import {isFloor} from './catalog';
@@ -189,7 +190,10 @@ export class WorldVisuals {
    }
   }
   if(env&&light.night>.04){for(const x of windowColumns){this.image('window'+x,s.progress.level>=5?'fx_window_cool':'fx_window_warm',(x+2.5)*TILE,9*TILE-8,8999,light.night*.75*(1-roofOpacity));}
-   for(const lane of s.rail.lanes)for(const x of [18,66])this.image(`signal${lane.id}:${x}`,laneSignal(s.rail,lane.id)?'fx_signal_green':'fx_signal_red',x*TILE,(lane.row+2)*TILE-19,9000,light.night*.85);
+   for(const lane of s.rail.lanes)for(const x of [15,69]){
+    const aspect=signalAspect(s.rail,lane,x===69);
+    if(aspect!=='amber')this.image(`signal${lane.id}:${x}`,aspect==='green'?'fx_signal_green':'fx_signal_red',x*TILE,(lane.row+2)*TILE-(aspect==='green'?11:25),9000,light.night*.85);
+   }
   }
   for(const trip of visibleTrips(s.rail)){const parts=trains.get(trip.id);if(!parts?.length)continue;const east=trip.service.direction==='east',loco=parts[east?parts.length-1:0];const fx=trainVisual(trip.phase,trip.service.pass,light.night),motion=trainMotion(trip,s.minute);
    for(let i=0;i<parts.length;i++){const p=parts[i];if(p.x<-p.displayWidth||p.x>W+p.displayWidth)continue;this.image(`train${trip.id}:${i}`,p===loco?'fx_shadow_locomotive':'fx_shadow_train',p.x,p.y-1,p.depth-.1,.75,p.displayWidth,12).setRotation(p.rotation);if(env&&light.night>.15&&p!==loco&&!(this.graphics.active('verge')&&p.texture.key.startsWith('refined:'))&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`windowTrain${trip.id}:${i}`,'fx_train_window',p.x,p.y-p.displayHeight*.43,9000,light.night*.5,p.displayWidth*.8,12).setRotation(p.rotation);

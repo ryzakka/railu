@@ -2,7 +2,7 @@
 
 **Mulai di sini:** [Spesifikasi RC11.3](docs/RC11.3-EARLY-GAME-AND-CAMPAIGN-FLOW.md) · [Checklist QA RC11.3](docs/RC11.3-QA.md) · [Campaign RC11.2](docs/RC11.2-CAMPAIGN-EXPERIENCE.md). RC11.3 memperbaiki ekonomi pembukaan dengan stok awal toko dan roster pekerja yang sesuai kebutuhan awal, menambah kontrak Tier 1 dua gelombang yang terbuka setelah renovasi pertama, memberi petunjuk campaign kontekstual, serta memberi toleransi satu menit untuk hambatan kabut yang sangat kecil. Save tetap v11; tidak ada SQL atau perubahan skema Supabase. Jalur freight tetap opsional. Ini paket kandidat QA, bukan klaim rilis final sebelum build, browser, perangkat, FPS, cloud dan deployment diuji.
 
-Panduan [kereta langsung dan pengaturan lalu lintas](docs/LALU-LINTAS.md) menjelaskan izin lintas, pilihan jalur, dan pendapatan stasiun.
+Panduan [kereta langsung dan pengaturan lalu lintas](docs/LALU-LINTAS.md) menjelaskan pos wesel, persilangan, penyusulan, dan misi operator.
 
 ## Cloudflare Pages
 

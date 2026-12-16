@@ -36,6 +36,39 @@ Nyalakan efek suara untuk mendengar klakson dan roda. Pada kecepatan 1×, rangka
 
 ## Tampilan di ponsel
 
-| Izin sebelum kereta masuk | Pengumuman saat kereta melintas |
+| Permintaan sebelum kereta masuk | Pengumuman saat kereta melintas |
 | --- | --- |
-| ![Ekspres Arunika menunggu izin](lalu-lintas/izin.png) | ![Ekspres Arunika melintas di jalur 1](lalu-lintas/melintas.png) |
+| ![Permintaan operator](lalu-lintas/permintaan.png) | ![Ekspres Arunika melintas di jalur 1](lalu-lintas/melintas.png) |
+
+## Pos wesel dan persilangan
+
+Pilih **Kereta → Lalu Lintas**. Di pos wesel, nomor jalur menunjukkan jalur kosong, sedang digunakan, atau ditutup. Jam di sebelah kereta lokal menunjukkan rencana keberangkatan. Jam di sebelah kereta langsung menunjukkan kapan jalur bebas. Tombol **Peron** dan **Perlintasan** mengarahkan kamera. Ketuk pos kecil beratap merah atau palang jalan untuk kembali.
+
+Untuk mencoba persilangan, buka **Kereta → Peron**, tambah satu jalur, lalu pilih **Khusus kereta langsung** pada jalur kosong tanpa peron. Kamu dapat mengembalikannya ke jalur umum saat sudah bebas. Kereta langsung masih bisa menggunakan jalur umum yang tersedia. Jalur khusus membuat ruang untuk dua kereta berpapasan. Jika jalur sebelahnya juga aman digunakan, kereta dapat berpindah lewat wesel di sisi timur.
+
+- **Persilangan** terjadi saat kereta lokal di peron menunggu kereta dari arah berlawanan.
+- **Penyusulan** terjadi saat kereta yang lebih cepat melintas searah di samping kereta lokal.
+- **Pengaturan → Persilangan & susul** mengizinkan tambahan waktu tunggu hingga enam menit gim. Pos hanya menahan kereta ketika kereta kedua sudah diizinkan masuk dan jadwal berikutnya masih aman. Tambahan waktu ini tidak dihitung sebagai keterlambatan. Pilih **Ikuti jadwal** untuk menonaktifkan penahanan berikutnya.
+- **Ikuti jadwal awal** membatalkan penahanan satu kereta. Setelah jam keberangkatan awal terlewati, pilih **Akhiri tunggu** untuk berangkat pada kesempatan berikutnya. Periksa misi aktif dahulu.
+- Jika beberapa kereta langsung sudah mengantre, permintaan yang diterima mendapat prioritas, disusul ekspres dan kereta malam, komuter dan wisata, angkutan barang, lalu perjalanan dinas. Jalur tertutup atau yang diperlukan layanan terjadwal tetap dilindungi.
+
+Contoh pada gambar berikut memperlihatkan Lokal 101 yang semula dijadwalkan berangkat pukul 08.24. Ekspres Arunika melintas pukul 08.25. Lokal 101 menunggu sampai pukul 08.28 agar gerbong terakhir melewati tengah stasiun.
+
+| Pos wesel | Tampilan dari tombol Peron |
+| --- | --- |
+| ![Jadwal susul dan tombol pengaturan waktu](lalu-lintas/pos.png) | ![Ekspres Arunika menyusul Lokal 101](lalu-lintas/susul.png) |
+
+![Kereta melalui perlintasan dan wesel timur](lalu-lintas/wesel.png)
+
+## Permintaan operator
+
+Setelah lalu lintas terbuka, pos dapat menawarkan satu misi opsional per hari gim sesuai hari, kapasitas stasiun, dan jadwal yang masih tersedia. Ketuk pemberitahuan di peta atau buka pos untuk melihat target, tenggat, dan imbalan. **Terima** sekaligus memberi izin untuk kereta tambahan, termasuk saat izin lintas diatur manual. Kamu tetap bisa mengubah jalur atau menahan kereta. Menolak atau melewatkan misi tidak dikenakan denda.
+
+| Permintaan | Syarat keberhasilan | Bonus |
+| --- | --- | ---: |
+| Ekspres terlambat | Lewatkan ekspres. Jika ada kereta lokal yang disebutkan, kereta itu harus masih berhenti saat ekspres melintasi tengah stasiun. | 150 koin |
+| Rombongan liburan | Empat orang tambahan datang. Berangkatkan setidaknya empat penumpang pada perjalanan yang disebutkan. | 120 koin |
+| Gangguan sinyal | Lewatkan kereta inspeksi melalui jalur selain jalur 1. Pembatasan ini berlaku untuk perjalanan inspeksi tersebut. | 100 koin |
+| Kereta tambahan atau wisata | Pastikan kereta yang diminta keluar dari stasiun. | 100 koin |
+
+Bonus masuk otomatis ke pendapatan hak lintas dan kepercayaan operator bertambah satu poin hingga batas 100. Status misi dapat diperiksa di pos hingga pergantian hari. Awak, penumpang, dan kendaraan di luar gedung ikut meramaikan adegan. Orang yang mengantar, menjemput, berjualan, atau mengambil foto di luar simulasi tiket tidak dihitung sebagai penumpang berbayar.

@@ -10,7 +10,7 @@ export type Livery='green_gold'|'blue_cream'|'red_cream';
 export type LocoModel='heritage_diesel'|'diesel_hood'|'electric'|'commuter_cab'|'highspeed_cab'|'airport_cab'|'intercity_cab'|'metro_cab'|'steam_heritage'|'diesel_shunter';
 export type Unit={id:number,livery:Livery}&({kind:'loco',model:LocoModel}|{kind:'car',car:Car});
 export type Fleet={id:number,name:string,cars:Car[],livery:Livery,unitIds?:number[],locoModel?:LocoModel,carLiveries?:Livery[]};
-export type Lane={id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
+export type Lane={bypass?:boolean,id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
 export type PlatformUsage='passenger'|'mixed'|'cargo';
 export type ServiceUsage='passenger'|'cargo'|'both';
 export type TicketClass='economy'|'business'|'executive';
@@ -18,7 +18,7 @@ export const ticketClasses:TicketClass[]=['economy','business','executive'];
 export type RouteDay={fleetId?:number,contractId?:number,day:number,serviceId:number,name:string,from:string,to:string,tickets:number,boarded:number,revenue:number,fees:number,cost:number,completed:number};
 export type ContractRule={startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,usage?:ServiceUsage};
 export type Service={usage?:ServiceUsage,supply?:boolean,fares?:Partial<Record<TicketClass,number>>,contractId?:number,contractWindowId?:string,contractRule?:ContractRule,timeMode?:'arrival',id:number,name:string,owner:'external'|'owned',fleetId?:number,cars:Car[],livery:Livery,locoModel?:LocoModel,carLiveries?:Livery[],from:string,to:string,direction:'east'|'west',minute:number,days:number[],dwell:number,travel:number,preferred:number,trackPolicy?:'preferred'|'fixed',pass:boolean,fare:number,fee:number,enabled:boolean};
-export type Trip={through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
+export type Trip={meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
 export type Rail={traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
 export const cities=['Arunika','Cakrawala','Nirmala','Savana','Pesisir','Lembah','Kirana','Wana','Hayuna','Adikara','Sentana','Samudra'];
 export const carPrice:Record<Car,number>={economy:900,business:1400,executive:2000,dining:1600,freight:1100,commuter:950,highspeed_middle:2400,sleeper:2200,baggage:850,airport_express:1700,double_deck:1800,heritage_wood:1000,metro_middle:1100,tram_middle:850,panorama_observation:2300,dome_lounge:2100,postal_express:1000,box_van:1100,container_flat:1300,open_hopper:1150,tank_wagon:1400};
@@ -35,7 +35,15 @@ export const platformStart=(l:Lane)=>42+(l.offset??0)-l.platform/2;
 export function platformFits(l:Lane|undefined,cars:Car[]){return !!l&&l.platform>=length(cars)+2*Math.abs(l.offset??0);}
 export const platformLengthLimit=(offset=0)=>maxPlatformLength-2*Math.abs(offset);
 export function shiftPlatform(s:Wallet,id:number,offset:number){const l=s.rail.lanes.find(l=>l.id===id);if(!l||id===1||!l.platform||![-4,-2,0,2,4].includes(offset)||(l.offset??0)===offset||l.platform>platformLengthLimit(offset)||s.rail.trips.some(t=>t.phase!=='waiting')||s.passengers?.people.some(p=>p.pos.y===l.row-2)||s.commerce?.unloads?.some(d=>d.source.y===l.row-2))return false;if(!keepsExtendedServices(s.rail,{...l,offset}))return false;l.offset=offset;return true;}
-export function setPlatform(s:Wallet,id:number,n:number){const l=s.rail.lanes.find(a=>a.id===id);if(!l||!Number.isInteger(n)||n<0||n%4||n<l.platform||n>platformLengthLimit(l.offset)||s.rail.trips.some(t=>t.lane===id)||s.money<(n-l.platform)*platformTileCost)return false;s.money-=(n-l.platform)*platformTileCost;l.platform=n;return true;}
+export function setBypass(r:Rail,id:number,on:boolean){
+ const lane=r.lanes.find(l=>l.id===id);
+ if(!lane||id===1||lane.platform||!!lane.bypass===on||!laneSignal(r,id)
+  ||on&&r.services.some(v=>v.enabled&&trackOrder(r,v).includes(id)&&trackOrder(r,v).length===1)
+  ||r.trips.some(t=>t.phase==='waiting'&&trackOrder(r,t.service).includes(id)))return false;
+ lane.bypass=on;
+ return true;
+}
+export function setPlatform(s:Wallet,id:number,n:number){const l=s.rail.lanes.find(a=>a.id===id);if(!l||l.bypass||!Number.isInteger(n)||n<0||n%4||n<l.platform||n>platformLengthLimit(l.offset)||s.rail.trips.some(t=>t.lane===id)||s.money<(n-l.platform)*platformTileCost)return false;s.money-=(n-l.platform)*platformTileCost;l.platform=n;return true;}
 // Shortening additional platforms is a separate irreversible action, without refund.
 export function shortenPlatform(s:Wallet & {passengers?:{tripBoarded?:Record<string,number>,people:{pos:{x:number,y:number}}[]}},id:number,n:number){const l=s.rail.lanes.find(a=>a.id===id);if(!l||id===1||!Number.isInteger(n)||n<0||n>=l.platform||n%4||s.rail.trips.some(t=>t.phase!=='waiting'))return false;const row=l.row-2,oldStart=platformStart(l),oldEnd=Math.max(63,oldStart+l.platform-1),start=42+(l.offset??0)-n/2,end=Math.max(63,start+n-1);if(s.commerce?.unloads?.some(d=>d.source.y===row)||s.passengers?.people.some(p=>p.pos.y===row&&p.pos.x>=oldStart&&p.pos.x<=oldEnd&&(!n||p.pos.x<start||p.pos.x>end)))return false;if(!keepsExtendedServices(s.rail,{...l,platform:n,offset:n?l.offset:0}))return false;l.platform=n;if(!n)l.offset=0;return true;}
 export const locoPrice:Record<LocoModel,number>={heritage_diesel:2500,diesel_hood:3200,electric:4200,commuter_cab:3000,highspeed_cab:5200,airport_cab:4400,intercity_cab:4600,metro_cab:3400,steam_heritage:2800,diesel_shunter:2200};
@@ -43,7 +51,7 @@ export const liveries:Livery[]=['green_gold','blue_cream','red_cream'];
 export function holdLane(s:Wallet,id:number,hold:boolean){const l=s.rail.lanes.find(l=>l.id===id);if(!l||!!l.hold===hold)return false;l.hold=hold;return true;}
 export function laneSignal(r:Rail,id:number,exceptTrip?:number){
  const l=r.lanes.find(l=>l.id===id);
- return !!l&&!l.hold&&!r.traffic?.active.some(t=>t.lane===id&&t.through.clear>r.lastTick)
+ return !!l&&!l.hold&&!r.traffic?.active.some(t=>(t.lane===id||t.through.approach===id)&&t.through.clear>r.lastTick)
   &&!r.trips.some(t=>t.id!==exceptTrip&&t.lane===id&&t.phase!=='waiting');
 }
 // Migrate old pre-inventory consists without charging again or altering their ids.
@@ -148,7 +156,7 @@ export const allowsCargo=(v:Pick<Service,'usage'|'cars'>)=>v.usage!=='passenger'
 export const platformUsage=(l:Lane):PlatformUsage=>l.usage??'mixed';
 export function servicePlatform(r:Rail,v:Pick<Service,'cars'|'usage'>,id:number){return [r.lanes.find(a=>a.id===id),r.lanes.find(a=>a.id===id+1)].find(l=>{if(!l||!platformFits(l,v.cars))return false;const use=platformUsage(l);return (!allowsPassengers(v)||use!=='cargo')&&(!allowsCargo(v)||use!=='passenger');});}
 export function setPlatformUsage(w:Wallet,id:number,usage:PlatformUsage){const l=w.rail.lanes.find(l=>l.id===id);if(!l||!['passenger','mixed','cargo'].includes(usage)||w.rail.trips.some(t=>t.phase!=='waiting')||w.passengers?.people.some(p=>p.pos.y===l.row-2)||w.commerce?.unloads?.some(x=>x.source.y===l.row-2))return false;const copy=structuredClone(w.rail),target=copy.lanes.find(l=>l.id===id)!;target.usage=usage;target.freight=usage==='cargo';if(!keepsExtendedServices(w.rail,target)||copy.services.some(v=>v.enabled&&v.trackPolicy==='fixed'&&!trackFits(copy,v,v.preferred)))return false;l.usage=usage;l.freight=usage==='cargo';return true;}
-export function trackFits(r:Rail,v:Pick<Service,'cars'|'pass'|'usage'>,id:number){return r.lanes.some(l=>l.id===id)&&(v.pass||!!servicePlatform(r,v,id));}
+export function trackFits(r:Rail,v:Pick<Service,'cars'|'pass'|'usage'>,id:number){return r.lanes.some(l=>l.id===id&&!l.bypass)&&(v.pass||!!servicePlatform(r,v,id));}
 export function trackOrder(r:Rail,v:Pick<Service,'cars'|'pass'|'preferred'|'trackPolicy'|'usage'>){const preferred=(l:Lane)=>allowsPassengers(v)?platformUsage(l)==='passenger'?2:platformUsage(l)==='mixed'?1:0:allowsCargo(v)?(l.freight||platformUsage(l)==='cargo')?2:1:1;const sorted=[...r.lanes].sort((a,b)=>preferred(b)-preferred(a));return [...new Set(v.trackPolicy==='fixed'?[v.preferred]:[v.preferred,...sorted.map(l=>l.id)])].filter(id=>trackFits(r,v,id));}
 function keepsExtendedServices(r:Rail,lane:Lane){
  const next={...r,lanes:r.lanes.map(l=>l.id===lane.id?lane:l)};
@@ -305,7 +313,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
    if(t.service.owner==='external'&&t.service.fee>0)onIncome?.({kind:'arrival',lane:t.lane,amount:t.service.fee});
   }
   else if(t.phase==='leaving'&&now-t.since>=movement){
-   const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
+   const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)-(t.meeting?.extra??0)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
    if(v.owner==='external'){
     const multiplier=contract&&!contract.legacy?(delay ? .9 : 1.05):1,payout=Math.round(v.fee*multiplier);
     s.money+=payout;r.fees+=payout;routeDay(r,v,now).fees+=payout;
@@ -329,7 +337,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
   }
  }
   if(s.progress?.weather==='fog'&&now%3===0)continue;
-  for(const t of r.trips)if(t.phase==='stopped'&&now-t.since>=(t.service.pass?0:t.service.dwell)){
+  for(const t of r.trips)if(t.phase==='stopped'&&now>=(t.meeting?.until??0)&&now-t.since>=(t.service.pass?0:t.service.dwell)){
    t.phase='leaving';
    t.since=now;
   }
