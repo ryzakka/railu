@@ -1,3 +1,4 @@
+import {buildStations} from './refined-stations.mjs';
 import {buildActors} from './refined-actors.mjs';
 import {buildLandscape} from './refined-landscape.mjs';
 import {buildFleet} from './refined-fleet.mjs';
@@ -176,4 +177,5 @@ buildConcourse({cut,save,tile,flip,rect});
 buildActors();
 buildLandscape({cut,save,flip,tile});
 buildFleet({cut,save,rect,flip,doors,green});
+buildStations({manifest,cut,save,tile,rect});
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');

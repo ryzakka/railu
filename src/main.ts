@@ -263,14 +263,14 @@ class Station extends Phaser.Scene {
  public showIncome(event:StationIncome){this.income?.show(event);}
  private shellSprites:Phaser.GameObjects.Image[]=[];private customShell!:Phaser.GameObjects.Graphics;private warehouseSign!:Phaser.GameObjects.Image;private staticTheme:{image:Phaser.GameObjects.Image,key:string}[]=[];private sideWalls:{x:number,y:number,image:Phaser.GameObjects.Image}[]=[];private annex!:Phaser.GameObjects.Group;private canopy!:Phaser.GameObjects.Group;private roofs=false;private exterior=false;private buildingRoof!:Phaser.GameObjects.Graphics;private buildingRoofAlpha=0;private shownLevel=0;private shownLand='!';private landLayer!:Phaser.GameObjects.Graphics;private visuals!:WorldVisuals;private worldAudio!:WorldAudio;
  private themed(x:number,y:number,key:string){const image=this.stationImage(x,y,key);this.staticTheme.push({image,key});return image;}
- private drawLand(){const signature=state.progress.level+':'+state.progress.land.join(',')+':'+JSON.stringify(state.progress.architecture);if(signature===this.shownLand)return;this.shownLand=signature;for(const w of this.sideWalls)w.image.setVisible(!sideDoor(state.progress,w.x,w.y));this.landLayer.clear();this.annex.clear(true,true);for(const i of state.progress.land){const a=parcels[i];if(!a)continue;for(let y=a.y;y<a.y+a.h;y++)for(let x=a.x;x<a.x+a.w;x++){const edge=y===a.y||y===a.y+a.h-1||x===a.x||x===a.x+a.w-1;const k=i>=4?'paving':edge?'borderFloor':(y===14||y===15)?'altFloor':'floorA';this.annex.add(this.stationImage(x*TILE,y*TILE,k).setOrigin(0).setDepth(-.4));}this.landLayer.lineStyle(1,0xe2cf9a,.8).strokeRect(a.x*TILE,a.y*TILE,a.w*TILE,a.h*TILE);}this.drawBuildingRoof();this.drawCustomShell();}
+ private drawLand(){const signature=state.progress.level+':'+state.progress.land.join(',')+':'+JSON.stringify(state.progress.architecture);if(signature===this.shownLand)return;this.shownLand=signature;for(const w of this.sideWalls)w.image.setVisible(!sideDoor(state.progress,w.x,w.y));this.landLayer.clear();this.annex.clear(true,true);for(const i of state.progress.land){const a=parcels[i];if(!a)continue;for(let y=a.y;y<a.y+a.h;y++)for(let x=a.x;x<a.x+a.w;x++){const edge=y===a.y||y===a.y+a.h-1||x===a.x||x===a.x+a.w-1;const k=i>=4?'paving':edge?'borderFloor':(y===14||y===15)?'altFloor':'floorA';this.annex.add(this.stationImage(x*TILE,y*TILE,k).setOrigin(0).setDepth(-.4));}this.landLayer.lineStyle(1,0xe2cf9a,.8).strokeRect(a.x*TILE,a.y*TILE,a.w*TILE,a.h*TILE);}this.drawBuildingRoof();this.drawCustomShell();this.visuals.updateShelter(state);}
 
  public refreshArchitecture(){this.shownLand='!';this.redraw();this.drawLand();}
- private drawCustomShell(){const g=this.customShell;if(!g)return;g.clear();const active=!!Object.keys(state.progress.architecture?.shell??{}).length;this.customWalls=active;for(const i of this.shellSprites)i.setVisible(!active);if(!active){for(const w of this.sideWalls)w.image.setVisible(!sideDoor(state.progress,w.x,w.y));return;}const c=this.refinedHall?hallPalette:roofPalette(state.progress.level);for(let y=7;y<=21;y++)for(let x=0;x<WIDTH;x++){const k=shellCell(state.progress,x,y);if(!k||k==='open')continue;const px=x*TILE,py=y*TILE;if(k==='wall'){const wall=(a:number,b:number)=>shellCell(state.progress,a,b)==='wall';g.fillStyle(c.edge).fillRect(px+4,py+3,8,13);g.fillStyle(c.front).fillRect(px+5,py+4,6,10);g.fillStyle(c.top).fillRect(px+5,py+2,6,5);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(wall(x+dx,y+dy)){const sx=dx<0?px:dx>0?px+8:px+5,sy=dy<0?py:dy>0?py+8:py+4;g.fillStyle(c.front).fillRect(sx,sy,dx?8:6,dy?8:8);g.fillStyle(c.highlight).fillRect(sx,sy,dx?8:6,2);}}else {g.fillStyle(k==='public'?0x8eafa2:0x8d91b4,.9).fillRect(px+2,py+3,12,10);g.lineStyle(1,c.edge).strokeRect(px+2,py+3,12,10);}}}
+ private drawCustomShell(){const g=this.customShell;if(!g)return;g.clear();const active=!!Object.keys(state.progress.architecture?.shell??{}).length;this.customWalls=active;for(const i of this.shellSprites)i.setVisible(!active);if(!active){for(const w of this.sideWalls)w.image.setVisible(!sideDoor(state.progress,w.x,w.y));return;}const c=this.refinedHall?hallPalette(state.progress.level):roofPalette(state.progress.level);for(let y=7;y<=21;y++)for(let x=0;x<WIDTH;x++){const k=shellCell(state.progress,x,y);if(!k||k==='open')continue;const px=x*TILE,py=y*TILE;if(k==='wall'){const wall=(a:number,b:number)=>shellCell(state.progress,a,b)==='wall';g.fillStyle(c.edge).fillRect(px+4,py+3,8,13);g.fillStyle(c.front).fillRect(px+5,py+4,6,10);g.fillStyle(c.top).fillRect(px+5,py+2,6,5);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(wall(x+dx,y+dy)){const sx=dx<0?px:dx>0?px+8:px+5,sy=dy<0?py:dy>0?py+8:py+4;g.fillStyle(c.front).fillRect(sx,sy,dx?8:6,dy?8:8);g.fillStyle(c.highlight).fillRect(sx,sy,dx?8:6,2);}}else {g.fillStyle(k==='public'?0x8eafa2:0x8d91b4,.9).fillRect(px+2,py+3,12,10);g.lineStyle(1,c.edge).strokeRect(px+2,py+3,12,10);}}}
  private drawBuildingRoof(){const g=this.buildingRoof;if(!g)return;g.clear();this.gableKey=undefined;const colors=roofPalette(state.progress.level);for(const a of (state.progress.architecture&&Object.keys(state.progress.architecture.roof).length?shapedRoof(state.progress).map(a=>({...a,main:false})):roofSections(state.progress.land))){const x=a.x*TILE-3,y=a.y*TILE-10,w=a.w*TILE+6,h=a.h*TILE+12,ridge=y+Math.floor(h*.46);
  if(this.refinedHall){
-  refinedRoof(g,x,y,w,h,!!a.main);
-  if(a.main)this.gableKey=this.graphicsTheme.key('theme1_roofClock');
+  refinedRoof(g,x,y,w,h,!!a.main,state.progress.level);
+  if(a.main)this.gableKey=this.graphicsTheme.key('theme'+state.progress.level+'_roofClock');
   continue;
  }
  g.fillStyle(0x1f3025,.28).fillRect(x+5,y+8,w,h);g.fillStyle(colors.edge).fillRect(x,y,w,h);g.fillStyle(colors.top).fillRect(x+2,y+2,w-4,ridge-y-2);g.fillStyle(colors.front).fillRect(x+2,ridge,w-4,y+h-ridge-5);for(let py=y+4;py<y+h-5;py+=8){g.fillStyle(colors.edge,.35).fillRect(x+2,py,w-4,1);for(let px=x+2+(Math.floor((py-y)/8)%2)*8;px<x+w-2;px+=16)g.fillStyle(colors.edge,.23).fillRect(px,py,1,7);}g.fillStyle(colors.highlight).fillRect(x+1,ridge-2,w-2,3);g.fillStyle(colors.trim).fillRect(x,y+h-5,w,4);g.fillStyle(colors.edge).fillRect(x,y+h-1,w,3);if(a.main){const sx=40*TILE,sy=y+h-4;g.fillStyle(colors.edge).fillRect(sx-10,sy,52,12);g.fillStyle(colors.trim).fillRect(sx-8,sy+1,48,4);}}
@@ -286,9 +286,11 @@ class Station extends Phaser.Scene {
  private refinedLandscape=false;
  private scenery?:Phaser.GameObjects.Group;
  private forest:{image:Phaser.GameObjects.Image,key:string}[]=[];
- private refinedFurniture=false;
+ private stationRevision=-1;
+ private shownFixtures=false;
+ private shownShared=false;
  private updateTheme(){
-  this.graphicsTheme.sync(preferences.graphics);
+  this.graphicsTheme.sync(preferences.graphics,state.progress.level);
   const landscape=this.graphicsTheme.active('landscape');
   if(landscape!==this.refinedLandscape){
    this.refinedLandscape=landscape;
@@ -298,18 +300,25 @@ class Station extends Phaser.Scene {
    this.depotSignature='';
   }
   const levelChanged=this.shownLevel!==state.progress.level;
-  const hall=state.progress.level===1&&this.graphicsTheme.active('hall');
-  const furniture=state.progress.level===1&&this.graphicsTheme.active('furniture');
-  if(levelChanged||hall!==this.refinedHall){
-   this.refinedHall=hall;
+  if(this.stationRevision===this.graphicsTheme.stationRevision)return;
+  this.stationRevision=this.graphicsTheme.stationRevision;
+  const hall=state.progress.level===1?'hall':'level'+state.progress.level;
+  const shellChanged=this.refinedHall!==this.graphicsTheme.active(hall)
+   ||this.shownFixtures!==this.graphicsTheme.active('furniture')
+   ||this.shownShared!==this.graphicsTheme.active('shared');
+  if(levelChanged||shellChanged){
+   this.refinedHall=this.graphicsTheme.active(hall);
+   this.depotSignature='';
+   this.shownShared=this.graphicsTheme.active('shared');
+   this.shownFixtures=this.graphicsTheme.active('furniture');
+   this.graphicsTheme.apply(this.warehouseSign,'warehouse_sign');
    this.shownLand='!';
    this.railSignature='';
    for(const {image,key} of this.staticTheme){
     this.graphicsTheme.apply(image,themeKey(key));
     if(key==='departureBoard')image.setDisplaySize(64,23);
    }
-  }else if(furniture===this.refinedFurniture)return;
-  this.refinedFurniture=furniture;
+  }
   this.shownLevel=state.progress.level;
   this.redraw();
   if(levelChanged)this.cameras.main.fadeIn(450,230,218,182);
@@ -361,7 +370,7 @@ class Station extends Phaser.Scene {
  }
  create(){
   this.graphicsTheme=new GraphicsTheme(this);
-  this.graphicsTheme.sync(preferences.graphics);
+  this.graphicsTheme.sync(preferences.graphics,state.progress.level);
   configureEventClock();
   const world=app.querySelector<HTMLElement>('#world')!;
   this.chatter=stationChatter(world,tr);
@@ -505,7 +514,7 @@ class Station extends Phaser.Scene {
    this.depotSignature=sig;
    this.cameras.main.setBounds(0,0,depotWidth*TILE,depotHeight(r)*TILE);
    this.depotArt?.group.destroy(true);
-   this.depotArt=drawDepotArt(this,state,themeKey,tr,this.refinedLandscape);
+   this.depotArt=drawDepotArt(this,state,themeKey,tr,this.graphicsTheme);
   }
   if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme);
   const visible=new Set<number>(),job=d.job;
@@ -554,7 +563,7 @@ class Station extends Phaser.Scene {
  }
  private drawRail(){
  const track=this.graphicsTheme.key(themeKey('railfield1'));
- const key=JSON.stringify([state.rail.lanes,state.progress.level,track]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
+ const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
  for(const lane of state.rail.lanes){
  this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
  for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.stationImage(x*TILE,(lane.row-3)*TILE-10,k).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
@@ -562,7 +571,7 @@ class Station extends Phaser.Scene {
  // Narrow paved access links short platforms to the shared crossing.
  if(lane.id>1)for(let x=end;x<=bridgeX;x++)this.railLayer.add(this.stationImage(x*TILE,(lane.row-2)*TILE,'paving').setOrigin(0).setDepth(0));
  for(const x of [start+2,end-3]){if(x===bridgeX||x<start||x>=end)continue;this.railLayer.add(this.stationImage((x+.5)*TILE,(lane.row-2)*TILE,'railMarker').setOrigin(.5,1).setDepth(5));}this.railLayer.add(this.stationImage((start+3.5)*TILE,(lane.row-2)*TILE,'railSign').setOrigin(.5,1).setDepth(5));const board=this.add.text((start+3.5)*TILE,(lane.row-2)*TILE-24,'',{fontSize:'6px',color:'#f6e6c3',backgroundColor:'#314d40'}).setOrigin(.5).setDepth(6);this.platformBoards.set(lane.id,board);this.railLayer.add(board);this.railLayer.add(this.stationImage((42+(lane.offset??0))*TILE,(lane.row-2.5)*TILE,'platform_number_blank').setOrigin(.5).setDepth(4));this.railLayer.add(this.add.text((42+(lane.offset??0))*TILE,(lane.row-2.5)*TILE,`P${lane.id}${platformUsage(lane)==='cargo'?' B':''}`,{fontSize:'10px',color:'#37453a',backgroundColor:'#e1d5ab'}).setOrigin(.5).setDepth(5));}
- const max=Math.max(23,...state.rail.lanes.filter(l=>l.platform).map(l=>l.row-2));if(max>23){for(let y=24;y<=max;y++){this.railLayer.add(this.add.image(bridgeX*TILE,y*TILE,themeKey('bridge')).setOrigin(0).setDisplaySize(TILE,TILE).setDepth(700));}}
+ const max=Math.max(23,...state.rail.lanes.filter(l=>l.platform).map(l=>l.row-2));if(max>23){for(let y=24;y<=max;y++){this.railLayer.add(this.stationImage(bridgeX*TILE,y*TILE,'bridge').setOrigin(0).setDisplaySize(TILE,TILE).setDepth(700));}}
  }
  private drawPlatformInformation(){
   const now=performance.now();
@@ -660,7 +669,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   const open=ticketGateOpen(item,state.passengers.people)||
   state.staff.employees.some(e=>onShift(e,state.minute)&&gateTile(item,e.pos));
   const texture=open?'ticketGateOpen':'ticketGate';
-  if(image.texture.key!==texture)image.setTexture(texture);
+  this.graphicsTheme.apply(image,texture);
  }
  private openShops=new Set<number>();
  private drawCommerce(){

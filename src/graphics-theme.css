@@ -37,3 +37,102 @@
 .graphics-picker label:has(:checked) { border-color: #ffda75; color: #ffda75; background: #23547a; }
 .graphics-picker label:focus-within { outline: 2px solid white; outline-offset: 2px; }
 .graphics-picker p { margin: 9px 0 0; color: #d1e9f9; }
+
+/* Refined uses the station enamel, brass trim and paper tickets. Keep the
+   controls at the same positions and dimensions across theme changes. */
+html[data-graphics=refined] #app {
+  --ui-ink: #183c38;
+  --ui-muted: #485f59;
+  --ui-line: #c9b992;
+  --ui-paper: #fff5de;
+  --ui-surface: #fffaf0;
+  --ui-blue: #146353;
+  --ui-sky: #d8ede0;
+  --ui-gold: #ffcd68;
+  --enamel: linear-gradient(#22625b, #103e3c 85%, #0b2b2c);
+  --trim: #edb45a;
+  --rivet: radial-gradient(circle at 8px 50%, #ffe5a5 1px, #bb7e38 2px, #102e30 3px, transparent 3.5px);
+}
+html[data-graphics=refined] #app.title-screen #menu {
+  --ink: #163e39;
+  --gold: var(--trim);
+  background: #fff2d2;
+  box-shadow: 0 0 0 2px var(--trim), 0 6px 0 #122833, 0 14px 36px #10273173, inset 0 0 0 5px #efcf90;
+}
+html[data-graphics=refined] #menu .menu-brand,
+html[data-graphics=refined] #app.playing > :is(header,footer) {
+  background: var(--enamel);
+  border-color: var(--trim);
+  box-shadow: inset 0 1px #93b8a1, inset 0 -2px #0c2b2a;
+}
+html[data-graphics=refined] #app .station-loading,
+html[data-graphics=refined] #app .experience-dialog:not(.rpg-dialogue) {
+  background: var(--enamel);
+  border-color: var(--trim);
+  box-shadow: inset 0 0 0 3px #102f2e, inset 0 0 0 4px #ce9a53, 0 7px 0 #102d2e;
+  border-radius: 13px;
+}
+html[data-graphics=refined] .station-loading::backdrop {
+  background: linear-gradient(#08292845,#10292877), url('/assets/refined/station.webp') center / cover, #193e3b;
+}
+html[data-graphics=refined] .graphics-picker label { background: #133430; border-color: #72978c; }
+html[data-graphics=refined] .graphics-picker label:has(:checked) { background: #27665b; border-color: #ffc961; }
+html[data-graphics=refined] .graphics-picker :is(p,small) { color: #ffedcf; }
+html[data-graphics=refined] #app.playing .hud-stat { background: #0d3131; box-shadow: inset 0 1px 2px #061f22; }
+html[data-graphics=refined] #app.playing .hud-action,
+html[data-graphics=refined] #app.playing .time-controls button:not([aria-pressed=true]),
+html[data-graphics=refined] #app #camera-controls button {
+  background: linear-gradient(#31766a, #16453f);
+  border-color: #acbd94;
+  box-shadow: inset 0 1px #79a78d, 0 2px #102d30;
+}
+html[data-graphics=refined] #app.playing > footer button:not([aria-expanded=true]) {
+  background: radial-gradient(circle at 7px 7px,#996733 1px,transparent 1.6px),
+              radial-gradient(circle at calc(100% - 7px) 7px,#996733 1px,transparent 1.6px),
+              linear-gradient(#fff9df, #f6db9f);
+  border-color: #d4a963;
+  border-radius: 9px 9px 6px 6px;
+  box-shadow: inset 0 0 0 2px #fff6d9, inset 0 -5px #e5b875, 0 2px #081f24;
+}
+html[data-graphics=refined] #app .rail-panel,
+html[data-graphics=refined] #app #opening-mission,
+html[data-graphics=refined] #app #build-tray {
+  border-color: #193e3a;
+  box-shadow: 0 0 0 1px var(--trim), 0 4px 0 #102e2d, 0 10px 22px #0a253440;
+  background-color: var(--ui-paper);
+}
+html[data-graphics=refined] #app #opening-mission .mission-toggle,
+html[data-graphics=refined] #app .rail-panel .rail-head {
+  background: var(--rivet), var(--enamel);
+  border-color: var(--trim);
+  color: #ffe7b0;
+}
+html[data-graphics=refined] #app .rail-panel .rail-head { padding-left: 18px; }
+html[data-graphics=refined] #app #opening-mission .mission-toggle { padding-left: 18px; }
+html[data-graphics=refined] #app .speaker-dialogue {
+  --scene: url('/assets/refined/station.webp');
+}
+html[data-graphics=refined] #app .speaker-dialogue[data-backdrop=operations] { --scene: url('/assets/refined/operations.webp'); }
+html[data-graphics=refined] #app .speaker-dialogue[data-backdrop=services] { --scene: url('/assets/refined/services.webp'); }
+html[data-graphics=refined] #app .speaker-dialogue[data-backdrop=passengers] { --scene: url('/assets/refined/passengers.webp'); }
+html[data-graphics=refined] #app .speaker-dialogue > img,
+html[data-graphics=refined] #app .portrait-directory img,
+html[data-graphics=refined] #app .asset-portrait img {
+  box-sizing: border-box;
+  border-radius: 48% 48% 9px 9px / 36% 36% 9px 9px;
+  border: 2px solid var(--trim);
+  background: linear-gradient(#15233840,#103334a6), var(--scene, url('/assets/refined/station.webp')) center / cover, #254947;
+  box-shadow: 0 0 0 2px #123636, 0 3px 6px #10252966, inset 0 0 0 3px #ffe4a573;
+  object-position: center bottom;
+  padding: 0;
+}
+html[data-graphics=refined] #app .rpg-dialogue .speaker-dialogue::before {
+  background: var(--enamel);
+  border-color: var(--trim);
+  box-shadow: inset 0 0 0 3px #103133, inset 0 0 0 4px #669581, 0 0 0 2px #0f2926;
+}
+html[data-graphics=refined] #app .speaker-name {
+  color: #ffdc89;
+  background: #0d3231;
+  border-color: var(--trim);
+}

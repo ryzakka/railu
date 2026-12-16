@@ -156,24 +156,9 @@
       "w": 64,
       "h": 96
     },
-    "theme1_railMarker": {
-      "path": "./assets/refined/theme1_railMarker.png",
-      "w": 64,
-      "h": 96
-    },
     "theme1_railSign": {
       "path": "./assets/refined/theme1_railSign.png",
       "w": 192,
-      "h": 128
-    },
-    "theme1_platform_number_blank": {
-      "path": "./assets/refined/theme1_platform_number_blank.png",
-      "w": 64,
-      "h": 96
-    },
-    "theme1_railfield1": {
-      "path": "./assets/refined/theme1_railfield1.png",
-      "w": 256,
       "h": 128
     }
   },
@@ -197,6 +182,36 @@
       "path": "./assets/refined/theme1_lamp.png",
       "w": 48,
       "h": 128
+    },
+    "theme1_wallNotice": {
+      "path": "./assets/refined/theme1_wallNotice.png",
+      "w": 96,
+      "h": 96
+    },
+    "theme1_wallMap": {
+      "path": "./assets/refined/theme1_wallMap.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_wallSchedule": {
+      "path": "./assets/refined/theme1_wallSchedule.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_wallPoster": {
+      "path": "./assets/refined/theme1_wallPoster.png",
+      "w": 64,
+      "h": 96
+    },
+    "platformBoard": {
+      "path": "./assets/refined/platformBoard.png",
+      "w": 256,
+      "h": 128
+    },
+    "warehouse_sign": {
+      "path": "./assets/refined/warehouse_sign.png",
+      "w": 128,
+      "h": 48
     }
   },
   "cafe": {
@@ -319,11 +334,6 @@
       "w": 64,
       "h": 64
     },
-    "theme1_threshold": {
-      "path": "./assets/refined/theme1_threshold.png",
-      "w": 64,
-      "h": 64
-    },
     "theme1_hallRug": {
       "path": "./assets/refined/theme1_hallRug.png",
       "w": 64,
@@ -439,25 +449,10 @@
       "w": 256,
       "h": 128
     },
-    "theme1_wallLantern": {
-      "path": "./assets/refined/theme1_wallLantern.png",
-      "w": 48,
-      "h": 64
-    },
-    "theme1_wallLanternOn": {
-      "path": "./assets/refined/theme1_wallLanternOn.png",
-      "w": 48,
-      "h": 64
-    },
     "theme1_roofClock": {
       "path": "./assets/refined/theme1_roofClock.png",
       "w": 912,
       "h": 480
-    },
-    "theme1_wallClock": {
-      "path": "./assets/refined/theme1_wallClock.png",
-      "w": 64,
-      "h": 64
     }
   },
   "landscape": {
@@ -1938,6 +1933,2101 @@
       "path": "./assets/refined/tank_wagon_red_cream_closed.png",
       "w": 768,
       "h": 176
+    }
+  },
+  "level2": {
+    "theme2_floor": {
+      "path": "./assets/refined/theme2_floor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_floorA": {
+      "path": "./assets/refined/theme2_floorA.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_floorB": {
+      "path": "./assets/refined/theme2_floorB.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_altFloor": {
+      "path": "./assets/refined/theme2_altFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_borderFloor": {
+      "path": "./assets/refined/theme2_borderFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_paving": {
+      "path": "./assets/refined/theme2_paving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_floorPaving": {
+      "path": "./assets/refined/theme2_floorPaving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_hallRug": {
+      "path": "./assets/refined/theme2_hallRug.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_mat": {
+      "path": "./assets/refined/theme2_mat.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_wall": {
+      "path": "./assets/refined/theme2_wall.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_wallH": {
+      "path": "./assets/refined/theme2_wallH.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_windowAlt1": {
+      "path": "./assets/refined/theme2_windowAlt1.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_windowAlt2": {
+      "path": "./assets/refined/theme2_windowAlt2.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_windowAlt3": {
+      "path": "./assets/refined/theme2_windowAlt3.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_column": {
+      "path": "./assets/refined/theme2_column.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_pillar": {
+      "path": "./assets/refined/theme2_pillar.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_front": {
+      "path": "./assets/refined/theme2_front.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_sideL": {
+      "path": "./assets/refined/theme2_sideL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_sideR": {
+      "path": "./assets/refined/theme2_sideR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_wallV": {
+      "path": "./assets/refined/theme2_wallV.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_cornerBL": {
+      "path": "./assets/refined/theme2_cornerBL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_cornerBR": {
+      "path": "./assets/refined/theme2_cornerBR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_facadeCornerL": {
+      "path": "./assets/refined/theme2_facadeCornerL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_facadeCornerR": {
+      "path": "./assets/refined/theme2_facadeCornerR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme2_cornerFL": {
+      "path": "./assets/refined/theme2_cornerFL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_cornerFR": {
+      "path": "./assets/refined/theme2_cornerFR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_facadeFrontL": {
+      "path": "./assets/refined/theme2_facadeFrontL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_facadeFrontR": {
+      "path": "./assets/refined/theme2_facadeFrontR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_door": {
+      "path": "./assets/refined/theme2_door.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme2_departureBoard": {
+      "path": "./assets/refined/theme2_departureBoard.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme2_roofClock": {
+      "path": "./assets/refined/theme2_roofClock.png",
+      "w": 912,
+      "h": 480
+    },
+    "theme2_southL": {
+      "path": "./assets/refined/theme2_southL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme2_islandFitL": {
+      "path": "./assets/refined/theme2_islandFitL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme2_canopyL": {
+      "path": "./assets/refined/theme2_canopyL.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme2_southM": {
+      "path": "./assets/refined/theme2_southM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme2_islandFitM": {
+      "path": "./assets/refined/theme2_islandFitM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme2_canopyM": {
+      "path": "./assets/refined/theme2_canopyM.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme2_southR": {
+      "path": "./assets/refined/theme2_southR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme2_islandFitR": {
+      "path": "./assets/refined/theme2_islandFitR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme2_canopyR": {
+      "path": "./assets/refined/theme2_canopyR.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme2_railSign": {
+      "path": "./assets/refined/theme2_railSign.png",
+      "w": 192,
+      "h": 128
+    }
+  },
+  "level3": {
+    "theme3_floor": {
+      "path": "./assets/refined/theme3_floor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_floorA": {
+      "path": "./assets/refined/theme3_floorA.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_floorB": {
+      "path": "./assets/refined/theme3_floorB.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_altFloor": {
+      "path": "./assets/refined/theme3_altFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_borderFloor": {
+      "path": "./assets/refined/theme3_borderFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_paving": {
+      "path": "./assets/refined/theme3_paving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_floorPaving": {
+      "path": "./assets/refined/theme3_floorPaving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_hallRug": {
+      "path": "./assets/refined/theme3_hallRug.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_mat": {
+      "path": "./assets/refined/theme3_mat.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_wall": {
+      "path": "./assets/refined/theme3_wall.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_wallH": {
+      "path": "./assets/refined/theme3_wallH.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_windowAlt1": {
+      "path": "./assets/refined/theme3_windowAlt1.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_windowAlt2": {
+      "path": "./assets/refined/theme3_windowAlt2.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_windowAlt3": {
+      "path": "./assets/refined/theme3_windowAlt3.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_column": {
+      "path": "./assets/refined/theme3_column.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_pillar": {
+      "path": "./assets/refined/theme3_pillar.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_front": {
+      "path": "./assets/refined/theme3_front.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_sideL": {
+      "path": "./assets/refined/theme3_sideL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_sideR": {
+      "path": "./assets/refined/theme3_sideR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_wallV": {
+      "path": "./assets/refined/theme3_wallV.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_cornerBL": {
+      "path": "./assets/refined/theme3_cornerBL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_cornerBR": {
+      "path": "./assets/refined/theme3_cornerBR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_facadeCornerL": {
+      "path": "./assets/refined/theme3_facadeCornerL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_facadeCornerR": {
+      "path": "./assets/refined/theme3_facadeCornerR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme3_cornerFL": {
+      "path": "./assets/refined/theme3_cornerFL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_cornerFR": {
+      "path": "./assets/refined/theme3_cornerFR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_facadeFrontL": {
+      "path": "./assets/refined/theme3_facadeFrontL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_facadeFrontR": {
+      "path": "./assets/refined/theme3_facadeFrontR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_door": {
+      "path": "./assets/refined/theme3_door.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme3_departureBoard": {
+      "path": "./assets/refined/theme3_departureBoard.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme3_roofClock": {
+      "path": "./assets/refined/theme3_roofClock.png",
+      "w": 912,
+      "h": 480
+    },
+    "theme3_southL": {
+      "path": "./assets/refined/theme3_southL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme3_islandFitL": {
+      "path": "./assets/refined/theme3_islandFitL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme3_canopyL": {
+      "path": "./assets/refined/theme3_canopyL.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme3_southM": {
+      "path": "./assets/refined/theme3_southM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme3_islandFitM": {
+      "path": "./assets/refined/theme3_islandFitM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme3_canopyM": {
+      "path": "./assets/refined/theme3_canopyM.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme3_southR": {
+      "path": "./assets/refined/theme3_southR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme3_islandFitR": {
+      "path": "./assets/refined/theme3_islandFitR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme3_canopyR": {
+      "path": "./assets/refined/theme3_canopyR.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme3_railSign": {
+      "path": "./assets/refined/theme3_railSign.png",
+      "w": 192,
+      "h": 128
+    }
+  },
+  "level4": {
+    "theme4_floor": {
+      "path": "./assets/refined/theme4_floor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_floorA": {
+      "path": "./assets/refined/theme4_floorA.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_floorB": {
+      "path": "./assets/refined/theme4_floorB.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_altFloor": {
+      "path": "./assets/refined/theme4_altFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_borderFloor": {
+      "path": "./assets/refined/theme4_borderFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_paving": {
+      "path": "./assets/refined/theme4_paving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_floorPaving": {
+      "path": "./assets/refined/theme4_floorPaving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_hallRug": {
+      "path": "./assets/refined/theme4_hallRug.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_mat": {
+      "path": "./assets/refined/theme4_mat.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_wall": {
+      "path": "./assets/refined/theme4_wall.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_wallH": {
+      "path": "./assets/refined/theme4_wallH.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_windowAlt1": {
+      "path": "./assets/refined/theme4_windowAlt1.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_windowAlt2": {
+      "path": "./assets/refined/theme4_windowAlt2.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_windowAlt3": {
+      "path": "./assets/refined/theme4_windowAlt3.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_column": {
+      "path": "./assets/refined/theme4_column.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_pillar": {
+      "path": "./assets/refined/theme4_pillar.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_front": {
+      "path": "./assets/refined/theme4_front.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_sideL": {
+      "path": "./assets/refined/theme4_sideL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_sideR": {
+      "path": "./assets/refined/theme4_sideR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_wallV": {
+      "path": "./assets/refined/theme4_wallV.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_cornerBL": {
+      "path": "./assets/refined/theme4_cornerBL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_cornerBR": {
+      "path": "./assets/refined/theme4_cornerBR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_facadeCornerL": {
+      "path": "./assets/refined/theme4_facadeCornerL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_facadeCornerR": {
+      "path": "./assets/refined/theme4_facadeCornerR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme4_cornerFL": {
+      "path": "./assets/refined/theme4_cornerFL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_cornerFR": {
+      "path": "./assets/refined/theme4_cornerFR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_facadeFrontL": {
+      "path": "./assets/refined/theme4_facadeFrontL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_facadeFrontR": {
+      "path": "./assets/refined/theme4_facadeFrontR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_door": {
+      "path": "./assets/refined/theme4_door.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme4_departureBoard": {
+      "path": "./assets/refined/theme4_departureBoard.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme4_roofClock": {
+      "path": "./assets/refined/theme4_roofClock.png",
+      "w": 912,
+      "h": 480
+    },
+    "theme4_southL": {
+      "path": "./assets/refined/theme4_southL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme4_islandFitL": {
+      "path": "./assets/refined/theme4_islandFitL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme4_canopyL": {
+      "path": "./assets/refined/theme4_canopyL.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme4_southM": {
+      "path": "./assets/refined/theme4_southM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme4_islandFitM": {
+      "path": "./assets/refined/theme4_islandFitM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme4_canopyM": {
+      "path": "./assets/refined/theme4_canopyM.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme4_southR": {
+      "path": "./assets/refined/theme4_southR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme4_islandFitR": {
+      "path": "./assets/refined/theme4_islandFitR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme4_canopyR": {
+      "path": "./assets/refined/theme4_canopyR.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme4_railSign": {
+      "path": "./assets/refined/theme4_railSign.png",
+      "w": 192,
+      "h": 128
+    }
+  },
+  "level5": {
+    "theme5_floor": {
+      "path": "./assets/refined/theme5_floor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_floorA": {
+      "path": "./assets/refined/theme5_floorA.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_floorB": {
+      "path": "./assets/refined/theme5_floorB.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_altFloor": {
+      "path": "./assets/refined/theme5_altFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_borderFloor": {
+      "path": "./assets/refined/theme5_borderFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_paving": {
+      "path": "./assets/refined/theme5_paving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_floorPaving": {
+      "path": "./assets/refined/theme5_floorPaving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_hallRug": {
+      "path": "./assets/refined/theme5_hallRug.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_mat": {
+      "path": "./assets/refined/theme5_mat.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_wall": {
+      "path": "./assets/refined/theme5_wall.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_wallH": {
+      "path": "./assets/refined/theme5_wallH.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_windowAlt1": {
+      "path": "./assets/refined/theme5_windowAlt1.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_windowAlt2": {
+      "path": "./assets/refined/theme5_windowAlt2.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_windowAlt3": {
+      "path": "./assets/refined/theme5_windowAlt3.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_column": {
+      "path": "./assets/refined/theme5_column.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_pillar": {
+      "path": "./assets/refined/theme5_pillar.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_front": {
+      "path": "./assets/refined/theme5_front.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_sideL": {
+      "path": "./assets/refined/theme5_sideL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_sideR": {
+      "path": "./assets/refined/theme5_sideR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_wallV": {
+      "path": "./assets/refined/theme5_wallV.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_cornerBL": {
+      "path": "./assets/refined/theme5_cornerBL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_cornerBR": {
+      "path": "./assets/refined/theme5_cornerBR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_facadeCornerL": {
+      "path": "./assets/refined/theme5_facadeCornerL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_facadeCornerR": {
+      "path": "./assets/refined/theme5_facadeCornerR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme5_cornerFL": {
+      "path": "./assets/refined/theme5_cornerFL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_cornerFR": {
+      "path": "./assets/refined/theme5_cornerFR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_facadeFrontL": {
+      "path": "./assets/refined/theme5_facadeFrontL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_facadeFrontR": {
+      "path": "./assets/refined/theme5_facadeFrontR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_door": {
+      "path": "./assets/refined/theme5_door.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme5_departureBoard": {
+      "path": "./assets/refined/theme5_departureBoard.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme5_roofClock": {
+      "path": "./assets/refined/theme5_roofClock.png",
+      "w": 912,
+      "h": 480
+    },
+    "theme5_southL": {
+      "path": "./assets/refined/theme5_southL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme5_islandFitL": {
+      "path": "./assets/refined/theme5_islandFitL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme5_canopyL": {
+      "path": "./assets/refined/theme5_canopyL.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme5_southM": {
+      "path": "./assets/refined/theme5_southM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme5_islandFitM": {
+      "path": "./assets/refined/theme5_islandFitM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme5_canopyM": {
+      "path": "./assets/refined/theme5_canopyM.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme5_southR": {
+      "path": "./assets/refined/theme5_southR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme5_islandFitR": {
+      "path": "./assets/refined/theme5_islandFitR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme5_canopyR": {
+      "path": "./assets/refined/theme5_canopyR.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme5_railSign": {
+      "path": "./assets/refined/theme5_railSign.png",
+      "w": 192,
+      "h": 128
+    }
+  },
+  "level6": {
+    "theme6_floor": {
+      "path": "./assets/refined/theme6_floor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_floorA": {
+      "path": "./assets/refined/theme6_floorA.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_floorB": {
+      "path": "./assets/refined/theme6_floorB.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_altFloor": {
+      "path": "./assets/refined/theme6_altFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_borderFloor": {
+      "path": "./assets/refined/theme6_borderFloor.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_paving": {
+      "path": "./assets/refined/theme6_paving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_floorPaving": {
+      "path": "./assets/refined/theme6_floorPaving.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_hallRug": {
+      "path": "./assets/refined/theme6_hallRug.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_mat": {
+      "path": "./assets/refined/theme6_mat.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_wall": {
+      "path": "./assets/refined/theme6_wall.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_wallH": {
+      "path": "./assets/refined/theme6_wallH.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_windowAlt1": {
+      "path": "./assets/refined/theme6_windowAlt1.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_windowAlt2": {
+      "path": "./assets/refined/theme6_windowAlt2.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_windowAlt3": {
+      "path": "./assets/refined/theme6_windowAlt3.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_column": {
+      "path": "./assets/refined/theme6_column.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_pillar": {
+      "path": "./assets/refined/theme6_pillar.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_front": {
+      "path": "./assets/refined/theme6_front.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_sideL": {
+      "path": "./assets/refined/theme6_sideL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_sideR": {
+      "path": "./assets/refined/theme6_sideR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_wallV": {
+      "path": "./assets/refined/theme6_wallV.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_cornerBL": {
+      "path": "./assets/refined/theme6_cornerBL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_cornerBR": {
+      "path": "./assets/refined/theme6_cornerBR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_facadeCornerL": {
+      "path": "./assets/refined/theme6_facadeCornerL.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_facadeCornerR": {
+      "path": "./assets/refined/theme6_facadeCornerR.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme6_cornerFL": {
+      "path": "./assets/refined/theme6_cornerFL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_cornerFR": {
+      "path": "./assets/refined/theme6_cornerFR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_facadeFrontL": {
+      "path": "./assets/refined/theme6_facadeFrontL.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_facadeFrontR": {
+      "path": "./assets/refined/theme6_facadeFrontR.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_door": {
+      "path": "./assets/refined/theme6_door.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme6_departureBoard": {
+      "path": "./assets/refined/theme6_departureBoard.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme6_roofClock": {
+      "path": "./assets/refined/theme6_roofClock.png",
+      "w": 912,
+      "h": 480
+    },
+    "theme6_southL": {
+      "path": "./assets/refined/theme6_southL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme6_islandFitL": {
+      "path": "./assets/refined/theme6_islandFitL.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme6_canopyL": {
+      "path": "./assets/refined/theme6_canopyL.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme6_southM": {
+      "path": "./assets/refined/theme6_southM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme6_islandFitM": {
+      "path": "./assets/refined/theme6_islandFitM.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme6_canopyM": {
+      "path": "./assets/refined/theme6_canopyM.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme6_southR": {
+      "path": "./assets/refined/theme6_southR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme6_islandFitR": {
+      "path": "./assets/refined/theme6_islandFitR.png",
+      "w": 64,
+      "h": 192
+    },
+    "theme6_canopyR": {
+      "path": "./assets/refined/theme6_canopyR.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme6_railSign": {
+      "path": "./assets/refined/theme6_railSign.png",
+      "w": 192,
+      "h": 128
+    }
+  },
+  "shared": {
+    "theme1_threshold": {
+      "path": "./assets/refined/theme1_threshold.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_wallLantern": {
+      "path": "./assets/refined/theme1_wallLantern.png",
+      "w": 48,
+      "h": 64
+    },
+    "theme1_wallLanternOn": {
+      "path": "./assets/refined/theme1_wallLanternOn.png",
+      "w": 48,
+      "h": 64
+    },
+    "theme1_wallClock": {
+      "path": "./assets/refined/theme1_wallClock.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_railMarker": {
+      "path": "./assets/refined/theme1_railMarker.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_platform_number_blank": {
+      "path": "./assets/refined/theme1_platform_number_blank.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_railfield1": {
+      "path": "./assets/refined/theme1_railfield1.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme1_bridge": {
+      "path": "./assets/refined/theme1_bridge.png",
+      "w": 128,
+      "h": 128
+    }
+  },
+  "service_restaurant": {
+    "theme1_restaurant": {
+      "path": "./assets/refined/theme1_restaurant.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme1_module_restaurant_left": {
+      "path": "./assets/refined/theme1_module_restaurant_left.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_restaurant_middle": {
+      "path": "./assets/refined/theme1_module_restaurant_middle.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_restaurant_right": {
+      "path": "./assets/refined/theme1_module_restaurant_right.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_restaurant_closed": {
+      "path": "./assets/refined/theme1_restaurant_closed.png",
+      "w": 256,
+      "h": 128
+    },
+    "theme1_module_restaurant_left_closed": {
+      "path": "./assets/refined/theme1_module_restaurant_left_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_restaurant_middle_closed": {
+      "path": "./assets/refined/theme1_module_restaurant_middle_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_restaurant_right_closed": {
+      "path": "./assets/refined/theme1_module_restaurant_right_closed.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "service_bakery": {
+    "theme1_bakery": {
+      "path": "./assets/refined/theme1_bakery.png",
+      "w": 192,
+      "h": 128
+    },
+    "theme1_module_bakery_left": {
+      "path": "./assets/refined/theme1_module_bakery_left.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_bakery_middle": {
+      "path": "./assets/refined/theme1_module_bakery_middle.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_bakery_right": {
+      "path": "./assets/refined/theme1_module_bakery_right.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_bakery_closed": {
+      "path": "./assets/refined/theme1_bakery_closed.png",
+      "w": 192,
+      "h": 128
+    },
+    "theme1_module_bakery_left_closed": {
+      "path": "./assets/refined/theme1_module_bakery_left_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_bakery_middle_closed": {
+      "path": "./assets/refined/theme1_module_bakery_middle_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_bakery_right_closed": {
+      "path": "./assets/refined/theme1_module_bakery_right_closed.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "service_flower": {
+    "theme1_flower": {
+      "path": "./assets/refined/theme1_flower.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme1_module_flower_left": {
+      "path": "./assets/refined/theme1_module_flower_left.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_flower_middle": {
+      "path": "./assets/refined/theme1_module_flower_middle.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_flower_right": {
+      "path": "./assets/refined/theme1_module_flower_right.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_flower_closed": {
+      "path": "./assets/refined/theme1_flower_closed.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme1_module_flower_left_closed": {
+      "path": "./assets/refined/theme1_module_flower_left_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_flower_middle_closed": {
+      "path": "./assets/refined/theme1_module_flower_middle_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_flower_right_closed": {
+      "path": "./assets/refined/theme1_module_flower_right_closed.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "service_news": {
+    "theme1_news": {
+      "path": "./assets/refined/theme1_news.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme1_module_news_left": {
+      "path": "./assets/refined/theme1_module_news_left.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_news_middle": {
+      "path": "./assets/refined/theme1_module_news_middle.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_news_right": {
+      "path": "./assets/refined/theme1_module_news_right.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_news_closed": {
+      "path": "./assets/refined/theme1_news_closed.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme1_module_news_left_closed": {
+      "path": "./assets/refined/theme1_module_news_left_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_news_middle_closed": {
+      "path": "./assets/refined/theme1_module_news_middle_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_news_right_closed": {
+      "path": "./assets/refined/theme1_module_news_right_closed.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "service_souvenir": {
+    "theme1_souvenir": {
+      "path": "./assets/refined/theme1_souvenir.png",
+      "w": 192,
+      "h": 128
+    },
+    "theme1_module_souvenir_left": {
+      "path": "./assets/refined/theme1_module_souvenir_left.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_souvenir_middle": {
+      "path": "./assets/refined/theme1_module_souvenir_middle.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_souvenir_right": {
+      "path": "./assets/refined/theme1_module_souvenir_right.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_souvenir_closed": {
+      "path": "./assets/refined/theme1_souvenir_closed.png",
+      "w": 192,
+      "h": 128
+    },
+    "theme1_module_souvenir_left_closed": {
+      "path": "./assets/refined/theme1_module_souvenir_left_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_souvenir_middle_closed": {
+      "path": "./assets/refined/theme1_module_souvenir_middle_closed.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_module_souvenir_right_closed": {
+      "path": "./assets/refined/theme1_module_souvenir_right_closed.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "service_clinic": {
+    "theme1_clinic": {
+      "path": "./assets/refined/theme1_clinic.png",
+      "w": 128,
+      "h": 144
+    }
+  },
+  "service_securityPost": {
+    "theme1_securityPost": {
+      "path": "./assets/refined/theme1_securityPost.png",
+      "w": 128,
+      "h": 144
+    }
+  },
+  "service_dispatchDesk": {
+    "theme1_dispatchDesk": {
+      "path": "./assets/refined/theme1_dispatchDesk.png",
+      "w": 128,
+      "h": 144
+    }
+  },
+  "service_workshopDesk": {
+    "theme1_workshopDesk": {
+      "path": "./assets/refined/theme1_workshopDesk.png",
+      "w": 128,
+      "h": 144
+    }
+  },
+  "fitting_waitingSeat": {
+    "waitingSeat": {
+      "path": "./assets/refined/waitingSeat.png",
+      "w": 64,
+      "h": 64
+    },
+    "variant_waitingSeat_1": {
+      "path": "./assets/refined/variant_waitingSeat_1.png",
+      "w": 64,
+      "h": 64
+    },
+    "variant_waitingSeat_2": {
+      "path": "./assets/refined/variant_waitingSeat_2.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_waitingSeatRow": {
+    "waitingSeatRow": {
+      "path": "./assets/refined/waitingSeatRow.png",
+      "w": 192,
+      "h": 64
+    },
+    "variant_waitingSeatRow_1": {
+      "path": "./assets/refined/variant_waitingSeatRow_1.png",
+      "w": 192,
+      "h": 64
+    },
+    "variant_waitingSeatRow_2": {
+      "path": "./assets/refined/variant_waitingSeatRow_2.png",
+      "w": 192,
+      "h": 64
+    }
+  },
+  "fitting_staffRest": {
+    "theme1_staffRest": {
+      "path": "./assets/refined/theme1_staffRest.png",
+      "w": 128,
+      "h": 64
+    },
+    "theme1_variant_staffRest_1": {
+      "path": "./assets/refined/theme1_variant_staffRest_1.png",
+      "w": 128,
+      "h": 64
+    },
+    "theme1_variant_staffRest_2": {
+      "path": "./assets/refined/theme1_variant_staffRest_2.png",
+      "w": 128,
+      "h": 64
+    }
+  },
+  "fitting_premiumBench": {
+    "theme1_premiumBench": {
+      "path": "./assets/refined/theme1_premiumBench.png",
+      "w": 128,
+      "h": 64
+    },
+    "theme1_variant_premiumBench_1": {
+      "path": "./assets/refined/theme1_variant_premiumBench_1.png",
+      "w": 128,
+      "h": 64
+    },
+    "theme1_variant_premiumBench_2": {
+      "path": "./assets/refined/theme1_variant_premiumBench_2.png",
+      "w": 128,
+      "h": 64
+    }
+  },
+  "fitting_lounge": {
+    "theme1_lounge": {
+      "path": "./assets/refined/theme1_lounge.png",
+      "w": 128,
+      "h": 144
+    },
+    "theme1_variant_lounge_1": {
+      "path": "./assets/refined/theme1_variant_lounge_1.png",
+      "w": 128,
+      "h": 144
+    }
+  },
+  "fitting_bench": {
+    "theme1_variant_bench_1": {
+      "path": "./assets/refined/theme1_variant_bench_1.png",
+      "w": 192,
+      "h": 64
+    },
+    "theme1_variant_bench_2": {
+      "path": "./assets/refined/theme1_variant_bench_2.png",
+      "w": 128,
+      "h": 64
+    },
+    "theme1_variant_bench_3": {
+      "path": "./assets/refined/theme1_variant_bench_3.png",
+      "w": 128,
+      "h": 64
+    },
+    "theme1_variant_bench_4": {
+      "path": "./assets/refined/theme1_variant_bench_4.png",
+      "w": 128,
+      "h": 64
+    }
+  },
+  "fitting_diningTable": {
+    "theme1_diningTable": {
+      "path": "./assets/refined/theme1_diningTable.png",
+      "w": 128,
+      "h": 96
+    },
+    "theme1_variant_diningTable_1": {
+      "path": "./assets/refined/theme1_variant_diningTable_1.png",
+      "w": 128,
+      "h": 96
+    },
+    "theme1_variant_diningTable_2": {
+      "path": "./assets/refined/theme1_variant_diningTable_2.png",
+      "w": 128,
+      "h": 96
+    }
+  },
+  "fitting_lamp": {
+    "theme1_variant_lamp_1_off": {
+      "path": "./assets/refined/theme1_variant_lamp_1_off.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme1_variant_lamp_1": {
+      "path": "./assets/refined/theme1_variant_lamp_1.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme1_variant_lamp_2_off": {
+      "path": "./assets/refined/theme1_variant_lamp_2_off.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme1_variant_lamp_2": {
+      "path": "./assets/refined/theme1_variant_lamp_2.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme1_variant_lamp_3_off": {
+      "path": "./assets/refined/theme1_variant_lamp_3_off.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme1_variant_lamp_3": {
+      "path": "./assets/refined/theme1_variant_lamp_3.png",
+      "w": 48,
+      "h": 128
+    }
+  },
+  "fitting_bin": {
+    "theme1_bin": {
+      "path": "./assets/refined/theme1_bin.png",
+      "w": 48,
+      "h": 64
+    },
+    "theme1_variant_bin_1": {
+      "path": "./assets/refined/theme1_variant_bin_1.png",
+      "w": 48,
+      "h": 64
+    },
+    "theme1_variant_bin_2": {
+      "path": "./assets/refined/theme1_variant_bin_2.png",
+      "w": 48,
+      "h": 64
+    },
+    "theme1_variant_bin_3": {
+      "path": "./assets/refined/theme1_variant_bin_3.png",
+      "w": 48,
+      "h": 64
+    },
+    "theme1_variant_bin_4": {
+      "path": "./assets/refined/theme1_variant_bin_4.png",
+      "w": 48,
+      "h": 64
+    }
+  },
+  "fitting_planter": {
+    "theme1_planter": {
+      "path": "./assets/refined/theme1_planter.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_planter_1": {
+      "path": "./assets/refined/theme1_variant_planter_1.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_planter_2": {
+      "path": "./assets/refined/theme1_variant_planter_2.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_variant_planter_3": {
+      "path": "./assets/refined/theme1_variant_planter_3.png",
+      "w": 96,
+      "h": 128
+    }
+  },
+  "fitting_queueBarrier": {
+    "theme1_queueBarrier": {
+      "path": "./assets/refined/theme1_queueBarrier.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_variant_queueBarrier_1": {
+      "path": "./assets/refined/theme1_variant_queueBarrier_1.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_variant_queueBarrier_2": {
+      "path": "./assets/refined/theme1_variant_queueBarrier_2.png",
+      "w": 64,
+      "h": 96
+    }
+  },
+  "fitting_clockPole": {
+    "theme1_clockPole": {
+      "path": "./assets/refined/theme1_clockPole.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_variant_clockPole_1": {
+      "path": "./assets/refined/theme1_variant_clockPole_1.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_partitionH": {
+    "theme1_partitionH": {
+      "path": "./assets/refined/theme1_partitionH.png",
+      "w": 64,
+      "h": 80
+    },
+    "theme1_partitionH_left": {
+      "path": "./assets/refined/theme1_partitionH_left.png",
+      "w": 64,
+      "h": 80
+    },
+    "theme1_partitionH_right": {
+      "path": "./assets/refined/theme1_partitionH_right.png",
+      "w": 64,
+      "h": 80
+    }
+  },
+  "fitting_glassH": {
+    "theme1_glassH": {
+      "path": "./assets/refined/theme1_glassH.png",
+      "w": 64,
+      "h": 80
+    },
+    "theme1_glassH_left": {
+      "path": "./assets/refined/theme1_glassH_left.png",
+      "w": 64,
+      "h": 80
+    },
+    "theme1_glassH_right": {
+      "path": "./assets/refined/theme1_glassH_right.png",
+      "w": 64,
+      "h": 80
+    }
+  },
+  "fitting_partitionV": {
+    "theme1_partitionV": {
+      "path": "./assets/refined/theme1_partitionV.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_glassV": {
+    "theme1_glassV": {
+      "path": "./assets/refined/theme1_glassV.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_doorway": {
+    "theme1_doorway": {
+      "path": "./assets/refined/theme1_doorway.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme1_variant_doorway_1": {
+      "path": "./assets/refined/theme1_variant_doorway_1.png",
+      "w": 128,
+      "h": 128
+    },
+    "theme1_variant_doorway_2": {
+      "path": "./assets/refined/theme1_variant_doorway_2.png",
+      "w": 128,
+      "h": 128
+    }
+  },
+  "fitting_floor": {
+    "theme1_variant_floor_1": {
+      "path": "./assets/refined/theme1_variant_floor_1.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_2": {
+      "path": "./assets/refined/theme1_variant_floor_2.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_3": {
+      "path": "./assets/refined/theme1_variant_floor_3.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_4": {
+      "path": "./assets/refined/theme1_variant_floor_4.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_5": {
+      "path": "./assets/refined/theme1_variant_floor_5.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_6": {
+      "path": "./assets/refined/theme1_variant_floor_6.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_7": {
+      "path": "./assets/refined/theme1_variant_floor_7.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floor_8": {
+      "path": "./assets/refined/theme1_variant_floor_8.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_floorA": {
+    "theme1_variant_floorA_1": {
+      "path": "./assets/refined/theme1_variant_floorA_1.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floorA_2": {
+      "path": "./assets/refined/theme1_variant_floorA_2.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_floorB": {
+    "theme1_variant_floorB_1": {
+      "path": "./assets/refined/theme1_variant_floorB_1.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_variant_floorB_2": {
+      "path": "./assets/refined/theme1_variant_floorB_2.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_wallH": {
+    "theme1_variant_wallH_1": {
+      "path": "./assets/refined/theme1_variant_wallH_1.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_variant_wallH_2": {
+      "path": "./assets/refined/theme1_variant_wallH_2.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_variant_wallH_3": {
+      "path": "./assets/refined/theme1_variant_wallH_3.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_lockerSmall": {
+    "lockerSmall": {
+      "path": "./assets/refined/lockerSmall.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_lockerLarge": {
+    "lockerLarge": {
+      "path": "./assets/refined/lockerLarge.png",
+      "w": 192,
+      "h": 128
+    }
+  },
+  "fitting_lockerDecor": {
+    "theme1_lockerDecor": {
+      "path": "./assets/refined/theme1_lockerDecor.png",
+      "w": 128,
+      "h": 128
+    }
+  },
+  "fitting_recyclingDecor": {
+    "theme1_recyclingDecor": {
+      "path": "./assets/refined/theme1_recyclingDecor.png",
+      "w": 128,
+      "h": 96
+    }
+  },
+  "fitting_vendingDecor": {
+    "theme1_vendingDecor": {
+      "path": "./assets/refined/theme1_vendingDecor.png",
+      "w": 64,
+      "h": 128
+    },
+    "theme1_variant_vendingDecor_1": {
+      "path": "./assets/refined/theme1_variant_vendingDecor_1.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_ticketMachine": {
+    "ticketMachine": {
+      "path": "./assets/refined/ticketMachine.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_informationKiosk": {
+    "informationKiosk": {
+      "path": "./assets/refined/informationKiosk.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_toilet": {
+    "theme1_toilet": {
+      "path": "./assets/refined/theme1_toilet.png",
+      "w": 64,
+      "h": 96
+    }
+  },
+  "fitting_ticketGate": {
+    "ticketGate": {
+      "path": "./assets/refined/ticketGate.png",
+      "w": 128,
+      "h": 96
+    },
+    "ticketGateOpen": {
+      "path": "./assets/refined/ticketGateOpen.png",
+      "w": 128,
+      "h": 96
+    }
+  },
+  "fitting_infoDesk": {
+    "theme1_infoDesk": {
+      "path": "./assets/refined/theme1_infoDesk.png",
+      "w": 128,
+      "h": 128
+    }
+  },
+  "fitting_flowerBox": {
+    "flowerBox": {
+      "path": "./assets/refined/flowerBox.png",
+      "w": 128,
+      "h": 80
+    },
+    "variant_flowerBox_1": {
+      "path": "./assets/refined/variant_flowerBox_1.png",
+      "w": 128,
+      "h": 80
+    }
+  },
+  "fitting_stationFountain": {
+    "stationFountain": {
+      "path": "./assets/refined/stationFountain.png",
+      "w": 128,
+      "h": 120
+    },
+    "variant_stationFountain_1": {
+      "path": "./assets/refined/variant_stationFountain_1.png",
+      "w": 128,
+      "h": 120
+    }
+  },
+  "fitting_stationBunting": {
+    "stationBunting": {
+      "path": "./assets/refined/stationBunting.png",
+      "w": 128,
+      "h": 112
+    },
+    "variant_stationBunting_1": {
+      "path": "./assets/refined/variant_stationBunting_1.png",
+      "w": 128,
+      "h": 112
+    }
+  },
+  "fitting_suitcaseDisplay": {
+    "suitcaseDisplay": {
+      "path": "./assets/refined/suitcaseDisplay.png",
+      "w": 64,
+      "h": 64
+    },
+    "variant_suitcaseDisplay_1": {
+      "path": "./assets/refined/variant_suitcaseDisplay_1.png",
+      "w": 64,
+      "h": 64
+    },
+    "variant_suitcaseDisplay_2": {
+      "path": "./assets/refined/variant_suitcaseDisplay_2.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "fitting_luggageTrolley": {
+    "luggageTrolley": {
+      "path": "./assets/refined/luggageTrolley.png",
+      "w": 128,
+      "h": 96
+    },
+    "variant_luggageTrolley_1": {
+      "path": "./assets/refined/variant_luggageTrolley_1.png",
+      "w": 128,
+      "h": 96
+    }
+  },
+  "fitting_heritageDisplay": {
+    "heritageDisplay": {
+      "path": "./assets/refined/heritageDisplay.png",
+      "w": 128,
+      "h": 100
+    }
+  },
+  "weather_rain": {
+    "fx_rain_light_00": {
+      "path": "./assets/refined/fx_rain_light_00.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_01": {
+      "path": "./assets/refined/fx_rain_light_01.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_02": {
+      "path": "./assets/refined/fx_rain_light_02.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_03": {
+      "path": "./assets/refined/fx_rain_light_03.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_04": {
+      "path": "./assets/refined/fx_rain_light_04.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_05": {
+      "path": "./assets/refined/fx_rain_light_05.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_06": {
+      "path": "./assets/refined/fx_rain_light_06.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_07": {
+      "path": "./assets/refined/fx_rain_light_07.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_08": {
+      "path": "./assets/refined/fx_rain_light_08.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_09": {
+      "path": "./assets/refined/fx_rain_light_09.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_10": {
+      "path": "./assets/refined/fx_rain_light_10.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_11": {
+      "path": "./assets/refined/fx_rain_light_11.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_12": {
+      "path": "./assets/refined/fx_rain_light_12.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_13": {
+      "path": "./assets/refined/fx_rain_light_13.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_14": {
+      "path": "./assets/refined/fx_rain_light_14.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_rain_light_15": {
+      "path": "./assets/refined/fx_rain_light_15.png",
+      "w": 256,
+      "h": 256
+    },
+    "fx_puddle_1": {
+      "path": "./assets/refined/fx_puddle_1.png",
+      "w": 64,
+      "h": 32
+    },
+    "fx_puddle_2": {
+      "path": "./assets/refined/fx_puddle_2.png",
+      "w": 96,
+      "h": 48
+    },
+    "fx_puddle_3": {
+      "path": "./assets/refined/fx_puddle_3.png",
+      "w": 128,
+      "h": 48
+    },
+    "fx_rain_splash_00": {
+      "path": "./assets/refined/fx_rain_splash_00.png",
+      "w": 96,
+      "h": 64
+    },
+    "fx_rain_splash_01": {
+      "path": "./assets/refined/fx_rain_splash_01.png",
+      "w": 96,
+      "h": 64
+    },
+    "fx_rain_splash_02": {
+      "path": "./assets/refined/fx_rain_splash_02.png",
+      "w": 96,
+      "h": 64
+    },
+    "fx_rain_splash_03": {
+      "path": "./assets/refined/fx_rain_splash_03.png",
+      "w": 96,
+      "h": 64
+    },
+    "fx_rain_splash_04": {
+      "path": "./assets/refined/fx_rain_splash_04.png",
+      "w": 96,
+      "h": 64
+    },
+    "fx_rain_splash_05": {
+      "path": "./assets/refined/fx_rain_splash_05.png",
+      "w": 96,
+      "h": 64
+    }
+  },
+  "weather_fog": {
+    "fx_fog_low_00": {
+      "path": "./assets/refined/fx_fog_low_00.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_01": {
+      "path": "./assets/refined/fx_fog_low_01.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_02": {
+      "path": "./assets/refined/fx_fog_low_02.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_03": {
+      "path": "./assets/refined/fx_fog_low_03.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_04": {
+      "path": "./assets/refined/fx_fog_low_04.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_05": {
+      "path": "./assets/refined/fx_fog_low_05.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_06": {
+      "path": "./assets/refined/fx_fog_low_06.png",
+      "w": 512,
+      "h": 256
+    },
+    "fx_fog_low_07": {
+      "path": "./assets/refined/fx_fog_low_07.png",
+      "w": 512,
+      "h": 256
+    }
+  },
+  "weather_leaves": {
+    "fx_leaf_green_00": {
+      "path": "./assets/refined/fx_leaf_green_00.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_01": {
+      "path": "./assets/refined/fx_leaf_green_01.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_02": {
+      "path": "./assets/refined/fx_leaf_green_02.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_03": {
+      "path": "./assets/refined/fx_leaf_green_03.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_04": {
+      "path": "./assets/refined/fx_leaf_green_04.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_05": {
+      "path": "./assets/refined/fx_leaf_green_05.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_06": {
+      "path": "./assets/refined/fx_leaf_green_06.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_green_07": {
+      "path": "./assets/refined/fx_leaf_green_07.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_00": {
+      "path": "./assets/refined/fx_leaf_amber_00.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_01": {
+      "path": "./assets/refined/fx_leaf_amber_01.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_02": {
+      "path": "./assets/refined/fx_leaf_amber_02.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_03": {
+      "path": "./assets/refined/fx_leaf_amber_03.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_04": {
+      "path": "./assets/refined/fx_leaf_amber_04.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_05": {
+      "path": "./assets/refined/fx_leaf_amber_05.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_06": {
+      "path": "./assets/refined/fx_leaf_amber_06.png",
+      "w": 128,
+      "h": 128
+    },
+    "fx_leaf_amber_07": {
+      "path": "./assets/refined/fx_leaf_amber_07.png",
+      "w": 128,
+      "h": 128
     }
   }
 }

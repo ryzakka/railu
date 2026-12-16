@@ -11,7 +11,7 @@ export function normalizePreferences(raw:unknown):Preferences{const r=raw&&typeo
 export function readPreferences(){try{return normalizePreferences(JSON.parse(localStorage.getItem('rail-u-experience')??'null'));}catch{return {...defaults};}}
 export const preferences=readPreferences();
 export function savePreferences(){try{localStorage.setItem('rail-u-experience',JSON.stringify(preferences));}catch{/* private browsing */}applyPreferences();}
-export function applyPreferences(){document.documentElement.classList.toggle('rail-large-text',preferences.largeText);document.documentElement.classList.toggle('rail-reduced-motion',!preferences.motion);}
+export function applyPreferences(){document.documentElement.dataset.graphics=preferences.graphics;document.documentElement.classList.toggle('rail-large-text',preferences.largeText);document.documentElement.classList.toggle('rail-reduced-motion',!preferences.motion);}
 export function catalogMatches(name:string,category:string,query:string,filter:string){return (filter==='all'||category===filter)&&name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());}
 export function alerts(s:State){
  const result:{id:string;count:number;route?:string}[]=[];

@@ -5,12 +5,19 @@ export type GraphicsMode='classic'|'refined';
 type Asset={path:string,w:number,h:number};
 const groups:Record<string,Record<string,Asset>>=manifest;
 const assets=new Map(Object.values(groups).flatMap(group=>Object.entries(group)));
-const fleetGroups=new Map<string,string>();
+const deferred=(id:string)=>id.startsWith('fleet_')||id.startsWith('service_')||id.startsWith('weather_')||id.startsWith('fitting_');
+const lazyGroups=new Map<string,string>();
 for(const [id,group] of Object.entries(groups)){
- if(id.startsWith('fleet_'))for(const name in group)fleetGroups.set(name,id);
+ if(deferred(id))for(const name in group)lazyGroups.set(name,id);
 }
 const textureKey=(key:string)=>'refined:'+key;
-export const refinedPath=(key:string)=>assets.get(key)?.path;
+// Fixtures, rails and movable objects share their sprite across renovations.
+function sourceKey(key:string){
+ if(key==='shopModule')return 'theme1_module_cafe_middle';
+ if(assets.has(key))return key;
+ return key.replace(/^theme[2-6]_/, 'theme1_');
+}
+export const refinedPath=(key:string)=>assets.get(sourceKey(key))?.path;
 
 async function decode(asset:Asset){
  const img=new Image();
@@ -54,12 +61,18 @@ export class GraphicsTheme {
   scene.events.once('destroy',()=>{this.disposed=true;});
  }
 
- sync(mode:GraphicsMode){
-  if(mode===this.mode)return;
+ private level=0;
+ stationRevision=0;
+ sync(mode:GraphicsMode,level=1){
+  if(mode===this.mode&&level===this.level)return;
+  this.level=level;
+  this.stationRevision++;
   this.mode=mode;
   this.failed.clear();
   if(mode==='refined')for(const [id,group] of Object.entries(groups)){
-   if(!id.startsWith('fleet_')&&!this.loading.has(id)&&!this.loadedGroups.has(id))void this.prepare(id,group);
+   if(level!==1&&(id==='hall'||id==='platform'))continue;
+   if(id.startsWith('level')&&id!=='level'+level)continue;
+   if(!deferred(id)&&!this.loading.has(id)&&!this.loadedGroups.has(id))void this.prepare(id,group);
   }
  }
  private async prepare(id:string,group:Record<string,Asset>){
@@ -79,6 +92,7 @@ export class GraphicsTheme {
    }
    for(const [key] of entries)this.ready.add(key);
    this.loadedGroups.add(id);
+   if(!id.startsWith('fleet_')&&!id.startsWith('weather_'))this.stationRevision++;
   }catch{this.failed.add(id);}
   finally{this.loading.delete(id);}
  }
@@ -116,7 +130,7 @@ export class GraphicsTheme {
  scale(key:string){
   return key.startsWith('refined:') ? .25 : 1;
  }
- active(group:keyof typeof manifest){
+ active(group:string){
   return this.mode==='refined'&&this.loadedGroups.has(group);
  }
  apply(image:Phaser.GameObjects.Image,classic:string){
@@ -125,8 +139,9 @@ export class GraphicsTheme {
  }
  key(classic:string){
   if(this.mode==='classic')return classic;
-  if(this.ready.has(classic))return textureKey(classic);
-  const id=fleetGroups.get(classic);
+  const source=sourceKey(classic);
+  if(this.ready.has(source))return textureKey(source);
+  const id=lazyGroups.get(source);
   if(id&&!this.loading.has(id)&&!this.failed.has(id))void this.prepare(id,groups[id]);
   return classic;
  }

@@ -2,32 +2,43 @@ import type Phaser from 'phaser';
 import {TILE} from './state.ts';
 import {wallFixtures} from './scene-detail.ts';
 
-export const hallPalette={top:0xffe6bd,front:0x296355,edge:0x24343b,highlight:0xe4b566,trim:0xb98146};
+const roofs=[
+ [0x396f5a,0x1e503e,0x9fb687,0xe4b566],
+ [0x516c89,0x2c435e,0x99b7ce,0xe4ae72],
+ [0xac5140,0x783533,0xf0a570,0xf3bd59],
+ [0x286c70,0x193f4c,0x84b8a8,0xf6be52],
+ [0x4587a7,0x225471,0xb4e3ec,0xbde5ed],
+ [0x515d94,0x282e57,0x8fb5f3,0x52e5df],
+];
+export function hallPalette(level:number){
+ const [upper,front,rib,highlight]=roofs[level-1]??roofs[0];
+ return {top:0xffe6bd,front,edge:0x24343b,highlight,upper,rib};
+}
 
 // Every edited or purchased section has its own bounds, including one-tile roofs.
-export function refinedRoof(g:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,main:boolean){
- const {edge,highlight,top}=hallPalette;
+export function refinedRoof(g:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,main:boolean,level=1){
+ const {edge,highlight,top,upper,front,rib}=hallPalette(level);
  const box=(x:number,y:number,w:number,h:number,color:number)=>g.fillStyle(color).fillRect(x,y,w,h);
  if(main){y-=22;h+=22;}
  const ridge=y+Math.floor(h*.43);
  g.fillStyle(0x182534,.3).fillRect(x+4,y+7,w,h);
  box(x,y,w,h,edge);
- box(x+2,y+2,w-4,ridge-y,0x396f5a);
- box(x+2,ridge,w-4,y+h-ridge-4,0x1e503e);
+ box(x+2,y+2,w-4,ridge-y,upper);
+ box(x+2,ridge,w-4,y+h-ridge-4,front);
  for(let v=y+11;v<y+h-10;v+=18){
   g.fillStyle(0x102b2a,.18).fillRect(x+2,v,w-4,1);
   g.fillStyle(0x99bf8a,.15).fillRect(x+2,v+1,w-4,1);
  }
  for(let u=x+6;u<x+w-6;u+=12){
-  box(u,y+2,3,h-7,0x193e37);
+  box(u,y+2,3,h-7,edge);
   g.fillStyle(0x0b2731,.18).fillRect(u+3,y+2,2,h-11);
-  box(u,y+2,1,ridge-y,0x9fb687);
-  box(u,ridge,1,y+h-ridge-5,0x618963);
+  box(u,y+2,1,ridge-y,rib);
+  box(u,ridge,1,y+h-ridge-5,upper);
  }
- box(x+2,y+2,w-4,2,0xa4b580);
+ box(x+2,y+2,w-4,2,rib);
  box(x,ridge-3,w,7,edge);
- box(x+1,ridge-2,w-2,4,0x558e67);
- box(x+1,ridge-2,w-2,1,0xbacf93);
+ box(x+1,ridge-2,w-2,4,upper);
+ box(x+1,ridge-2,w-2,1,rib);
  box(x+1,y+h-8,w-2,6,0x855330);
  box(x+1,y+h-8,w-2,2,top);
  box(x+1,y+h-6,w-2,2,highlight);
@@ -35,6 +46,18 @@ export function refinedRoof(g:Phaser.GameObjects.Graphics,x:number,y:number,w:nu
   box(u,v,6,8,edge);box(u+1,v+1,4,6,highlight);box(u+1,v+1,4,2,top);
  }
  if(!main)return;
+ // Clerestories on the later terminals, stepped brass panels on the Art Deco roof.
+ for(let i=0;i<level-1;i++)for(const left of [true,false]){
+  const u=left?x+38+i*56:x+w-84-i*56;
+  const v=y+30;
+  box(u,v,46,33,edge);box(u+2,v+2,42,29,highlight);
+  for(let d=0;d<3;d++){
+   const dy=level===3&&d!==1?5:0;
+   box(u+4+d*13,v+4+dy,12,25-dy,front);
+   box(u+5+d*13,v+5+dy,10,16-dy,level>=5?0x7ec5dc:rib);
+   box(u+5+d*13,v+5+dy,10,3,top);
+  }
+ }
  // Recessed glass panels on both wings, leaving room for the clock.
  for(const u of [x+54,x+175,x+w-271,x+w-150]){
   const v=ridge+29;
@@ -70,7 +93,7 @@ export class StationClocks {
  private roof:Phaser.GameObjects.Container;
  private dial:Phaser.GameObjects.Graphics;
  private lastMinute=-1;
- private initialized=false;
+ private gable?:Phaser.GameObjects.Image;
 
  constructor(scene:Phaser.Scene){
   this.wall=scene.add.graphics().setDepth(9*TILE+.8).setVisible(false);
@@ -84,9 +107,12 @@ export class StationClocks {
   const showRoof=!!gableKey&&opacity>.005;
   this.roof.setVisible(showRoof).setAlpha(opacity);
   if(!wall&&!showRoof)return;
-  if(gableKey&&showRoof&&!this.initialized){
-   this.roof.addAt(this.roof.scene.add.image(0,0,gableKey).setOrigin(.5,1).setScale(.25),0);
-   this.initialized=true;
+  if(gableKey&&showRoof&&this.gable?.texture.key!==gableKey){
+   if(this.gable)this.gable.setTexture(gableKey);
+   else{
+    this.gable=this.roof.scene.add.image(0,0,gableKey).setOrigin(.5,1).setScale(.25);
+    this.roof.addAt(this.gable,0);
+   }
   }
   if(Math.floor(minute)===this.lastMinute)return;
   this.lastMinute=Math.floor(minute);
