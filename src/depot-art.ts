@@ -25,12 +25,12 @@ export type DepotArt={
 };
 
 export function drawDepotArt(
- scene:Phaser.Scene,state:State,themeKey:(key:string)=>string,tr:(id:string,en:string)=>string,refined=false,
+ scene:Phaser.Scene,state:State,themeKey:(key:string)=>string,tr:(id:string,en:string)=>string,graphics:GraphicsTheme,
 ):DepotArt{
  const r=state.rail,depot=r.depot!;
  const height=depotHeight(r);
  const art=depotAtlas(state.progress.level);
- const trackKey=themeKey('track');
+ const trackKey=graphics.active('shared')?graphics.key(themeKey('railfield1')):themeKey('track');
  const group=scene.add.group();
  const image=(frame:string,x:number,y:number,depth:number)=>{
   const item=scene.add.image(x*TILE,y*TILE,art,frame).setOrigin(0).setDepth(depth);
@@ -49,11 +49,11 @@ export function drawDepotArt(
   }).setDepth(1500));
  };
  const horizontal=(x:number,end:number,row:number)=>{
-  group.add(scene.add.tileSprite(x*TILE,row*TILE,(end-x)*TILE,2*TILE,trackKey).setOrigin(0).setDepth(-.25));
+  group.add(scene.add.tileSprite(x*TILE,row*TILE,(end-x)*TILE,2*TILE,trackKey).setTileScale(graphics.scale(trackKey)).setOrigin(0).setDepth(-.25));
  };
 
  const yardLeft=depotStart-5,yardTop=depotLeadRow-1;
- const grass=grassExtensionTexture(scene,refined);
+ const grass=grassExtensionTexture(scene,graphics.active('landscape'));
  group.addMultiple([
   scene.add.tileSprite(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,grass).setOrigin(0).setDepth(-.99),
   scene.add.tileSprite(0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,grass).setOrigin(0).setDepth(-.99),
@@ -65,7 +65,8 @@ export function drawDepotArt(
  tile('service_walk',yardLeft+.8,yardTop+2.05,1.6,height-yardTop-3.6,-.94);
  tile('service_walk',yardLeft+.65,yardTop+.55,depotSpine-yardLeft-3,.9,-.94);
  for(const [x,y,variant] of [[yardLeft-2,yardTop+3,1],[yardLeft-4,yardTop+14,2],[yardLeft-2,Math.min(height-2,yardTop+27),0]]){
-  group.add(scene.add.image(x*TILE,y*TILE,`tree${variant}`).setOrigin(.5,1).setDepth(y*TILE));
+  const tree=graphics.key('tree'+variant);
+  group.add(scene.add.image(x*TILE,y*TILE,tree).setScale(graphics.scale(tree)).setOrigin(.5,1).setDepth(y*TILE));
  }
 
  for(let x=yardLeft+1;x<depotSpine-4;x++)image('fence',x,yardTop-1.04,-.82);
@@ -88,7 +89,7 @@ export function drawDepotArt(
  const lastRow=depotTrackRow(depotTrackCount(r)-1);
  const spineStart=depotLeadRow+2,spineEnd=lastRow-5+1;
  const spine=scene.add.tileSprite(depotSpine*TILE,(spineStart+spineEnd)/2*TILE,
-  (spineEnd-spineStart)*TILE,2*TILE,trackKey).setRotation(Math.PI/2).setDepth(-.25);
+  (spineEnd-spineStart)*TILE,2*TILE,trackKey).setTileScale(graphics.scale(trackKey)).setRotation(Math.PI/2).setDepth(-.25);
  group.add(spine);
  horizontal(depotSpine+2,depotWidth,depotLeadRow);
  image('lead_turn',depotSpine-1,depotLeadRow,-.22);

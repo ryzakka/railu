@@ -23,6 +23,8 @@ const element=<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string)=>{cons
 function speakerDialogue(src:string,speaker:string,heading:string|undefined,lines:string[],facesLeft=false){
   const scene=element('div');
   scene.className='speaker-dialogue';
+  const speakerArt=Object.values(dialogueCast).find(person=>person.poses.some(pose=>pose.url===src));
+  scene.dataset.backdrop=speakerArt?.category??'station';
   scene.classList.toggle('portrait-on-right',facesLeft);
   const portrait=element('img');
   portrait.src=src;
@@ -97,8 +99,8 @@ function graphicsPicker(lang:string){
  field.className='graphics-picker';
  const cards=element('div');
  const help=element('p',tr(
-  'Refined memperbarui semua kereta, penumpang, pegawai, dan lingkungan stasiun. Aula, fasilitas awal, dan peron baru tersedia di level 1.',
-  'Refined updates all trains, passengers, staff and station surroundings. The new hall, starter facilities and platforms appear at level 1.'));
+  'Refined mengubah tampilan stasiun di semua level, kereta, karakter, cuaca, dan menu. Kamu bisa berganti tema kapan saja.',
+  'Refined updates every station level, trains, characters, weather and menus. Switch themes at any time.'));
  for(const mode of ['classic','refined'] as const){
   const label=element('label'),radio=element('input');
   radio.type='radio';

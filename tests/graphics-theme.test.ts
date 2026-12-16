@@ -1,3 +1,5 @@
+import {catalog} from '../src/catalog.ts';
+import {variants,variantKey} from '../src/asset-variants.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -33,7 +35,7 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
   assert.equal(refinedPath(key),path);
   assert.deepEqual(dimensions(path),[w,h]);
   // The clock gable is an overlay on a procedural roof, with no Classic sprite.
-  if(key==='theme1_roofClock'){
+  if(key.endsWith('_roofClock')){
    assert.deepEqual([w/4,h/4],[228,120]);
    continue;
   }
@@ -147,8 +149,8 @@ test('day/night lamps and opening shops keep logical scale on texture swaps',asy
   assert.equal(image.scale,.25);
  }
  apply('theme2_market');
- assert.equal(image.texture.key,'theme2_market');
- assert.equal(image.scale,1);
+ assert.equal(image.texture.key,'refined:theme1_market');
+ assert.equal(image.scale,.25);
  theme.sync('classic');
  apply('theme1_market');
  assert.equal(image.texture.key,'theme1_market');
@@ -175,4 +177,70 @@ test('edited one-tile roofs and annexes keep their panel details within the roof
   };
   refinedRoof(graphics as unknown as import('phaser').GameObjects.Graphics,0,0,width,height,main);
  }
+});
+
+test('every construction choice, extension and livery fits the same footprint at all six levels',()=>{
+ const classic=assets as Record<string,string>;
+ for(let level=1;level<=6;level++){
+  const prefix='theme'+level+'_';
+  const check=(name:string)=>{
+   const key=classic[prefix+name]?prefix+name:name;
+   const path=refinedPath(key);
+   assert.ok(path,key);
+   assert.deepEqual(dimensions(path).map(n=>n/4),dimensions(classic[key]),key);
+  };
+  for(const kind of Object.keys(catalog)){
+   for(let i=0;i<=(variants[kind]?.length??0);i++)check(variantKey(kind,i));
+  }
+  for(const kind of ['cafe','market','bakery','restaurant','news','flower','souvenir']){
+   for(const suffix of ['','_closed']){
+    check(kind+suffix);
+    for(const side of ['left','middle','right'])check('module_'+kind+'_'+side+suffix);
+   }
+  }
+  for(const name of ['ticketGateOpen','bridge','wallClock','wallMap','wallSchedule','wallPoster','wallNotice','railSign','railMarker'])check(name);
+ }
+ for(const part of ['floor','roofClock','canopyM','southM','islandFitM']){
+  const frames=Array.from({length:6},(_,i)=>readFileSync(new URL('../public/'+refinedPath('theme'+(i+1)+'_'+part),import.meta.url)).toString('base64'));
+  assert.equal(new Set(frames).size,6,part);
+ }
+});
+
+test('renovations load only the selected architecture and retain shared fixtures',async()=>{
+ const {theme,requests}=harness();
+ theme.sync('refined',3);
+ await setImmediate();
+ assert.equal(theme.key('theme3_floor'),'refined:theme3_floor');
+ assert.equal(theme.key('theme3_bridge'),'refined:theme1_bridge');
+ assert.equal(theme.key('theme3_lamp_off'),'refined:theme1_lamp_off');
+ assert.ok(!requests.some(p=>/theme[12456]_floor\.png|bakery|fog_low|rain_light/.test(p)));
+ theme.sync('refined',6);
+ assert.equal(theme.key('theme6_roofClock'),'theme6_roofClock');
+ await setImmediate();
+ assert.equal(theme.key('theme6_roofClock'),'refined:theme6_roofClock');
+ assert.equal(theme.key('theme6_canopyM'),'refined:theme6_canopyM');
+ assert.equal(requests.filter(p=>p.includes('/theme1_bridge.')).length,1);
+ theme.sync('classic',6);
+ assert.equal(theme.key('theme6_bridge'),'theme6_bridge');
+});
+
+test('a missing shutter or rain frame fails locally and retries on theme reselection',async()=>{
+ const {theme,fail,requests}=harness();
+ const shutter=refinedPath('theme4_module_bakery_left_closed')!;
+ const rain=refinedPath('fx_rain_light_04')!;
+ fail.add(shutter);fail.add(rain);
+ theme.sync('refined',4);
+ const keys=['theme4_bakery','theme4_module_bakery_middle','fx_rain_light_00','fx_puddle_3'];
+ for(const key of [...keys,'theme4_news','fx_fog_low_02','ticketGate'])theme.key(key);
+ await setImmediate();
+ for(const key of keys)assert.equal(theme.key(key),key);
+ assert.equal(theme.key('fx_fog_low_02'),'refined:fx_fog_low_02');
+ assert.equal(theme.key('theme4_news_closed'),'refined:theme1_news_closed');
+ assert.equal(theme.key('ticketGateOpen'),'refined:ticketGateOpen');
+ assert.equal(requests.filter(p=>p===rain).length,1);
+ fail.clear();
+ theme.sync('classic',4);theme.sync('refined',4);
+ for(const key of keys)theme.key(key);
+ await setImmediate();
+ for(const key of keys)assert.ok(theme.key(key).startsWith('refined:'),key);
 });

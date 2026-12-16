@@ -8,6 +8,7 @@ import {lightingAt,frameAt,frameKey,visualBudget,trainVisual} from './atmosphere
 import {TILE,WIDTH,HEIGHT,catalog,type State} from './state';
 import {laneSignal,platformStart} from './railway';
 import {preferences} from './experience';
+import {roofAt} from './architecture';
 import {isFloor} from './catalog';
 import {isShop} from './commercial';
 import {depotHeight,depotWidth} from './depot';
@@ -36,6 +37,23 @@ export class WorldVisuals {
   this.rain=a.tileSprite(0,0,W,H,frameKey('rain_light',0)).setOrigin(0).setDepth(9010).setVisible(false);
   this.fog=a.tileSprite(0,0,W,H,frameKey('fog_low',0)).setOrigin(0).setDepth(9008).setVisible(false).setTileScale(4,3);
  }
+ // Cut away rain over the actual roof footprint while viewing the interior.
+ // Rebuild only on construction changes, never on each weather frame.
+ private exposed?:Phaser.GameObjects.Graphics;
+ private rainMask?:Phaser.Display.Masks.GeometryMask;
+ updateShelter(s:State){
+  const area=this.exposed??=this.scene.add.graphics().setVisible(false);
+  this.rainMask??=area.createGeometryMask();
+  area.clear().fillStyle(0xffffff).fillRect(0,0,W,7*TILE).fillRect(0,22*TILE,W,H-22*TILE);
+  for(let y=7;y<=21;y++){
+   let start=0;
+   for(let x=0;x<=WIDTH;x++){
+    if(x<WIDTH&&!roofAt(s.progress,x,y))continue;
+    if(start<x)area.fillRect(start*TILE,y*TILE,(x-start)*TILE,TILE);
+    start=x+1;
+   }
+  }
+ }
  private outdoor(id:string,classic:string,x:number,y:number,depth:number,alpha=1){
   const key=this.graphics.key(classic);
   return this.image(id,key,x,y,depth,alpha).setScale(this.graphics.scale(key));
@@ -57,8 +75,15 @@ export class WorldVisuals {
    if(image.displayWidth!==ambientWidth||image.displayHeight!==ambientHeight)image.setDisplaySize(ambientWidth,ambientHeight);
   }
   const rainy=env&&s.progress.weather==='rain',foggy=env&&s.progress.weather==='fog';const blend=Math.min(1,Math.max(0,delta)/650);if(!this.weatherInit){this.rainAlpha=Number(rainy);this.fogAlpha=Number(foggy);this.weatherInit=true;}if(speed>0){this.rainAlpha+=(Number(rainy)-this.rainAlpha)*blend;this.fogAlpha+=(Number(foggy)-this.fogAlpha)*blend;}this.rain.setVisible(env&&this.rainAlpha>.015);this.fog.setVisible(env&&this.fogAlpha>.015);
-  if(env&&this.rainAlpha>.015){const key=frameKey('rain_light',frameAt(time,16,85));if(this.rain.texture.key!==key)this.rain.setTexture(key);this.rain.setTileScale(budget.weatherScale,budget.weatherScale).setAlpha(.65*this.rainAlpha);this.rain.tilePositionX=-time*.035;this.rain.tilePositionY=time*.09;}
-  if(env&&this.fogAlpha>.015){const key=frameKey('fog_low',frameAt(time,8,220));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}
+  if(env&&this.rainAlpha>.015){
+   const key=this.graphics.key(frameKey('rain_light',frameAt(time,16,85)));
+   if(this.rain.texture.key!==key)this.rain.setTexture(key);
+   if(this.graphics.active('weather_rain')&&this.rainMask&&roofOpacity<.5)this.rain.setMask(this.rainMask);
+   else this.rain.clearMask();
+   this.rain.setTileScale(budget.weatherScale*this.graphics.scale(key)).setAlpha(.65*this.rainAlpha);
+   this.rain.tilePositionX=-time*.035;this.rain.tilePositionY=time*.09;
+  }
+  if(env&&this.fogAlpha>.015){const key=this.graphics.key(frameKey('fog_low',frameAt(time,8,220)));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setTileScale(4*this.graphics.scale(key),3*this.graphics.scale(key)).setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}
   const originalFacade=!Object.keys(s.progress.architecture?.shell??{}).length;
   const sunny=env&&!rainy&&!foggy&&originalFacade&&light.night<.5;
   this.sunlight.setVisible(sunny);
@@ -118,9 +143,9 @@ export class WorldVisuals {
    for(const trip of s.rail.trips){if(trip.phase!=='leaving'||trip.service.pass)continue;const lane=s.rail.lanes.find(l=>l.id===trip.lane);if(lane?.platform)this.image(`departBoard${trip.id}`,frameKey('departure_board_pulse',frameAt(time,6,150)),(platformStart(lane)+3.5)*TILE,(lane.row-2)*TILE-24,8998,.65,24,10);}}
   // Decorative scenery remains in permanent strips; never changes collision or ownership.
 
-  if(env&&this.rainAlpha>.02){for(let i=0;i<9;i++){const x=(6+i*9)*TILE,y=(i%2?6.55:4.45)*TILE;this.image('puddle'+i,'fx_puddle_'+(i%3+1),x,y,-.2,.65*this.rainAlpha);if(preferences.motion)this.image('splash'+i,frameKey('rain_splash',frameAt(time,6,100,i)),x,y,1,.65*this.rainAlpha);}}
+  if(env&&this.rainAlpha>.02){for(let i=0;i<9;i++){const x=(6+i*9)*TILE,y=(i%2?6.55:4.45)*TILE;this.outdoor('puddle'+i,'fx_puddle_'+(i%3+1),x,y,-.2,.65*this.rainAlpha);if(preferences.motion)this.outdoor('splash'+i,frameKey('rain_splash',frameAt(time,6,100,i)),x,y,1,.65*this.rainAlpha);}}
   if(env&&preferences.motion&&!rainy&&!foggy&&light.night<.6){for(let i=0;i<budget.birds;i++){const east=i%2===0;const x=(((time*(east?.017:-.014)+i*217)%(W+60))+(W+60))%(W+60)-30;this.outdoor('bird'+i,frameKey(east?'pigeon_right':'pigeon_left',frameAt(time,4,135,i)),x,(i%2?5.3:26.8)*TILE+Math.sin(time*.0018+i)*9,1700,.9);}
-   for(let i=0;i<budget.leaves;i++){const x=((i*191+time*.009)%(W+24))-12,y=(i%2?6.5:27.6)*TILE+Math.sin(time*.002+i*2)*9;this.image('leaf'+i,frameKey(i%3===0?'leaf_amber':'leaf_green',frameAt(time,8,160,i)),x,y,651,.65);}}
+   for(let i=0;i<budget.leaves;i++){const x=((i*191+time*.009)%(W+24))-12,y=(i%2?6.5:27.6)*TILE+Math.sin(time*.002+i*2)*9;this.outdoor('leaf'+i,frameKey(i%3===0?'leaf_amber':'leaf_green',frameAt(time,8,160,i)),x,y,651,.65);}}
   // Remove stale objects when entities disappear, keep active object identities across frames.
   for(const [id,obj] of this.pool)if(!this.seen.has(id)){obj.destroy();this.pool.delete(id);}
  }
