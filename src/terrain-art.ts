@@ -74,20 +74,26 @@ export function createLandscape(scene:Phaser.Scene){
   for(let u=16;u<w;u+=16)rect(x+u,y+h-6,1,5,0x9c7557);
  }
  const road=4*TILE;
- rect(0,road-6,width,3*TILE+12,0x464152);
- rect(0,road,width,3*TILE,0x626775);
- for(const y of [road-5,road+3*TILE+1]){
-  for(let x=0;x<width;x+=16)rect(x,y,15,4,0xd9bb99);
- }
- for(const y of [road+3,road+3*TILE-4])rect(0,y,width,1,0xe5b562);
- for(let x=0;x<width;x+=40){
-  rect(x,road+23,22,2,0xf9edcf);
-  const y=road+5+Math.floor(terrainHash(x,3)*35);
-  rect(x+8,y,16,1,0x747784);rect(x+6,y+2,5,1,0x484f60);
- }
+ drawRoad(g,0,width);
  const crossing=39*TILE;
  rect(crossing-4,road+1,4*TILE+8,46,0x515865);
  for(let y=road+3;y<road+46;y+=7)rect(crossing+3,y,4*TILE-6,4,0xf9edcf);
  for(const x of [crossing-7,crossing+4*TILE+6])rect(x,road+3,2,42,0xf6cb72);
  return group;
+}
+
+export function drawRoad(g:Phaser.GameObjects.Graphics,start:number,width:number){
+ const rect=(x:number,y:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(x,y,w,h);
+ const road=4*TILE;
+ rect(start,road-6,width,3*TILE+12,0x464152);
+ rect(start,road,width,3*TILE,0x626775);
+ for(const y of [road-5,road+3*TILE+1]){
+  for(let x=start;x<start+width;x+=16)rect(x,y,15,4,0xd9bb99);
+ }
+ for(const y of [road+3,road+3*TILE-4])rect(start,y,width,1,0xe5b562);
+ for(let x=start;x<start+width;x+=40){
+  rect(x,road+23,22,2,0xf9edcf);
+  const y=road+5+Math.floor(terrainHash(x,3)*35);
+  rect(x+8,y,16,1,0x747784);rect(x+6,y+2,5,1,0x484f60);
+ }
 }

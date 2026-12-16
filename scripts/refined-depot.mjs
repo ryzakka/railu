@@ -133,3 +133,49 @@ export function buildDepot({cut,tile,save}){
   stripe(0,2,24);box(0,5,3,6,cream);box(3,9,18,2,cream);
  });
 }
+
+// Sample the straight Refined ballast and rails along the original depot
+// centre lines. At a turnout, either rail head wins over bare ballast.
+export function buildTurnouts({tile,save,track}){
+ function curve(name,w,h,paths){
+  const art=tile(4*w,4*h),rank=new Float32Array(art.w*art.h);
+  for(const path of paths){
+   let distance=0;
+   for(let i=1;i<path.length;i++){
+    const [ax,ay]=path[i-1],[bx,by]=path[i];
+    const len=Math.hypot(bx-ax,by-ay),dx=(bx-ax)/len,dy=(by-ay)/len;
+    for(let y=0;y<art.h;y++)for(let x=0;x<art.w;x++){
+     const u=(x+.5)/4-ax,v=(y+.5)/4-ay;
+     const along=u*dx+v*dy,across=v*dx-u*dy;
+     const end=Math.max(0,-along,along-len);
+     if(end>11||end*end+across*across>=256)continue;
+     const row=Math.floor(64+across*4),col=Math.floor((distance+along)*4+track.w)%track.w;
+     const weight=257-end*end-across*across+(Math.abs(Math.abs(across)-8)<2?300:0);
+     const index=y*art.w+x;
+     if(weight<=rank[index])continue;
+     rank[index]=weight;
+     art.pixels.writeUInt32BE(track.pixels.readUInt32BE((row*track.w+col)*4),index*4);
+    }
+    distance+=len;
+   }
+  }
+  if(name!=='lead_turn'){
+   for(let i=0;i<94;i++)art.box(613+i,228+Math.floor(i*.44),2,9,0x2d303f);
+   art.box(700,256,32,24,0x242637);art.box(704,260,24,12,0xffb239);
+   art.box(704,260,24,3,0xffefbc);
+  }
+  save('yard','yard_'+name,art);
+ }
+ const branch=[[16,112],[96,96],[176,32]];
+ curve('switch',208,128,[branch,[[176,0],[176,66]]]);
+ curve('switch_end',208,128,[branch,[[176,0],[176,32]]]);
+ curve('lead_turn',64,64,[[[55,16],[24,16],[16,24],[16,60]]]);
+ const pit=tile(64,128);
+ for(let y=0;y<128;y++)track.pixels.copy(pit.pixels,256*y,4*y*track.w,4*y*track.w+256);
+ pit.band(43,43,0x272837);
+ for(const y of [44,79]){
+  pit.band(y,6,0x736260);pit.box(8,y,29,4,0xffc24b);
+ }
+ pit.box(28,52,6,24,0x525861);
+ save('yard','yard_inspection_track',pit);
+}

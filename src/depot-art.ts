@@ -1,3 +1,4 @@
+import {RefinedCountry} from './refined-country';
 import {RefinedYard} from './refined-yard';
 import type {GraphicsTheme} from './graphics-theme';
 import type Phaser from 'phaser';
@@ -22,6 +23,7 @@ export function preloadDepotArt(scene:Phaser.Scene){
 export type DepotArt={
  group:Phaser.GameObjects.Group;
  yard?:RefinedYard;
+ country?:RefinedCountry;
  roof:Phaser.GameObjects.Image;
  lamps:{sprite:Phaser.GameObjects.Image;glow:Phaser.GameObjects.Image}[];
 };
@@ -132,12 +134,14 @@ export function drawDepotArt(
  image('crates',depotStart+23.6,workshopRow-1.4,-.14);
  const roof=image('workshop_roof',workshopX,workshopY,800);
  const yard=graphics.active('yard')?new RefinedYard(scene,graphics,group,r.lanes.length):undefined;
- return {group,roof,lamps,yard};
+ const country=graphics.active('country')?new RefinedCountry(scene,graphics,group,r.lanes.length):undefined;
+ return {group,roof,lamps,yard,country};
 }
 
 export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean){
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
+ depot.country?.update(elapsed,animate,dark);
  depot.yard?.update(job,elapsed,animate,dark,roof);
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){

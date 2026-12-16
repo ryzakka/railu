@@ -43,6 +43,10 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
    }
    continue;
   }
+  if(key.startsWith('country_')){
+   assert.deepEqual([w,h],[448,332]);
+   continue;
+  }
   if(key.startsWith('district_house')){
    assert.deepEqual([w,h],[384,360]);
    continue;
@@ -328,4 +332,32 @@ test('yard art loads together on demand and retries with a Classic workshop as f
  theme.sync('classic');
  assert.equal(theme.active('yard'),false);
  assert.equal(theme.key('yard_workshop'),'yard_workshop');
+});
+
+test('every depot atlas frame, passenger bubble and activity icon has Refined artwork',()=>{
+ for(const name of Object.keys(depot.frames))assert.ok(refinedPath('yard_'+name),name);
+ const signs=Object.keys(assets).filter(k=>/^(activity_|bubble_)/.test(k));
+ assert.deepEqual(Object.keys(manifest.signs).sort(),signs.sort());
+});
+
+test('countryside failures do not hide the depot or stop passenger feedback',async()=>{
+ const {theme,fail,requests}=harness();
+ const path=manifest.country.country_4.path;
+ fail.add(path);
+ theme.sync('refined');
+ assert.ok(!requests.includes(path));
+ theme.key('yard_workshop');
+ theme.key('country_0');
+ await setImmediate();
+ assert.equal(theme.active('country'),false);
+ assert.equal(theme.active('yard'),true);
+ assert.equal(theme.key('bubble_delighted'),'refined:bubble_delighted');
+ theme.sync('classic');
+ assert.equal(theme.key('activity_bag'),'activity_bag');
+ fail.clear();
+ theme.sync('refined');
+ theme.key('country_0');
+ await setImmediate();
+ assert.equal(theme.active('country'),true);
+ assert.equal(theme.key('country_4'),'refined:country_4');
 });

@@ -6,7 +6,7 @@ html[data-graphics=refined].interface-ready #app {
   & .rail-panel[data-hub] .rail-head h2::before,
   & .rail-section-nav .page-tab::before,
   & #build-tray .tray-header strong::before {
-    background: url('/assets/refined/interface.svg') var(--cell, 0% 0%) / 600% 500% no-repeat content-box;
+    background: url('/assets/refined/interface.svg') var(--cell, 0% 0%) / 600% 700% no-repeat content-box;
     object-fit: none;
     object-position: -100vw -100vh;
     image-rendering: auto;
@@ -15,17 +15,17 @@ html[data-graphics=refined].interface-ready #app {
   & > footer button img.interface-icon { padding: 0; }
   & #camera-controls img.interface-icon { width: 25px; height: 25px; }
   & #opening-mission .mission-toggle { --cell: 100% 0%; }
-  & #opening-mission[data-step=contract] .mission-toggle { --cell: 100% 50%; }
-  & #opening-mission[data-step=schedule] .mission-toggle { --cell: 0% 75%; }
+  & #opening-mission[data-step=contract] .mission-toggle { --cell: 100% 33.333333%; }
+  & #opening-mission[data-step=schedule] .mission-toggle { --cell: 0% 50%; }
   & #opening-mission[data-step=run] .mission-toggle { --cell: 0% 0%; }
   & .rail-panel[data-hub=station] { --cell: 40% 0%; }
-  & .rail-panel[data-hub=office] { --cell: 100% 50%; }
+  & .rail-panel[data-hub=office] { --cell: 100% 33.333333%; }
   & .rail-panel[data-hub=business] { --cell: 60% 0%; }
-  & .rail-panel[data-hub=menu] { --cell: 20% 25%; }
-  & .rail-section-nav [data-page=schedule] { --cell: 0% 75%; }
-  & .rail-section-nav [data-page=control] { --cell: 20% 75%; }
-  & .rail-section-nav [data-page=infra] { --cell: 40% 75%; }
-  & .rail-section-nav [data-page=fleet] { --cell: 60% 75%; }
+  & .rail-panel[data-hub=menu] { --cell: 20% 16.666667%; }
+  & .rail-section-nav [data-page=schedule] { --cell: 0% 50%; }
+  & .rail-section-nav [data-page=control] { --cell: 20% 50%; }
+  & .rail-section-nav [data-page=infra] { --cell: 40% 50%; }
+  & .rail-section-nav [data-page=fleet] { --cell: 60% 50%; }
   & #build-tray .tray-header strong { --cell: 20% 0%; }
   & .rail-section-nav .page-tab::before, & #build-tray .tray-header strong::before {
     content: '';
@@ -392,4 +392,80 @@ html[data-graphics=refined] #app {
       }
     }
   }
+}
+
+/* Keep the HUD's enamel tabs and icons when entering other station desks. */
+html[data-graphics=refined] #app {
+  & .operator-train {
+    background: linear-gradient(#ffefb510,#fff2c176),url('/assets/refined/station.webp') center 70% / cover;
+    border-color: #755641;
+  }
+  & .rail-panel .workspace-sections button {
+    padding: 7px 3px;
+    line-height: 1.2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #533b24;
+    background: var(--parchment);
+    border: 1px solid #caa872;
+    border-bottom: 0;
+    box-shadow: inset 0 -2px #e2bc81;
+  }
+  & .rail-panel .workspace-sections button[aria-current=page] {
+    color: #fff4d5;
+    background: var(--enamel);
+    border-color: #103a36;
+    box-shadow: inset 0 -3px #ffca68;
+  }
+  & .rail-panel .workspace-sections [data-section=passenger] { --cell: 100% 66.666667%; }
+  & .rail-panel .workspace-sections [data-section=staff] { --cell: 40% 0%; }
+  & .rail-panel .workspace-sections [data-section=services] { --cell: 40% 83.333333%; }
+  & .rail-panel .workspace-sections [data-section=progress] { --cell: 20% 100%; }
+  & .rail-panel .workspace-sections [data-section=shops] { --cell: 60% 0%; }
+  & .rail-panel .workspace-sections [data-section=supplies] { --cell: 20% 83.333333%; }
+  & .rail-panel .workspace-sections [data-section=finance] { --cell: 100% 16.666667%; }
+  & .rail-panel .workspace-sections [data-section=contracts] { --cell: 100% 33.333333%; }
+  & .rail-panel .workspace-sections [data-section=cities] { --cell: 40% 16.666667%; }
+}
+html[data-graphics=refined].interface-ready #app {
+  & .workspace-sections [data-section]::before, & .passenger-summary button::before {
+    content: '';
+    display: block;
+    width: 21px;
+    height: 21px;
+    margin: 0 auto 2px;
+    background: url('/assets/refined/interface.svg') var(--cell) / 600% 700% no-repeat;
+  }
+  & .passenger-summary button {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 2px 6px;
+    padding: 6px 3px 9px;
+    color: #173d37;
+    background: var(--parchment);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    box-shadow: inset 0 -3px #e2bc81, inset 0 0 0 2px #fff8e1;
+  }
+  & .passenger-summary button:is(:hover,:focus-visible) { background: var(--brass); }
+  & .passenger-summary button::before { margin: 0 0 0 auto; width: 28px; height: 28px; }
+  & .passenger-summary strong { justify-self: start; }
+  & .passenger-summary span { grid-column: 1/-1; }
+  & .passenger-summary [data-group=all] { --cell: 100% 66.666667%; }
+  & .passenger-summary [data-group=ticket] { --cell: 100% 33.333333%; }
+  & .passenger-summary [data-group=shop] { --cell: 20% 83.333333%; }
+  & .passenger-summary [data-group=platform] { --cell: 40% 50%; }
+}
+@media (max-height: 500px) {
+  html[data-graphics=refined].interface-ready #app .workspace-sections [data-section]::before { display: none; }
+}
+@keyframes refined-wingbeat {
+  0%, 100% { background-image: url('/assets/refined/fx_pigeon_right_00.png'); }
+  25% { background-image: url('/assets/refined/fx_pigeon_right_01.png'); }
+  50% { background-image: url('/assets/refined/fx_pigeon_right_02.png'); }
+  75% { background-image: url('/assets/refined/fx_pigeon_right_03.png'); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-graphics=refined]:not(.rail-reduced-motion) .menu-flock i { animation-name: refined-wingbeat; }
 }
