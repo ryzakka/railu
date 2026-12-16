@@ -1,3 +1,4 @@
+import {buildGround} from './refined-ground.mjs';
 import {buildStreets} from './refined-streets.mjs';
 import {buildSigns,buildActivitySigns} from "./refined-signs.mjs";
 import {buildDepot,buildTurnouts} from "./refined-depot.mjs";
@@ -179,9 +180,10 @@ for(const y of [32,96]){
 save('platform','theme1_railfield1',track);
 buildConcourse({cut,save,tile,flip,rect});
 buildActors();
-buildLandscape({cut,save,flip,tile});
+buildLandscape({save,flip,tile});
+buildGround({tile,save});
 buildVerge({tile,save});
-buildDepot({cut,tile,save});
+buildDepot({tile,save});
 buildTurnouts({tile,save,track});
 buildSigns({tile,save});
 buildActivitySigns({tile,save});

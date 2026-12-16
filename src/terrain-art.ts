@@ -1,3 +1,4 @@
+import type {GraphicsTheme} from './graphics-theme';
 import type Phaser from 'phaser';
 import {terrainHash,gardenBeds} from './scene-detail';
 import {TILE,WIDTH,HEIGHT} from './state';
@@ -16,49 +17,25 @@ export function drawGrass(ground:Phaser.GameObjects.Graphics,width:number,height
  }
 }
 
-export function grassExtensionTexture(scene:Phaser.Scene,refined=false){
- const key=refined?'refined-grass':'station-grass-extension';
+export function grassExtensionTexture(scene:Phaser.Scene,theme:GraphicsTheme){
+ if(theme.active('landscape'))return theme.key('meadow');
+ const key='station-grass-extension';
  if(!scene.textures.exists(key)){
   const ground=scene.add.graphics();
-  if(refined)drawMeadow(ground);else drawGrass(ground,16,16);
+  drawGrass(ground,16,16);
   ground.generateTexture(key,16*TILE,16*TILE);
   ground.destroy();
  }
  return key;
 }
 
-// Cache one seamless patch shared by the station grounds and depot margins.
+// Stable spacing for the planted beds across redraws.
 function landscapeNoise(seed:number){
  return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 }
-function drawMeadow(g:Phaser.GameObjects.Graphics){
- const random=landscapeNoise(1247);
- const size=TILE*16;
- // Wide low-contrast patches behind the strongly outlined architecture.
- // Wrap the strokes at both edges so the tile has no empty border.
- g.fillStyle(0x89aa77).fillRect(0,0,size,size);
- function stroke(x:number,y:number,w:number,h:number,c:number){
-  x=(x+size)%size;
-  y=(y+size)%size;
-  for(const u of [x,x-size])for(const v of [y,y-size]){
-   if(u+w>0&&v+h>0)g.fillStyle(c).fillRect(u,v,w,h);
-  }
- }
- for(let i=0;i<74;i++){
-  const x=Math.floor(random()*size),y=Math.floor(random()*size),w=8+Math.floor(random()*17);
-  const tint=i%3?0x83a673:0x91af7b;
-  stroke(x,y,w,3,tint);stroke(x+4,y+3,w-6,2,tint);
- }
- for(let i=0;i<56;i++){
-  const x=Math.floor(random()*size),y=Math.floor(random()*size);
-  stroke(x,y,4,1,0x729763);stroke(x+1,y-1,1,1,0x729763);
-  stroke(x+3,y-2,1,2,0xaec885);
- }
-}
-
-export function createLandscape(scene:Phaser.Scene){
+export function createLandscape(scene:Phaser.Scene,theme:GraphicsTheme){
  const group=scene.add.group(),width=WIDTH*TILE,random=landscapeNoise(123);
- group.add(scene.add.tileSprite(0,0,width,HEIGHT*TILE,grassExtensionTexture(scene,true)).setOrigin(0).setDepth(-1.9));
+ group.add(scene.add.tileSprite(0,0,width,HEIGHT*TILE,grassExtensionTexture(scene,theme)).setOrigin(0).setDepth(-1.9));
  const g=scene.add.graphics().setDepth(-1.8);
  group.add(g);
  const rect=(x:number,y:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(x,y,w,h);
@@ -100,7 +77,15 @@ export function drawRoad(g:Phaser.GameObjects.Graphics,start:number,width:number
   for(let x=start;x<start+width;x+=16)rect(x,y,15,4,0xd9bb99);
  }
  for(const y of [road+3,road+3*TILE-4])rect(start,y,width,1,0xe5b562);
- for(let x=start;x<start+width;x+=40){
+ // Stone kerbs, gutter shadows and short cast-iron storm grates.
+ rect(start,road+3*TILE+5,width,2,0x657c57);
+ for(let x=start+20;x+18<start+width;x+=112){
+  for(const y of [road-5,road+3*TILE+1]){
+   rect(x,y,16,4,0x5b5353);
+   for(let j=1;j<15;j+=3)rect(x+j,y,1,3,0xb4a597);
+  }
+ }
+ for(let x=start+(40-start%40)%40;x<start+width;x+=40){
   rect(x,road+23,22,2,0xf9edcf);
   const y=road+5+Math.floor(terrainHash(x,3)*35);
   rect(x+8,y,16,1,0x747784);rect(x+6,y+2,5,1,0x484f60);

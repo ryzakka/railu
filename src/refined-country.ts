@@ -84,6 +84,19 @@ export class RefinedCountry{
     if(x%5<2)rect(river,x-2,u-4,4,3,0xffadc2);
    }
   }
+  // Reed beds break up the regular shoreline. Leave both bridge landings clear.
+  for(let i=0;i<38;i++){
+   const x=15+i*33+Math.round(8*Math.sin(i*3));
+   if(Math.abs(x-41*T)<48)continue;
+   const y=riverLine(x/T)*T+(i%3===0?1:-1)*(53+i%7);
+   for(let n=0;n<7;n++){
+    const h=3+(n*7+i)%9,u=x+2*n,v=y+n%3;
+    rect(river,u,v-1,4,2,0x476948);
+    rect(river,u,v-h,2,h,n%2?0x548348:0x709848);
+    rect(river,u,v-h,1,h-1,0xadc365);
+    if(n%3===1)rect(river,u,v-h-2,2,3,0x975636);
+   }
+  }
   for(const [x,y,w] of [[85,43,6],[86,52,5],[75,56,6],[16,53,5],[32,52,6],[62,54,7]]){
    const key=theme.key('country_5');
    group.add(scene.add.image(x*T,y*T,key).setOrigin(.5,1).setDisplaySize(w*T,w*T*.74).setDepth(-.88));

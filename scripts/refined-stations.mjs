@@ -1,3 +1,4 @@
+import {counter} from './refined-services.mjs';
 import {buildShop} from './refined-streets.mjs';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -98,7 +99,7 @@ export function buildStations({manifest,cut,save,tile}){
   const art=cut('496x'+(end-y)+'+'+(col*512+8)+'+'+y,w,h,'stalls');
   const group='service_'+kind;
   if(shop)buildShop(tile,kind,art,(name,sprite)=>put(name,sprite,group));
-  else put(kind,art,group);
+  else put(kind,counter(tile,kind,art),group);
  }
  buildFittings({put,size,tile,cut});
  buildWeather({save,tile});

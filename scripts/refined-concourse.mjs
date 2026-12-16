@@ -1,3 +1,4 @@
+import {counter,timberBench} from './refined-services.mjs';
 import {buildShop} from './refined-streets.mjs';
 // The hall uses the same 4x logical pixel grid as the rolling stock.
 // Keep open/closed states and the matching extensions in the same load group.
@@ -6,8 +7,8 @@ export function buildConcourse({cut,save,tile,flip,rect}){
  const hall=(key,art)=>save('hall','theme1_'+key,art);
  const furniture=(key,art)=>save('furniture','theme1_'+key,art,true);
  const booth=(box,w=192,h=128)=>cut(box,w,h,'concourse');
- furniture('ticket',booth('638x470+66+24'));
- furniture('bench',booth('712x350+794+634',128,64));
+ furniture('ticket',counter(tile,'ticket'));
+ furniture('bench',timberBench(tile,128));
  for(const [kind,box] of [['cafe','682x490+807+5'],['market','686x454+40+536']]){
   buildShop(tile,kind,booth(box),(name,art)=>save(kind,'theme1_'+name,art,true));
  }

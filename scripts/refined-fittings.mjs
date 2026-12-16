@@ -1,3 +1,7 @@
+import {timberBench} from './refined-services.mjs';
+function shade(c,t){
+ return [16,8,0].reduce((out,shift)=>out|(Math.round((c>>shift&255)*t)<<shift),0);
+}
 // Furniture is drawn in 4x source pixels. Keep each silhouette on its original
 // footprint, including wider alternate seats and twin lanterns.
 export function buildFittings({put,size,tile,cut}){
@@ -13,6 +17,13 @@ export function buildFittings({put,size,tile,cut}){
    box(x+3,y,b-6,d,ink);box(x,y+3,b,d-6,ink);
    box(x+3,y+3,b-6,d-7,c);box(x+4,y+3,b-8,2,rim);
    box(x+4,y+5,2,d-11,rim);
+   // Recessed enamel with a narrow return on the unlit lower/right edges.
+   if(b>=14&&d>=14){
+    const edge=shade(c,.71);
+    box(x+b-6,y+6,3,d-10,edge);
+    box(x+4,y+d-7,b-8,3,edge);
+    box(x+6,y+5,b-13,1,shade(rim,.86));
+   }
   }
   paint({w,h,box,panel});
   const family=key.replace(/^variant_/,'').replace(/_\d+(_off)?$|_(left|right)$|Open$/,'');
@@ -27,6 +38,8 @@ export function buildFittings({put,size,tile,cut}){
   for(let j=0;j<n;j++){
    const x=j*b;
    panel(x+5,h-60,b-10,38,c);panel(x+2,h-31,b-4,18,c,brass);
+   for(let u=x+15;u<x+b-15;u+=18)box(u,h-52,1,18,shade(c,.84));
+   box(x+9,h-24,b-18,2,shade(c,.77));
    for(let u=x+17;u<x+b-11;u+=18)box(u,h-48,3,4,brass);
    for(const u of [x+1,x+b-12])panel(u,h-34,11,25,pine,brass);
   }
@@ -39,7 +52,7 @@ export function buildFittings({put,size,tile,cut}){
  seat('staffRest',[steel,red,teal]);seat('premiumBench',[0x765084,red,pine]);seat('lounge',[pine,red]);
  for(const [i,c] of [wood,steel,red,pine].entries()){
   const key='variant_bench_'+(i+1);
-  if(!i){put(key,cut('712x350+794+634',...size(key),'concourse'),'fitting_bench');continue;}
+  if(!i){put(key,timberBench(tile,size(key)[0]),'fitting_bench');continue;}
   draw(key,({w,box,panel})=>{
    for(const x of [10,w-20])panel(x,34,10,28,steel);
    for(let j=0;j<3;j++)panel(6,3+j*15,w-12,16,c);
@@ -50,6 +63,7 @@ export function buildFittings({put,size,tile,cut}){
   for(const x of [2,96]){panel(x,32,30,60,wood);panel(x,41,30,32,red);}
   panel(54,43,20,43,wood);panel(41,78,46,15,pine);
   panel(27,18,74,45,[ivory,teal,wood][i],brass);
+  for(const y of [25,42,57])box(35,y,58,1,0xb58158);
   for(const x of [36,75]){panel(x,31,18,18,ivory);box(x+6,37,7,6,brass);}
   panel(56,12,16,25,teal);box(60,6,9,10,red);
  });
@@ -115,6 +129,19 @@ export function buildFittings({put,size,tile,cut}){
    for(let x=0;x<64;x+=b)for(let y=0;y<h;y+=d){
     box(x+1,y+1,b-1,d-1,ivory);box(x+2,y+2,b-2,d-2,c);
    }
+   if(h===64){
+    const line=shade(c,.88);
+    if(kind==='floorA'||d===16){
+     for(let x=1;x<64;x+=16){
+      box(x,1,1,62,line);
+      const v=(x*7)%42+8;
+      box(x+4,v,1,11,line);box(x+1,v,14,1,line);
+     }
+    }else{
+     for(const u of [5,54])for(const v of [5,54])box(u,v,5,5,line);
+     for(let x=12;x<50;x+=13)box(x,(x*7)%37+12,4,1,line);
+    }
+   }
    if(h===128){panel(0,1,64,18,brass);panel(0,96,64,32,pine);if(i===2)panel(18,8,28,111,ivory,brass);}
   }));
  }
@@ -135,7 +162,8 @@ export function buildFittings({put,size,tile,cut}){
    panel(0,7,w,h-7,pine,brass);
    for(let j=0;j<n;j++)for(const v of [14,14+d]){
     panel(3+j*32,v,26,d-1,k==='recyclingDecor'?[blue,teal,wood,steel][j]:steel,mint);
-    box(j*32+9,v+10,13,5,ink);box(j*32+19,v+21,5,5,brass);
+    for(const y of [6,10,14])box(j*32+9,v+y,13,2,ink);
+    box(j*32+8,v+20,9,5,ivory);box(j*32+19,v+21,5,5,brass);
    }
   });
  }
@@ -152,6 +180,12 @@ export function buildFittings({put,size,tile,cut}){
     panel(12,20,40,37,steel,mint);box(19,29,24,5,ivory);
     for(let x=14;x<52;x+=10)box(x,66,7,7,brass);
    }
+   if(!vend){
+    box(18,38,26,3,mint);box(18,45,15,2,mint);
+    box(15,78,34,2,teal);
+   }else{
+    for(const y of [24,42,60])box(16,y+5,32,2,ivory);
+   }
    panel(10,93,44,23,ink,brass);box(17,100,27,5,ivory);
   });
  }
@@ -167,7 +201,10 @@ export function buildFittings({put,size,tile,cut}){
  draw('infoDesk',({panel,box})=>{
   panel(4,21,120,97,pine,brass);panel(12,27,104,65,steel,mint);
   panel(40,2,48,55,blue);box(60,13,8,7,ivory);box(60,25,8,21,ivory);
+  panel(14,58,36,28,ink,brass);box(20,65,23,12,mint);
+  for(let x=74;x<105;x+=10){box(x,62,9,23,x%4?red:pine);box(x+1,65,7,4,ivory);}
   panel(0,85,128,43,wood,brass);panel(24,91,80,30,pine,brass);
+  for(const x of [49,62,75]){box(x,101,6,11,brass);box(x-3,104,12,5,brass);}
  });
  draw('bridge',({box})=>{
   box(0,0,128,128,ink);
@@ -200,7 +237,11 @@ export function buildFittings({put,size,tile,cut}){
  });
  function luggage(box,panel,x,y,c){
   panel(x+11,y,24,20,brass);panel(x,y+10,46,40,c);
-  for(const u of [9,32])box(x+u,y+13,5,33,brass);
+  for(const u of [9,32]){
+   box(x+u,y+13,5,33,brass);box(x+u,y+13,2,33,ivory);
+   box(x+u-1,y+26,7,6,ink);box(x+u+1,y+27,3,3,brass);
+  }
+  box(x+18,y+18,10,6,ivory);
  }
  variants('suitcaseDisplay',2,({box,panel},i)=>luggage(box,panel,9,13,[blue,wood,red][i]));
  variants('luggageTrolley',1,({box,panel},i)=>{

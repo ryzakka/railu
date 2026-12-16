@@ -64,11 +64,14 @@ export function drawDepotArt(
  };
 
  const yardLeft=depotStart-5,yardTop=depotLeadRow-1;
- const grass=grassExtensionTexture(scene,graphics.active('landscape'));
- group.addMultiple([
-  scene.add.tileSprite(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,grass).setOrigin(0).setDepth(-.99),
-  scene.add.tileSprite(0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,grass).setOrigin(0).setDepth(-.99),
- ]);
+ const grass=grassExtensionTexture(scene,graphics);
+ const east=scene.add.tileSprite(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,grass);
+ const south=scene.add.tileSprite(0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,grass);
+ group.addMultiple([east.setOrigin(0).setDepth(-.99),south.setOrigin(0).setDepth(-.99)]);
+ if(graphics.active('landscape')){
+  east.setTilePosition(WIDTH*TILE,0);
+  south.setTilePosition(0,HEIGHT*TILE);
+ }
  const boundary=scene.add.graphics().setDepth(-.97);
  boundary.fillStyle(0x777761).fillRect(yardLeft*TILE,yardTop*TILE,(depotWidth-yardLeft)*TILE,(height-yardTop-1)*TILE);
  group.add(boundary);
@@ -97,6 +100,8 @@ export function drawDepotArt(
  addLamp(yardLeft+2.1,yardTop+2.3);
  addLamp(depotSpine-1.5,depotLeadRow-.1);
 
+ const markings=graphics.active('yard')?scene.add.graphics().setDepth(-.92):undefined;
+ if(markings)group.add(markings);
  const lastRow=depotTrackRow(depotTrackCount(r)-1);
  const spineStart=depotLeadRow+2,spineEnd=lastRow-5+1;
  const spine=scene.add.tileSprite(depotSpine*TILE,(spineStart+spineEnd)/2*TILE,
@@ -107,6 +112,25 @@ export function drawDepotArt(
  for(let index=-1;index<depotTrackCount(r);index++){
   const row=index===-1?workshopRow:depotTrackRow(index);
   const storage=index>=0&&index<depot.storage;
+  if(markings){
+   // Recessed drains and painted corners stay on the concrete, behind
+   // the walkways, switches and vehicles, even on expanded depot rows.
+   const x=depotStart*TILE,y=(row+2)*TILE,width=(depotEnd-depotStart)*TILE;
+   markings.fillStyle(0x67594e,.38).fillRect(x-6,y-34,width,37);
+   markings.fillStyle(0x62504a,.36).fillRect(x,y,width-18,2);
+   for(let u=x+60;u<x+width-46;u+=96){
+    const c=storage?0xf9d78d:0xfaf0ce;
+    markings.fillStyle(c,.85).fillRect(u,y+5,18,2).fillRect(u,y+6,2,6);
+    markings.fillRect(u+62,y+5,18,2).fillRect(u+78,y+6,2,6);
+    markings.fillStyle(0x837871,.66).fillRect(u+25,y+8,30,2);
+    markings.fillStyle(0x5e5352).fillRect(u+30,y+4,20,5);
+    for(let k=0;k<19;k+=3)markings.fillStyle(0xb4a89b).fillRect(u+31+k,y+4,1,4);
+   }
+   const apron=(depotStart-2.8)*TILE;
+   markings.fillStyle(0x78695b).fillRect(apron,y-28,19,19);
+   markings.fillStyle(0xc3ad88).fillRect(apron+1,y-27,17,17);
+   for(let j=0;j<3;j++)markings.fillStyle(0x655c5c).fillRect(apron+4,y-24+j*4,11,2);
+  }
   tile('service_walk',depotStart-.3,row-1.12,depotEnd-depotStart+.5,1,-.9);
   horizontal(depotStart,depotEnd,row);
   if(index===-1)tile('inspection_track',depotStart+2,row,19,2,-.21);

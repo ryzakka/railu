@@ -297,7 +297,7 @@ class Station extends Phaser.Scene {
   const landscape=this.graphicsTheme.active('landscape');
   if(landscape!==this.refinedLandscape){
    this.refinedLandscape=landscape;
-   if(landscape&&!this.scenery)this.scenery=createLandscape(this);
+   if(landscape&&!this.scenery)this.scenery=createLandscape(this,this.graphicsTheme);
    this.scenery?.setVisible(landscape);
    for(const {image,key} of this.forest){
     this.graphicsTheme.apply(image,key);
@@ -577,8 +577,13 @@ class Station extends Phaser.Scene {
  }
  private drawRail(){
  const track=this.graphicsTheme.key(themeKey('railfield1'));
- const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
+ const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.refinedLandscape,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.signals.clear();this.platformBoards.clear();
  for(const lane of state.rail.lanes){
+ if(this.refinedLandscape){
+  const edge=this.graphicsTheme.key('ballastEdge');
+  this.railLayer.add(this.add.tileSprite(0,lane.row*TILE-10,depotWidth*TILE,52,edge)
+   .setOrigin(0).setTilePosition(lane.id*113,0).setDepth(-.48));
+ }
  this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));const signal=this.add.graphics().setDepth(790);this.signals.set(lane.id,signal);this.railLayer.add(signal);if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
  for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.stationImage(x*TILE,(lane.row-3)*TILE-10,k).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
  for(let x=start;x<end;x++){const k=(lane.id===1?'south':'islandFit')+(x===start?'L':x===end-1?'R':'M');this.railLayer.add(this.stationImage(x*TILE,(lane.row-3)*TILE,k).setOrigin(0).setDepth(-.1));}
