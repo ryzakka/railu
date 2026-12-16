@@ -36,6 +36,10 @@ export class WorldVisuals {
   this.rain=a.tileSprite(0,0,W,H,frameKey('rain_light',0)).setOrigin(0).setDepth(9010).setVisible(false);
   this.fog=a.tileSprite(0,0,W,H,frameKey('fog_low',0)).setOrigin(0).setDepth(9008).setVisible(false).setTileScale(4,3);
  }
+ private outdoor(id:string,classic:string,x:number,y:number,depth:number,alpha=1){
+  const key=this.graphics.key(classic);
+  return this.image(id,key,x,y,depth,alpha).setScale(this.graphics.scale(key));
+ }
  private image(id:string,key:string,x:number,y:number,depth:number,alpha=1,w?:number,h?:number){
   let p=this.pool.get(id);if(!p){p=this.scene.add.image(x,y,key);this.pool.set(id,p);}this.seen.add(id);
   if(p.texture.key!==key)p.setTexture(key);p.setVisible(true).setPosition(x,y).setDepth(depth).setAlpha(alpha);if(w!==undefined&&h!==undefined)p.setDisplaySize(w,h);return p;
@@ -105,9 +109,9 @@ export class WorldVisuals {
 
   }
   if(roofs){for(const lane of s.rail.lanes){if(!lane.platform)continue;const start=platformStart(lane),end=start+lane.platform;for(let x=start+2;x<end-2;x+=2)this.image(`shade${lane.id}:${x}`,'fx_shadow_canopy_strip',(x+.5)*TILE,(lane.row-2.2)*TILE,.5,.45,32,32);}}
-  for(const [i,x] of [8,16,26,37,46,57,68,77].entries()){const y=2.6*TILE;const size=['small','medium','large'][i%3];const key=`theme${s.progress.level}_garden_${size}`;const plant=this.image('plant'+i,key,x*TILE,y,45,1);plant.setOrigin(.5,1);this.image('plantShadow'+i,'fx_shadow_plant',x*TILE,y-1,44,.65);}
+  for(const [i,x] of [8,16,26,37,46,57,68,77].entries()){const y=2.6*TILE;const size=['small','medium','large'][i%3];const key=`theme${s.progress.level}_garden_${size}`;const plant=this.outdoor('plant'+i,key,x*TILE,y,45,1);plant.setOrigin(.5,1);this.image('plantShadow'+i,'fx_shadow_plant',x*TILE,y-1,44,.65);}
   // Permanent roadside lamps and facade lights follow day/night, without adding simulation facilities.
-  for(const x of streetLamps){const px=x*TILE,py=3.9*TILE;const on=env&&light.night>.18;this.image('streetLamp'+x,`theme${s.progress.level}_streetLamp${on?'On':'Off'}`,px,py,py,1).setOrigin(.5,1);this.image('streetShadow'+x,'fx_shadow_lamp',px,py-1,py-.2,.6,18,9);if(on)this.image('streetGlow'+x,s.progress.level>=5?'fx_lamp_cool_small':'fx_lamp_warm_small',px,py-24,9000,light.night*.75);}
+  for(const x of streetLamps){const px=x*TILE,py=3.9*TILE;const on=env&&light.night>.18;this.outdoor('streetLamp'+x,`theme${s.progress.level}_streetLamp${on?'On':'Off'}`,px,py,py,1).setOrigin(.5,1);this.image('streetShadow'+x,'fx_shadow_lamp',px,py-1,py-.2,.6,18,9);if(on)this.image('streetGlow'+x,s.progress.level>=5?'fx_lamp_cool_small':'fx_lamp_warm_small',px,py-24,9000,light.night*.75);}
   for(const f of wallFixtures){if(f.key!=='wallLantern')continue;const px=(f.x+.5)*TILE,py=9*TILE-4;const on=env&&light.night>.12;const key=this.graphics.key(`theme${s.progress.level}_wallLantern${on?'On':''}`);this.image('wallLamp'+f.x,key,px,py,9*TILE+.75).setOrigin(.5,1).setScale(this.graphics.scale(key));if(on)this.image('wallGlow'+f.x,s.progress.level>=5?'fx_lamp_cool_small':'fx_lamp_warm_small',px,py-8,9000,light.night*.8*(1-roofOpacity));}
   for(let x=19;x<65;x++){if(x===40||x===41)continue;this.image('wallShadow'+x,'fx_shadow_wall_strip',(x+.5)*TILE,9.4*TILE,.11,.33,16,11);}
   if(env&&preferences.motion){for(const e of s.staff.employees){if(!e.active||!e.ready||e.resting)continue;const p=staff.get(e.id)?.image;if(!p)continue;if(e.role==='cook'&&Object.values(s.commerce.shops).some(sh=>sh.id===e.facility&&(sh.production??[]).length>0))this.image(`cookSteam${e.id}`,frameKey('steam',frameAt(time,8,125,e.id)),p.x+8,p.y-22,p.depth+.4,.48,20,20);if(e.role==='gardener'&&s.items.some(a=>a.kind==='planter'&&Math.abs(a.x-e.pos.x)+Math.abs(a.y-e.pos.y)<=4&&s.minute-(s.staff.gardenCare?.[a.id]??-1000)<1))this.image(`gardenSparkle${e.id}`,frameKey('sparkle',frameAt(time,8,95,e.id)),p.x,p.y-8,p.depth+.4,.65,16,16);}
@@ -115,7 +119,7 @@ export class WorldVisuals {
   // Decorative scenery remains in permanent strips; never changes collision or ownership.
 
   if(env&&this.rainAlpha>.02){for(let i=0;i<9;i++){const x=(6+i*9)*TILE,y=(i%2?6.55:4.45)*TILE;this.image('puddle'+i,'fx_puddle_'+(i%3+1),x,y,-.2,.65*this.rainAlpha);if(preferences.motion)this.image('splash'+i,frameKey('rain_splash',frameAt(time,6,100,i)),x,y,1,.65*this.rainAlpha);}}
-  if(env&&preferences.motion&&!rainy&&!foggy&&light.night<.6){for(let i=0;i<budget.birds;i++){const east=i%2===0;const x=(((time*(east?.017:-.014)+i*217)%(W+60))+(W+60))%(W+60)-30;this.image('bird'+i,frameKey(east?'pigeon_right':'pigeon_left',frameAt(time,4,135,i)),x,(i%2?5.3:26.8)*TILE+Math.sin(time*.0018+i)*9,1700,.9);}
+  if(env&&preferences.motion&&!rainy&&!foggy&&light.night<.6){for(let i=0;i<budget.birds;i++){const east=i%2===0;const x=(((time*(east?.017:-.014)+i*217)%(W+60))+(W+60))%(W+60)-30;this.outdoor('bird'+i,frameKey(east?'pigeon_right':'pigeon_left',frameAt(time,4,135,i)),x,(i%2?5.3:26.8)*TILE+Math.sin(time*.0018+i)*9,1700,.9);}
    for(let i=0;i<budget.leaves;i++){const x=((i*191+time*.009)%(W+24))-12,y=(i%2?6.5:27.6)*TILE+Math.sin(time*.002+i*2)*9;this.image('leaf'+i,frameKey(i%3===0?'leaf_amber':'leaf_green',frameAt(time,8,160,i)),x,y,651,.65);}}
   // Remove stale objects when entities disappear, keep active object identities across frames.
   for(const [id,obj] of this.pool)if(!this.seen.has(id)){obj.destroy();this.pool.delete(id);}

@@ -1,7 +1,7 @@
 import {stationRoute} from './station-board';
 import {action} from './presentation-ui';
 import {pagePicker} from './navigation';
-import assets from './assets.json';
+import {actorPreview} from './asset-ui';
 import {reputation,type Passenger,type Cell} from './passengers.ts';
 import {passengerDensity} from './passenger-life.ts';
 import {plannedLane} from './railway.ts';
@@ -37,7 +37,7 @@ export function passengerPanel(s:State,lang:string,onClose:()=>void,focus?:(p:Ce
   hero.className='station-passenger-profile';
   const avatar=document.createElement('img');
   avatar.className='npc-profile-sprite';
-  avatar.src=(assets as Record<string,string>)[`p_${p.appearance}_idle_south_0`];
+  actorPreview(avatar,`p_${p.appearance}_idle_south_0`);
   avatar.alt='';
   const identity=document.createElement('div');
   const name=document.createElement('h3');

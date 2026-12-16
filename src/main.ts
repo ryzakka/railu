@@ -1,5 +1,5 @@
 import {drawDepotArt,preloadDepotArt,updateDepotArt,type DepotArt} from './depot-art';
-import {drawGrass} from './terrain-art';
+import {drawGrass,createLandscape} from './terrain-art';
 import {operationsHud,operationsPanel} from './operations-board';
 import {serviceOccupancy,serviceFee,serviceSpecs} from './station-services.ts';
 import {platformNotices,platformNoticeTime} from './platform-information.ts';
@@ -283,9 +283,20 @@ class Station extends Phaser.Scene {
  private gableKey?:string;
  private customWalls=false;
  private refinedHall=false;
+ private refinedLandscape=false;
+ private scenery?:Phaser.GameObjects.Group;
+ private forest:{image:Phaser.GameObjects.Image,key:string}[]=[];
  private refinedFurniture=false;
  private updateTheme(){
   this.graphicsTheme.sync(preferences.graphics);
+  const landscape=this.graphicsTheme.active('landscape');
+  if(landscape!==this.refinedLandscape){
+   this.refinedLandscape=landscape;
+   if(landscape&&!this.scenery)this.scenery=createLandscape(this);
+   this.scenery?.setVisible(landscape);
+   for(const {image,key} of this.forest)this.graphicsTheme.apply(image,key);
+   this.depotSignature='';
+  }
   const levelChanged=this.shownLevel!==state.progress.level;
   const hall=state.progress.level===1&&this.graphicsTheme.active('hall');
   const furniture=state.progress.level===1&&this.graphicsTheme.active('furniture');
@@ -304,7 +315,7 @@ class Station extends Phaser.Scene {
   if(levelChanged)this.cameras.main.fadeIn(450,230,218,182);
  }
  private motionSpeed=1;private boardingEvents=new Map<number,BoardingEvent>();private boardingSprites=new Map<number,Phaser.GameObjects.Sprite>();private zoomTarget=1;private zoomAnchor?:{x:number,y:number};private centerTarget=false;private roofAlpha=0;private streetTime=0;private trafficSprites:Phaser.GameObjects.Image[]=[];private streetPeople:Phaser.GameObjects.Sprite[]=[];private serviceIcons=new Map<number,Phaser.GameObjects.Image>();private serviceIconKeys=new Map<number,string>();
- private drawStreet(delta:number,runningSpeed:number){if(runningSpeed>0&&preferences.motion)this.streetTime+=Math.min(delta,100);const w=WIDTH*TILE;for(let i=0;i<4;i++){let car=this.trafficSprites[i];if(!car){car=this.add.image(0,0,`road_car_${i%3}`).setOrigin(.5,1);this.trafficSprites.push(car);}const p=trafficPose(this.streetTime,i,w);car.setPosition(p.x,p.lane*TILE).setFlipX(!p.east).setDepth(p.lane*TILE).setVisible(preferences.motion);}for(let i=0;i<4;i++){const east=i%2===0,x=((this.streetTime*(east?.009:-.009)+i*293)%(w+40)+(w+40))%(w+40)-20;const key=`p_${['casual_man','casual_woman'][i%2]}_walk_${east?'east':'west'}_${Math.floor(this.streetTime/150+i)%4}`;let sprite=this.streetPeople[i];if(!sprite){sprite=this.actorSprite(0,0,this.actorTexture(key)?key:'p_casual_man_walk_east_0');this.streetPeople.push(sprite);}this.updateActor(sprite,this.actorTexture(key)?key:'p_casual_man_walk_east_0');sprite.setPosition(x,(i<2?3.8:7.8)*TILE).setDepth((i<2?3.8:7.8)*TILE).setVisible(preferences.motion);}}
+ private drawStreet(delta:number,runningSpeed:number){if(runningSpeed>0&&preferences.motion)this.streetTime+=Math.min(delta,100);const w=WIDTH*TILE;for(let i=0;i<4;i++){let car=this.trafficSprites[i];if(!car){car=this.add.image(0,0,`road_car_${i%3}`).setOrigin(.5,1);this.trafficSprites.push(car);}this.graphicsTheme.apply(car,`road_car_${i%3}`);const p=trafficPose(this.streetTime,i,w);car.setPosition(p.x,p.lane*TILE).setFlipX(!p.east).setDepth(p.lane*TILE).setVisible(preferences.motion);}for(let i=0;i<4;i++){const east=i%2===0,x=((this.streetTime*(east?.009:-.009)+i*293)%(w+40)+(w+40))%(w+40)-20;const key=`p_${['casual_man','casual_woman'][i%2]}_walk_${east?'east':'west'}_${Math.floor(this.streetTime/150+i)%4}`;let sprite=this.streetPeople[i];if(!sprite){sprite=this.actorSprite(0,0,this.actorTexture(key)?key:'p_casual_man_walk_east_0');this.streetPeople.push(sprite);}this.updateActor(sprite,this.actorTexture(key)?key:'p_casual_man_walk_east_0');sprite.setPosition(x,(i<2?3.8:7.8)*TILE).setDepth((i<2?3.8:7.8)*TILE).setVisible(preferences.motion);}}
  private drawServiceDetails(){const seen=new Set<number>();for(const p of state.passengers.people){const o=this.people.get(p.id);if(!o||!preferences.motion)continue;const v=p.visit;const key=p.phase==='facility'&&v&&isLocker(v.kind)&&v.progress>0?'activity_bag':p.phase==='dining'&&p.seated?'activity_food':p.phase==='shop'&&(p.shopProgress??0)>0?'activity_shop':undefined;if(!key)continue;seen.add(p.id);let icon=this.serviceIcons.get(p.id);if(!icon){icon=this.add.image(0,0,key).setDisplaySize(10,10);this.serviceIcons.set(p.id,icon);}if(this.serviceIconKeys.get(p.id)!==key){icon.setTexture(key).setDisplaySize(10,10);this.serviceIconKeys.set(p.id,key);}const bob=Math.sin(state.minute*3+p.id)*1.2;icon.setPosition(o.sprite.x+6,o.sprite.y-10+bob).setDepth(o.sprite.depth+.3).setAlpha(.9*o.sprite.alpha);}
  for(const [id,o] of this.serviceIcons)if(!seen.has(id)){o.destroy();this.serviceIcons.delete(id);this.serviceIconKeys.delete(id);}}
  
@@ -336,8 +347,18 @@ class Station extends Phaser.Scene {
   }
  }
  private actorTexture(key:string){return (actorAtlases as Record<string,string>)[key];}
- private actorSprite(x:number,y:number,key:string){const group=this.actorTexture(key);return this.add.sprite(x,y,group??key,group?key:undefined).setOrigin(.5,1);}
- private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){const group=this.actorTexture(key);if(group){if(sprite.texture.key!==group||sprite.frame.name!==key)sprite.setTexture(group,key);}else if(sprite.texture.key!==key)sprite.setTexture(key);}
+ private actorSprite(x:number,y:number,key:string){
+  const group=this.actorTexture(key);
+  const texture=group?this.graphicsTheme.actor(group):key;
+  return this.add.sprite(x,y,texture,group?key:undefined).setOrigin(.5,1).setScale(group&&texture!==group ? .5 : 1);
+ }
+ private updateActor(sprite:Phaser.GameObjects.Sprite,key:string){
+  const group=this.actorTexture(key);
+  if(group){
+   const texture=this.graphicsTheme.actor(group);
+   if(sprite.texture.key!==texture||sprite.frame.name!==key)sprite.setTexture(texture,key).setScale(texture===group?1:.5);
+  }else if(sprite.texture.key!==key)sprite.setTexture(key).setScale(1);
+ }
  create(){
   this.graphicsTheme=new GraphicsTheme(this);
   this.graphicsTheme.sync(preferences.graphics);
@@ -374,7 +395,11 @@ class Station extends Phaser.Scene {
  for(let x=0;x<WIDTH;x++){for(const y of [0,1,37]){if((x*7+y*11)%5===0)ground.fillStyle(0x688d4c,.7).fillRect(x*TILE,y*TILE+3,13,8);if((x+y)%7===0)ground.fillStyle(0xe0c682,.9).fillRect(x*TILE+3,y*TILE+5,2,2);}}
  for(let x=35;x<47;x++)for(const y of [7,8])if(x===35||x===46)this.themed(x*TILE,y*TILE,'borderFloor').setOrigin(0).setDepth(-.35);
  // Preserve open construction parcels; trees are only on the permanent scenery strip.
- for(const [x,y] of [[5,3],[12,3],[22,3],[32,3],[51,3],[63,3],[74,3],[80,3],[3,19],[80,19],[4,36],[79,36]])this.add.image(x*TILE,y*TILE,`tree${(x+y)%3}`).setOrigin(.5,1).setDepth(y*TILE);
+ for(const [x,y] of [[5,3],[12,3],[22,3],[32,3],[51,3],[63,3],[74,3],[80,3],[3,19],[80,19],[4,36],[79,36]]){
+  const key=`tree${(x+y)%3}`;
+  const image=this.add.image(x*TILE,y*TILE,key).setOrigin(.5,1).setDepth(y*TILE);
+  this.forest.push({image,key});
+ }
  const shellStart=this.staticTheme.length;
  for(const x of windowColumns){this.themed((x+2.5)*TILE,9*TILE,`windowAlt${1+Math.floor(x/6)%3}`).setOrigin(.5,1).setDepth(9*TILE+.3);}
  for(const x of [18,30,48,65])this.themed((x+.5)*TILE,9*TILE,'column').setOrigin(.5,1).setDepth(9*TILE+.2);
@@ -480,7 +505,7 @@ class Station extends Phaser.Scene {
    this.depotSignature=sig;
    this.cameras.main.setBounds(0,0,depotWidth*TILE,depotHeight(r)*TILE);
    this.depotArt?.group.destroy(true);
-   this.depotArt=drawDepotArt(this,state,themeKey,tr);
+   this.depotArt=drawDepotArt(this,state,themeKey,tr,this.refinedLandscape);
   }
   if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme);
   const visible=new Set<number>(),job=d.job;

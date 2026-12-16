@@ -459,5 +459,1485 @@
       "w": 64,
       "h": 64
     }
+  },
+  "landscape": {
+    "tree0": {
+      "path": "./assets/refined/tree0.png",
+      "w": 160,
+      "h": 216
+    },
+    "tree1": {
+      "path": "./assets/refined/tree1.png",
+      "w": 160,
+      "h": 216
+    },
+    "tree2": {
+      "path": "./assets/refined/tree2.png",
+      "w": 160,
+      "h": 216
+    },
+    "road_car_0": {
+      "path": "./assets/refined/road_car_0.png",
+      "w": 136,
+      "h": 68
+    },
+    "road_car_1": {
+      "path": "./assets/refined/road_car_1.png",
+      "w": 136,
+      "h": 68
+    },
+    "road_car_2": {
+      "path": "./assets/refined/road_car_2.png",
+      "w": 136,
+      "h": 68
+    },
+    "theme1_garden_small": {
+      "path": "./assets/refined/theme1_garden_small.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme1_garden_medium": {
+      "path": "./assets/refined/theme1_garden_medium.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme1_garden_large": {
+      "path": "./assets/refined/theme1_garden_large.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme1_streetLampOff": {
+      "path": "./assets/refined/theme1_streetLampOff.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme1_streetLampOn": {
+      "path": "./assets/refined/theme1_streetLampOn.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme2_garden_small": {
+      "path": "./assets/refined/theme2_garden_small.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme2_garden_medium": {
+      "path": "./assets/refined/theme2_garden_medium.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme2_garden_large": {
+      "path": "./assets/refined/theme2_garden_large.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme2_streetLampOff": {
+      "path": "./assets/refined/theme2_streetLampOff.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme2_streetLampOn": {
+      "path": "./assets/refined/theme2_streetLampOn.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme3_garden_small": {
+      "path": "./assets/refined/theme3_garden_small.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme3_garden_medium": {
+      "path": "./assets/refined/theme3_garden_medium.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme3_garden_large": {
+      "path": "./assets/refined/theme3_garden_large.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme3_streetLampOff": {
+      "path": "./assets/refined/theme3_streetLampOff.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme3_streetLampOn": {
+      "path": "./assets/refined/theme3_streetLampOn.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme4_garden_small": {
+      "path": "./assets/refined/theme4_garden_small.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme4_garden_medium": {
+      "path": "./assets/refined/theme4_garden_medium.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme4_garden_large": {
+      "path": "./assets/refined/theme4_garden_large.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme4_streetLampOff": {
+      "path": "./assets/refined/theme4_streetLampOff.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme4_streetLampOn": {
+      "path": "./assets/refined/theme4_streetLampOn.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme5_garden_small": {
+      "path": "./assets/refined/theme5_garden_small.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme5_garden_medium": {
+      "path": "./assets/refined/theme5_garden_medium.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme5_garden_large": {
+      "path": "./assets/refined/theme5_garden_large.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme5_streetLampOff": {
+      "path": "./assets/refined/theme5_streetLampOff.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme5_streetLampOn": {
+      "path": "./assets/refined/theme5_streetLampOn.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme6_garden_small": {
+      "path": "./assets/refined/theme6_garden_small.png",
+      "w": 64,
+      "h": 64
+    },
+    "theme6_garden_medium": {
+      "path": "./assets/refined/theme6_garden_medium.png",
+      "w": 64,
+      "h": 96
+    },
+    "theme6_garden_large": {
+      "path": "./assets/refined/theme6_garden_large.png",
+      "w": 96,
+      "h": 128
+    },
+    "theme6_streetLampOff": {
+      "path": "./assets/refined/theme6_streetLampOff.png",
+      "w": 48,
+      "h": 128
+    },
+    "theme6_streetLampOn": {
+      "path": "./assets/refined/theme6_streetLampOn.png",
+      "w": 48,
+      "h": 128
+    },
+    "fx_pigeon_right_00": {
+      "path": "./assets/refined/fx_pigeon_right_00.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_left_00": {
+      "path": "./assets/refined/fx_pigeon_left_00.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_right_01": {
+      "path": "./assets/refined/fx_pigeon_right_01.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_left_01": {
+      "path": "./assets/refined/fx_pigeon_left_01.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_right_02": {
+      "path": "./assets/refined/fx_pigeon_right_02.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_left_02": {
+      "path": "./assets/refined/fx_pigeon_left_02.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_right_03": {
+      "path": "./assets/refined/fx_pigeon_right_03.png",
+      "w": 64,
+      "h": 48
+    },
+    "fx_pigeon_left_03": {
+      "path": "./assets/refined/fx_pigeon_left_03.png",
+      "w": 64,
+      "h": 48
+    }
+  },
+  "fleet_steam_heritage": {
+    "loco_steam_heritage_green_gold_right_closed": {
+      "path": "./assets/refined/loco_steam_heritage_green_gold_right_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_green_gold_left_closed": {
+      "path": "./assets/refined/loco_steam_heritage_green_gold_left_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_steam_heritage_blue_cream_right_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_steam_heritage_blue_cream_left_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_red_cream_right_closed": {
+      "path": "./assets/refined/loco_steam_heritage_red_cream_right_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_red_cream_left_closed": {
+      "path": "./assets/refined/loco_steam_heritage_red_cream_left_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_green_gold_right_open": {
+      "path": "./assets/refined/loco_steam_heritage_green_gold_right_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_green_gold_left_open": {
+      "path": "./assets/refined/loco_steam_heritage_green_gold_left_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_blue_cream_right_open": {
+      "path": "./assets/refined/loco_steam_heritage_blue_cream_right_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_blue_cream_left_open": {
+      "path": "./assets/refined/loco_steam_heritage_blue_cream_left_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_red_cream_right_open": {
+      "path": "./assets/refined/loco_steam_heritage_red_cream_right_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_steam_heritage_red_cream_left_open": {
+      "path": "./assets/refined/loco_steam_heritage_red_cream_left_open.png",
+      "w": 512,
+      "h": 176
+    }
+  },
+  "fleet_diesel_shunter": {
+    "loco_diesel_shunter_green_gold_right_closed": {
+      "path": "./assets/refined/loco_diesel_shunter_green_gold_right_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_green_gold_left_closed": {
+      "path": "./assets/refined/loco_diesel_shunter_green_gold_left_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_diesel_shunter_blue_cream_right_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_diesel_shunter_blue_cream_left_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_red_cream_right_closed": {
+      "path": "./assets/refined/loco_diesel_shunter_red_cream_right_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_red_cream_left_closed": {
+      "path": "./assets/refined/loco_diesel_shunter_red_cream_left_closed.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_green_gold_right_open": {
+      "path": "./assets/refined/loco_diesel_shunter_green_gold_right_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_green_gold_left_open": {
+      "path": "./assets/refined/loco_diesel_shunter_green_gold_left_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_blue_cream_right_open": {
+      "path": "./assets/refined/loco_diesel_shunter_blue_cream_right_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_blue_cream_left_open": {
+      "path": "./assets/refined/loco_diesel_shunter_blue_cream_left_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_red_cream_right_open": {
+      "path": "./assets/refined/loco_diesel_shunter_red_cream_right_open.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_shunter_red_cream_left_open": {
+      "path": "./assets/refined/loco_diesel_shunter_red_cream_left_open.png",
+      "w": 512,
+      "h": 176
+    }
+  },
+  "fleet_electric": {
+    "loco_electric_green_gold_right": {
+      "path": "./assets/refined/loco_electric_green_gold_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_electric_green_gold_left": {
+      "path": "./assets/refined/loco_electric_green_gold_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_electric_blue_cream_right": {
+      "path": "./assets/refined/loco_electric_blue_cream_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_electric_blue_cream_left": {
+      "path": "./assets/refined/loco_electric_blue_cream_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_electric_red_cream_right": {
+      "path": "./assets/refined/loco_electric_red_cream_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_electric_red_cream_left": {
+      "path": "./assets/refined/loco_electric_red_cream_left.png",
+      "w": 512,
+      "h": 176
+    }
+  },
+  "fleet_diesel_hood": {
+    "loco_diesel_hood_green_gold_right": {
+      "path": "./assets/refined/loco_diesel_hood_green_gold_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_hood_green_gold_left": {
+      "path": "./assets/refined/loco_diesel_hood_green_gold_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_hood_blue_cream_right": {
+      "path": "./assets/refined/loco_diesel_hood_blue_cream_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_hood_blue_cream_left": {
+      "path": "./assets/refined/loco_diesel_hood_blue_cream_left.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_hood_red_cream_right": {
+      "path": "./assets/refined/loco_diesel_hood_red_cream_right.png",
+      "w": 512,
+      "h": 176
+    },
+    "loco_diesel_hood_red_cream_left": {
+      "path": "./assets/refined/loco_diesel_hood_red_cream_left.png",
+      "w": 512,
+      "h": 176
+    }
+  },
+  "fleet_highspeed_cab": {
+    "loco_highspeed_cab_green_gold_right_closed": {
+      "path": "./assets/refined/loco_highspeed_cab_green_gold_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_green_gold_left_closed": {
+      "path": "./assets/refined/loco_highspeed_cab_green_gold_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_highspeed_cab_blue_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_highspeed_cab_blue_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_red_cream_right_closed": {
+      "path": "./assets/refined/loco_highspeed_cab_red_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_red_cream_left_closed": {
+      "path": "./assets/refined/loco_highspeed_cab_red_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_green_gold_right_open": {
+      "path": "./assets/refined/loco_highspeed_cab_green_gold_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_green_gold_left_open": {
+      "path": "./assets/refined/loco_highspeed_cab_green_gold_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_blue_cream_right_open": {
+      "path": "./assets/refined/loco_highspeed_cab_blue_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_blue_cream_left_open": {
+      "path": "./assets/refined/loco_highspeed_cab_blue_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_red_cream_right_open": {
+      "path": "./assets/refined/loco_highspeed_cab_red_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_highspeed_cab_red_cream_left_open": {
+      "path": "./assets/refined/loco_highspeed_cab_red_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_commuter_cab": {
+    "loco_commuter_cab_green_gold_right_closed": {
+      "path": "./assets/refined/loco_commuter_cab_green_gold_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_green_gold_left_closed": {
+      "path": "./assets/refined/loco_commuter_cab_green_gold_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_commuter_cab_blue_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_commuter_cab_blue_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_red_cream_right_closed": {
+      "path": "./assets/refined/loco_commuter_cab_red_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_red_cream_left_closed": {
+      "path": "./assets/refined/loco_commuter_cab_red_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_green_gold_right_open": {
+      "path": "./assets/refined/loco_commuter_cab_green_gold_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_green_gold_left_open": {
+      "path": "./assets/refined/loco_commuter_cab_green_gold_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_blue_cream_right_open": {
+      "path": "./assets/refined/loco_commuter_cab_blue_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_blue_cream_left_open": {
+      "path": "./assets/refined/loco_commuter_cab_blue_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_red_cream_right_open": {
+      "path": "./assets/refined/loco_commuter_cab_red_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_commuter_cab_red_cream_left_open": {
+      "path": "./assets/refined/loco_commuter_cab_red_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_airport_cab": {
+    "loco_airport_cab_green_gold_right_closed": {
+      "path": "./assets/refined/loco_airport_cab_green_gold_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_green_gold_left_closed": {
+      "path": "./assets/refined/loco_airport_cab_green_gold_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_airport_cab_blue_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_airport_cab_blue_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_red_cream_right_closed": {
+      "path": "./assets/refined/loco_airport_cab_red_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_red_cream_left_closed": {
+      "path": "./assets/refined/loco_airport_cab_red_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_green_gold_right_open": {
+      "path": "./assets/refined/loco_airport_cab_green_gold_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_green_gold_left_open": {
+      "path": "./assets/refined/loco_airport_cab_green_gold_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_blue_cream_right_open": {
+      "path": "./assets/refined/loco_airport_cab_blue_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_blue_cream_left_open": {
+      "path": "./assets/refined/loco_airport_cab_blue_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_red_cream_right_open": {
+      "path": "./assets/refined/loco_airport_cab_red_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_airport_cab_red_cream_left_open": {
+      "path": "./assets/refined/loco_airport_cab_red_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_intercity_cab": {
+    "loco_intercity_cab_green_gold_right_closed": {
+      "path": "./assets/refined/loco_intercity_cab_green_gold_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_green_gold_left_closed": {
+      "path": "./assets/refined/loco_intercity_cab_green_gold_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_intercity_cab_blue_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_intercity_cab_blue_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_red_cream_right_closed": {
+      "path": "./assets/refined/loco_intercity_cab_red_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_red_cream_left_closed": {
+      "path": "./assets/refined/loco_intercity_cab_red_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_green_gold_right_open": {
+      "path": "./assets/refined/loco_intercity_cab_green_gold_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_green_gold_left_open": {
+      "path": "./assets/refined/loco_intercity_cab_green_gold_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_blue_cream_right_open": {
+      "path": "./assets/refined/loco_intercity_cab_blue_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_blue_cream_left_open": {
+      "path": "./assets/refined/loco_intercity_cab_blue_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_red_cream_right_open": {
+      "path": "./assets/refined/loco_intercity_cab_red_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_intercity_cab_red_cream_left_open": {
+      "path": "./assets/refined/loco_intercity_cab_red_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_metro_cab": {
+    "loco_metro_cab_green_gold_right_closed": {
+      "path": "./assets/refined/loco_metro_cab_green_gold_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_green_gold_left_closed": {
+      "path": "./assets/refined/loco_metro_cab_green_gold_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_blue_cream_right_closed": {
+      "path": "./assets/refined/loco_metro_cab_blue_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_blue_cream_left_closed": {
+      "path": "./assets/refined/loco_metro_cab_blue_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_red_cream_right_closed": {
+      "path": "./assets/refined/loco_metro_cab_red_cream_right_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_red_cream_left_closed": {
+      "path": "./assets/refined/loco_metro_cab_red_cream_left_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_green_gold_right_open": {
+      "path": "./assets/refined/loco_metro_cab_green_gold_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_green_gold_left_open": {
+      "path": "./assets/refined/loco_metro_cab_green_gold_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_blue_cream_right_open": {
+      "path": "./assets/refined/loco_metro_cab_blue_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_blue_cream_left_open": {
+      "path": "./assets/refined/loco_metro_cab_blue_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_red_cream_right_open": {
+      "path": "./assets/refined/loco_metro_cab_red_cream_right_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "loco_metro_cab_red_cream_left_open": {
+      "path": "./assets/refined/loco_metro_cab_red_cream_left_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_business": {
+    "business_green_gold_closed": {
+      "path": "./assets/refined/business_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_blue_cream_closed": {
+      "path": "./assets/refined/business_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_red_cream_closed": {
+      "path": "./assets/refined/business_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_green_gold_door1": {
+      "path": "./assets/refined/business_green_gold_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_blue_cream_door1": {
+      "path": "./assets/refined/business_blue_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_red_cream_door1": {
+      "path": "./assets/refined/business_red_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_green_gold_door2": {
+      "path": "./assets/refined/business_green_gold_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_blue_cream_door2": {
+      "path": "./assets/refined/business_blue_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_red_cream_door2": {
+      "path": "./assets/refined/business_red_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_green_gold_door3": {
+      "path": "./assets/refined/business_green_gold_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_blue_cream_door3": {
+      "path": "./assets/refined/business_blue_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_red_cream_door3": {
+      "path": "./assets/refined/business_red_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_green_gold_open": {
+      "path": "./assets/refined/business_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_blue_cream_open": {
+      "path": "./assets/refined/business_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "business_red_cream_open": {
+      "path": "./assets/refined/business_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_executive": {
+    "executive_green_gold_closed": {
+      "path": "./assets/refined/executive_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_blue_cream_closed": {
+      "path": "./assets/refined/executive_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_red_cream_closed": {
+      "path": "./assets/refined/executive_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_green_gold_door1": {
+      "path": "./assets/refined/executive_green_gold_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_blue_cream_door1": {
+      "path": "./assets/refined/executive_blue_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_red_cream_door1": {
+      "path": "./assets/refined/executive_red_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_green_gold_door2": {
+      "path": "./assets/refined/executive_green_gold_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_blue_cream_door2": {
+      "path": "./assets/refined/executive_blue_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_red_cream_door2": {
+      "path": "./assets/refined/executive_red_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_green_gold_door3": {
+      "path": "./assets/refined/executive_green_gold_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_blue_cream_door3": {
+      "path": "./assets/refined/executive_blue_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_red_cream_door3": {
+      "path": "./assets/refined/executive_red_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_green_gold_open": {
+      "path": "./assets/refined/executive_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_blue_cream_open": {
+      "path": "./assets/refined/executive_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "executive_red_cream_open": {
+      "path": "./assets/refined/executive_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_dining": {
+    "dining_green_gold_closed": {
+      "path": "./assets/refined/dining_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_blue_cream_closed": {
+      "path": "./assets/refined/dining_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_red_cream_closed": {
+      "path": "./assets/refined/dining_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_green_gold_door1": {
+      "path": "./assets/refined/dining_green_gold_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_blue_cream_door1": {
+      "path": "./assets/refined/dining_blue_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_red_cream_door1": {
+      "path": "./assets/refined/dining_red_cream_door1.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_green_gold_door2": {
+      "path": "./assets/refined/dining_green_gold_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_blue_cream_door2": {
+      "path": "./assets/refined/dining_blue_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_red_cream_door2": {
+      "path": "./assets/refined/dining_red_cream_door2.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_green_gold_door3": {
+      "path": "./assets/refined/dining_green_gold_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_blue_cream_door3": {
+      "path": "./assets/refined/dining_blue_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_red_cream_door3": {
+      "path": "./assets/refined/dining_red_cream_door3.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_green_gold_open": {
+      "path": "./assets/refined/dining_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_blue_cream_open": {
+      "path": "./assets/refined/dining_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "dining_red_cream_open": {
+      "path": "./assets/refined/dining_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_commuter": {
+    "commuter_green_gold_closed": {
+      "path": "./assets/refined/commuter_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "commuter_blue_cream_closed": {
+      "path": "./assets/refined/commuter_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "commuter_red_cream_closed": {
+      "path": "./assets/refined/commuter_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "commuter_green_gold_open": {
+      "path": "./assets/refined/commuter_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "commuter_blue_cream_open": {
+      "path": "./assets/refined/commuter_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "commuter_red_cream_open": {
+      "path": "./assets/refined/commuter_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_highspeed_middle": {
+    "highspeed_middle_green_gold_closed": {
+      "path": "./assets/refined/highspeed_middle_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "highspeed_middle_blue_cream_closed": {
+      "path": "./assets/refined/highspeed_middle_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "highspeed_middle_red_cream_closed": {
+      "path": "./assets/refined/highspeed_middle_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "highspeed_middle_green_gold_open": {
+      "path": "./assets/refined/highspeed_middle_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "highspeed_middle_blue_cream_open": {
+      "path": "./assets/refined/highspeed_middle_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "highspeed_middle_red_cream_open": {
+      "path": "./assets/refined/highspeed_middle_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_sleeper": {
+    "sleeper_green_gold_closed": {
+      "path": "./assets/refined/sleeper_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "sleeper_blue_cream_closed": {
+      "path": "./assets/refined/sleeper_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "sleeper_red_cream_closed": {
+      "path": "./assets/refined/sleeper_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "sleeper_green_gold_open": {
+      "path": "./assets/refined/sleeper_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "sleeper_blue_cream_open": {
+      "path": "./assets/refined/sleeper_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "sleeper_red_cream_open": {
+      "path": "./assets/refined/sleeper_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_baggage": {
+    "baggage_green_gold_closed": {
+      "path": "./assets/refined/baggage_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "baggage_blue_cream_closed": {
+      "path": "./assets/refined/baggage_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "baggage_red_cream_closed": {
+      "path": "./assets/refined/baggage_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "baggage_green_gold_open": {
+      "path": "./assets/refined/baggage_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "baggage_blue_cream_open": {
+      "path": "./assets/refined/baggage_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "baggage_red_cream_open": {
+      "path": "./assets/refined/baggage_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_airport_express": {
+    "airport_express_green_gold_closed": {
+      "path": "./assets/refined/airport_express_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "airport_express_blue_cream_closed": {
+      "path": "./assets/refined/airport_express_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "airport_express_red_cream_closed": {
+      "path": "./assets/refined/airport_express_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "airport_express_green_gold_open": {
+      "path": "./assets/refined/airport_express_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "airport_express_blue_cream_open": {
+      "path": "./assets/refined/airport_express_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "airport_express_red_cream_open": {
+      "path": "./assets/refined/airport_express_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_double_deck": {
+    "double_deck_green_gold_closed": {
+      "path": "./assets/refined/double_deck_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "double_deck_blue_cream_closed": {
+      "path": "./assets/refined/double_deck_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "double_deck_red_cream_closed": {
+      "path": "./assets/refined/double_deck_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "double_deck_green_gold_open": {
+      "path": "./assets/refined/double_deck_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "double_deck_blue_cream_open": {
+      "path": "./assets/refined/double_deck_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "double_deck_red_cream_open": {
+      "path": "./assets/refined/double_deck_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_heritage_wood": {
+    "heritage_wood_green_gold_closed": {
+      "path": "./assets/refined/heritage_wood_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "heritage_wood_blue_cream_closed": {
+      "path": "./assets/refined/heritage_wood_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "heritage_wood_red_cream_closed": {
+      "path": "./assets/refined/heritage_wood_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "heritage_wood_green_gold_open": {
+      "path": "./assets/refined/heritage_wood_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "heritage_wood_blue_cream_open": {
+      "path": "./assets/refined/heritage_wood_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "heritage_wood_red_cream_open": {
+      "path": "./assets/refined/heritage_wood_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_metro_middle": {
+    "metro_middle_green_gold_closed": {
+      "path": "./assets/refined/metro_middle_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "metro_middle_blue_cream_closed": {
+      "path": "./assets/refined/metro_middle_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "metro_middle_red_cream_closed": {
+      "path": "./assets/refined/metro_middle_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "metro_middle_green_gold_open": {
+      "path": "./assets/refined/metro_middle_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "metro_middle_blue_cream_open": {
+      "path": "./assets/refined/metro_middle_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "metro_middle_red_cream_open": {
+      "path": "./assets/refined/metro_middle_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_tram_middle": {
+    "tram_middle_green_gold_closed": {
+      "path": "./assets/refined/tram_middle_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "tram_middle_blue_cream_closed": {
+      "path": "./assets/refined/tram_middle_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "tram_middle_red_cream_closed": {
+      "path": "./assets/refined/tram_middle_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "tram_middle_green_gold_open": {
+      "path": "./assets/refined/tram_middle_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "tram_middle_blue_cream_open": {
+      "path": "./assets/refined/tram_middle_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "tram_middle_red_cream_open": {
+      "path": "./assets/refined/tram_middle_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_panorama_observation": {
+    "panorama_observation_green_gold_closed": {
+      "path": "./assets/refined/panorama_observation_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "panorama_observation_blue_cream_closed": {
+      "path": "./assets/refined/panorama_observation_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "panorama_observation_red_cream_closed": {
+      "path": "./assets/refined/panorama_observation_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "panorama_observation_green_gold_open": {
+      "path": "./assets/refined/panorama_observation_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "panorama_observation_blue_cream_open": {
+      "path": "./assets/refined/panorama_observation_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "panorama_observation_red_cream_open": {
+      "path": "./assets/refined/panorama_observation_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_dome_lounge": {
+    "dome_lounge_green_gold_closed": {
+      "path": "./assets/refined/dome_lounge_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "dome_lounge_blue_cream_closed": {
+      "path": "./assets/refined/dome_lounge_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "dome_lounge_red_cream_closed": {
+      "path": "./assets/refined/dome_lounge_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "dome_lounge_green_gold_open": {
+      "path": "./assets/refined/dome_lounge_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "dome_lounge_blue_cream_open": {
+      "path": "./assets/refined/dome_lounge_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "dome_lounge_red_cream_open": {
+      "path": "./assets/refined/dome_lounge_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_postal_express": {
+    "postal_express_green_gold_closed": {
+      "path": "./assets/refined/postal_express_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "postal_express_blue_cream_closed": {
+      "path": "./assets/refined/postal_express_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "postal_express_red_cream_closed": {
+      "path": "./assets/refined/postal_express_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "postal_express_green_gold_open": {
+      "path": "./assets/refined/postal_express_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "postal_express_blue_cream_open": {
+      "path": "./assets/refined/postal_express_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "postal_express_red_cream_open": {
+      "path": "./assets/refined/postal_express_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_freight": {
+    "freight_green_gold": {
+      "path": "./assets/refined/freight_green_gold.png",
+      "w": 768,
+      "h": 176
+    },
+    "freight_blue_cream": {
+      "path": "./assets/refined/freight_blue_cream.png",
+      "w": 768,
+      "h": 176
+    },
+    "freight_red_cream": {
+      "path": "./assets/refined/freight_red_cream.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_box_van": {
+    "box_van_green_gold_open": {
+      "path": "./assets/refined/box_van_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "box_van_green_gold_closed": {
+      "path": "./assets/refined/box_van_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "box_van_blue_cream_open": {
+      "path": "./assets/refined/box_van_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "box_van_blue_cream_closed": {
+      "path": "./assets/refined/box_van_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "box_van_red_cream_open": {
+      "path": "./assets/refined/box_van_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "box_van_red_cream_closed": {
+      "path": "./assets/refined/box_van_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_container_flat": {
+    "container_flat_green_gold_open": {
+      "path": "./assets/refined/container_flat_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "container_flat_green_gold_closed": {
+      "path": "./assets/refined/container_flat_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "container_flat_blue_cream_open": {
+      "path": "./assets/refined/container_flat_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "container_flat_blue_cream_closed": {
+      "path": "./assets/refined/container_flat_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "container_flat_red_cream_open": {
+      "path": "./assets/refined/container_flat_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "container_flat_red_cream_closed": {
+      "path": "./assets/refined/container_flat_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_open_hopper": {
+    "open_hopper_green_gold_open": {
+      "path": "./assets/refined/open_hopper_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "open_hopper_green_gold_closed": {
+      "path": "./assets/refined/open_hopper_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "open_hopper_blue_cream_open": {
+      "path": "./assets/refined/open_hopper_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "open_hopper_blue_cream_closed": {
+      "path": "./assets/refined/open_hopper_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "open_hopper_red_cream_open": {
+      "path": "./assets/refined/open_hopper_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "open_hopper_red_cream_closed": {
+      "path": "./assets/refined/open_hopper_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    }
+  },
+  "fleet_tank_wagon": {
+    "tank_wagon_green_gold_open": {
+      "path": "./assets/refined/tank_wagon_green_gold_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "tank_wagon_green_gold_closed": {
+      "path": "./assets/refined/tank_wagon_green_gold_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "tank_wagon_blue_cream_open": {
+      "path": "./assets/refined/tank_wagon_blue_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "tank_wagon_blue_cream_closed": {
+      "path": "./assets/refined/tank_wagon_blue_cream_closed.png",
+      "w": 768,
+      "h": 176
+    },
+    "tank_wagon_red_cream_open": {
+      "path": "./assets/refined/tank_wagon_red_cream_open.png",
+      "w": 768,
+      "h": 176
+    },
+    "tank_wagon_red_cream_closed": {
+      "path": "./assets/refined/tank_wagon_red_cream_closed.png",
+      "w": 768,
+      "h": 176
+    }
   }
 }
