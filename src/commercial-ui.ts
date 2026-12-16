@@ -1,9 +1,10 @@
+import {preferences} from './experience';
 import {entrance,reachable,topology} from './passengers';
 import {serviceCell} from './commercial';
 import {borrow,loanPlans,repay} from './progression';
 import {stationRoute} from './station-board';
 import {allowsCargo,platformUsage} from './railway';
-import {choiceCard,tile,meter,takeAfter} from './presentation-ui';
+import {choiceCard,tile,meter,takeAfter,el,stationPostcard} from './presentation-ui';
 import {reportSummary} from './game-flow';
 import assets from './assets.json';
 import {pagePicker} from './navigation';
@@ -46,10 +47,12 @@ export function commercialPanel(s:State,lang:string,onChange:()=>void,onClose:()
  }
  function needs(){return purchaseNeeds(s.commerce,s.regional.cargoOrders);}
  function recommend(){basket={...needs()};tab='order';render();}
- function refresh(){const c=s.commerce;summary.textContent=['order','stock','cargo'].includes(tab)
+ // Update the open gallery in place so stock changes never steal focus.
+ let refreshShops:(()=>void)|undefined;
+ function refresh(){refreshShops?.();const c=s.commerce;summary.textContent=['order','stock','cargo'].includes(tab)
  ?`${tr('Dana','Funds')} ${fmt(s.money)} · ${tr('Gudang','Warehouse')} ${warehouseUsed(c)}/${c.capacity}`
  :'';if((tab==='finance'||tab==='stock'||tab==='shops'&&shopSection==='inventory')&&!panel.contains(document.activeElement)&&!body.querySelector('details[open]'))render();}
- function render(){const c=s.commerce,scroll=panel.scrollTop;panel.dataset.view=tab;body.replaceChildren();const supply=['order','stock','cargo'].includes(tab);
+ function render(){refreshShops=undefined;const c=s.commerce,scroll=panel.scrollTop;panel.dataset.view=tab;body.replaceChildren();const supply=['order','stock','cargo'].includes(tab);
   tabs.hidden=!supply;
   if(supply)pagePicker(tabs,[['order',tr('Pemasok','Suppliers')],['stock',tr('Gudang','Warehouse')],['cargo',tr('Pengiriman','Deliveries')]],tab,k=>{tab=k;msg.textContent='';panel.scrollTop=0;render();},lang);
   title.textContent=tab==='finance'?tr('Keuangan','Finance'):supply?tr('Pasokan','Supplies'):tr('Toko','Shops');
@@ -66,7 +69,56 @@ export function commercialPanel(s:State,lang:string,onChange:()=>void,onClose:()
   if(!cell)return '';
   return publicTiles.has(cell.y*84+cell.x)?tr('Area umum','Public area'):tr('Wajib tiket','Ticket required');
  };
- const shops=Object.values(c.shops);if(!shops.length){text(tr('Bangun toko melalui menu konstruksi.','Build a shop using construction tools.'));return;}if(!c.shops[chosen??-1])chosen=shops[0].id;const shopImg=(sh:Shop)=>{const img=document.createElement('img');img.className='shop-preview';img.alt='';const key=`theme${s.progress.level}_${sh.kind}`;const map=assets as Record<string,string>;const found=[key,sh.kind,`build_${sh.kind}`].find(k=>map[k]);if(!found)return undefined;assetPreview(img,found);return img;};if(shopView==='list'){const gallery=document.createElement('div');gallery.className='game-directory';for(const sh of shops){const status=isOpen(sh,s.minute)&&staffedShop(s,sh.id,s.minute)?tr('Buka','Open'):tr('Tutup','Closed');const access=shopAccess(sh);gallery.append(choiceCard(shopName(sh),`${access?access+' · ':''}${status} · ${shopUsed(c,sh)}/${sh.capacity} ${tr('stok','stock')}${shopOutOfStock(sh).length?' · '+tr('Stok habis','Stockout'):''}`,shopImg(sh),false,()=>{chosen=sh.id;shopView='detail';shopSection='products';render();}));}body.append(gallery);return;}const sh=c.shops[chosen!];if(staffAction)body.append(button(tr('Staff toko','Shop staff'),()=>staffAction(sh.id)));body.append(button(tr('‹ Semua toko','‹ All shops'),()=>{shopView='list';render();}));const profile=document.createElement('div');profile.className='game-profile';const hero=document.createElement('div');hero.className='game-profile-head';const im=shopImg(sh);if(im)hero.append(im);const title=document.createElement('h3');title.textContent=shopName(sh);hero.append(title);
+ const shops=Object.values(c.shops);
+ const refined=preferences.graphics==='refined';
+ if(!shops.length){
+  if(refined)body.append(stationPostcard('services',tr('Buka toko pertamamu','Open your first shop'),
+   tr('Pilih Pertokoan di menu Bangun. Setelah toko berdiri, atur harga, persediaan, dan jam buka di sini.',
+      'Choose Shops under Build. Set prices, stock and opening hours here once your shop is ready.'),
+   navigate?[tr('Buka menu Bangun','Open construction'),()=>navigate('build')]:undefined));
+  else text(tr('Bangun toko melalui menu konstruksi.','Build a shop using construction tools.'));
+  return;
+ }
+ if(!c.shops[chosen??-1])chosen=shops[0].id;const shopImg=(sh:Shop)=>{const img=document.createElement('img');img.className='shop-preview';img.alt='';const key=`theme${s.progress.level}_${sh.kind}`;const map=assets as Record<string,string>;const found=[key,sh.kind,`build_${sh.kind}`].find(k=>map[k]);if(!found)return undefined;assetPreview(img,found);return img;};
+ if(shopView==='list'){
+  const gallery=el('div',undefined,'game-directory');
+  const banner=el('h3',undefined,'station-scene');
+  banner.dataset.scene='services';
+  if(refined)body.append(banner);
+  const cards=shops.map(sh=>{
+   const card=choiceCard(shopName(sh),'',shopImg(sh),false,()=>{
+    chosen=sh.id;shopView='detail';shopSection='products';render();
+   });
+   const copy=card.querySelector('small')!;
+   const bar=meter(0,sh.capacity,tr('Kapasitas terpakai','Capacity used'));
+   if(refined)card.append(bar);
+   gallery.append(card);
+   return {sh,card,access:shopAccess(sh),copy,bar};
+  });
+  const update=()=>{
+   let openCount=0;
+   for(const {sh,card,access,copy,bar} of cards){
+    const open=isOpen(sh,s.minute)&&staffedShop(s,sh.id,s.minute);
+    const status=open?tr('Buka','Open'):tr('Tutup','Closed');
+    const used=shopUsed(c,sh),empty=shopOutOfStock(sh).length;
+    if(open)openCount++;
+    const stock=refined?tr('kapasitas','capacity'):tr('stok','stock');
+    const info=(access?access+' · ':'')+status+' · '+used+'/'+sh.capacity+' '+stock+
+     (empty?' · '+tr('Stok habis','Stockout'):'');
+    if(copy.textContent!==info)copy.textContent=info;
+    if(refined){
+     bar.value=used;
+     card.dataset.status=empty?'empty':open?'open':'closed';
+    }
+   }
+   banner.textContent=tr(openCount+' dari '+shops.length+' toko buka',openCount+' of '+shops.length+' shops open');
+  };
+  if(refined)refreshShops=update;
+  update();
+  body.append(gallery);
+  return;
+ }
+ const sh=c.shops[chosen!];if(staffAction)body.append(button(tr('Staff toko','Shop staff'),()=>staffAction(sh.id)));body.append(button(tr('‹ Semua toko','‹ All shops'),()=>{shopView='list';render();}));const profile=document.createElement('div');profile.className='game-profile';const hero=document.createElement('div');hero.className='game-profile-head';const im=shopImg(sh);if(im)hero.append(im);const title=document.createElement('h3');title.textContent=shopName(sh);hero.append(title);
  const access=shopAccess(sh);
  if(access){const label=document.createElement('small');label.textContent=access;hero.append(label);}
  profile.append(hero);const stats=document.createElement('div');stats.className='game-kpis';stats.append(tile(tr('Status','Status'),isOpen(sh,s.minute)&&staffedShop(s,sh.id,s.minute)?tr('Buka','Open'):tr('Tutup','Closed')),tile(tr('Pendapatan total','Lifetime revenue'),fmt(sh.revenue)),tile(tr('Stok','Stock'),`${shopUsed(c,sh)}/${sh.capacity}`),tile(tr('Penjualan','Sales'),fmt(sh.sales)));profile.append(stats,meter(shopUsed(c,sh),sh.capacity,tr('Kapasitas toko','Shop capacity')));body.append(profile);const sections=document.createElement('div');sections.className='game-segments';for(const [k,n] of [['products',tr('Produk','Products')],['inventory',tr('Inventori','Inventory')],['settings',tr('Operasional','Operations')],['stats',tr('Keuangan','Finance')]]){const b=button(n,()=>{shopSection=k;render();});b.setAttribute('aria-pressed',String(k===shopSection));sections.append(b);}body.append(sections);if(shopSection==='inventory'){const targets=stockTargets(sh),n=shopNeeds(c,sh);inventoryGrid(Object.keys(targets),sh.stock,k=>{selectedSku=k;render();},n);if(targets[selectedSku]!==undefined){line(pn(selectedSku),`${sh.stock[selectedSku]??0}/${targets[selectedSku]}`);line(tr('Dalam pengiriman','In delivery'),c.deliveries.filter(d=>d.shop===sh.id&&d.sku===selectedSku).reduce((a,d)=>a+d.qty,0));}text(tr('Stok diminta otomatis saat mencapai 30% target.','Stock is requested automatically at 30% of target.'));if(Object.keys(n).length)body.append(button(tr('Lihat kebutuhan pembelian','View purchase needs'),recommend));}else if(shopSection==='settings'){if(sh.kind==='vendingDecor'){text(tr('Layanan mandiri, tanpa kasir. Stok dikirim dari gudang.','Self-service, no cashier. Stock is delivered from warehouse.'));const item=s.items.find(i=>i.id===sh.id);if(item)label(tr('Tampilan mesin','Machine appearance'),select([['0',tr('Minuman','Drinks')],['1',tr('Camilan','Snacks')]],String(item.variant??0),v=>{item.variant=Number(v);onChange();render();}));}const open=number(sh.open,0,23),closeAt=number(sh.close,0,24);label(tr('Buka (jam)','Open (hour)'),open);label(tr('Tutup (jam)','Close (hour)'),closeAt);body.append(button(tr('Simpan jam','Save hours'),()=>act(setHours(s,sh.id,Number(open.value),Number(closeAt.value)))));if(assortment[sh.kind].some(k=>products[k].recipe)){label(tr('Produksi','Production'),select([['order',tr('Sesuai pesanan','On demand')],['batch',tr('Persediaan manual','Manual batch')]],sh.mode,v=>{sh.mode=v==='batch'?'batch':'order';onChange();render();}));}

@@ -223,15 +223,15 @@ html[data-graphics=refined] #app #build-tray {
 }
 
 html[data-graphics=refined] #app {
-  & #build-tray .build-filters, & .rail-panel :is(.rail-tabs,.timetable-days) {
-    & button:not([aria-pressed=true]) {
+  & #build-tray .build-filters, & .rail-panel :is(.rail-tabs,.timetable-days,.game-segments,.workforce-actions) {
+    & button:not([aria-pressed=true],.active) {
       background: var(--parchment);
       color: #51432d;
       border-color: #c7aa75;
       box-shadow: inset 0 -2px #dec18c;
       border-radius: 7px;
     }
-    & button[aria-pressed=true] {
+    & button:is([aria-pressed=true],.active) {
       background: var(--enamel);
       color: #fff2c8;
       border-color: #10433c;
@@ -263,7 +263,7 @@ html[data-graphics=refined] #app {
         content: '';
         display: block;
         height: clamp(64px,15dvh,146px);
-        background: url('/assets/refined/station.webp') center 60% / cover, #c0d8be;
+        background: var(--scene,url('/assets/refined/station.webp')) center 55% / cover, #c0d8be;
         margin: 0 -14px;
         border-bottom: 3px solid #d6a24c;
       }
@@ -468,4 +468,163 @@ html[data-graphics=refined].interface-ready #app {
 }
 @media (prefers-reduced-motion:no-preference) {
   html[data-graphics=refined]:not(.rail-reduced-motion) .menu-flock i { animation-name: refined-wingbeat; }
+}
+
+/* Paper ticket and enamel controls carry through from the title screen. */
+html[data-graphics=refined] #app {
+  --control-surface: var(--parchment);
+  --control-edge: #bc985c;
+  --control-shadow: #dfbf87;
+  --field-edge: #b89964;
+  --field-fill: #fffcf1;
+  & .rail-panel,
+  & #build-tray {
+    & :is(input:not([type=checkbox],[type=range],[type=radio]),select):not([aria-invalid=true]) {
+      border-radius: 6px;
+      box-shadow: inset 0 2px #79522614;
+    }
+    & :is(input,progress) { accent-color: #146353; }
+    & .commerce-summary:not(:empty), & .supply-total {
+      padding: 8px 10px;
+      color: #fff0c1;
+      background: var(--platform);
+      border: 1px solid var(--panel-edge);
+      border-radius: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  &.title-screen #menu {
+    & :is(select,input) {
+      background: var(--field-fill);
+      border-color: var(--field-edge);
+      box-shadow: inset 0 2px #8151111c;
+    }
+    & .menu-links button {
+      background: var(--enamel);
+      color: #fff4ce;
+      border-color: #1b3837;
+      box-shadow: inset 0 1px #67a18d, 0 2px #c9954e;
+    }
+    & .new-game summary { color: #164d42; font-weight: 750; }
+    & .slot-summary {
+      background: var(--rivet), var(--platform);
+      border: 2px solid #d7a653;
+      border-radius: 7px;
+      color: #fff0bf;
+      padding: 9px 16px;
+      box-shadow: inset 0 0 0 2px #0b3131;
+    }
+  }
+  & .experience-dialog:not(.rpg-dialogue) {
+    scrollbar-color: #ecc47d #103e3c;
+    color: #fff9e7;
+    & button, & select {
+      color: #173831;
+      background: var(--parchment);
+      border: 1px solid #cb9a54;
+      border-radius: 7px;
+      box-shadow: inset 0 -2px #d49f57;
+    }
+    & button:enabled:hover { background: var(--brass); }
+    & .experience-top button { font-size: 1.2rem; }
+    & .experience-body :is(input,progress) { accent-color: #ffc85d; }
+    @media (forced-colors:none) {
+      & input[type=checkbox] {
+        appearance: none;
+        flex: 0 0 44px;
+        height: 24px;
+        border-radius: 18px;
+        border: 1px solid #dfbd7c;
+        background: radial-gradient(circle at 11px 50%,#fff7db 7px,#9b8769 8px,transparent 9px),#0c272a;
+        cursor: pointer;
+      }
+      & input[type=checkbox]:checked {
+        background: radial-gradient(circle at 31px 50%,#fff6ce 7px,#9c6230 8px,transparent 9px),var(--brass);
+      }
+    }
+  }
+}
+
+html[data-graphics=refined] #app .rail-panel {
+  /* Short lists should leave the platform visible under the panel. */
+  @media (min-width: 741px) and (min-height: 501px) {
+    &:is([data-hub=station],[data-hub=business],[data-hub=rail]):not(.architecture-editor) {
+      bottom: auto;
+      max-height: calc(100dvh - var(--hud-height) - var(--nav-height) - 18px);
+    }
+  }
+  & [data-scene=services] { --scene: url('/assets/refined/services.webp'); }
+  & [data-scene=operations] { --scene: url('/assets/refined/operations.webp'); }
+  & [data-scene=passengers] { --scene: url('/assets/refined/passengers.webp'); }
+  & .station-scene {
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(72px,14dvh,132px);
+    background: linear-gradient(transparent 28%,#102e2ecc 80%,#0b3131), var(--scene) center 57% / cover, #124133;
+    color: #fff5cc;
+    border: 1px solid #ac7a43;
+    border-bottom: 3px solid #dda551;
+    border-radius: 9px;
+    text-shadow: 0 2px 3px #052521;
+    margin: 8px 0 11px;
+    padding: 12px;
+    font-size: 1.05rem;
+  }
+  & .rail-invitation + .task-detail { margin-top: 16px; }
+  & .boarding-track {
+    display: block;
+    height: 8px;
+    margin-top: 4px;
+    border-radius: 5px;
+    background: linear-gradient(to right,#1e7868 var(--boarded),#bf502f var(--boarded) var(--total),#ead7b6 var(--total));
+    box-shadow: inset 0 1px 2px #5330124d;
+  }
+  & .performance-stats .game-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--parchment);
+    & strong { font-variant-numeric: tabular-nums; }
+  }
+  & .game-choice:has(.staff-appearance-preview) {
+    border-color: #a18b60;
+    border-radius: 8px;
+    background: radial-gradient(ellipse 24px 5px at 50% 61px,#58341b40,transparent),
+      linear-gradient(#badbcb,#f9edc3 62px,#cf984f 62px 65px,#fff9e7 65px);
+    box-shadow: inset 0 -3px #e5ca93, inset 0 0 0 2px #fff2cc;
+    text-align: center;
+  }
+  & .game-meter {
+    margin: 3px 0 7px;
+    background: #e1ccb0;
+    border-radius: 6px;
+    &::-webkit-progress-bar { background: #e1ccb0; }
+    &::-webkit-progress-value { background: var(--gauge,#147569); }
+    &::-moz-progress-bar { background: var(--gauge,#147569); }
+  }
+  & .game-choice[data-status] {
+    background: linear-gradient(#ffefc6,#f8c981 71px,#b37140 71px 75px,#fffaea 75px);
+    align-items: stretch;
+    &[data-status=closed] { --gauge: #807263; }
+    &[data-status=empty] {
+      --gauge: #ac3f22;
+      & small { color: #a0371e; font-weight: 700; }
+    }
+  }
+  @media (max-height: 500px) {
+    & .station-scene { min-height: 0; padding: 6px 9px; font-size: .93rem; }
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-graphics=refined]:not(.rail-reduced-motion) #app .game-choice {
+    & :is(.shop-preview,.staff-appearance-preview) { transition: translate .15s ease-out; }
+    &:hover :is(.shop-preview,.staff-appearance-preview) { translate: 0 -3px; }
+  }
+}
+
+@media (max-width: 740px) and (orientation: portrait) {
+  html[data-graphics=refined] #app .rail-panel[data-view=control] .rail-invitation::before,
+  html[data-graphics=refined].rail-large-text #app .rail-panel .rail-invitation::before {
+    height: clamp(48px,9dvh,86px);
+  }
 }

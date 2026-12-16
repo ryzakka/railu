@@ -5,3 +5,13 @@ export function meter(value:number,max:number,label:string){const p=el('progress
 export function choiceCard(title:string,subtitle:string,img:HTMLElement|undefined,selected:boolean,fn:()=>void){const b=action('',fn,'game-choice');b.setAttribute('aria-pressed',String(selected));if(img)b.append(img);const text=el('span',undefined,'game-choice-copy');text.append(el('strong',title),el('small',subtitle));b.append(text);return b;}
 export function fold(title:string,nodes:Node[],open=false){const d=el('details',undefined,'task-detail');d.open=open;d.append(el('summary',title),...nodes);return d;}
 export function takeAfter(parent:HTMLElement,offset:number,title:string,open=false){const nodes=Array.from(parent.children).slice(offset);const d=fold(title,nodes,open);parent.append(d);return d;}
+
+// The illustrated panel shares its layout with the empty timetable. All
+// instructions remain readable even if the background image is unavailable.
+export function stationPostcard(scene:'services'|'passengers'|'operations',title:string,copy:string,link?:[string,()=>void]){
+ const card=el('article',undefined,'rail-invitation');
+ card.dataset.scene=scene;
+ card.append(el('h3',title),el('p',copy));
+ if(link)card.append(action(...link,'game-primary'));
+ return card;
+}

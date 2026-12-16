@@ -1,5 +1,6 @@
+import {preferences} from './experience';
 import {workforceView} from './workforce-ui';
-import {tile,meter} from './presentation-ui';
+import {tile,meter,stationPostcard} from './presentation-ui';
 import {isStationService,serviceSpecs,serviceFee,setFacilityFee,serviceOccupancy} from './station-services.ts';
 import type {State} from './state.ts';
 import {setToiletFee,binCapacity} from './employees.ts';
@@ -78,7 +79,14 @@ export function managementPanel(s:State,lang:string,kind:'staff'|'region',change
    row.append(el('strong',labelFor(item)),status,el('span','›'));
    body.append(row);
   }
-  if(!facilities.length)body.append(el('p',tr('Belum ada fasilitas yang bisa diatur.','There are no configurable facilities yet.')));
+  if(!facilities.length){
+   if(preferences.graphics==='refined'){
+    body.append(stationPostcard('services',tr('Siapkan fasilitas pertama','Set up your first facility'),
+     tr('Bangun toilet atau loker di aula. Kembali ke sini untuk mengatur tarif dan memeriksa pemakaian.',
+        'Build a restroom or locker in the hall. Come back here to set fees and check usage.'),
+     navigate?[tr('Buka menu Bangun','Open construction'),()=>navigate('build')]:undefined));
+   }else body.append(el('p',tr('Belum ada fasilitas yang bisa diatur.','There are no configurable facilities yet.')));
+  }
   const report=el('details');
   report.className='task-detail';
   report.append(el('summary',tr('Ringkasan pelayanan','Service summary')));

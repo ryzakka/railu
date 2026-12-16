@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {neighbourhood,platformDecor,boardingMarks} from '../src/diorama-layout.ts';
+import {windowProjection,neighbourhood,platformDecor,boardingMarks} from '../src/diorama-layout.ts';
 import {parcels} from '../src/progression.ts';
 import {bridgeX} from '../src/passengers.ts';
 import {initialRail,platformStart,platformLengthLimit,type Trip} from '../src/railway.ts';
@@ -100,4 +100,19 @@ test('all six main roof profiles have distinct geometry and stay within the foot
   shapes.add(JSON.stringify(rects));
  }
  assert.equal(shapes.size,6);
+});
+
+test('hall reflections reverse after noon, repeat each day and stay fixed with motion off',()=>{
+ const noon=windowProjection(720,true);
+ assert.equal(noon.dx,0);
+ for(let minute=360;minute<=720;minute++){
+  const am=windowProjection(minute,true);
+  const pm=windowProjection(1440-minute,true);
+  assert.ok(am.dx===-pm.dx&&am.dy===pm.dy);
+  assert.ok(Number.isInteger(am.dx)&&Number.isInteger(am.dy));
+  assert.ok(am.dy>=noon.dy&&3*am.dy<10*16);
+  assert.deepEqual(am,windowProjection(minute+1440,true));
+  assert.deepEqual(windowProjection(minute,false),noon);
+ }
+ assert.ok(windowProjection(360,true).dy>noon.dy);
 });

@@ -2,6 +2,21 @@
 
 Pilih **Pengaturan → Tema grafis** dari layar judul atau menu permainan. Classic tetap menjadi bawaan. Refined tersedia untuk uji coba. Pemain bisa berganti tema saat bermain. Pilihan tersimpan di perangkat melalui `rail-u-experience` dan berlaku lintas slot di peramban itu.
 
+## Aula, peron, dan petunjuk bermain
+
+[![Aula awal dengan motif jembatan dan roda kereta](tema-grafis/aula.png)](tema-grafis/aula.png)
+
+Kedua sayap aula memakai motif roda, jembatan, dan pegunungan. Warna tepinya mengikuti level stasiun. Saat cuaca cerah, pantulan jendela memanjang pada pagi dan sore hari. Jika animasi dimatikan, arah pantulan tetap. Kotak bunga menghiasi dinding depan dan ubin kuning menandai tepi peron. Semua hiasan ini tidak memakai petak bangunan. Lantai yang dipasang pemain menutupi motif bawaan.
+
+| Daftar penumpang | Pelayanan | Kinerja |
+| --- | --- | --- |
+| [![Petunjuk sebelum penumpang datang](tema-grafis/daftar-awal.png)](tema-grafis/daftar-awal.png) | [![Akses ke menu Bangun](tema-grafis/pelayanan-awal.png)](tema-grafis/pelayanan-awal.png) | [![Ringkasan perjalanan dan antrean](tema-grafis/kinerja.png)](tema-grafis/kinerja.png) |
+
+- Di **Stasiun → Penumpang → Daftar**, buka jadwal ketika belum ada pengunjung. Jika filter menyembunyikan semua orang, pilih **Tampilkan semua**.
+- Di **Stasiun → Pelayanan**, buka menu **Bangun** untuk menambah fasilitas pertama. Setelah ada fasilitas yang bisa diatur, daftar fasilitas menggantikan ilustrasi.
+- Di **Stasiun → Kinerja**, jalankan waktu untuk melihat laporan tujuh hari terakhir. Batang hijau menunjukkan jumlah yang naik, bagian merah menunjukkan yang tertinggal. Panjang batang memakai skala yang sama untuk semua hari yang ditampilkan.
+- Di **Bisnis → Toko**, lihat berapa toko yang buka. Bilah kapasitas memperhitungkan stok, produksi yang belum selesai, dan kiriman menuju toko.
+
 ## Depo dan permukaan tanah
 
 [![Enam bangunan di samping jalur dan pelataran bengkel](tema-grafis/depo.png)](tema-grafis/depo.png)

@@ -40,3 +40,11 @@ export function boardingMarks(trip:Trip,lane:Lane){
  return doorTargets(trip,lane).map(cell=>cell.x+.5).filter(x=>
   x>=start+.5&&x<=start+lane.platform-.5&&Math.abs(x-bridgeX-.5)>=1);
 }
+
+// Long pools of light at dawn and dusk, short ones around noon. Each pane
+// moves by whole pixels and keeps the nearest wall free of spill.
+export function windowProjection(minute:number,animate:boolean){
+ const fromNoon=animate?minute%1440-720:0;
+ const stretch=Math.min(12,Math.round(Math.abs(fromNoon)/30));
+ return {dx:fromNoon>0?-stretch:stretch,dy:16+stretch};
+}

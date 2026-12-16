@@ -1,4 +1,5 @@
 import {CounterLife} from './counter-life';
+import {windowProjection} from './diorama-layout';
 import {StationDiorama} from './station-diorama';
 import {RefinedLife} from './refined-life';
 import type {GraphicsTheme} from './graphics-theme';
@@ -24,25 +25,35 @@ export class WorldVisuals {
  private counters?:CounterLife;
  private reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  private sunlight:Phaser.GameObjects.Graphics;
+ private projection='';
  private ambientA:Image; private ambientB:Image; private rain:Phaser.GameObjects.TileSprite; private fog:Phaser.GameObjects.TileSprite;
  private pool=new Map<string,Image>(); private seen=new Set<string>(); private elapsed=0;private rainAlpha=0;private fogAlpha=0;private weatherInit=false;
  constructor(private scene:Phaser.Scene,private graphics:GraphicsTheme){
   const a=scene.add;
-  // Project the original facade's divided windows onto the floor, beneath the actors.
-  this.sunlight=a.graphics().setDepth(.35).fillStyle(0xffe9a4);
-  for(const col of windowColumns){
-   for(const offset of [-15,1]){
-    for(const row of [0,1,2]){
-     const x=(col+2.5)*TILE+offset+row*5;
-     const y=(10+row)*TILE;
-     this.sunlight.fillPoints([{x,y},{x:x+14,y},{x:x+19,y:y+14},{x:x+5,y:y+14}],true);
-    }
-   }
-  }
+  this.sunlight=a.graphics().setDepth(.35);
   this.ambientA=a.image(0,0,'fx_ambient_day').setOrigin(0).setDepth(8990).setDisplaySize(W,H);
   this.ambientB=a.image(0,0,'fx_ambient_day').setOrigin(0).setDepth(8991).setDisplaySize(W,H);
   this.rain=a.tileSprite(0,0,W,H,frameKey('rain_light',0)).setOrigin(0).setDepth(9010).setVisible(false);
   this.fog=a.tileSprite(0,0,W,H,frameKey('fog_low',0)).setOrigin(0).setDepth(9008).setVisible(false).setTileScale(4,3);
+ }
+ // Draw once per change of sun angle. Retain the short fixed reflection in Classic.
+ private projectWindows(minute:number,refined:boolean,animate:boolean){
+  const {dx,dy}=refined?windowProjection(minute,animate):{dx:5,dy:16};
+  const key=dx+','+dy+','+refined;
+  if(this.projection===key)return;
+  this.projection=key;
+  const g=this.sunlight.clear();
+  for(const col of windowColumns){
+   const center=(col+2.5)*TILE;
+   if(refined&&(center+3*dx-15<19*TILE||center+3*dx+15>65*TILE))continue;
+   for(const offset of [-15,1]){
+    for(const row of [0,1,2]){
+     const x=center+offset+row*dx,y=10*TILE+row*dy;
+     g.fillStyle(0xffe9a4,refined?1-row*.2:1)
+      .fillPoints([{x,y},{x:x+14,y},{x:x+14+dx,y:y+dy-2},{x:x+dx,y:y+dy-2}],true);
+    }
+   }
+  }
  }
  // Cut away rain over the actual roof footprint while viewing the interior.
  // Rebuild only on construction changes, never on each weather frame.
@@ -103,8 +114,11 @@ export class WorldVisuals {
   this.sunlight.setVisible(sunny);
   if(sunny){
    const daylight=1-2*light.night;
-   this.sunlight.setAlpha(.22*daylight);
-   if(preferences.motion){
+   const refined=this.graphics.active(s.progress.level===1?'hall':'level'+s.progress.level);
+   const animate=preferences.motion&&(!refined||!this.reducedMotion.matches);
+   this.projectWindows(s.minute,refined,animate);
+   this.sunlight.setAlpha((refined?.46:.22)*daylight);
+   if(animate){
     for(let i=0;i<budget.leaves*2;i++){
      const col=windowColumns[i%windowColumns.length];
      const x=(col+2.5)*TILE+Math.sin(time*.0009+i)*11;
