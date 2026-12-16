@@ -2,6 +2,20 @@
 
 Pilih **Pengaturan → Tema grafis** dari layar judul atau menu permainan. Classic tetap menjadi bawaan. Refined tersedia untuk uji coba. Pemain bisa berganti tema saat bermain. Pilihan tersimpan di perangkat melalui `rail-u-experience` dan berlaku lintas slot di peramban itu.
 
+## Antarmuka Refined
+
+| Misi pembuka | Konstruksi | Buku Tugas |
+| --- | --- | --- |
+| [![Misi](tema-grafis/misi.png)](tema-grafis/misi.png) | [![Konstruksi](tema-grafis/konstruksi.png)](tema-grafis/konstruksi.png) | [![Buku Tugas](tema-grafis/buku-tugas.png)](tema-grafis/buku-tugas.png) |
+
+Ikon di samping **Kereta Pertama** mengikuti langkah yang sedang dikerjakan. Tiket menandai kontrak, kalender menandai penjadwalan, dan lokomotif menandai perjalanan. Garis emas di bawah judul tetap terlihat saat panel diciutkan. Di katalog konstruksi, harga dan ukuran petak ada di bawah nama fasilitas.
+
+| Sebelum ada jadwal | Setelah kontrak aktif | Showroom |
+| --- | --- | --- |
+| [![Jadwal kosong](tema-grafis/jadwal-awal.png)](tema-grafis/jadwal-awal.png) | [![Jadwal aktif](tema-grafis/jadwal-aktif.png)](tema-grafis/jadwal-aktif.png) | [![Showroom](tema-grafis/showroom.png)](tema-grafis/showroom.png) |
+
+Buka **Kereta → Jadwal**. Jika belum ada layanan, pemain bisa membuka katalog kontrak atau memilih kontrak yang masih perlu dijadwalkan. Setelah layanan aktif, papan kedatangan menampilkan waktu, nama layanan dan pratinjau rangkaian terdekat di seluruh stasiun. Filter hari dan jalur mengatur daftar di bawah papan. Gunakan **Tampilkan semua jadwal** bila pilihan filter tidak menghasilkan jadwal.
+
 ## Suasana dari pagi sampai malam
 
 | Pagi | Malam | Hujan malam |
@@ -95,7 +109,7 @@ Renderer memilih kunci sesuai level, model, warna, arah dan fase animasi. Tema m
 | Fasilitas | Bangku, lampu berdiri dan lentera | 32 × 16, 12 × 32 dan 12 × 16 |
 | Jam | Jam dinding dan ornamen jam atap | 16 × 16 dan 228 × 120 |
 
-Paket Refined berisi 896 PNG dan empat latar WebP (sekitar 12,14 MiB di penyimpanan). Sebanyak 261 gambar armada mencakup tiga warna yang tersedia dalam gim. Seluruh 54 entri katalog pembangunan dan 52 pilihan tampilan tambahan memiliki gambar Refined. Beberapa benda, seperti loket dan bangku, memakai desain yang sama di setiap level. Ilustrasi dasar tokoh, gedung khusus depo dan ikon tombol masih menggunakan sumber sebelumnya.
+Paket Refined berisi 896 PNG, empat latar WebP dan satu lembar ikon SVG (sekitar 12,15 MiB di penyimpanan). Sebanyak 261 gambar armada mencakup tiga warna yang tersedia dalam gim. Seluruh 54 entri katalog pembangunan dan 52 pilihan tampilan tambahan memiliki gambar Refined. Beberapa benda, seperti loket dan bangku, memakai desain yang sama di setiap level. Ilustrasi dasar tokoh, gedung khusus depo dan ikon yang belum memiliki padanan Refined tetap memakai sumber sebelumnya.
 
 ## Membuat aset
 
@@ -108,6 +122,7 @@ Jalankan `node --experimental-strip-types scripts/build-refined.mjs` dari akar r
 - **Bangunan** menggunakan `concourse.png` dan `gable.png`. Skrip `scripts/refined-concourse.mjs` menyiapkan kios, tirai, bangku, ubin, lampu, dinding dan muka jam. Kode `src/refined-architecture.ts` menggambar panel atap dan jarum jam.
 - **Kios dan fasilitas** menggunakan `stalls.png`. Skrip `scripts/refined-stations.mjs` membuat varian arsitektur, memisahkan kios, lalu menambahkan tirai dan sambungan. Skrip `scripts/refined-fittings.mjs` menggambar perabot dan dekorasi sesuai ukuran katalog.
 - **Latar dialog dan layar muat** berasal dari empat panel `scenes.png`. Bingkai dan warna antarmuka mengikuti atribut `data-graphics` di `src/graphics-theme.css`.
+- **Ikon** digambar langsung dalam `public/assets/refined/interface.svg`, enam kolom dan lima baris dengan ukuran sel 40 × 40. Pemetaan ikon gambar di `src/interface-icons.ts` dan elemen dekoratif di `src/refined-interface.css` mengikuti urutan sel itu. Ikon asli tetap tersedia sampai lembar ikon selesai dimuat.
 - **Cuaca** menggunakan 49 gambar hujan, percikan, genangan, kabut dan daun yang dibuat oleh `scripts/refined-weather.mjs`. Setiap kelompok dimuat saat efek terkait muncul.
 
 Gunakan skala 4× untuk gambar dunia dan 2× untuk karakter. Saat menambahkan aset, pertahankan semua arah, tahap animasi dan variasi bentuk dalam kelompok yang sama.
@@ -122,4 +137,5 @@ Jika satu gambar hilang, rusak atau salah ukuran, kelompok terkait tetap memakai
 - `npm test` mencakup preferensi lama, dimensi, kelengkapan animasi, kegagalan satu gambar, perpindahan tema saat memuat dan penutupan adegan.
 - `npm run build` memeriksa TypeScript serta menyiapkan rilis. Gambar publik disimpan dalam cache sesuai permintaan.
 - Untuk uji manual, terima kontrak Lembah Lokal, tunggu kereta berhenti dan pintunya terbuka, lalu jeda. Ganti tema dua arah, tampilkan kanopi, lanjutkan hingga kereta berangkat. Ulangi dengan permintaan `assets/refined/economy_green_gold_door2.png` diblokir pada profil baru. Rangkaian hijau harus tetap Classic dan peron harus tetap Refined.
+- Blokir `assets/refined/interface.svg` di profil baru. Periksa apakah ikon bawaan dan teks tombol masih terlihat. Buka blokirnya, lalu ganti tema ke Classic dan kembali ke Refined. Ikon baru harus tampil tanpa memuat ulang halaman.
 - Blokir `assets/refined/theme1_market_closed.png` saat memulai permainan baru. Minimarket dan modulnya harus memakai Classic, sedangkan aula, loket dan kafe tetap memakai Refined.

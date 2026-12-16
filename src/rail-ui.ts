@@ -1,3 +1,4 @@
+import {preferences} from './experience';
 import {carTiles,maxPlatformLength} from './rail-dimensions';
 import {assemblyIssueMessage} from './assembly-feedback.ts';
 import type {AssemblyIssue} from './railway.ts';
@@ -304,19 +305,47 @@ function serviceRoute(v:Service){
 function schedule(){
  const r=s.rail,today=Math.floor(r.lastTick/1440);
  if(newSchedule||editingSchedule!==undefined){const v=r.services.find(x=>x.id===editingSchedule);scheduleEditor(v);return;}
+ const refined=preferences.graphics==='refined';
+ const empty=refined&&!r.services.length;
+ const pendingActions:HTMLButtonElement[]=[];
  const pending=s.regional.contracts.filter(c=>c.status==='setup');
  if(pending.length&&openTask){
-  const list=el('details');
-  list.className='task-detail';
-  list.append(el('summary',tr(`${pending.length} kontrak perlu jadwal`,`${pending.length} contracts need a timetable`)));
   for(const c of pending){
    const w=c.windows?.find(w=>c.windowServiceIds?.[w.id]===undefined);
-   list.append(button(`${c.operatorName??'Operator'} · ${c.origin??'—'} → ${c.destination??'—'}`,()=>openTask(`region:contract:${c.id}${w?':'+w.id:''}`)));
+   pendingActions.push(button(`${c.operatorName??'Operator'} · ${c.origin??'—'} → ${c.destination??'—'}`,()=>openTask(`region:contract:${c.id}${w?':'+w.id:''}`)));
   }
-  content.append(list);
+  if(!empty){
+   const list=el('details');
+   list.className='task-detail';
+   list.append(el('summary',tr(`${pending.length} kontrak perlu jadwal`,`${pending.length} contracts need a timetable`)));
+   list.append(...pendingActions);
+   content.append(list);
+  }
  }
- const current=nextArrival(r.services,r.lastTick);const overview=el('div');overview.className='game-kpis';overview.append(tile(tr('Jadwal aktif','Active services'),String(r.services.filter(v=>v.enabled).length)),tile(tr('Kedatangan berikutnya','Next arrival'),current?time(current.at):'—',current?.service.name));content.append(overview);
+ if(!empty){
+  const current=nextArrival(r.services,r.lastTick);
+  const overview=el('div');
+  overview.className='game-kpis departure-board';
+  overview.append(tile(tr('Jadwal aktif','Active services'),String(r.services.filter(v=>v.enabled).length)),
+   tile(tr('Kedatangan berikutnya','Next arrival'),current?time(current.at):'—',current?.service.name));
+  if(refined&&current)overview.append(trainStrip(fleetPictures(current.service)));
+  content.append(overview);
+ }
  if(r.fleet.length){const add=button(tr('+ Buat jadwal armada pribadi','+ Create owned-train timetable'),()=>{newSchedule=true;editingSchedule=undefined;render();});add.className='game-primary';content.append(add);}
+ if(empty){
+  const invitation=el('article');
+  invitation.className='rail-invitation';
+  invitation.append(el('h3',tr('Belum ada jadwal kereta','No trains scheduled')));
+  if(pending.length&&openTask){
+   invitation.append(el('p',tr('Pilih kontrak untuk mengatur jam tiba dan peron.','Choose a contract to set the arrival time and platform.')),...pendingActions);
+  }else{
+   invitation.append(el('p',tr('Ambil kontrak operator atau gunakan armada sendiri untuk memulai layanan.','Accept an operator contract or run your own train to start a service.')));
+   if(openTask)invitation.append(button(tr('Buka katalog kontrak','Open contract catalog'),()=>openTask('region:1')));
+  }
+  invitation.querySelectorAll('button').forEach(b=>b.classList.add('game-primary'));
+  content.append(invitation);
+  return;
+ }
  if(r.fleet.length){
   const filter=el('details');
   filter.className='task-detail';
@@ -330,7 +359,10 @@ function schedule(){
  const daysNav=el('div');daysNav.className='game-segments timetable-days';const dayNames=lang==='id'?['Sen','Sel','Rab','Kam','Jum','Sab','Min']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];for(const [d,n] of [[-1,tr('Semua','All')],...dayNames.map((n,i)=>[i,n])] as [number,string][]){const b=button(n,()=>{scheduleDay=d<0?undefined:d;render();});b.setAttribute('aria-pressed',String(scheduleDay===undefined?d===-1:d===scheduleDay));if(d===today%7)b.title=tr('Hari ini','Today');daysNav.append(b);}content.append(daysNav);
  const trackPicker=select([['',tr('Semua jalur','All tracks')],['0',tr('Bebas','Any')],...r.lanes.map(l=>[String(l.id),`${tr('Jalur','Track')} ${l.id}`] as [string,string])]);trackPicker.value=trackFilter===undefined?'':String(trackFilter);field(content,tr('Jalur terjadwal','Scheduled track'),trackPicker);trackPicker.onchange=()=>{trackFilter=trackPicker.value===''?undefined:Number(trackPicker.value);render();};
  const services=(scheduleDay===undefined?[...r.services].sort((a,b)=>a.minute-b.minute):dailyTimetable(r.services,scheduleDay)).filter(v=>(!selectedFleet||v.fleetId===selectedFleet)&&(trackFilter===undefined||v.preferred===trackFilter));
- if(!services.length){content.append(el('p',tr('Belum ada jadwal kereta. Terima kontrak operator atau miliki armada sendiri untuk membuat layanan.','No train timetable yet. Accept an operator contract or own a train to create a service.')));if(!r.fleet.length&&openTask)content.append(button(tr('Buka katalog kontrak','Open contract catalog'),()=>openTask('region:1')));}
+ if(!services.length&&refined){
+  content.append(el('p',tr('Tidak ada jadwal yang sesuai dengan pilihan ini.','No services match these filters.')),
+   button(tr('Tampilkan semua jadwal','Show all services'),()=>{selectedFleet=undefined;scheduleDay=undefined;trackFilter=undefined;render();}));
+ }else if(!services.length){content.append(el('p',tr('Belum ada jadwal kereta. Terima kontrak operator atau miliki armada sendiri untuk membuat layanan.','No train timetable yet. Accept an operator contract or own a train to create a service.')));if(!r.fleet.length&&openTask)content.append(button(tr('Buka katalog kontrak','Open contract catalog'),()=>openTask('region:1')));}
  for(const v of services){const card=el('article');card.className='game-profile schedule-card';const heading=el('div');heading.className='game-profile-head';heading.append(el('strong',v.name),el('small',v.enabled?tr('Aktif','Active'):tr('Nonaktif','Disabled')));const fleet=r.fleet.find(f=>f.id===v.fleetId),contract=v.contractId!==undefined?s.regional.contracts.find(c=>c.id===v.contractId):undefined;const times=trainTimeBoard(lang);times.update(scheduledBoardTimes(v.minute,v.dwell,v.pass));const route=el('p',`${v.from} → ${v.to} · ${contract?.operatorName??fleet?.name??tr('Eksternal','External')}`);const track=el('strong',v.preferred?`${tr('Jalur','Track')} ${v.preferred} · ${v.trackPolicy==='fixed'?tr('Tetap','Fixed'):tr('Prioritas','Preferred')}`:tr('Jalur bebas / otomatis','Any track / automatic'));const actions=el('div');actions.className='fleet-actions';actions.append(button(tr('Ubah jadwal / jalur','Edit service / track'),()=>serviceRoute(v)));if(contract){actions.append(el('small',tr('Bagian dari kontrak operator','Part of an operator contract')));}else{actions.append(button(v.enabled?tr('Nonaktifkan','Disable'):tr('Aktifkan','Enable'),()=>{
    if(!v.enabled&&v.owner==='owned'&&requiresExtendedPlatform(v.cars)&&!trackOrder(r,v).length){
     note.textContent=tr(`Jadwal perlu peron yang muat ${length(v.cars)} petak.`,`This service needs a platform that fits ${length(v.cars)} tiles.`);

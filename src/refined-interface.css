@@ -1,0 +1,395 @@
+/* Only replace icons after we have decoded the entire sheet. The original
+   img retains its accessible name, layout box and fallback source. */
+html[data-graphics=refined].interface-ready #app {
+  & img.interface-icon,
+  & #opening-mission .mission-toggle::before,
+  & .rail-panel[data-hub] .rail-head h2::before,
+  & .rail-section-nav .page-tab::before,
+  & #build-tray .tray-header strong::before {
+    background: url('/assets/refined/interface.svg') var(--cell, 0% 0%) / 600% 500% no-repeat content-box;
+    object-fit: none;
+    object-position: -100vw -100vh;
+    image-rendering: auto;
+  }
+  & .brand-icon { padding: 1px; background-color: #ffda74; }
+  & > footer button img.interface-icon { padding: 0; }
+  & #camera-controls img.interface-icon { width: 25px; height: 25px; }
+  & #opening-mission .mission-toggle { --cell: 100% 0%; }
+  & #opening-mission[data-step=contract] .mission-toggle { --cell: 100% 50%; }
+  & #opening-mission[data-step=schedule] .mission-toggle { --cell: 0% 75%; }
+  & #opening-mission[data-step=run] .mission-toggle { --cell: 0% 0%; }
+  & .rail-panel[data-hub=station] { --cell: 40% 0%; }
+  & .rail-panel[data-hub=office] { --cell: 100% 50%; }
+  & .rail-panel[data-hub=business] { --cell: 60% 0%; }
+  & .rail-panel[data-hub=menu] { --cell: 20% 25%; }
+  & .rail-section-nav [data-page=schedule] { --cell: 0% 75%; }
+  & .rail-section-nav [data-page=control] { --cell: 20% 75%; }
+  & .rail-section-nav [data-page=infra] { --cell: 40% 75%; }
+  & .rail-section-nav [data-page=fleet] { --cell: 60% 75%; }
+  & #build-tray .tray-header strong { --cell: 20% 0%; }
+  & .rail-section-nav .page-tab::before, & #build-tray .tray-header strong::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+}
+
+html[data-graphics=refined] #app {
+  --parchment: linear-gradient(#fffdf0, #f9e7bc);
+  --brass: linear-gradient(#fff1a6, #ffc455 78%);
+  --panel-edge: #ad7d42;
+  --platform: linear-gradient(#1b514e,#0d3133);
+  & [data-hub=rail], & [data-hub=station] { --hub-color: #145950; --hub-soft: #deefe5; }
+  & [data-hub=business], & [data-hub=build] { --hub-color: #844218; --hub-soft: #ffebc0; }
+  & [data-hub=office] { --hub-color: #803c34; --hub-soft: #f9e3cf; }
+  & > footer button span { color: #153b37; }
+  & > footer button[aria-expanded=true] {
+    background: var(--brass);
+    border-color: #fff4bd;
+    box-shadow: inset 0 -4px #ce7e29, inset 0 0 0 2px #ffdd7a, 0 2px #091f23;
+  }
+  & :is(.rail-panel,.journal-paper,#build-tray) { scrollbar-color: #aa804a #f6e6c3; }
+  & :is(.rail-panel,#build-tray) .rail-head button, & #build-tray .tray-header button {
+    background: #0d3334;
+    color: #ffefcc;
+    border: 1px solid #dfb668;
+    border-radius: 7px;
+    box-shadow: inset 0 -2px #051f21;
+  }
+  & :is(.rail-panel,#build-tray,.journal,#opening-mission,.rpg-dialogue) :is(button,summary,input,select):focus-visible {
+    outline: 3px solid #047371;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px #fff7d9;
+  }
+
+  /* Pocket ticket. Keep the progress track on top of the enamel. */
+  & #opening-mission {
+    background: linear-gradient(105deg,#fffdf1,#ffedc9);
+    & .mission-toggle {
+      background: linear-gradient(to right,#ffcf58 var(--mission-progress),#48766a var(--mission-progress)) bottom / 100% 4px no-repeat, var(--enamel);
+      padding-left: 10px;
+      gap: 6px;
+      text-align: left;
+    }
+    & .opening-mission-progress {
+      background: #0b3232;
+      border: 1px solid #789580;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    & .opening-mission-objective { font-size: .93rem; line-height: 1.25; color: #113e35; }
+    & p:not(.opening-mission-objective) { color: #4f503a; }
+    & .opening-mission-action { padding-top: 7px; border-top: 2px dashed #cfb581; }
+  }
+  & :is(.train-time-board,.station-route) {
+    background: var(--platform);
+    border: 1px solid #bf8f48;
+    border-radius: 7px;
+    box-shadow: inset 0 1px #589384, 0 2px #ae8954;
+    --sign-ink: #fff6d6;
+    --sign-muted: #d4ebe1;
+  }
+  & .station-route :is(.station-stop-home,[aria-current=step]) { background: #337466; color: #fff5bd; }
+  & .station-route small, & .train-time-board small { color: #ddf1da; }
+  & .rail-panel :is(.game-primary,.campaign-action), & .opening-mission-action button:first-child,
+  & .rpg-dialogue-actions button:last-child, & .journal .journal-primary {
+    background: var(--brass) !important;
+    color: #263326 !important;
+    border: 1px solid #a86424 !important;
+    box-shadow: inset 0 1px #fffad6, inset 0 -3px #df9138, 0 2px #814d273b !important;
+    border-radius: 8px;
+    font-weight: 800;
+  }
+
+  /* A brass nameplate on the portrait side of the conversation. */
+  & .rpg-dialogue::backdrop { background: linear-gradient(#14263266,#0c292f24 55%,#10272799); }
+  & .rpg-dialogue .speaker-dialogue::before {
+    background: linear-gradient(100deg,#123e38ef,#123b3af2 52%,#082a2afc), var(--scene) center / cover;
+    border-radius: 13px;
+  }
+  & .rpg-dialogue .speaker-name {
+    display: inline-block;
+    max-width: 100%;
+    background: var(--brass);
+    color: #1a3532;
+    border: 1px solid #ffe194;
+    border-radius: 5px 11px 5px 5px;
+    box-shadow: inset 0 -2px #c78338, 0 2px #092728;
+    padding: 4px 10px;
+    overflow-wrap: anywhere;
+  }
+  & .rpg-dialogue .speaker-speech p { color: #fff7e1; }
+  & .rpg-dialogue-actions button:not(:last-child), & .opening-mission-action .mission-extra {
+    background: #285951;
+    color: #fff5dc;
+    border: 1px solid #90b299;
+    box-shadow: inset 0 -3px #113531;
+  }
+
+  /* Stitched journal and labelled tabs. */
+  & .journal {
+    --ink: #223e35;
+    --paper: #fff3d4;
+    background: #133e39;
+    border-color: #092925;
+    box-shadow: inset 0 0 0 2px #528277, 0 0 0 1px var(--trim), 0 6px #092726;
+    & .journal-cover {
+      background: linear-gradient(90deg,#123d38 22%,#1439328f), url('/assets/refined/station.webp') center 58% / cover, #17473c;
+      border-color: var(--trim);
+    }
+    & nav button:not([aria-pressed=true]) {
+      background: linear-gradient(100deg,#2a675e,#214b45);
+      border-color: #648c76;
+      color: #fff0cc;
+      box-shadow: inset 0 -3px #0c2f2e;
+    }
+    & .chapter-line .passed { background: #246659; }
+    & .journal-talk { border: 1px solid #dbb475; background: linear-gradient(115deg,#ffd36e,#fff4cd 46%); }
+  }
+  & .journal-links button:not(.journal-primary), & .task-shortcut {
+    background: var(--parchment);
+    color: var(--ui-ink);
+    border-color: var(--panel-edge);
+    box-shadow: inset 0 -3px #d7ae69, 0 2px #5a3a2254;
+  }
+}
+
+/* The two tools share one row until the editing drawer opens. */
+html[data-graphics=refined] #app #build-tray {
+  --inset: 10px;
+  padding: 0 var(--inset) 12px;
+  border-radius: 12px 12px 6px 6px;
+  overscroll-behavior: contain;
+  &.open { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+  & > :not(button,.construction-edit), &:has(.construction-edit[open]) > :is(button,.construction-edit) { grid-column: 1 / -1; }
+  & .tray-header {
+    margin: 0 calc(-1 * var(--inset));
+    padding: 5px 10px;
+    background: var(--enamel);
+    border-bottom: 3px solid var(--trim);
+    top: 0;
+    & strong { color: #ffe7b0; }
+  }
+  & > button, & .construction-edit {
+    background: #dfeddd;
+    color: #174238;
+    border: 1px solid #95b5a1;
+    border-radius: 7px;
+    min-height: 39px;
+    margin: 0;
+    font-size: .82rem;
+    font-weight: 700;
+    box-shadow: inset 0 -2px #abd0b8;
+  }
+  & > button { display: flex; justify-content: center; align-items: center; gap: 5px; white-space: normal; padding: 4px; }
+  & .construction-edit { padding: 0; }
+  & .construction-edit summary { color: #174238; padding: 10px 7px; text-align: center; line-height: 1.3; }
+  & .build-tools { padding: 0 5px 5px; }
+  & .catalog-search { width: 100%; padding: 7px 10px; margin: 0; border: 1px solid #b69b6d; border-radius: 7px; background: #fffdf6; }
+  & .build-filters {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    margin: 0;
+    overflow: visible;
+    & button { padding: 4px 2px; font-weight: 700; font-size: .78rem; min-height: 35px; margin: 0; overflow-wrap: anywhere; }
+  }
+  & .build-list { gap: 8px; }
+  & .build-list button {
+    position: relative;
+    border-radius: 8px;
+    padding: 5px;
+    gap: 4px;
+    font-weight: 700;
+    font-size: .8rem;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: #c7ac78;
+    background: linear-gradient(#d6ebda,#f3f3cc 47px,#e6c38a 47px 51px,#fff9e8 51px);
+    box-shadow: 0 2px #d7b57b;
+    &:is(.active,[aria-pressed=true]) { outline: 2px solid #15685c; }
+    & img { height: 46px; image-rendering: auto; object-position: center bottom; filter: drop-shadow(0 2px 1px #4f482b42); }
+    & small { color: #65431c; font-weight: 700; font-size: .75rem; font-variant-numeric: tabular-nums; }
+  }
+  & .catalog-empty { color: #60391d; }
+  @media (max-width: 740px) {
+    & .build-filters { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+    & .build-list { grid-template-columns: repeat(auto-fill,minmax(86px,1fr)); }
+  }
+}
+
+html[data-graphics=refined] #app {
+  & #build-tray .build-filters, & .rail-panel :is(.rail-tabs,.timetable-days) {
+    & button:not([aria-pressed=true]) {
+      background: var(--parchment);
+      color: #51432d;
+      border-color: #c7aa75;
+      box-shadow: inset 0 -2px #dec18c;
+      border-radius: 7px;
+    }
+    & button[aria-pressed=true] {
+      background: var(--enamel);
+      color: #fff2c8;
+      border-color: #10433c;
+      box-shadow: inset 0 -3px var(--trim);
+      border-radius: 7px;
+    }
+  }
+  & .rail-panel {
+    & .rail-section-nav { background: var(--ui-paper); padding: 3px 0 5px; gap: 5px; margin: 4px 0 8px; }
+    & .rail-section-nav .page-tab {
+      min-width: 0;
+      flex: 1;
+      padding: 6px 2px;
+      white-space: normal;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      font-weight: 750;
+    }
+    & .rail-invitation {
+      overflow: hidden;
+      background: var(--parchment);
+      border: 1px solid #c7a466;
+      border-radius: 10px;
+      margin: 10px auto 2px;
+      padding: 0 14px 13px;
+      text-align: center;
+      box-shadow: 0 3px #e3c590;
+      &::before {
+        content: '';
+        display: block;
+        height: clamp(64px,15dvh,146px);
+        background: url('/assets/refined/station.webp') center 60% / cover, #c0d8be;
+        margin: 0 -14px;
+        border-bottom: 3px solid #d6a24c;
+      }
+      & h3 { border: 0; padding: 0; font-size: 1.08rem; margin: 12px 0 6px; }
+      & p { margin: 5px auto 11px; max-width: 42ch; }
+      & button { width: 100%; margin: 0; min-height: 42px; }
+    }
+    & .rail-invitation button + button { margin-top: 8px; }
+    & .game-showroom {
+      border: 1px solid #c7ac78;
+      background: var(--parchment);
+      & .rolling-preview {
+        width: 100%;
+        height: clamp(90px,17dvh,160px);
+        aspect-ratio: auto;
+        border: 2px solid #23544d;
+        border-image: none;
+        border-radius: 7px;
+        padding: 4px 6px 12px;
+        background: url('/assets/refined/theme1_railfield1.png') bottom / 64px 32px repeat-x,
+          linear-gradient(transparent 5%,#ffdf9a4d 74%,#6945359c), url('/assets/refined/station.webp') center 72% / cover, #83a49a;
+        image-rendering: auto;
+        & .vehicle-preview { width: 90%; height: 74%; max-height: 94px; object-position: center bottom; }
+      }
+      & .paint-picker .train-strip { background: #c7dfd5; border-color: #94b5a6; }
+      & .paint-picker button[aria-pressed=true] { background: #d3ebd6; box-shadow: inset 0 -3px #368275; }
+    }
+    & .departure-board {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      background: var(--platform);
+      border: 2px solid #1a403b;
+      border-radius: 9px;
+      gap: 0;
+      overflow: hidden;
+      box-shadow: 0 2px #e2b458;
+      & .game-kpi {
+        background: none;
+        border: 0;
+        box-shadow: none;
+        text-align: center;
+        & strong { display: block; font-size: 1.3rem; line-height: 1.3; color: #ffdc80; font-variant-numeric: tabular-nums; }
+        & span, & small { color: #fdf6de; }
+      }
+      & .game-kpi + .game-kpi { border-left: 1px dashed #8bac8b; border-radius: 0; }
+      & .train-strip { grid-column: 1 / -1; border: none; border-radius: 0; --sprite-height: 32px; }
+    }
+    & .train-strip, & .operator-train {
+      background:
+        linear-gradient(#dfc088,#b98a60) bottom/100% 2px no-repeat,
+        linear-gradient(#fff8c256,#fceab8ac), url('/assets/refined/station.webp') center 65% / cover, #c2e1d3;
+    }
+    & .train-strip img, & .vehicle-preview { image-rendering: auto; }
+    & .timetable-days {
+      display: grid; grid-template-columns: 1.5fr repeat(7,1fr); gap: 3px;
+      & button { min-width: 0; padding-inline: 1px; margin-inline: 0; overflow-wrap: anywhere; }
+    }
+    & .timetable-item {
+      border-left: 5px solid #287769;
+      border-bottom: 2px dashed #bf9a60;
+      & summary small { color: #4b5c49; font-variant-numeric: tabular-nums; }
+    }
+    & .contract-list-row { border-left-color: #a75730; }
+    & :is(.contract-schedule-fields,.schedule-editor) :is(input,select):not([type=checkbox],[aria-invalid=true]) {
+      background: #fffdf6;
+      border: 1px solid #b99b6f;
+      border-radius: 6px;
+      color: #133a36;
+    }
+    & .contract-schedule-fields :is(input,select) { max-width: none; width: 100%; }
+    & .game-showroom > button:not(.game-primary), &.contract-workspace button:not(.game-primary,.page-tab,.contract-list-row,.rail-head button) {
+      background: var(--parchment);
+      color: #4e3d28;
+      border-color: #c7a466;
+      box-shadow: inset 0 -2px #dfbb7f;
+    }
+    & .operator-letter .station-route { border-radius: 0; }
+  }
+  @media (max-width: 740px) {
+    & .rail-panel .rail-section-nav .page-tab::before { display: block; margin: 0 auto 3px; }
+    & .rail-panel .rail-section-nav .page-tab { font-size: .76rem; }
+  }
+  @media (max-width: 370px) {
+    & .rail-panel .timetable-days { grid-template-columns: repeat(4,1fr); }
+  }
+}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-graphics=refined]:not(.rail-reduced-motion) #app {
+    & #build-tray .build-list img { transition: translate .16s ease-out; }
+    & #build-tray .build-list button:hover img { translate: 0 -3px; }
+    & .rail-panel .game-primary:hover { filter: brightness(1.04); }
+  }
+}
+
+/* Keep the first row of prices and the next step in view on short screens. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html[data-graphics=refined] #app {
+    & #build-tray.open {
+      gap: 5px;
+      grid-template-columns: 1.1fr 1fr 1.3fr;
+      & .tray-header { padding-block: 3px; }
+      & .tray-header button, & > button, & .construction-edit { min-height: 34px; }
+      & .construction-edit summary { padding-block: 7px; }
+      &:not(:has(.construction-edit[open])) > input.catalog-search { grid-column: auto; }
+      & .build-filters { grid-template-columns: repeat(6,minmax(0,1fr)); }
+      & .build-list button {
+        min-height: 92px;
+        gap: 2px;
+        line-height: 1.15;
+        background: linear-gradient(#d6ebda,#f3f3cc 34px,#e6c38a 34px 38px,#fff9e8 38px);
+        & img { height: 33px; }
+      }
+    }
+    & .rail-panel {
+      & .rail-head { min-height: 42px; padding-block: 4px; margin-bottom: 4px; }
+      & .rail-section-nav { padding: 0; margin: 4px 0; position: static; }
+      & .rail-section-nav .page-tab { font-size: .7rem; }
+      & .rail-section-nav .page-tab::before { width: 18px; height: 18px; margin-right: 3px; }
+      & .rail-invitation {
+        margin-top: 5px;
+        padding: 6px 9px 9px;
+        &::before { display: none; }
+        & h3 { margin: 0; font-size: 1rem; }
+        & p { line-height: 1.3; margin-bottom: 5px; }
+      }
+    }
+  }
+}

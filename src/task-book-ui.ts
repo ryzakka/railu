@@ -1,3 +1,4 @@
+import {markIcon} from './interface-icons';
 import {assortment,availableProduct,purchaseNeeds} from './commercial';
 import {communityPages,occasionName,objective} from './community-ui';
 import {el,action,meter} from './presentation-ui';
@@ -24,6 +25,7 @@ const icons:Record<Page,string>={
 function image(src:string){
  const node=el('img');
  node.src=src;
+ markIcon(node);
  node.alt='';
  return node;
 }
