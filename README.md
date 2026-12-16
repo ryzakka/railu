@@ -6,9 +6,9 @@
 
 Gunakan cabang produksi `main`, direktori akar repositori, perintah `npm run build`, dan direktori keluaran `dist`. Cloudflare Pages membaca versi Node.js dari [`.node-version`](.node-version). Vite membaca [`.env.production`](.env.production) saat build produksi maupun pratinjau.
 
-URL Supabase sudah tersedia. Untuk mengaktifkan login dan simpanan cloud, isi `VITE_SUPABASE_PUBLISHABLE_KEY` sekali di `.env.production` dengan kunci publik `sb_publishable_…` untuk proyek yang sama dan hapus tanda komentar pada baris tersebut. Tanpa kunci, gim memakai simpanan lokal. Jangan masukkan kunci rahasia, `service_role`, atau kata sandi ke berkas ini. Nilai `VITE_*` masuk ke JavaScript yang diunduh pemain.
+Berkas `.env.production` sudah memuat URL dan publishable key Supabase untuk login dan simpanan cloud Rail U. Cloudflare Pages dapat membangun gim tanpa mengatur kedua variabel itu di dasbor. Nilai `VITE_*` masuk ke JavaScript yang diunduh pemain. Jangan masukkan kunci rahasia, `service_role`, atau kata sandi ke berkas ini.
 
-Variabel yang sudah diatur di Cloudflare Pages diprioritaskan oleh Vite. Jika ingin mengikuti konfigurasi repo, hapus pengaturan duplikat setelah kedua nilai publik tersedia di berkas, lalu build ulang. Untuk proyek pengembangan yang berbeda, gunakan `.env.local` saat `npm run dev` atau `.env.production.local` saat `npm run build` dan isi kedua nilai dari proyek tersebut. Git mengabaikan kedua berkas lokal ini.
+Vite memprioritaskan variabel yang sudah ada di lingkungan build. Jika nilai di dasbor berbeda dan ingin mengikuti repo, hapus duplikat `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` di lingkungan terkait lalu jalankan build ulang. Untuk proyek pengembangan yang berbeda, gunakan `.env.local` saat `npm run dev` atau `.env.production.local` saat `npm run build` dan isi kedua nilai dari proyek tersebut. Git mengabaikan kedua berkas lokal ini.
 
 ## Install
 
