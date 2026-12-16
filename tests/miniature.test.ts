@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {residentPose,solarAngle,townFacade} from '../src/miniature-layout.ts';
+import {countryPlots,countryClearance} from '../src/country-layout.ts';
+import {yardBuildings,yardSprites,chimneyMouth} from '../src/yard-layout.ts';
 import {neighbourhood} from '../src/diorama-layout.ts';
 import {gestureFrame,gestureFrames} from '../src/refined-poses.ts';
 import {refinedPath} from '../src/graphics-theme.ts';
@@ -23,6 +25,34 @@ test('districts evolve across six levels, retaining road and purchased plots',()
  assert.equal(layouts.size,6);
  assert.equal(townFacade(1,0,144,90).model,0);
  assert.equal(townFacade(6,3,144,90).model,7);
+});
+
+test('full roofs clear streets and glowing windows stay below the eaves',()=>{
+ for(let level=1;level<=6;level++)for(let plot=0;plot<8;plot++){
+  const lot=townFacade(level,plot,160,96);
+  assert.equal(lot.height,lot.size);
+  assert.ok(lot.size<=94&&lot.ground>0&&lot.ground<lot.size*.2);
+  if([2,3,4,5,6,7].includes(lot.model)){
+   assert.ok(lot.upper>lot.ground&&lot.upper<=lot.size*.45);
+  }else assert.equal(lot.upper,0);
+ }
+ for(const lanes of [1,2,3])for(const {x,y,w} of countryPlots(lanes)){
+  const room=countryClearance(x,y,lanes===3?12:15);
+  assert.ok(room>0);
+  const top=y-Math.min(w*332/448,room);
+  if(y>65)assert.ok(top>=66.25);
+  if(y===65)assert.ok(top>=55);
+ }
+});
+
+test('all six overhead depot buildings have distinct assets and aligned smoke outlets',()=>{
+ const models=yardBuildings(1).map(b=>yardSprites[b.model].model);
+ assert.equal(new Set(models).size,6);
+ for(const model of models)assert.ok(refinedPath('town_'+model));
+ const left=chimneyMouth(true,-1),right=chimneyMouth(true,1);
+ assert.ok(left.x>0&&left.x<right.x&&right.x<.5);
+ assert.ok(left.y>.9&&left.y===right.y);
+ assert.ok(chimneyMouth(false,-1).x<0);
 });
 
 test('shadows follow the sun and repeat on the next day',()=>{

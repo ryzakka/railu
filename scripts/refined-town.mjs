@@ -1,23 +1,36 @@
-// Split transparent 3x3 source sheets into bottom-aligned miniature sprites.
+// Source cells are ordered for painting. Preserve the runtime IDs used by
+// the lot layouts, regardless of which sheet contains each sprite.
 import {execFileSync} from 'node:child_process';
 
-export function buildTown(manifest){
- manifest.town={};
- for(const [page,name] of ['town','village'].entries()){
-  const source='art-source/refined/'+name+'.png';
-  if(execFileSync('identify',['-format','%wx%h',source]).toString()!=='1254x1254')
-   throw Error('Expected a 1254x1254 transparent sprite sheet');
-  for(let i=0;i<9;i++){
-   const x=i%3*418,y=Math.floor(i/3)*418;
-   const key='town_'+(page*9+i),path='./assets/refined/'+key+'.png';
-   // A hard alpha edge and a common pixel grid keep semitransparent
-   // fringes out of neighbouring cells at small zooms.
-   execFileSync('convert',[source,'-crop',`418x418+${x}+${y}`,'+repage',
-    '-channel','A','-threshold','60%','+channel','-trim','+repage',
-    '-filter','box','-resize','144x144','-channel','A','-threshold','48%','+channel',
-    '+dither','-colors','192','-background','none','-gravity','south','-extent','144x144',
-    '-sample','288x288','-strip','PNG8:public/'+path]);
-   manifest.town[key]={path,w:288,h:288};
-  }
+const sheets={
+ village:[0,1,8,9,15,16,13,14,12],
+ town:[2,3,4,5,6,7,10,11,17],
+ grounds:[18,19,20,'country_1','country_3','country_5','tree0','tree1','tree2'],
+};
+const cells=new Map();
+for(const [name,ids] of Object.entries(sheets)){
+ ids.forEach((id,i)=>cells.set(id,{name,x:i%3*418,y:Math.floor(i/3)*418}));
+}
+
+export function overheadSprite(id,w,h){
+ const {name,x,y}=cells.get(id);
+ const source='art-source/refined/'+name+'.png';
+ // Snap to a half-size grid before expanding to the release resolution.
+ // Keep the real aspect ratio and the baseline even in a rectangular cell.
+ const pixels=execFileSync('convert',[source,'-crop',`418x418+${x}+${y}`,'+repage',
+  '-channel','A','-threshold','60%','+channel','-trim','+repage',
+  '-filter','box','-resize',`${w/2}x${h/2}`,'-channel','A','-threshold','48%','+channel',
+  '-background','none','-gravity','south','-extent',`${w/2}x${h/2}`,
+  // Keep highlights readable beside the cream coaches, especially at dusk.
+  '-modulate',name==='grounds'||[12,13,14].includes(id)?'98,76,100':'98,84,100',
+  '-sample',`${w}x${h}`,'-depth','8','rgba:-']);
+ return {w,h,pixels};
+}
+
+export function buildTown(save){
+ for(const name of Object.keys(sheets)){
+  if(execFileSync('identify',['-format','%wx%h','art-source/refined/'+name+'.png']).toString()!=='1254x1254')
+   throw Error('Expected a 1254x1254 transparent sprite sheet for '+name);
  }
+ for(let i=0;i<21;i++)save('town','town_'+i,overheadSprite(i,288,288),true);
 }

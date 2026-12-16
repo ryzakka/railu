@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {depotStart,workshopRow,type DepotJob} from './depot';
-import {yardBuildings,workshopLights} from './yard-layout';
+import {yardBuildings,workshopLights,yardSprites,chimneyMouth} from './yard-layout';
 import {TILE as T} from './state';
 
 type Graphics=Phaser.GameObjects.Graphics;
@@ -68,6 +68,7 @@ export class RefinedYard{
   strip.fillStyle(0x867c62).fillRect(92*T,base-5,78*T,12);
   strip.fillStyle(0xe0c495).fillRect(92*T+1,base-4,78*T-2,10);
   for(let i=92;i<170;i++)strip.fillStyle(0xae916f).fillRect(i*T,base-4,1,10);
+  const overhead=theme.active('town');
   for(const [index,b] of this.buildings.entries()){
    const x=b.x*T,w=b.size*T;
    // A narrow line of windbreak trees fits between the workshops.
@@ -76,18 +77,20 @@ export class RefinedYard{
     const mid=(b.x+this.buildings[index-1].x)*T/2;
     group.add(scene.add.image(mid,base-4,tree).setScale(theme.scale(tree)).setOrigin(.5,1).setDepth(-.85));
    }
+   const sprite=yardSprites[b.model];
+   const fallbackLight=b.model===5 ? .71 : b.model===1 ? .60 : .31;
+   const lightY=base-w*(overhead?sprite.light:fallbackLight);
    // The two towers have a continuous band of glass on their top floor.
    if(b.model===1||b.model===5){
-    this.windows.push(glow(x,base-w*(b.model===5?.71:.60),w*.9,w*.45,b.model===5));
+    this.windows.push(glow(x,lightY,w*.9,overhead?w*.26:w*.45,b.model===5));
    }else if(b.model!==0){
-    const spread=b.model===4?.24:.28;
-    for(const sign of [-1,1])this.windows.push(glow(x+sign*spread*w,base-w*.31,w*.50,w*.44));
+    const spread=b.model===4 ? (overhead ? .30 : .24) : .28;
+    for(const sign of [-1,1])this.windows.push(glow(x+sign*spread*w,lightY,w*.50,overhead?w*.23:w*.44));
    }
    strip.fillStyle(0x334338,.33).fillEllipse(x+3,base-6,w,20);
    strip.fillStyle(0xf3d59b).fillRect(x-w*.39,base-6,w*.78,8);
-   const model=b.model===2?8:b.model===1?16:b.model===4?17:undefined;
-   const key=theme.key(model!==undefined&&theme.active('town')?'town_'+model:'yard_building'+b.model);
-   group.add(scene.add.image(x,base,key).setOrigin(.5,1).setDisplaySize(w,w*375/384).setDepth(-.84));
+   const key=theme.key(overhead?'town_'+sprite.model:'yard_building'+b.model);
+   group.add(scene.add.image(x,base,key).setOrigin(.5,1).setDisplaySize(w,overhead?w:w*375/384).setDepth(-.84));
    for(const sign of [-1,1]){
     const u=x+sign*w*.46;
     strip.fillStyle(ink).fillRect(u-2,base-13,5,14);
@@ -103,12 +106,14 @@ export class RefinedYard{
   if(animate){
    const boiler=this.buildings.find(b=>b.model===4)!;
    const w=boiler.size*T;
-   const brick=this.theme.active('town');
-   for(const sign of [-1,1])for(let i=0;i<4;i++){
-    const t=((elapsed+sign*280+800+i*520)%2080)/2080;
-    const chimney=brick ? .25+sign*.06 : sign*.16;
-    const x=boiler.x*T+w*(chimney+t*t*.13),y=boiler.y*T-w*((brick ? .95 : .89)+t*.17);
-    steam.fillStyle(0xf6eee1,(1-t)*.53).fillCircle(x,y,w*(.022+t*.046));
+   const overhead=this.theme.active('town');
+   for(const sign of [-1,1]){
+    const chimney=chimneyMouth(overhead,sign);
+    for(let i=0;i<4;i++){
+     const t=((elapsed+sign*280+800+i*520)%2080)/2080;
+     const x=boiler.x*T+w*(chimney.x+t*t*.13),y=boiler.y*T-w*(chimney.y+t*.17);
+     steam.fillStyle(0xf6eee1,(1-t)*.53).fillCircle(x,y,w*(.022+t*.046));
+    }
    }
   }
   const bench=this.bench.clear().setAlpha(1-roof);

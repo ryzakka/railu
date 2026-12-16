@@ -191,5 +191,5 @@ buildActivitySigns({tile,save});
 buildStreets({tile,save});
 buildFleet({cut,save,rect,flip,doors,green});
 buildStations({manifest,cut,save,tile});
-buildTown(manifest);
+buildTown(save);
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');

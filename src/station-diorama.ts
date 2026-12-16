@@ -268,16 +268,16 @@ export class StationDiorama{
    if(preferences.weather&&s.progress.weather==='clear')this.shade.fillStyle(0x203545,.24*sun.strength)
     .fillPoints([{x:x-w*.42,y:y-1},{x:x+w*.42,y:y-1},{x:x+w*.42+dx,y:y+dy},{x:x-w*.42+dx,y:y+dy}],true);
    if(night>.1&&this.theme.active('verge')){
-    if(modern&&[2,3,4,5,6,7,15].includes(lot.model)){
+    if(modern&&lot.upper>0){
      for(const d of [-1,1]){
-      this.draw('attic'+i+':'+d,this.theme.key('life_glow'),x+d*w*.20,y-height*.57,8995,.65*night,w*.46,w*.39)
+      this.draw('attic'+i+':'+d,this.theme.key('life_glow'),x+d*w*.25,y-lot.upper,8995,.65*night,w*.43,w*.25)
        .setTint(lot.model===6||lot.model===7?0xa8ddff:0xffc071).setBlendMode(1);
      }
     }
     const dx=[21,20,25,24,23,22][h.model]*w/96;
-    const groundFloor=y-height*17/90;
+    const groundFloor=y-(modern?lot.ground:height*17/90);
     for(const sign of [-1,1]){
-     this.draw('districtLight'+i+':'+sign,this.theme.key('life_glow'),x+sign*dx,groundFloor,8995,.55*night,w*.54,w*.49)
+     this.draw('districtLight'+i+':'+sign,this.theme.key('life_glow'),x+sign*dx,groundFloor,8995,.55*night,w*.54,w*(modern ? .27 : .49))
       .setTint(h.model===5?0x9adeff:0xffbd6a).setBlendMode(1);
     }
    }

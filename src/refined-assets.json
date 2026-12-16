@@ -4445,6 +4445,21 @@
       "path": "./assets/refined/town_17.png",
       "w": 288,
       "h": 288
+    },
+    "town_18": {
+      "path": "./assets/refined/town_18.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_19": {
+      "path": "./assets/refined/town_19.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_20": {
+      "path": "./assets/refined/town_20.png",
+      "w": 288,
+      "h": 288
     }
   }
 }

@@ -1,5 +1,6 @@
-// Heights of the opaque area within each square, bottom-aligned town sprite.
-const heights=[.72,.77,1,1,1,1,1,1,.84,.89,.85,.72,1,.81,1,1,1,1];
+// Window centres, measured up from the pavement as a fraction of the
+// square sprite. Low houses and stalls only have a ground floor.
+const upstairs:Record<number,number>={2:.33,3:.34,4:.29,5:.36,6:.39,7:.42};
 const streets=[
   // Four lots around the hall, followed by four lots along the river.
   [0,1,9,10, 11,10,0,9],
@@ -12,8 +13,10 @@ const streets=[
 export function townFacade(level:number,plot:number,width:number,clearance:number){
  const model=streets[Math.max(0,Math.min(5,level-1))][plot%8];
  // Keep the pavement, passing traffic and neighbours free even after expansion.
- const size=Math.min(width,(clearance-2)/heights[model]);
- return {model,size,height:size*heights[model]};
+ const size=Math.min(width,Math.max(0,clearance-2));
+ // Reserve the full tile, including the back edge of the new roofs.
+ const upper=upstairs[model]??0;
+ return {model,size,height:size,ground:size*(upper ? .11 : .145),upper:size*upper};
 }
 
 export function solarAngle(minute:number){

@@ -1,3 +1,4 @@
+import {overheadSprite} from './refined-town.mjs';
 export {brush,hipRoof,windowPane,ink,cream,gold,stone,pine,rust,slate};
 // Scenery uses the depot's ink, enamel, glass and brass. Coordinates are
 // world pixels, including half-pixel bevels on the same 4x grid as the trains.
@@ -68,18 +69,12 @@ function brush(a){
 }
 
 export function roadsidePlant(tile,w,h,model){
+ if(model<3)return overheadSprite('tree'+model,w,h);
  const a=tile(w,h),b=brush(a),x=b.w/2,y=b.h;
- const p=model===1?olive:sage;
- if(model<2)b.tree(x,y,model===0?19:17,p);
- else if(model===2){
-  b.panel(x-2,y-12,4,12,0x805344);
-  for(let i=0;i<4;i++)b.crown(x,y-16-9*i,9-i,sage,1.55);
- }else{
-  if(model===5)b.crown(x,y-19,6,sage,2);
-  b.crown(x,y-(model===4?11:8),model===3?5:7,p,model===4?1.45:1);
-  b.panel(x-5,y-6,10,6,0xb67347);
-  b.bar(x-6,y-7,12,gold);
- }
+ if(model===5)b.crown(x,y-19,6,sage,2);
+ b.crown(x,y-(model===4?11:8),model===3?5:7,sage,model===4?1.45:1);
+ b.panel(x-5,y-6,10,6,0xb67347);
+ b.bar(x-6,y-7,12,gold);
  return a;
 }
 
@@ -216,8 +211,9 @@ function townhouse(tile,i){
 }
 
 function countryside(tile,i){
+ if(i%2)return overheadSprite('country_'+i,448,332);
  const a=tile(448,332),b=brush(a);
- const {box,bar,panel,tree,hedge}=b;
+ const {box,bar,panel,tree}=b;
  if(i===4){
   tree(94,80,17);
   const top=facade(b,43,83,68,rust,false,false);
@@ -251,36 +247,6 @@ function countryside(tile,i){
    }
    for(let j=0;j<3;j++)bar(46-j*2,74+j*3,20+j*4,stone);
   }
- }else if(i===1){
-  tree(29,51,18);tree(10,57,9,olive);
-  panel(62,31,25,15,0xc39362);panel(70,33,9,13,pine[1]);
-  hipRoof(b,58,22,33,8,rust,7);
-  // Rice paddies follow a stepped contour. Staggered stalks expose little
-  // ribbons of irrigation water between the green and golden strips.
-  for(let j=0;j<4;j++){
-   const start=[19,9,4,14][j],end=[93,105,99,106][j];
-   for(let x=start;x<=end;x++){
-    const lip=Math.min(x-start,end-x,6);
-    const y=47+j*8+Math.round(2*Math.sin(.11*x+j)+Math.cos(.23*x))-lip;
-    box(x,y,1,6+lip,sage[1]);
-    box(x,y,1,3+lip,j%2?0x8fa852:0xbcad57);
-    box(x,y+lip+3,1,1,0x536e47);
-    box(x,y+lip+4,1,1,x%8<5?0x72a68b:0x44766a);
-    if(x%3===0){
-     const stem=y-2+(x+j)%4;
-     box(x,stem,1,5,olive[1]);box(x+1,stem+1,1,2,olive[2]);
-     box(x-1,stem-1,1,3,j%2?0xb4ca66:0xe5c66a);
-    }
-   }
-  }
-  hedge(10,82,3,5,sage);
- }else if(i===3){
-  tree(35,77,23);tree(74,80,16,olive);
-  hedge(17,82,5,7,sage);hedge(71,81,4,5,olive);
- }else{
-  // A second silhouette for the river bank, with a taller central crown.
-  tree(60,72,28);tree(32,77,14);tree(86,79,12,olive);
-  hedge(24,81,4,5,olive);hedge(55,83,5,7,sage);
  }
  return a;
 }

@@ -55,39 +55,42 @@ export function counter(tile,kind,source){
  return a;
 }
 
-// Side-on road sprites use the coach window colours, tyre outlines and
-// horizontal waist stripe. Preserve the original centres for headlights.
+// The top plane spans the back window, roof and hood. Keep the original
+// traffic anchors, with lamps at the right-hand end before mirroring.
 export function roadVehicle(tile,i){
  const a=tile(136,68),{box,panel}=brush(a),bus=i===2;
  const p=[rust,[0x774627,0xd58630,0xf6b64e,0xffdf88],slate][i];
- const left=bus?1:6,right=bus?33:26,top=bus?1:3;
- box(1,8,32,7,ink);box(0,9,34,5,ink);box(1,9,32,5,p[1]);
- if(!bus){
-  // Sloped windscreen and boot, stepped rather than antialiased.
-  for(let v=0;v<5;v++)for(const d of [-1,1]){
-   const u=(d===1?right-1:left)+d*v;
-   box(u,4+v,1,5-v,ink);
-   if(v>0)box(u-d,4+v,1,5-v,p[2]);
+ const l=bus?1:4,r=bus?33:28;
+ box(1,1,32,14,ink);box(0,2,34,12,ink);
+ box(1,2,32,11,p[2]);box(2,1.5,30,1,cream);
+ panel(l,1,r-l,8,0x375282);
+ box(l+1,2, r-l-2,1,0x98c6ec);
+ if(bus){
+  panel(1,.5,32,9,cream);
+  box(2,1.5,30,1,0xfff8ea);box(2,8,30,.5,stone);
+  for(const x of [5,21]){
+   panel(x,2,7,5,slate[2]);box(x+1,3,5,.5,cream);
+   for(let n=0;n<3;n++)box(x+1+n*1.5,4,1,2,slate[0]);
   }
+ }else{
+  for(let k=0;k<4;k++){
+   box(l+1+k,3+k,1.5,1,0x6897cb);
+   box(r-2-k,3+k,1.5,1,0x6897cb);
+  }
+  panel(8,1,15,8,p[3]);box(9,2,13,1,cream);
+  box(9,7,13,.5,p[1]);box(29,3,3,1,p[3]);box(29,7,3,1,p[1]);
+  if(i===1){panel(12,3,7,4,cream);box(14,4,3,1,gold);}
  }
- panel(left,top,right-left,8,cream);box(left+1,top,right-left-2,1,cream);
- box(left+1,top-1,right-left-2,1,ink);
- for(let u=left+1;u<right-1;u+=6){
-  panel(u,top+1,6,9-top,0x47608c);
-  box(u+1,top+2,4,1,0x91bad6);
-  box(u+1,top+3,1,1,0x779ec4);box(u+2,top+2,1,1,0xc8e7f0);
-  box(u+5,10,.5,4,p[0]);
+ box(l,9,r-l,4,ink);
+ for(let x=l+1;x<r-1;x+=6){
+  const span=Math.min(5,r-x-1);
+  box(x,9,span,3,0x46618c);box(x,9,span,.75,0x9bc4ef);
  }
- box(1,9,32,1,cream);box(1,12,32,1,p[2]);box(1,13,32,1,p[0]);
+ box(1,12,32,1,cream);box(1,13,32,1,p[1]);
  box(1,10,2,2,0xdf5a40);box(31,10,2,2,0xffe6a1);
  for(const x of [4,24]){
-  for(let y=0;y<24;y++)for(let u=0;u<24;u++){
-   const r=Math.hypot(y-11.5,u-11.5);
-   if(r<=12)box(x+u/4,11+y/4,.25,.25,r>8?ink:r>6?slate[2]:r>3?stone:slate[0]);
-  }
-  box(x+2,13,1,1,cream);
+  box(x,13,6,3,ink);box(x+1,16,4,1,ink);box(x+1,14,4,1,stone);
  }
- if(i===1){box(12,0,7,3,ink);box(13,1,5,1,gold);}
  return a;
 }
 
