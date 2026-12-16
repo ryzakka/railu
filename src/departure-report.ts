@@ -58,6 +58,6 @@ export function recentDepartures(rail:Rail,now:number){
  return (rail.departures??[]).filter(report=>report.at>=now-1440).sort((a,b)=>b.at-a.at);
 }
 
-export function missedCount(report:DepartureReport){
+export function missedCount(report:Pick<DepartureReport,'misses'>){
  return missCauses.reduce((sum,cause)=>sum+(report.misses[cause]??0),0);
 }

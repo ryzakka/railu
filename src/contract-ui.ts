@@ -2,13 +2,13 @@ import {vehiclePreview} from './asset-ui';
 import {recommendedSecondOffer} from './station-grants.ts';
 import {dialogueCast} from './dialogue-cast';
 import {pagePicker} from './navigation';
-import {openingArrivalTime,recommendedOpeningOffer} from './opening-mission';
+import {suggestedContractSlot,recommendedOpeningOffer} from './opening-mission';
 import {
  acceptOffer,acceptRenewal,activeContractCount,addContractService,cancelContract,
  contractCapacity,contractEconomics,contractFinanceTotals,declineRenewal,offerEligibility,
  type Contract,type ContractOffer,type ContractWindow,
 } from './regional';
-import {editSchedule,movement,platformUsage,scheduleConflicts,scheduleLocked,trackFits,type Service} from './railway';
+import {editSchedule,platformUsage,scheduleConflicts,scheduleLocked,trackFits,type Service} from './railway';
 import {contractRouteBoard,trainTimeBoard} from './station-board';
 import {scheduledBoardTimes} from './train-board-times';
 import type {State} from './state';
@@ -350,7 +350,7 @@ export function contractPanel(
   if(c.status==='setup')summary.append(` · ${tr('Jadwal','Timetable')} ${windows.indexOf(w)+1}/${windows.length}`);
   body.append(summary);
   if(target.opening&&c.status==='setup'){
-   const help=note(tr('Pilih peron dan jam tiba. Jam berangkat mengikuti durasi berhenti.','Choose a platform and arrival time. Dwell determines departure.'));
+   const help=note(tr('Beri penumpang waktu untuk beli tiket dan berjalan ke peron. Jam tiba dan lama berhenti bisa kamu ubah.','Allow time to buy tickets and walk to the platform. You can adjust arrival and dwell times.'));
    help.classList.add('contract-guide');
    const portrait=el('img');
    portrait.src=dialogueCast.ratri.url;
@@ -367,18 +367,19 @@ export function contractPanel(
   at.type='time';
   at.min=clock(w.startMinute);
   at.max=clock(w.endMinute);
-  at.value=clock(v?.minute??openingArrivalTime(w,s.minute,movement));
+  const slot=v??suggestedContractSlot(s,c,w);
+  at.value=clock(slot.minute);
   const dwell=el('input');
   dwell.type='number';
   dwell.min=String(w.minDwell);
   dwell.max=String(w.maxDwell);
-  dwell.value=String(v?.dwell??w.minDwell);
+  dwell.value=String(slot.dwell);
   const platform=el('select');
   const cargo=c.category==='freight';
   const draft:Omit<Service,'id'>=v?{...v}:{
    name:`${titleFor(c)} · ${w.label}`,owner:'external',usage:cargo?'cargo':'passenger',cars:c.cars??[],livery:c.livery??'blue_cream',
-   from:c.origin??'',to:c.destination??'',direction:c.direction??'east',minute:w.startMinute,
-   days:[...w.days],dwell:w.minDwell,travel:120,preferred:0,trackPolicy:'fixed',pass:false,fare:0,fee:c.fee,enabled:false,
+   from:c.origin??'',to:c.destination??'',direction:c.direction??'east',minute:slot.minute,
+   days:[...w.days],dwell:slot.dwell,travel:120,preferred:0,trackPolicy:'fixed',pass:false,fare:0,fee:c.fee,enabled:false,
   };
   const fits=(id:number)=>{
    const lane=s.rail.lanes.find(l=>l.id===id);
@@ -424,9 +425,9 @@ export function contractPanel(
   }))});
   if(!v){
    const rail=conflictRail();
-   const start=openingArrivalTime(w,s.minute,movement);
+   const start=slot.minute;
    const lanes=rails.filter(l=>fits(l.id));
-   // Prefer the soonest available slot today, then try the next service day.
+   // Try the suggested slot first, then wrap around within the window.
    for(let offset=0;offset<=w.endMinute-w.startMinute;offset++){
     const minute=w.startMinute+(start-w.startMinute+offset)%(w.endMinute-w.startMinute+1);
     const lane=lanes.find(l=>!scheduleConflicts(rail,{...draft,minute,preferred:l.id,enabled:true}).length);

@@ -84,6 +84,9 @@ html[data-graphics=refined] #app {
     & .opening-mission-objective { font-size: .93rem; line-height: 1.25; color: #113e35; }
     & p:not(.opening-mission-objective) { color: #4f503a; }
     & .opening-mission-action { padding-top: 7px; border-top: 2px dashed #cfb581; }
+    @media (max-height: 500px) and (orientation: landscape) {
+      &[data-step=run] .opening-mission-action { padding-top: 0; border-top: 0; }
+    }
   }
   & :is(.train-time-board,.station-route) {
     background: var(--platform);

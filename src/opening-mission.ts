@@ -1,6 +1,8 @@
+import {occurrenceKey} from './departure-report.ts';
+import {isLocal} from './passenger-life.ts';
 import {nextArrival} from './game-flow.ts';
 import {allowsPassengers,movement,plannedLane} from './railway.ts';
-import {offerEligibility,type ContractWindow} from './regional.ts';
+import {offerEligibility,type Contract,type ContractWindow} from './regional.ts';
 import type {State} from './state.ts';
 
 export const openingCatalogRoute='region:1:opening';
@@ -23,6 +25,35 @@ export function openingArrivalTime(window:ContractWindow,minute:number,travelLea
   const firstToday=Math.max(earliest,window.startMinute);
   if(window.days.includes(day%7)&&firstToday<=window.endMinute)return firstToday;
   return window.startMinute;
+}
+
+// Leave enough time for the first wave to buy tickets and reach the platform.
+// Keep the earliest legal arrival when the remaining window is short.
+export function suggestedContractSlot(s:State,c:Contract,w:ContractWindow){
+  const minute=openingArrivalTime(w,s.minute,movement);
+  if(c.kind!=='feeder'||c.category!=='passenger'||c.status!=='setup'||s.rail.services.length||firstContractTripCompleted(s)){
+    return {minute,dwell:w.minDwell};
+  }
+  // Sim time has fractional minutes. Use the current five-minute block so
+  // opening the timetable moments after 06:00 still suggests 06:40.
+  const preferred=Math.floor(s.minute%1440/5)*5+40;
+  const today=minute>s.minute%1440&&w.days.includes(Math.floor(s.minute/1440)%7);
+  return {
+    minute:today&&preferred<=w.endMinute?Math.max(minute,preferred):minute,
+    dwell:Math.min(w.maxDwell,Math.max(w.minDwell,15)),
+  };
+}
+
+export function openingPassengers(s:State,serviceId:number,scheduled:number){
+  let unticketed=0,ticketed=0;
+  for(const p of s.passengers.people){
+    if(p.serviceId!==serviceId||p.scheduled!==scheduled||p.phase==='exit')continue;
+    if(isLocal(p))continue;
+    if(p.ticket)ticketed++;
+    else unticketed++;
+  }
+  const boarded=s.passengers.tripBoarded[occurrenceKey(serviceId,scheduled)]??0;
+  return {unticketed,ticketed,boarded};
 }
 
 export function openingMission(s:State){

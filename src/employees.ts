@@ -51,7 +51,7 @@ export function staffedShop(w:StaffWorld,id:number,now:number,needsCook=false){r
 const same=(a:Cell,b:Cell)=>a.x===b.x&&a.y===b.y;
 const dist=(a:Cell,b:Cell)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 export const inZone=(e:Employee,p:Cell)=>e.zone==='all'||(e.zone==='hall'?p.y<21:p.y>=21);
-export function staffSpot(a:StaffWorld['items'][number],nav:Navigation,role:Role):Cell|undefined{const x=Math.floor(a.x),y=Math.floor(a.y),f=footprint(a.kind);const spots=role==='cook'?[{x:x+f.w,y:y+f.h-1},{x:x+f.w,y:y+f.h},{x:x-1,y:y+1}]:[{x:x-1,y:y+1},{x:x,y:y-1},{x:x+f.w,y:y+1},{x:x,y:y+f.h}];return spots.find(nav.walkable);}
+export function staffSpot(a:StaffWorld['items'][number],nav:Pick<Navigation,'walkable'>,role:Role):Cell|undefined{const x=Math.floor(a.x),y=Math.floor(a.y),f=footprint(a.kind);const spots=role==='cook'?[{x:x+f.w,y:y+f.h-1},{x:x+f.w,y:y+f.h},{x:x-1,y:y+1}]:[{x:x-1,y:y+1},{x:x,y:y-1},{x:x+f.w,y:y+1},{x:x,y:y+f.h}];return spots.find(nav.walkable);}
 export function binCapacity(kind:string){return kind==='recyclingDecor'?12:kind==='bin'?6:0;}
 export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:number,pos:Cell,satisfaction:number,phase?:string}[],roleNav?:(role:Role)=>Navigation){const nav=baseNav;const s=w.staff;if(!s)return;s.lastTick=now;s.bins??={};s.emptied??=0;s.assisted??=0;s.prevented??=0;const bins=w.items.filter(a=>binCapacity(a.kind)>0);for(const id of Object.keys(s.bins))if(!bins.some(a=>a.id===Number(id)))delete s.bins[Number(id)];
  const gardenClaims=new Set<number>();const serviceClaims=new Set<string>();const restClaims=new Set<string>();

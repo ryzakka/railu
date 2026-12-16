@@ -11,7 +11,7 @@ import type {BoardingEvent} from './living-motion.ts';
 import {isStationService,serviceOccupancy,servicePoint,serviceVisitSlots} from './station-services.ts';
 import {counters,samplePerformance} from './balancing.ts';
 import {initialProgress,inLand,sideDoor,tickProgress,recordCash,syncCampaignProgress,campaignMetrics,type Progress} from './progression.ts';
-import {initialStaff,tickStaff,ensureWorkforce,type Staff} from './employees.ts';
+import {initialStaff,staffSpot,tickStaff,ensureWorkforce,type Role,type Staff} from './employees.ts';
 import {initialRegional,migrateRegional,tickRegion,tickCargo,scheduleSupply,type Regional} from './regional.ts';
 import {initialCommerce,reconcile,tickCommerce,isShop,shopUsed,type Commerce} from './commercial.ts';
 import {topology,findPath,reachable,entrance,type Cell} from './passengers.ts';
@@ -22,10 +22,26 @@ import {catalog,isFloor,isStructure,isSubgrid,isPassable,cells,isDecoration,isWa
 export {catalog,type Kind} from './catalog.ts';
 export type Item={id:number,kind:Kind,x:number,y:number,parent?:number,variant?:number};
 export type State={version:11,name:string,money:number,minute:number,items:Item[],nextId:number,rail:Rail,passengers:PassengerState,commerce:Commerce,staff:Staff,regional:Regional,progress:Progress};
-export function fresh(name='Stasiun Embun'):State {const s={version:11,name,money:12000,minute:360,items:[{id:1,kind:'ticket',x:23,y:10},{id:2,kind:'cafe',x:32,y:10},{id:3,kind:'market',x:41,y:10},{id:4,kind:'bench',x:29,y:16},{id:5,kind:'bench',x:39,y:16},{id:6,kind:'lamp',x:25,y:23},{id:7,kind:'lamp',x:45,y:23}],nextId:8,rail:initialRail(360),passengers:initialPassengers(360),commerce:initialCommerce(360),regional:initialRegional(360),progress:initialProgress(360)} as State;s.staff=initialStaff(360,s.items);reconcile(s);return s;}
+export function fresh(name='Stasiun Embun'):State {
+ return initialStation(name,false);
+}
+
+function initialStation(name:string,opening:boolean):State {
+ // The playable station keeps its central aisle clear. The demo timetable
+ // and legacy fixtures retain their original layout.
+ const items:Item[]=[
+  {id:1,kind:'ticket',x:opening?37:23,y:10},
+  {id:2,kind:'cafe',x:opening?28:32,y:10},
+  {id:3,kind:'market',x:opening?49:41,y:10},
+  {id:4,kind:'bench',x:29,y:16},
+  {id:5,kind:'bench',x:opening?51:39,y:16},
+  {id:6,kind:'lamp',x:25,y:23},
+  {id:7,kind:'lamp',x:45,y:23},
+ ];
+ const s={version:11,name,money:12000,minute:360,items,nextId:8,rail:initialRail(360),passengers:initialPassengers(360),commerce:initialCommerce(360),regional:initialRegional(360),progress:initialProgress(360)} as State;s.staff=initialStaff(360,s.items);reconcile(s);return s;}
 // New-game factory: the station opens without any timetable or player-owned fleet.
 export function freshGame(name='Rail U'):State {
- const s=fresh(name);
+ const s=initialStation(name,true);
  s.rail.services=[];s.rail.fleet=[];s.rail.units=[];s.rail.trips=[];s.rail.nextId=1;s.rail.completed=0;s.rail.delayed=0;s.rail.missed=0;s.rail.fees=0;s.rail.operating=0;s.rail.history=[];
  // The opening station is already operating: it has shelf stock, but the player
  // still learns procurement and replenishment during the business chapter.
@@ -36,6 +52,20 @@ export function freshGame(name='Rail U'):State {
  // would be idle payroll. They remain available in recruitment when needed.
  s.staff.employees=s.staff.employees.filter(e=>!['information','driver','workshop'].includes(e.role));
  s.staff.nextId=Math.max(1,...s.staff.employees.map(e=>e.id+1));
+ const hall=topology(s,'allStaff');
+ const posts:Partial<Record<Role,Cell>>={
+  cleaner:{x:46,y:14},security:{x:33,y:15},dispatcher:{x:42,y:12},platform:{x:41,y:23},
+ };
+ for(const employee of s.staff.employees){
+  const facility=s.items.find(item=>item.id===employee.facility);
+  if(facility){
+   const spot=staffSpot(facility,hall,employee.role);
+   if(!spot)continue;
+   employee.pos=spot;
+   employee.ready=true;
+   employee.activity='service';
+  }else employee.pos=posts[employee.role]??employee.pos;
+ }
  return s;
 }
 // Reserve the built-in hall entrances and track tiles; floor decoration may cover walking areas.
