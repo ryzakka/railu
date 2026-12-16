@@ -2,6 +2,14 @@
 
 **Mulai di sini:** [Spesifikasi RC11.3](docs/RC11.3-EARLY-GAME-AND-CAMPAIGN-FLOW.md) · [Checklist QA RC11.3](docs/RC11.3-QA.md) · [Campaign RC11.2](docs/RC11.2-CAMPAIGN-EXPERIENCE.md). RC11.3 memperbaiki ekonomi pembukaan dengan stok awal toko dan roster pekerja yang sesuai kebutuhan awal, menambah kontrak Tier 1 dua gelombang yang terbuka setelah renovasi pertama, memberi petunjuk campaign kontekstual, serta memberi toleransi satu menit untuk hambatan kabut yang sangat kecil. Save tetap v11; tidak ada SQL atau perubahan skema Supabase. Jalur freight tetap opsional. Ini paket kandidat QA, bukan klaim rilis final sebelum build, browser, perangkat, FPS, cloud dan deployment diuji.
 
+## Cloudflare Pages
+
+Gunakan cabang produksi `main`, direktori akar repositori, perintah `npm run build`, dan direktori keluaran `dist`. Cloudflare Pages membaca versi Node.js dari [`.node-version`](.node-version). Vite membaca [`.env.production`](.env.production) saat build produksi maupun pratinjau.
+
+URL Supabase sudah tersedia. Untuk mengaktifkan login dan simpanan cloud, isi `VITE_SUPABASE_PUBLISHABLE_KEY` sekali di `.env.production` dengan kunci publik `sb_publishable_…` untuk proyek yang sama dan hapus tanda komentar pada baris tersebut. Tanpa kunci, gim memakai simpanan lokal. Jangan masukkan kunci rahasia, `service_role`, atau kata sandi ke berkas ini. Nilai `VITE_*` masuk ke JavaScript yang diunduh pemain.
+
+Variabel yang sudah diatur di Cloudflare Pages diprioritaskan oleh Vite. Jika ingin mengikuti konfigurasi repo, hapus pengaturan duplikat setelah kedua nilai publik tersedia di berkas, lalu build ulang. Untuk proyek pengembangan yang berbeda, gunakan `.env.local` saat `npm run dev` atau `.env.production.local` saat `npm run build` dan isi kedua nilai dari proyek tersebut. Git mengabaikan kedua berkas lokal ini.
+
 ## Install
 
 ```powershell
@@ -80,9 +88,9 @@ Node.js 22+; `npm install`, `npm run dev`. `npm test` runs simulation tests. `np
 ## Progression
 Open **Perkembangan / Progress**: level, land, research, missions and finance. Six level themes, 32 matching sprite keys per level from Theme Upgrade Kit V2, plus fallback textures. Upgrade requires cash and passengers boarded + alighted. Five independent instantaneous research purchases, six expansion parcels with rising prices, four example missions/achievements. Weather cycles deterministically by day (clear/rain/fog), affects comfort and game dispatch; day/night and weather overlays are drawn procedurally. Information dialog uses a popup portrait in the progression panel. All amounts and thresholds are provisional. Tax 5% of measured operating receipts; example loan 5,000 repay 5,500 in daily installments up to 500. Cashflow ledger starts at migration; it is not accrual accounting. Loan proceeds and rewards are cash inflows but not taxable operating receipts. Legacy statistics remain available in Business. Local save migrations are supported from v0.1–0.6.
 
-## Cloud setup (not deployed)
+## Cloud setup for a separate Supabase project
 1. Create/use your own Supabase project. In SQL Editor run `supabase/setup.sql` once (policies are intentionally not idempotent). Enable email/password Auth and configure your site's URL/redirect URLs. Keep email confirmation enabled unless you explicitly decide otherwise.
-2. Copy `.env.example` to `.env.local`; fill URL and **publishable** key (never secret or service_role). Restart Vite. Configure the same public environment variables for Cloudflare Pages before building there.
+2. Copy `.env.example` to `.env.local`; fill URL and **publishable** key (never secret or service_role). Restart Vite. For a production build of your own fork, update both public values in `.env.production`.
 3. Sign up, confirm email if required, sign in. Account-scoped local slots and 3 cloud slots. Without configured cloud, local-only development mode works. **Import old save** copies a pre-account local save into the selected account slot; it never deletes the old save. The local database is scoped by browser origin.
 4. Local autosave ~30 seconds; cloud autosave ~120 seconds when online and authenticated, manual Save attempts both. Cloud revision is stored alongside the local snapshot. Writes are conditional on the known revision, new slots use insert, and conflicts fail closed rather than overwriting. Menu provides explicit restore and upload with confirmation when replacing an existing cloud record. If a cloud conflict occurs, local play is preserved. Offline continuation of an already-authenticated session is best-effort; no cross-tab lock, no robust full offline authentication. Never use multiple tabs for the same slot.
 5. Verify with two accounts: each sees only its own rows, slots 1–3 only; no unauthenticated access; stale revision cannot update. Test two devices, offline restore, email confirmation, refresh/login, and build. No live Supabase database has been changed by this package.
@@ -98,7 +106,7 @@ This release preserves the v0.8 save schema (version 8), all 20 asset packs, and
 
 ### Configured Supabase project
 - Project ref: `xlowubplrgzckjcqrqbz`.
-- Historical RC9 packages carried a `.env.local` with public client configuration. The current RC11.2 archive intentionally omits `.env.local`; preserve your existing local file or create one from `.env.example`. For Cloudflare Pages set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as build environment variables.
+- See [Cloudflare Pages](#cloudflare-pages) for production settings. For local development, copy `.env.example` to `.env.local` if you need cloud saves.
 - The `public.rail_u_saves` table and three ownership policies have been installed on the specified project. RLS is enabled; anonymous access is revoked. Do not run setup again on that project unless intentionally repairing the schema. Never put a secret/service-role key in the frontend.
 - In the Supabase Authentication settings, verify email/password is enabled, set the Site URL and redirect allowlist to your actual deployment URL and development URL as appropriate. Test sign-up, email confirmation if enabled, sign-in, save, reload and restore on another device using a test account you control.
 

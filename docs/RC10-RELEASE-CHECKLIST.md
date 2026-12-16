@@ -47,7 +47,7 @@ Jika origin sebelumnya http://localhost:5173, buka alamat localhost yang sama; j
 
 - [ ] `npm run build` berhasil; output dist/sw.js mempunyai nama cache berbasis hash dan daftar app-shell JS/CSS.
 - [ ] `npm run preview` dan buka alamat yang diberikan (save origin preview berbeda dari dev). Uji pembaruan service worker: tutup semua tab versi lama, buka ulang, pastikan versi terbaru. Art dimuat/cache sesuai kebutuhan; permainan offline penuh tidak dijamin.
-- [ ] Cloudflare Pages: build command `npm run build`, output directory `dist`; konfigurasi VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY dengan nilai publik proyek yang sudah ada. Jangan commit secret/service role. Atur URL autentikasi untuk domain produksi. Tidak menjalankan SQL ulang.
+- [ ] Cloudflare Pages: build command `npm run build`, output directory `dist`; periksa kedua nilai publik Supabase di [konfigurasi produksi](../README.md#cloudflare-pages). Jangan commit secret/service role. Atur URL autentikasi untuk domain produksi. Tidak menjalankan SQL ulang.
 - [ ] Audit dependensi dari lockfile dan tes browser setelah deployment. Pastikan HTTPS, login, save/restore, PWA dan aset tidak menghasilkan 404.
 
 ## Yang telah diuji di lingkungan authoring
