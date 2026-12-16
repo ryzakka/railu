@@ -200,11 +200,11 @@
 #app .rail-panel button,
 #app #build-tray button {
   color: var(--ui-ink);
-  background: #e7f3f8;
-  border: 1px solid #9ab8c7;
+  background: var(--control-surface,#e7f3f8);
+  border: 1px solid var(--control-edge,#9ab8c7);
   border-image: none;
   border-radius: 4px;
-  box-shadow: inset 0 -2px #afc8d4;
+  box-shadow: inset 0 -2px var(--control-shadow,#afc8d4);
 }
 #app .rail-panel button:hover:not(:disabled),
 #app #build-tray button:hover:not(:disabled) { border-color: var(--hub-color); }
@@ -233,9 +233,9 @@
   color: var(--ui-ink);
 }
 #app .rail-panel :is(select,input:not([type=checkbox],[type=range])), #app #build-tray input {
-  background: #fffefa;
+  background: var(--field-fill,#fffefa);
   color: var(--ui-ink);
-  border-color: #8cabb9;
+  border-color: var(--field-edge,#8cabb9);
 }
 #app .rail-panel .rail-tabs,
 #app .rail-panel.fleet-skin .rail-section-nav {

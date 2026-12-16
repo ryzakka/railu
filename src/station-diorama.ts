@@ -32,41 +32,70 @@ function planter(g:Graphics,x:number,y:number,w:number,bloom:number){
  }
 }
 
-// Flush marquetry in both wings of the original hall. Keep the centre aisle
-// and the bright colours of buildable fixtures visually dominant.
-function marquetry(g:Graphics,x:number,y:number,level:number){
- const {front,upper,highlight}=hallPalette(level);
- const shade=level<4?0x864e31:front;
+// Low contrast inlaid borders keep the walking surface visually flat. The
+// same station colours run through the brass wheel, hills and viaducts.
+function marquetry(g:Graphics,x:number,y:number,level:number,east:boolean){
+ const {front,upper,highlight,rib}=hallPalette(level);
+ const veneer=0x874629;
+ const frame=(inset:number,color:number,alpha:number)=>{
+  const w=121-inset,h=39-inset,c=14-inset;
+  g.fillStyle(color,alpha).fillPoints([
+   {x:x-w+c,y:y-h},{x:x+w-c,y:y-h},{x:x+w,y:y-h+c},{x:x+w,y:y+h-c},
+   {x:x+w-c,y:y+h},{x:x-w+c,y:y+h},{x:x-w,y:y+h-c},{x:x-w,y:y-h+c},
+  ],true);
+ };
+ frame(0,veneer,.55);frame(2,cream,.9);frame(4,front,.82);
+ frame(7,highlight,.8);frame(8,upper,.83);
  for(const d of [-1,1]){
-  for(let i=0;i<4;i++){
-   const w=62-i*9,y0=y-11+i*6;
-   const x0=d<0?x-18-w:x+18;
-   box(g,x0,y0,w,4,shade,.35);
-   box(g,x0,y0,w,1,cream,.69);
-   box(g,x0+2,y0+1,w-4,2,upper,.31);
+  const bar=(u:number,v:number,w:number,h:number,color:number,a=1)=>
+   box(g,x+(d===1?u:-u-w),y+v,w,h,color,a);
+  if((d===1)===east){
+   g.fillStyle(highlight,.86).fillCircle(x+d*76,y-15,9);
+   bar(47,-22,19,2,cream,.68);bar(54,-19,22,1,cream,.68);
+  }else{
+   g.fillStyle(cream).fillCircle(x+d*71,y-19,8);
+   g.fillStyle(upper).fillCircle(x+d*67,y-22,7);
+   for(const [u,v] of [[48,-23],[57,-14],[84,-22],[102,-17]])diamond(g,x+d*u,y+v,2,cream);
   }
-  for(const side of [-1,1]){
-   const v=y+side*32;
-   box(g,d<0?x-99:x+7,v,92,1,shade,.43);
-   box(g,d<0?x-99:x+7,v+1,92,1,cream,.6);
-   for(let i=0;i<3;i++){
-    const u=x+d*(100+4*i);
-    box(g,u,v-(side===1?4*i:0),2,4*i+2,shade,.41);
-   }
+  for(const [u,w,h,c] of [[44,21,20,rib],[66,18,9,rib],[92,20,24,rib],[83,25,15,front],[55,25,13,front]]){
+   g.fillStyle(c,.92).fillTriangle(x+d*(u-w),y-1,x+d*u,y-h,x+d*(u+w),y-1);
   }
-  for(const r of [106,116,124]){
-   g.fillStyle(shade,.45).fillPoints([{x:x+d*r,y:y-3},{x:x+d*r+3,y},{x:x+d*r,y:y+3},{x:x+d*r-3,y}],true);
+  for(let i=0;i<5;i++){
+   const u=30+i*15;
+   bar(u,6,15,15,highlight,.92);
+   g.fillStyle(front).fillCircle(x+d*(u+8),y+15,6);
+   bar(u+2,15,12,7,front);
   }
+  bar(28,3,78,3,cream);bar(30,22,75,1,rib);
+  for(const [i,width] of [67,57,46].entries())bar(30,24+i*2,width,1,rib,.74);
+  for(const sign of [-1,1]){
+   const u=x+d*125,v=y+sign*29;
+   diamond(g,u,v,6,veneer);diamond(g,u,v,4,cream);diamond(g,u,v,2,front);
+  }
+  for(const u of [101,108,113])diamond(g,x+d*u,y-8,3,highlight);
  }
- for(const [r,c,a] of [[26,shade,.32],[24,cream,.58],[22,front,.45],[18,cream,.61],[15,highlight,.5]]){
-  g.fillStyle(c,a).fillCircle(x,y,r);
+ for(const [r,c] of [[33,front],[31,highlight],[29,cream],[26,front],[22,upper],[18,highlight],[16,cream]]){
+  g.fillStyle(c).fillCircle(x,y,r);
  }
- for(let i=0;i<8;i++){
-  const a=i*Math.PI/4;
-  g.lineStyle(2,shade,.56).lineBetween(x,y,x+15*Math.cos(a),y+15*Math.sin(a));
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,dx=Math.cos(a),dy=Math.sin(a);
+  g.lineStyle(2,front).lineBetween(x,y,x+16*dx,y+16*dy);
+  diamond(g,x+22*dx,y+22*dy,2,highlight);
  }
- g.fillStyle(front,.52).fillCircle(x,y,7);
- g.fillStyle(cream,.85).fillCircle(x,y,4);
+ g.fillStyle(front).fillCircle(x,y,7);
+ diamond(g,x,y,5,highlight);
+ // A single wash over the entire motif avoids dark seams between overlapping shapes.
+ frame(0,level<=3?0xedc08d:0xd7e3ea,.4);
+}
+
+// Small fans at the corners of the parquet and at the ends of the aisle.
+function fan(g:Graphics,x:number,y:number,dx:number,dy:number,level:number){
+ const {front,highlight}=hallPalette(level);
+ for(const [u,v] of [[2,21],[6,16],[14,14],[16,6],[21,2]]){
+  g.lineStyle(3,front,.64).lineBetween(x,y,x+dx*u,y+dy*v);
+  diamond(g,x+dx*u,y+dy*v,2,highlight);
+ }
+ diamond(g,x,y,5,front);diamond(g,x,y,3,cream);
 }
 
 function mosaic(g:Graphics,level:number){
@@ -91,7 +120,10 @@ function mosaic(g:Graphics,level:number){
  diamond(g,x,y,8,front);diamond(g,x,y,5,highlight);
  // The two wings have a matching inlaid border. Custom floor tiles paint over it.
  for(const [l,r] of [[19,39],[43,65]]){
-  marquetry(g,(l+r)*T/2,15*T,level);
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   fan(g,(dx===1?l:r)*T+dx*10,(dy===1?10:20)*T+dy*10,dx,dy,level);
+  }
+  marquetry(g,(l+r)*T/2,15*T,level,l>41);
   for(const u of [l*T+6,r*T-7])box(g,u,10*T+7,1,10*T-14,front,.43);
   for(const v of [10*T+6,20*T-7]){
    box(g,l*T+6,v,(r-l)*T-12,1,front,.43);
@@ -142,12 +174,40 @@ function facade(g:Graphics,level:number){
  }
 }
 
+// Flower boxes hang on the cutaway wall, clear of the central exit.
+function balustrade(g:Graphics,level:number){
+ const {front,highlight,rib}=hallPalette(level);
+ const y=21*T;
+ for(const [left,right] of [[19,40],[42,65]]){
+  const mid=(left+right)*T/2;
+  for(const d of [-1,1]){
+   const x=mid+d*108;
+   for(const offset of [-24,24]){
+    box(g,x+offset-3,y-15,6,14,ink);
+    box(g,x+offset-2,y-14,4,12,rib);
+    box(g,x+offset-1,y-12,2,9,front);
+    box(g,x+offset-3,y-14,6,2,highlight);
+   }
+   box(g,x-21,y-8,42,8,ink,.46);
+   planter(g,x,y-2,40,d===1?0xff9e88:0xffca50);
+   for(const offset of [-18,18])diamond(g,x+offset,y-5,2,highlight);
+  }
+  for(const d of [-1,1]){
+   box(g,mid+(d===1?9:-76),y-9,67,2,rib,.58);
+   diamond(g,mid+d*76,y-8,3,highlight);
+  }
+  diamond(g,mid,y-8,7,ink);diamond(g,mid,y-8,6,highlight);
+  diamond(g,mid,y-8,4,front);diamond(g,mid,y-8,2,cream);
+ }
+}
+
 // Static layers are rebuilt only on changes to land, architecture or track
 // layout. The moving hands and boarding cues have their own small layer.
 export class StationDiorama{
  private garden:Graphics;
  private floor:Graphics;
  private wall:Graphics;
+ private ledge:Graphics;
  private platform:Graphics;
  private live:Graphics;
  private signature='';
@@ -158,6 +218,7 @@ export class StationDiorama{
   this.garden=layer(-.95);
   this.floor=layer(.08).setAlpha(.82);
   this.wall=layer(9*T+1);
+  this.ledge=layer(21*T+1);
   this.platform=layer(2);
   this.live=layer(3);
  }
@@ -169,6 +230,7 @@ export class StationDiorama{
   this.garden.setVisible(district);
   this.floor.setVisible(hall&&original);
   this.wall.setVisible(hall&&original);
+  this.ledge.setVisible(hall&&original);
   this.platform.setVisible(platform);
   this.live.setVisible(platform);
   if(!hall&&!platform&&!district)return;
@@ -179,6 +241,7 @@ export class StationDiorama{
    mosaic(this.floor.clear(),level);
    serviceMats(this.floor,s);
    facade(this.wall.clear(),level);
+   balustrade(this.ledge.clear(),level);
    this.houses=neighbourhood(level,s.progress.land);
    this.neighbours();
    this.platforms(s);
@@ -257,6 +320,14 @@ export class StationDiorama{
    for(let i=start;i<end;i++){
     if(i===bridgeX)continue;
     const x=i*T;
+    // Tactile paving and a second band of recessed, colour-coded tiles.
+    box(g,x,y-10,T,5,0x915e39,.45);
+    box(g,x,y-10,T-1,4,0xf8bd5c);
+    for(let u=1;u<T;u+=4)box(g,x+u,y-9,2,2,cream,.84);
+    if(i!==40&&i!==41){
+     box(g,x,y-42,T,1,accent,.45);
+     if((i-start)%3===0)diamond(g,x+8,y-42,3,accent);
+    }
     box(g,x,edge,T,3,accent);
     box(g,x+2,edge,T-4,1,cream,.8);
     if((i-start)%4===0){

@@ -1,3 +1,5 @@
+import {preferences} from './experience';
+import {el,stationPostcard,tile} from './presentation-ui';
 import {missionPanel} from './mission-ui';
 import {renovationBudget} from './renovation-budget';
 import {secondDailyContractRoute,stationGrantProgress} from './station-grants.ts';
@@ -178,6 +180,61 @@ function renovationCard(s:State,lang:string,navigate:(route:string)=>void,apply:
  card.append(footer);
  return card;
 }
+function performancePage(body:HTMLElement,s:State,tr:(id:string,en:string)=>string,navigate:(route:string)=>void){
+ const today=Math.floor(s.minute/1440)+1;
+ const rows=(s.progress.performance??[]).filter(r=>r.day>today-7);
+ const k=performanceSummary(rows);
+ const refined=preferences.graphics==='refined';
+ if(!refined)body.append(el('h3',tr('Kinerja 7 hari terakhir (tercatat sejak RC9)','Last 7 days (recorded since RC9)')));
+ if(!rows.length){
+  body.append(refined?stationPostcard('operations',tr('Menanti laporan pertama','Awaiting the first report'),
+   tr('Jalankan waktu dengan tombol 1×. Di sini kamu bisa memantau antrean tiket dan ketepatan kereta selama tujuh hari.',
+   'Press 1× to run the clock. Track ticket queues and punctuality here over seven days.'),
+   [tr('Lihat jadwal kereta','View timetable'),()=>navigate('rail:schedule')])
+   :el('p',tr('Belum ada sampel. Jalankan waktu permainan.','No samples yet. Resume simulation.')));
+  return;
+ }
+ const pct=(v:number|null)=>v===null?'—':v+'%';
+ const summary=refined?el('div',undefined,'game-kpis performance-stats'):document.createDocumentFragment();
+ if(refined){
+  const banner=el('h3',tr('Kinerja 7 hari terakhir','Last 7 days'),'station-scene');
+  banner.dataset.scene='operations';
+  body.append(banner);
+ }
+ const stat=(name:string,value:string)=>summary.append(refined?tile(name,value):el('p',name+': '+value));
+ stat(tr('Naik / tertinggal','Boarded / missed'),k.boarded+' / '+k.missed);
+ stat(tr('Keberhasilan naik kereta','Boarding success'),pct(k.boardingRate));
+ stat(tr('Perjalanan selesai / batal','Completed / cancelled services'),k.completed+' / '+k.cancelled);
+ stat(tr('Ketepatan perjalanan','On-time completion'),pct(k.onTimeRate));
+ body.append(summary);
+ const line=(label:string,value:string|number)=>{
+  const row=el(refined?'div':'p');
+  if(refined){
+   row.className='rail-row';
+   row.append(el('span',label),el('strong',String(value)));
+  }else row.textContent=label+': '+value;
+  body.append(row);
+ };
+ line(refined?tr('Pengunjung / antrean teramai','Peak crowd / queue'):tr('Puncak NPC / antrean tiket','Peak NPCs / ticket queue'),k.peakPeople+' / '+k.peakQueue);
+ line(tr('Menit tanpa petugas loket siap saat ada antrean','Minutes with queues and no ready clerk'),k.staffGapMinutes);
+ line(refined?tr('Penumpang yang tak muncul karena batas kapasitas simulasi','Passengers omitted at the simulation limit'):tr('Permintaan tidak disimulasikan (batas NPC)','Demand omitted (NPC limit)'),k.blockedSpawns);
+ if(k.peakQueue>12)body.append(el('p',tr('Saran: tambah loket dan petugas, atau renggangkan jadwal.','Tip: add counters and staff, or stagger services.')));
+ if(k.staffGapMinutes>15)body.append(el('p',tr('Saran: periksa shift, penugasan dan energi petugas loket.','Tip: check clerk shifts, assignments and energy.')));
+ if(k.cancelled>0||k.delayed>k.completed*.2)body.append(el('p',tr('Saran: periksa jalur, peron, masinis dan pengatur perjalanan.','Tip: check tracks, platforms, drivers and dispatchers.')));
+ if(refined)body.append(el('h3',tr('Penumpang per hari','Daily passengers')));
+ const peak=Math.max(1,...rows.map(r=>r.boarded+r.missed));
+ for(const r of rows.slice().reverse()){
+  const row=el('p',tr('Hari','Day')+' '+r.day+' · '+tr('Naik','Boarded')+' '+r.boarded+' · '+tr('Tertinggal','Missed')+' '+r.missed+' · '+tr('Puncak antrean','Peak queue')+' '+r.peakQueue);
+  if(refined){
+   const track=el('span',undefined,'boarding-track');
+   track.style.setProperty('--boarded',100*r.boarded/peak+'%');
+   track.style.setProperty('--total',100*(r.boarded+r.missed)/peak+'%');
+   row.append(track);
+  }
+  body.append(row);
+ }
+}
+
 export function progressionPanel(s:State,lang:string,changed:()=>void,close:()=>void,initialTab=0,navigate:(route:string)=>void=()=>{}){const tr=(a:string,b:string)=>lang==='id'?a:b;const panel=document.createElement('section');panel.className='rail-panel management-skin';const header=document.createElement('div');header.className='rail-head';const h=document.createElement('h2');h.textContent=tr('Perkembangan & manajemen','Progress & management');const x=document.createElement('button');x.textContent='×';x.onclick=close;header.append(h,x);const tabs=document.createElement('div');tabs.className='rail-tabs';const body=document.createElement('div');const msg=document.createElement('p');msg.className='rail-note';panel.append(header,tabs,msg,body);let tab=initialTab;const missionGroups=new Set<MissionCategory|'claimed'>();msg.setAttribute('role','status');const titles=[tr('Kampanye','Campaign'),tr('Lahan','Land'),tr('Riset','Research'),tr('Misi','Missions'),tr('Keuangan','Finance'),tr('Kinerja','Performance'),tr('Agenda','Events')];const text=(v:string,tag='p')=>{const p=document.createElement(tag);p.textContent=v;body.append(p);return p;};const action=(label:string,fn:()=>boolean,disabled=false)=>{const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>{if(fn()){msg.textContent=tr('Berhasil','Done');changed();}else msg.textContent=tr('Syarat belum terpenuhi.','Requirements not met.');refresh();};body.append(b);};function refresh(){body.replaceChildren();pagePicker(tabs,titles.map((t,i):[string,string]=>[String(i),t]).filter(([id])=>id!=='4'&&id!=='5'),String(tab),v=>{tab=Number(v);msg.textContent='';refresh();},lang);const p=s.progress;if(tab===0){const budget=renovationCard(s,lang,navigate,()=>{
  if(!renovate(s))return;
  refreshOffers(s,s.minute);
@@ -189,4 +246,6 @@ export function progressionPanel(s:State,lang:string,changed:()=>void,close:()=>
  msg.textContent=tr('Hadiah diterima','Reward collected')+' · +'+reward.toLocaleString(tr('id-ID','en-US'));
  changed();
  refresh();
-}));}else if(tab===5){const today=Math.floor(s.minute/1440)+1,rows=(p.performance??[]).filter(r=>r.day>today-7),k=performanceSummary(rows);text(tr('Kinerja 7 hari terakhir (tercatat sejak RC9)','Last 7 days (recorded since RC9)'),'h3');if(!rows.length)text(tr('Belum ada sampel. Jalankan waktu permainan.','No samples yet. Resume simulation.'));else{const pct=(v:number|null)=>v===null?'—':`${v}%`;text(`${tr('Naik / tertinggal','Boarded / missed')}: ${k.boarded} / ${k.missed}`);text(`${tr('Keberhasilan naik kereta','Boarding success')}: ${pct(k.boardingRate)}`);text(`${tr('Perjalanan selesai / batal','Completed / cancelled services')}: ${k.completed} / ${k.cancelled}`);text(`${tr('Ketepatan perjalanan','On-time completion')}: ${pct(k.onTimeRate)}`);text(`${tr('Puncak NPC / antrean tiket','Peak NPCs / ticket queue')}: ${k.peakPeople} / ${k.peakQueue}`);text(`${tr('Menit tanpa petugas loket siap saat ada antrean','Minutes with queues and no ready clerk')}: ${k.staffGapMinutes}`);text(`${tr('Permintaan tidak disimulasikan (batas NPC)','Demand omitted (NPC limit)')}: ${k.blockedSpawns}`);if(k.peakQueue>12)text(tr('Saran: tambah loket dan petugas, atau renggangkan jadwal.','Tip: add counters and staff, or stagger services.'));if(k.staffGapMinutes>15)text(tr('Saran: periksa shift, penugasan dan energi petugas loket.','Tip: check clerk shifts, assignments and energy.'));if(k.cancelled>0||k.delayed>k.completed*.2)text(tr('Saran: periksa jalur, peron, masinis dan pengatur perjalanan.','Tip: check tracks, platforms, drivers and dispatchers.'));for(const r of rows.slice().reverse())text(`${tr('Hari','Day')} ${r.day} · ${tr('Naik','Boarded')} ${r.boarded} · ${tr('Tertinggal','Missed')} ${r.missed} · ${tr('Puncak antrean','Peak queue')} ${r.peakQueue}`);}}else if(tab===6){const today=Math.floor(s.minute/1440);const names={festival:tr('Festival kota','City festival'),trade:tr('Pameran perdagangan','Trade fair'),holiday:tr('Liburan regional','Regional holiday')};text(tr('Agenda 7 hari ke depan','Next 7 days'),'h3');for(let d=today;d<today+7;d++){const e=regionalEvent(d);if(e)text(`${tr('Hari','Day')} ${d+1} · ${names[e.id]} · ${e.cities.join(', ')} · ${tr('Pengali permintaan regional','Regional demand multiplier')} ×${e.multiplier}`);else text(`${tr('Hari','Day')} ${d+1} · ${tr('Tidak ada acara khusus','No special event')}`);}text(tr('Informasi saja. Tarif, kapasitas dan jadwal tetap ditentukan pemain.','Information only. Fares, capacity and schedules remain player-controlled.'));}}refresh();return {panel,refresh};}
+}));}else if(tab===5){
+ performancePage(body,s,tr,navigate);
+}else if(tab===6){const today=Math.floor(s.minute/1440);const names={festival:tr('Festival kota','City festival'),trade:tr('Pameran perdagangan','Trade fair'),holiday:tr('Liburan regional','Regional holiday')};text(tr('Agenda 7 hari ke depan','Next 7 days'),'h3');for(let d=today;d<today+7;d++){const e=regionalEvent(d);if(e)text(`${tr('Hari','Day')} ${d+1} · ${names[e.id]} · ${e.cities.join(', ')} · ${tr('Pengali permintaan regional','Regional demand multiplier')} ×${e.multiplier}`);else text(`${tr('Hari','Day')} ${d+1} · ${tr('Tidak ada acara khusus','No special event')}`);}text(tr('Informasi saja. Tarif, kapasitas dan jadwal tetap ditentukan pemain.','Information only. Fares, capacity and schedules remain player-controlled.'));}}refresh();return {panel,refresh};}
