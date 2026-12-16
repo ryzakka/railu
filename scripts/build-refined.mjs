@@ -1,3 +1,4 @@
+import {buildTown} from './refined-town.mjs';
 import {buildGround} from './refined-ground.mjs';
 import {buildStreets} from './refined-streets.mjs';
 import {buildSigns,buildActivitySigns} from "./refined-signs.mjs";
@@ -190,4 +191,5 @@ buildActivitySigns({tile,save});
 buildStreets({tile,save});
 buildFleet({cut,save,rect,flip,doors,green});
 buildStations({manifest,cut,save,tile});
+buildTown(manifest);
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');

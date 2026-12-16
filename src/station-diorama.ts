@@ -1,8 +1,10 @@
+import {townFacade,solarAngle} from './miniature-layout';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {TILE as T,catalog,type State} from './state';
 import {platformStart,platformUsage} from './railway';
 import {bridgeX} from './passengers';
+import {preferences} from './experience';
 import {isShop} from './commercial';
 import {hallPalette,hands} from './refined-architecture';
 import {boardingMarks,neighbourhood,platformDecor} from './diorama-layout';
@@ -205,6 +207,8 @@ function balustrade(g:Graphics,level:number){
 // layout. The moving hands and boarding cues have their own small layer.
 export class StationDiorama{
  private garden:Graphics;
+ private shade:Graphics;
+ private fans:Graphics;
  private floor:Graphics;
  private wall:Graphics;
  private ledge:Graphics;
@@ -216,6 +220,8 @@ export class StationDiorama{
  constructor(scene:Phaser.Scene,private theme:GraphicsTheme,private draw:Draw){
   const layer=(depth:number)=>scene.add.graphics().setDepth(depth);
   this.garden=layer(-.95);
+  this.shade=layer(-.91);
+  this.fans=layer(9*T+2);
   this.floor=layer(.08).setAlpha(.82);
   this.wall=layer(9*T+1);
   this.ledge=layer(21*T+1);
@@ -227,7 +233,12 @@ export class StationDiorama{
   const hall=this.theme.active(level===1?'hall':'level'+level);
   const platform=this.theme.active(level===1?'platform':'level'+level);
   const district=this.theme.active('district');
+  // The station can request its houses even before a depot is available.
+  const modern=district&&this.theme.key('town_0')!=='town_0';
   this.garden.setVisible(district);
+  this.shade.clear().setVisible(district);
+  this.fans.clear().setVisible(hall&&original);
+  if(hall&&original)this.ventilation(animate?elapsed:0);
   this.floor.setVisible(hall&&original);
   this.wall.setVisible(hall&&original);
   this.ledge.setVisible(hall&&original);
@@ -246,14 +257,27 @@ export class StationDiorama{
    this.neighbours();
    this.platforms(s);
   }
+  const sun=solarAngle(s.minute);
   if(district)for(const [i,h] of this.houses.entries()){
-   const w=h.size*T,height=w*360/384;
-   this.draw('house'+i,this.theme.key('district_house'+h.model),h.x*T,h.y*T-height/2,-.8,1,w,height);
+   const lot=townFacade(level,(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);
+   const w=modern?lot.size:h.size*T,height=modern?w:w*360/384;
+   const x=h.x*T,y=h.y*T;
+   const key=modern?'town_'+lot.model:'district_house'+h.model;
+   this.draw('house'+i,this.theme.key(key),x,y-height/2,-.8,1,w,height);
+   const dx=sun.dx*.72,dy=sun.dy;
+   if(preferences.weather&&s.progress.weather==='clear')this.shade.fillStyle(0x203545,.24*sun.strength)
+    .fillPoints([{x:x-w*.42,y:y-1},{x:x+w*.42,y:y-1},{x:x+w*.42+dx,y:y+dy},{x:x-w*.42+dx,y:y+dy}],true);
    if(night>.1&&this.theme.active('verge')){
+    if(modern&&[2,3,4,5,6,7,15].includes(lot.model)){
+     for(const d of [-1,1]){
+      this.draw('attic'+i+':'+d,this.theme.key('life_glow'),x+d*w*.20,y-height*.57,8995,.65*night,w*.46,w*.39)
+       .setTint(lot.model===6||lot.model===7?0xa8ddff:0xffc071).setBlendMode(1);
+     }
+    }
     const dx=[21,20,25,24,23,22][h.model]*w/96;
-    const y=h.y*T-height*17/90;
+    const groundFloor=y-height*17/90;
     for(const sign of [-1,1]){
-     this.draw('districtLight'+i+':'+sign,this.theme.key('life_glow'),h.x*T+sign*dx,y,8995,.55*night,w*.54,w*.49)
+     this.draw('districtLight'+i+':'+sign,this.theme.key('life_glow'),x+sign*dx,groundFloor,8995,.55*night,w*.54,w*.49)
       .setTint(h.model===5?0x9adeff:0xffbd6a).setBlendMode(1);
     }
    }
@@ -276,11 +300,39 @@ export class StationDiorama{
    }
   }
  }
+ private ventilation(time:number){
+  const g=this.fans;
+  for(const col of [26,56]){
+   const x=col*T,y=9*T-8;
+   box(g,x-2,y-17,4,18,ink);
+   for(const [r,c] of [[10,ink],[9,brass],[8,0x365052]])g.fillStyle(c).fillCircle(x,y,r);
+   for(let i=0;i<3;i++){
+    const a=time*.006+i*2*Math.PI/3;
+    const u=x+Math.round(6*Math.cos(a)),v=y+Math.round(6*Math.sin(a));
+    g.lineStyle(3,cream,.95).lineBetween(x,y,u,v);
+   }
+   box(g,x-2,y-2,4,4,brass);
+  }
+ }
  private neighbours(){
   const g=this.garden.clear();
   for(const h of this.houses){
    const x=h.x*T,y=h.y*T,w=h.size*T;
    const base=20*T;
+   // Patches of worn earth around the yard, with a fence on the street side.
+   for(let j=0;j<6;j++){
+    const u=x+(j-2.5)*w*.13;
+    g.fillStyle(j%2?0x8a8950:0xc8b07b,.35).fillEllipse(u,y+8+j%3*2,w*.35,19+j*2);
+   }
+   for(const d of [-1,1]){
+    const a=x+d*17,b=x+d*(w*.48);
+    for(const dy of [3,7])box(g,Math.min(a,b),base-14+dy,Math.abs(a-b),2,0x845339);
+    for(let u=17;u<w*.48;u+=6){
+     box(g,x+d*u,base-13,4,11,0x674534);
+     box(g,x+d*u,base-14,3,10,0xca9162);
+     box(g,x+d*u,base-14,3,2,cream);
+    }
+   }
    // Each front walk meets the same narrow, paved street.
    box(g,x-13,y,26,base-y,0x797759,.72);
    for(let v=y;v<base;v+=8)box(g,x-12,v,24,7,0xe2c495);
@@ -337,7 +389,7 @@ export class StationDiorama{
     // Painted edging at the back of the platform. Keep the hall doors clear.
     if(i!==40&&i!==41)box(g,x,y-46,T,2,accent,.7);
    }
-   for(const f of platformDecor(lane,s.items)){
+   for(const [slot,f] of platformDecor(lane,s.items).entries()){
     const x=f.x*T,b=y-32+(lane.id!==1&&f.kind==='clock'?13:0);
     box(g,x-12,b-2,24,4,ink,.22);
     if(f.kind==='clock'){
@@ -350,7 +402,18 @@ export class StationDiorama{
      }
      this.clocks.push({x,y:b-19});
     }else if(f.kind==='flowers'){
-     planter(g,x,b,32,0xef7251);
+     if(slot%3===1){
+      // A low baggage cart with strapped cases and a folded handle.
+      for(const dx of [-9,9])g.fillStyle(ink).fillCircle(x+dx,b,3);
+      box(g,x-14,b-4,28,3,ink);box(g,x-14,b-4,28,1,brass);
+      box(g,x+12,b-16,2,13,ink);box(g,x+11,b-16,6,2,ink);
+      for(const dx of [-12,0]){
+       const top=b-(dx?14:18);
+       box(g,x+dx+3,top-2,5,3,ink);box(g,x+dx,top,11,b-top-4,ink);
+       box(g,x+dx+1,top+1,9,b-top-6,dx?0xbf6739:0x3b6571);
+       box(g,x+dx+3,top+1,1,b-top-6,cream);
+      }
+     }else planter(g,x,b,32,0xef7251);
     }else{
      for(const u of [x-13,x+1]){
       box(g,u,b-12,13,12,ink);box(g,u+1,b-11,11,10,0xb97042);

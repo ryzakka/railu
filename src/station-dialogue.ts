@@ -54,8 +54,8 @@ function firstTripLines(s:State):DialogueLine[]{
     ?['Semuanya naik! Saat kita menambah jadwal, jaga agar jalan dari loket ke peron tetap lapang.','Everyone made it! As we add services, keep the path from the counter to the platform clear.']
     :['Beri penumpang waktu untuk datang dan membeli tiket. Coba jadwalkan kereta berikutnya sedikit lebih siang.','Give passengers time to arrive and buy tickets. Try scheduling the next train a little later.'];
   return [
-    {speaker:'bayu',copy:[`${result[0]} Ambil 500 koin di Tugas → Hadiah.`,`${result[1]} Collect 500 coins in Tasks → Gifts.`]},
-    {speaker:'nisa',copy:advice},
+    {speaker:'bayu',pose:missed?'focused':undefined,copy:[`${result[0]} Ambil 500 koin di Tugas → Hadiah.`,`${result[1]} Collect 500 coins in Tasks → Gifts.`]},
+    {speaker:'nisa',pose:missed?'worried':undefined,copy:advice},
     {speaker:'ratri',pose:'smile',copy:['Bagus. Jalankan dua kontrak harian, masing-masing dengan satu perjalanan tepat waktu. Setelah 100 penumpang naik atau turun, kita mendapat bantuan renovasi 3.000 koin.','Well done. Run two daily contracts, each with an on-time trip. Once 100 passengers have boarded or alighted, we’ll earn a 3,000-coin renovation grant.']},
   ];
 }

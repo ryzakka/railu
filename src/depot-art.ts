@@ -9,7 +9,7 @@ import {
 } from './depot';
 import {themes} from './progression';
 import {HEIGHT,TILE,WIDTH,type State} from './state';
-import {grassExtensionTexture} from './terrain-art';
+import {grassExtensionTexture,meadowShade} from './terrain-art';
 
 const folder='./assets/Rail_U_Depot_Kit_V1';
 const depotAtlas=(level:number)=>`depot-art-${level}`;
@@ -69,6 +69,10 @@ export function drawDepotArt(
  const south=scene.add.tileSprite(0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,grass);
  group.addMultiple([east.setOrigin(0).setDepth(-.99),south.setOrigin(0).setDepth(-.99)]);
  if(graphics.active('landscape')){
+  group.addMultiple([
+   meadowShade(scene,WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,-.98),
+   meadowShade(scene,0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,-.98),
+  ]);
   east.setTilePosition(WIDTH*TILE,0);
   south.setTilePosition(0,HEIGHT*TILE);
  }
@@ -126,6 +130,12 @@ export function drawDepotArt(
     markings.fillStyle(0x5e5352).fillRect(u+30,y+4,20,5);
     for(let k=0;k<19;k+=3)markings.fillStyle(0xb4a89b).fillRect(u+31+k,y+4,1,4);
    }
+   // Oil stains and wheel scuffs fall in the gaps between track markings.
+   for(let j=0;j<7;j++){
+    const u=x+90+(j*139+row*29)%(width-160);
+    markings.fillStyle(0x4e4238,.23).fillEllipse(u,y+10,21+j*2,7).fillEllipse(u+7,y+7,11,6);
+    markings.fillStyle(0x474351,.24).fillRect(u-27,y+10,46,1).fillRect(u-26,y+15,49,1);
+   }
    const apron=(depotStart-2.8)*TILE;
    markings.fillStyle(0x78695b).fillRect(apron,y-28,19,19);
    markings.fillStyle(0xc3ad88).fillRect(apron+1,y-27,17,17);
@@ -158,14 +168,14 @@ export function drawDepotArt(
  image('crates',depotStart+23.6,workshopRow-1.4,-.14);
  const roof=image('workshop_roof',workshopX,workshopY,800);
  const yard=graphics.active('yard')?new RefinedYard(scene,graphics,group,r.lanes.length):undefined;
- const country=graphics.active('country')?new RefinedCountry(scene,graphics,group,r.lanes.length):undefined;
+ const country=graphics.active('country')?new RefinedCountry(scene,graphics,group,r.lanes.length,state.progress.level):undefined;
  return {group,roof,lamps,yard,country};
 }
 
-export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean){
+export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean,rain:boolean){
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
- depot.country?.update(elapsed,animate,dark);
+ depot.country?.update(elapsed,animate,dark,atmosphere&&rain);
  depot.yard?.update(job,elapsed,animate,dark,roof);
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){

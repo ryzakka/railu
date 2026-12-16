@@ -57,12 +57,17 @@ export class WorldVisuals {
  }
  // Cut away rain over the actual roof footprint while viewing the interior.
  // Rebuild only on construction changes, never on each weather frame.
+ private shelterHeight=0;
  private exposed?:Phaser.GameObjects.Graphics;
  private rainMask?:Phaser.Display.Masks.GeometryMask;
  updateShelter(s:State){
+  this.shelterHeight=depotHeight(s.rail);
   const area=this.exposed??=this.scene.add.graphics().setVisible(false);
   this.rainMask??=area.createGeometryMask();
   area.clear().fillStyle(0xffffff).fillRect(0,0,W,7*TILE).fillRect(0,22*TILE,W,H-22*TILE);
+  // The rain mask covers the full camera bounds, including purchased tracks.
+  area.fillRect(W,0,(depotWidth-WIDTH)*TILE,H);
+  area.fillRect(0,H,depotWidth*TILE,Math.max(0,depotHeight(s.rail)*TILE-H));
   for(let y=7;y<=21;y++){
    let start=0;
    for(let x=0;x<=WIDTH;x++){
@@ -93,17 +98,50 @@ export class WorldVisuals {
   for(const image of [this.ambientA,this.ambientB]){
    if(image.displayWidth!==ambientWidth||image.displayHeight!==ambientHeight)image.setDisplaySize(ambientWidth,ambientHeight);
   }
-  const rainy=env&&s.progress.weather==='rain',foggy=env&&s.progress.weather==='fog';const blend=Math.min(1,Math.max(0,delta)/650);if(!this.weatherInit){this.rainAlpha=Number(rainy);this.fogAlpha=Number(foggy);this.weatherInit=true;}if(speed>0){this.rainAlpha+=(Number(rainy)-this.rainAlpha)*blend;this.fogAlpha+=(Number(foggy)-this.fogAlpha)*blend;}this.rain.setVisible(env&&this.rainAlpha>.015);this.fog.setVisible(env&&this.fogAlpha>.015);
+  const refined=this.graphics.active('landscape');
+  if(refined&&this.shelterHeight!==depotHeight(s.rail))this.updateShelter(s);
+  const weatherWidth=refined?ambientWidth:W,weatherHeight=refined?ambientHeight:H;
+  for(const layer of [this.rain,this.fog]){
+   if(layer.width!==weatherWidth||layer.height!==weatherHeight)layer.setSize(weatherWidth,weatherHeight);
+  }
+  const rainy=env&&s.progress.weather==='rain',foggy=env&&s.progress.weather==='fog';
+  const blend=Math.min(1,Math.max(0,delta)/650);
+  const morningMist=refined&&env&&!rainy ? .24*Math.max(0,1-Math.abs(s.minute%1440-330)/75):0;
+  const fogTarget=foggy?1:morningMist;
+  if(!this.weatherInit){this.rainAlpha=Number(rainy);this.fogAlpha=fogTarget;this.weatherInit=true;}
+  if(speed>0||!preferences.motion){
+   this.rainAlpha+=(Number(rainy)-this.rainAlpha)*blend;
+   this.fogAlpha+=(fogTarget-this.fogAlpha)*blend;
+  }
+  this.rain.setVisible(env&&this.rainAlpha>.015);
+  this.fog.setVisible(env&&this.fogAlpha>.015);
+  const weatherTime=refined&&this.reducedMotion.matches?0:time;
   if(env&&this.rainAlpha>.015){
-   const key=this.graphics.key(frameKey('rain_light',frameAt(time,16,85)));
+   const key=this.graphics.key(frameKey('rain_light',frameAt(weatherTime,16,85)));
    if(this.rain.texture.key!==key)this.rain.setTexture(key);
-   if(this.graphics.active('weather_rain')&&this.rainMask&&roofOpacity<.5)this.rain.setMask(this.rainMask);
+   if(refined&&this.rainMask&&roofOpacity<.5)this.rain.setMask(this.rainMask);
    else this.rain.clearMask();
    this.rain.setTileScale(budget.weatherScale*this.graphics.scale(key)).setAlpha(.65*this.rainAlpha);
-   this.rain.tilePositionX=-time*.035;this.rain.tilePositionY=time*.09;
+   this.rain.tilePositionX=-weatherTime*.035;this.rain.tilePositionY=weatherTime*.09;
   }
-  if(env&&this.fogAlpha>.015){const key=this.graphics.key(frameKey('fog_low',frameAt(time,8,220)));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setTileScale(4*this.graphics.scale(key),3*this.graphics.scale(key)).setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}
+  if(env&&this.fogAlpha>.015){
+   if(refined&&this.rainMask&&roofOpacity<.5)this.fog.setMask(this.rainMask);
+   else this.fog.clearMask();
+   const key=this.graphics.key(frameKey('fog_low',frameAt(weatherTime,8,220)));
+   if(this.fog.texture.key!==key)this.fog.setTexture(key);
+   this.fog.setTileScale(4*this.graphics.scale(key),3*this.graphics.scale(key)).setAlpha(.85*this.fogAlpha);
+   this.fog.tilePositionX=-weatherTime*.013;
+  }
   const originalFacade=!Object.keys(s.progress.architecture?.shell??{}).length;
+  if(refined&&env&&this.rainAlpha>.02){
+   for(const [i,x] of [12,26,45,59,78,93,115,127,144,163].entries()){
+    if(x*TILE>=ambientWidth)break;
+    const y=i%2?6.6:4.4;
+    this.outdoor('wet'+i,'fx_puddle_'+(i%3+1),x*TILE,y*TILE,-.24,.6*this.rainAlpha);
+    this.image('shine'+i,'__WHITE',x*TILE,y*TILE,-.21,this.rainAlpha*(.18+light.night*.12),19,1.5)
+     .setTint(i%2?0xffbe7b:0xa5ddff);
+   }
+  }
   if(!this.diorama&&preferences.graphics==='refined')this.diorama=new StationDiorama(this.scene,this.graphics,this.image.bind(this));
   this.diorama?.update(s,originalFacade,time,preferences.motion&&!this.reducedMotion.matches,env?light.night:0);
   if(!this.counters&&preferences.graphics==='refined')this.counters=new CounterLife(this.scene,this.graphics);

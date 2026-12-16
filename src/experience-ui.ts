@@ -51,7 +51,8 @@ export function openStationDialogue(app:HTMLElement,lang:string,scene:StationDia
  function render(){
   const line=scene.lines[index];
   const speaker=dialogueCast[line.speaker];
-  const pose=speaker.poses.find(p=>p.key===line.pose);
+  const usePose=preferences.graphics==='refined'||scene.id!=='first-trip'||line.speaker==='ratri';
+  const pose=usePose?speaker.poses.find(p=>p.key===line.pose):undefined;
   const label=`${speaker.name[languageIndex]} · ${speaker.role[languageIndex]}`;
   const page=speakerDialogue(pose?.url??speaker.url,label,undefined,[line.copy[languageIndex]],pose?.facesLeft);
   page.querySelector('.speaker-name')!.id='station-dialogue-speaker';

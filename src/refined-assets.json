@@ -4354,5 +4354,97 @@
       "w": 128,
       "h": 128
     }
+  },
+  "town": {
+    "town_0": {
+      "path": "./assets/refined/town_0.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_1": {
+      "path": "./assets/refined/town_1.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_2": {
+      "path": "./assets/refined/town_2.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_3": {
+      "path": "./assets/refined/town_3.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_4": {
+      "path": "./assets/refined/town_4.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_5": {
+      "path": "./assets/refined/town_5.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_6": {
+      "path": "./assets/refined/town_6.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_7": {
+      "path": "./assets/refined/town_7.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_8": {
+      "path": "./assets/refined/town_8.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_9": {
+      "path": "./assets/refined/town_9.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_10": {
+      "path": "./assets/refined/town_10.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_11": {
+      "path": "./assets/refined/town_11.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_12": {
+      "path": "./assets/refined/town_12.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_13": {
+      "path": "./assets/refined/town_13.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_14": {
+      "path": "./assets/refined/town_14.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_15": {
+      "path": "./assets/refined/town_15.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_16": {
+      "path": "./assets/refined/town_16.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_17": {
+      "path": "./assets/refined/town_17.png",
+      "w": 288,
+      "h": 288
+    }
   }
 }
