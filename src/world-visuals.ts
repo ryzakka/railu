@@ -1,3 +1,4 @@
+import {StationDiorama} from './station-diorama';
 import {RefinedLife} from './refined-life';
 import type {GraphicsTheme} from './graphics-theme';
 import {standingLampShowsGlow,standingLampTexture} from './facility-lighting.ts';
@@ -18,6 +19,8 @@ type Image=Phaser.GameObjects.Image;
 type Actor={image:Phaser.GameObjects.Sprite};
 export class WorldVisuals {
  private life?:RefinedLife;
+ private diorama?:StationDiorama;
+ private reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  private sunlight:Phaser.GameObjects.Graphics;
  private ambientA:Image; private ambientB:Image; private rain:Phaser.GameObjects.TileSprite; private fog:Phaser.GameObjects.TileSprite;
  private pool=new Map<string,Image>(); private seen=new Set<string>(); private elapsed=0;private rainAlpha=0;private fogAlpha=0;private weatherInit=false;
@@ -88,6 +91,8 @@ export class WorldVisuals {
   }
   if(env&&this.fogAlpha>.015){const key=this.graphics.key(frameKey('fog_low',frameAt(time,8,220)));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setTileScale(4*this.graphics.scale(key),3*this.graphics.scale(key)).setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}
   const originalFacade=!Object.keys(s.progress.architecture?.shell??{}).length;
+  if(!this.diorama&&preferences.graphics==='refined')this.diorama=new StationDiorama(this.scene,this.graphics,this.image.bind(this));
+  this.diorama?.update(s,originalFacade,time,preferences.motion&&!this.reducedMotion.matches,env?light.night:0);
   if(!this.life&&this.graphics.active('verge'))this.life=new RefinedLife(this.scene,this.graphics,this.image.bind(this));
   this.life?.update(s,time,light.night,openShops,exterior.opacity,originalFacade,exterior.gable,trains,exterior.cars,exterior.walkers);
   const sunny=env&&!rainy&&!foggy&&originalFacade&&light.night<.5;

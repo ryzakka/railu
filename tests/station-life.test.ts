@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {carCapacity,type Car} from '../src/railway.ts';
 import {transitDoors} from '../src/coach-layout.ts';
 import {coachPanes,occupiedPanes,vergePlan} from '../src/station-life.ts';
-import {gestureFrame,gestureFrames} from '../src/refined-poses.ts';
+import {activityPoses,gestureFrame,gestureFrames} from '../src/refined-poses.ts';
 
 test('gardens stay below every built lane and inside the station bounds',()=>{
  const width=84*16,height=38*16;
@@ -57,8 +57,9 @@ test('resting gestures follow each actor clock without replacing movement or wor
  assert.equal(gestureFrame(base,1,0),base);
  for(const group of ['p_casual_man','employee_porter']){
   const frames=gestureFrames(group,500);
-  assert.equal(frames.length,group.startsWith('p_')?24:16);
+  assert.equal(frames.length,group.startsWith('p_')?24+activityPoses.length*8:16);
   for(const frame of frames){
+   if(activityPoses.some(pose=>frame.name.startsWith(group+'_'+pose+'_')))continue;
    const key=frame.name.slice(0,-1)+'0';
    const elapsed=frame.name.endsWith('_1')?50:2150;
    assert.equal(gestureFrame(key,0,elapsed),frame.name);
