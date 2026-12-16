@@ -754,6 +754,212 @@
       "h": 80
     }
   },
+  "yard": {
+    "yard_building0": {
+      "path": "./assets/refined/yard_building0.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building1": {
+      "path": "./assets/refined/yard_building1.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building2": {
+      "path": "./assets/refined/yard_building2.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building3": {
+      "path": "./assets/refined/yard_building3.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building4": {
+      "path": "./assets/refined/yard_building4.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building5": {
+      "path": "./assets/refined/yard_building5.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_service_ground": {
+      "path": "./assets/refined/yard_service_ground.png",
+      "w": 128,
+      "h": 128
+    },
+    "yard_service_walk": {
+      "path": "./assets/refined/yard_service_walk.png",
+      "w": 64,
+      "h": 64
+    },
+    "yard_cabin": {
+      "path": "./assets/refined/yard_cabin.png",
+      "w": 224,
+      "h": 160
+    },
+    "yard_workshop": {
+      "path": "./assets/refined/yard_workshop.png",
+      "w": 1408,
+      "h": 448
+    },
+    "yard_workshop_roof": {
+      "path": "./assets/refined/yard_workshop_roof.png",
+      "w": 1408,
+      "h": 448
+    },
+    "yard_rack": {
+      "path": "./assets/refined/yard_rack.png",
+      "w": 192,
+      "h": 96
+    },
+    "yard_crates": {
+      "path": "./assets/refined/yard_crates.png",
+      "w": 128,
+      "h": 96
+    },
+    "yard_cart": {
+      "path": "./assets/refined/yard_cart.png",
+      "w": 104,
+      "h": 88
+    },
+    "yard_buffer": {
+      "path": "./assets/refined/yard_buffer.png",
+      "w": 128,
+      "h": 128
+    },
+    "yard_fence": {
+      "path": "./assets/refined/yard_fence.png",
+      "w": 64,
+      "h": 96
+    },
+    "yard_parking_marker": {
+      "path": "./assets/refined/yard_parking_marker.png",
+      "w": 96,
+      "h": 48
+    },
+    "yard_switch": {
+      "path": "./assets/refined/yard_switch.png",
+      "w": 832,
+      "h": 512
+    },
+    "yard_switch_end": {
+      "path": "./assets/refined/yard_switch_end.png",
+      "w": 832,
+      "h": 512
+    },
+    "yard_lead_turn": {
+      "path": "./assets/refined/yard_lead_turn.png",
+      "w": 256,
+      "h": 256
+    },
+    "yard_inspection_track": {
+      "path": "./assets/refined/yard_inspection_track.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "signs": {
+    "bubble_waiting": {
+      "path": "./assets/refined/bubble_waiting.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_ticket_need": {
+      "path": "./assets/refined/bubble_ticket_need.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_boarding": {
+      "path": "./assets/refined/bubble_boarding.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_angry": {
+      "path": "./assets/refined/bubble_angry.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_seat_need": {
+      "path": "./assets/refined/bubble_seat_need.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_delighted": {
+      "path": "./assets/refined/bubble_delighted.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_hunger": {
+      "path": "./assets/refined/bubble_hunger.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_thirst": {
+      "path": "./assets/refined/bubble_thirst.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_sold_out": {
+      "path": "./assets/refined/bubble_sold_out.png",
+      "w": 88,
+      "h": 100
+    },
+    "bubble_alighting": {
+      "path": "./assets/refined/bubble_alighting.png",
+      "w": 88,
+      "h": 100
+    },
+    "activity_bag": {
+      "path": "./assets/refined/activity_bag.png",
+      "w": 64,
+      "h": 64
+    },
+    "activity_food": {
+      "path": "./assets/refined/activity_food.png",
+      "w": 64,
+      "h": 64
+    },
+    "activity_shop": {
+      "path": "./assets/refined/activity_shop.png",
+      "w": 64,
+      "h": 64
+    }
+  },
+  "country": {
+    "country_0": {
+      "path": "./assets/refined/country_0.png",
+      "w": 448,
+      "h": 332
+    },
+    "country_1": {
+      "path": "./assets/refined/country_1.png",
+      "w": 448,
+      "h": 332
+    },
+    "country_2": {
+      "path": "./assets/refined/country_2.png",
+      "w": 448,
+      "h": 332
+    },
+    "country_3": {
+      "path": "./assets/refined/country_3.png",
+      "w": 448,
+      "h": 332
+    },
+    "country_4": {
+      "path": "./assets/refined/country_4.png",
+      "w": 448,
+      "h": 332
+    },
+    "country_5": {
+      "path": "./assets/refined/country_5.png",
+      "w": 448,
+      "h": 332
+    }
+  },
   "district": {
     "district_house0": {
       "path": "./assets/refined/district_house0.png",

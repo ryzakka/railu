@@ -21,8 +21,8 @@ const shade=(c,t)=>[16,8,0].reduce((v,s)=>v|(Math.max(0,Math.min(255,((c>>s)&255
 function sprite(group,index,key,width){
  const [,pose,dir,f]=key.match(/_([a-z]+)_(north|east|west|south)_(\d+)$/);
  const side=dir==='west'||dir==='east',back=dir==='north',front=dir==='south';
- const walking=['walk','carry','trolley'].includes(pose),sitting=pose==='sit'||pose==='meal';
- const activity=activityPoses.includes(pose),raised=activity&&f==='2';
+ const walking=['walk','carry','trolley'].includes(pose),sitting=pose==='sit'||pose==='meal'||pose==='break';
+ const duty=pose==='duty',activity=activityPoses.includes(pose)||pose==='break',raised=(activity||duty)&&f==='2';
  const stride=walking?[0,1,0,-1][+f]:0,cart=pose==='trolley',carry=pose==='carry';
  const name=group.replace(/^(p|employee|stafflook)_/,'');
  const worker=!group.startsWith('p_'),child=/child/.test(name),elder=/elder/.test(name);
@@ -84,7 +84,7 @@ function sprite(group,index,key,width){
  if(/winter/.test(name))box(-9,shoulder,18,4,0xcf3839);
  if(/photographer/.test(name)&&front){panel(-5,shoulder+5,11,8,0x323343);box(-2,shoulder+7,5,4,0x819ba3,1);}
  if(/backpacker|student|university|traveler/.test(name)&&!front)panel(side?-12:-7,shoulder+1,side?8:14,13,0xbc623a,2);
- const reach=activity?4:gesture?5:pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
+ const reach=activity||duty?4:gesture?5:pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
  for(const sign of side?[1]:[-1,1]){
   const x=side?-3+reach-stride*3:sign*(reach?7:9)-3;
   const y=shoulder+2-(raised?7:gesture?4:pose==='work'?Number(f)*3:0);
@@ -154,7 +154,7 @@ function sprite(group,index,key,width){
  // stays behind the back when the passenger faces the counter.
  if(activity){
   const u=back?6:side?5:-5,v=shoulder+(raised?-1:6);
-  if(pose==='meal'){
+  if(pose==='meal'||pose==='break'){
    panel(u,v,10,9,0xad5735);box(u,v,10,3,white);box(u+2,v+4,6,2,brass);
    box(u+6,v-4,2,5,0xdc5d41);
   }else if(pose==='purchase'){
@@ -172,6 +172,50 @@ function sprite(group,index,key,width){
   }
   const h=pose==='purchase'?4:pose==='photo'?1:pose==='luggage'?6:5;
   box(u-2,v+h,5,5,ink,1);box(u-1,v+h+1,3,3,skin);
+ }
+ if(duty){
+  const x=back?5:side?4:-6,y=shoulder+(raised?-1:6);
+  switch(name){
+   case 'cleaner':{
+    const dx=raised?3:-3;
+    for(let i=0;i<24;i++)box(x+4+Math.round(i*dx/17),19+i,3,1,0x79432b);
+    panel(x-2+dx,39,12,5,0x559c9c);
+    for(let i=0;i<5;i++)box(x+dx-1+2*i,43,1,4,white);
+    break;
+   }
+   case 'gardener':
+    panel(x-2,y,11,10,0x3d9896);box(x+4,y-3,5,4,ink);
+    box(x+8,y+2,3,3,brass);box(x+9,y+6,2,3,0x7bdfff);
+    if(raised)box(x+9,y+13,2,3,0xd4ffff);
+    break;
+   case 'security':case 'platform':case 'conductor':case 'dispatcher':case 'station_master':case 'driver':
+    // Handset with antenna, speaker and a small amber light.
+    box(x+6,y-6,2,7,ink);panel(x,y,9,13,0x414463);
+    box(x+2,y+2,5,3,0x8adddd);box(x+2,y+7,5,1,ink);
+    box(x+2,y+9,5,1,ink);box(x+6,y-1,2,2,brass);
+    break;
+   case 'workshop':case 'train_inspector':case 'electrician':
+    panel(x+2,y-3,5,16,0x9aaeb8);panel(x,y-7,10,9,0xccdde0);
+    box(x+3,y-7,4,5,ink);box(x+3,y+6,3,5,0xe25937);
+    break;
+   case 'firstAid':
+    panel(x+1,y,8,5,0x856146);panel(x-2,y+3,13,10,white);
+    box(x+1,y+7,7,2,0xdc4640);box(x+3,y+5,3,6,0xdc4640);
+    break;
+   case 'cook':case 'cafe_worker':
+    panel(x-2,y+7,13,4,0x875642);panel(x,y,9,8,white);
+    box(x+2,y+1,5,2,0x75301c);box(x+8,y+2,3,4,brass);
+    box(x+3,y-4,2,3,white);box(x+5,y-6,2,2,white);
+    break;
+   case 'cashier':case 'porter':case 'luggage_officer':
+    panel(x-2,y,13,12,0xb06a3d);box(x-1,y+1,11,3,0xf5bb66);
+    box(x+3,y+1,3,10,brass);box(x+6,y+6,3,3,white);
+    break;
+   default:
+    panel(x-1,y,12,10,white);box(x+1,y+2,8,2,0x367576);
+    box(x+1,y+6,4,1,ink);box(x+7,y+5,2,3,0xd04b2f);
+  }
+  box(x-2,y+5,5,5,ink,1);box(x-1,y+6,3,3,skin);
  }
  return pixels;
 }

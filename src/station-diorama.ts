@@ -32,6 +32,43 @@ function planter(g:Graphics,x:number,y:number,w:number,bloom:number){
  }
 }
 
+// Flush marquetry in both wings of the original hall. Keep the centre aisle
+// and the bright colours of buildable fixtures visually dominant.
+function marquetry(g:Graphics,x:number,y:number,level:number){
+ const {front,upper,highlight}=hallPalette(level);
+ const shade=level<4?0x864e31:front;
+ for(const d of [-1,1]){
+  for(let i=0;i<4;i++){
+   const w=62-i*9,y0=y-11+i*6;
+   const x0=d<0?x-18-w:x+18;
+   box(g,x0,y0,w,4,shade,.35);
+   box(g,x0,y0,w,1,cream,.69);
+   box(g,x0+2,y0+1,w-4,2,upper,.31);
+  }
+  for(const side of [-1,1]){
+   const v=y+side*32;
+   box(g,d<0?x-99:x+7,v,92,1,shade,.43);
+   box(g,d<0?x-99:x+7,v+1,92,1,cream,.6);
+   for(let i=0;i<3;i++){
+    const u=x+d*(100+4*i);
+    box(g,u,v-(side===1?4*i:0),2,4*i+2,shade,.41);
+   }
+  }
+  for(const r of [106,116,124]){
+   g.fillStyle(shade,.45).fillPoints([{x:x+d*r,y:y-3},{x:x+d*r+3,y},{x:x+d*r,y:y+3},{x:x+d*r-3,y}],true);
+  }
+ }
+ for(const [r,c,a] of [[26,shade,.32],[24,cream,.58],[22,front,.45],[18,cream,.61],[15,highlight,.5]]){
+  g.fillStyle(c,a).fillCircle(x,y,r);
+ }
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  g.lineStyle(2,shade,.56).lineBetween(x,y,x+15*Math.cos(a),y+15*Math.sin(a));
+ }
+ g.fillStyle(front,.52).fillCircle(x,y,7);
+ g.fillStyle(cream,.85).fillCircle(x,y,4);
+}
+
 function mosaic(g:Graphics,level:number){
  const {front,highlight,upper}=hallPalette(level);
  const x=41*T,y=14.5*T;
@@ -54,6 +91,7 @@ function mosaic(g:Graphics,level:number){
  diamond(g,x,y,8,front);diamond(g,x,y,5,highlight);
  // The two wings have a matching inlaid border. Custom floor tiles paint over it.
  for(const [l,r] of [[19,39],[43,65]]){
+  marquetry(g,(l+r)*T/2,15*T,level);
   for(const u of [l*T+6,r*T-7])box(g,u,10*T+7,1,10*T-14,front,.43);
   for(const v of [10*T+6,20*T-7]){
    box(g,l*T+6,v,(r-l)*T-12,1,front,.43);

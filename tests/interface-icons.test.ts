@@ -14,13 +14,15 @@ function icon(src:string){
 
 test('Refined HUD, journal and train boards map old names to square icon cells',()=>{
  const sheet=readFileSync(new URL('../public/assets/refined/interface.svg',import.meta.url),'utf8');
- assert.match(sheet,/viewBox="0 0 240 200"/);
+ assert.match(sheet,/viewBox="0 0 240 280"/);
  assert.equal(icon('./assets/icon_train.png'),'0% 0%');
  assert.equal(icon('./assets/rc10-logistics/book.png'),'80% 0%');
- assert.equal(icon('./assets/station-mail.svg'),'80% 75%');
- assert.equal(icon('./assets/station-gift.svg'),'100% 75%');
+ assert.equal(icon('./assets/station-mail.svg'),'80% 50%');
+ assert.equal(icon('./assets/station-gift.svg'),'100% 50%');
  assert.equal(icon('./assets/icon_rail.png'),icon('./assets/icon_staff.png'));
- assert.equal(icon('./assets/icon_exit.png'),'60% 100%');
+ assert.equal(icon('./assets/icon_exit.png'),'60% '+(400/6)+'%');
+ assert.equal(icon('./assets/icon_play.png'),'100% '+(500/6)+'%');
+ assert.equal(icon('./assets/icon_moon.png'),'80% 100%');
  assert.equal(icon('./assets/icon_other.png'),undefined);
  assert.equal(icon('./assets/portraits/ratri.png'),undefined);
 });
@@ -30,7 +32,7 @@ test('only a complete interface sheet enables icons and a failed decode can retr
  let loads=0;
  class Sheet{
   naturalWidth=240;
-  naturalHeight=200;
+  naturalHeight=280;
   async decode(){
    loads++;
    if(loads===1)throw Error('offline');
@@ -56,4 +58,12 @@ test('only a complete interface sheet enables icons and a failed decode can retr
  assert.ok(classes.has('interface-ready'));
  await prepareIcons();
  assert.equal(loads,3);
+});
+
+test('all workspace and menu destinations have a Refined icon',async()=>{
+ const {hubs}=await import('../src/navigation.ts');
+ for(const hub of Object.values(hubs))for(const task of hub.tasks)
+  assert.ok(icon('./assets/icon_'+task.icon+'.png'),task.id);
+ for(const name of ['rain','moon','sun','warning','ticket','seat','play','bag','route'])
+  assert.ok(icon('./assets/icon_'+name+'.png'),name);
 });

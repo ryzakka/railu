@@ -2,6 +2,22 @@
 
 Pilih **Pengaturan → Tema grafis** dari layar judul atau menu permainan. Classic tetap menjadi bawaan. Refined tersedia untuk uji coba. Pemain bisa berganti tema saat bermain. Pilihan tersimpan di perangkat melalui `rail-u-experience` dan berlaku lintas slot di peramban itu.
 
+## Kampung di selatan stasiun
+
+Pilih **Refined**, perkecil tampilan lalu seret peta ke atas. Di seberang rel ada pendopo, kios buah dan sawah. Ikuti jalan setapak hingga jembatan kayu untuk melihat perahu lewat di bawahnya. Geser ke timur untuk mengikuti jalan raya hingga kawasan depo. Saat hari gelap, jendela rumah dan kios mulai bercahaya.
+
+[![Kampung, jembatan dan sungai di selatan stasiun](tema-grafis/sungai.png)](tema-grafis/sungai.png)
+
+Pemandangan menyesuaikan jumlah jalur utama. Saat pemain menambah jalur, bangunan di dekat peron memberi ruang bagi rel baru. Rumah, kios kampung, sawah dan perahu hanya menghiasi peta. Semuanya berada di luar area pembangunan dan tidak memengaruhi ekonomi atau rute penumpang.
+
+## Penumpang dan toko
+
+Buka **Stasiun → Penumpang** lalu pilih salah satu kartu untuk melihat siapa yang sedang mengantre, berbelanja atau menuju peron. Di peta, ikon kecil menandai penumpang yang makan, memakai loker atau berbelanja. Gelembung di atas toko memperingatkan saat stok habis.
+
+| Ringkasan penumpang | Toko di layar ponsel |
+| --- | --- |
+| [![Kartu penumpang dan tab Stasiun](tema-grafis/penumpang.png)](tema-grafis/penumpang.png) | [![Tab Bisnis](tema-grafis/toko-ponsel.png)](tema-grafis/toko-ponsel.png) |
+
 ## Kehidupan di stasiun
 
 | Kawasan pada pagi hari | Cahaya jendela pada malam hari |
@@ -17,6 +33,24 @@ Di peron, jam mengikuti waktu gim. Panah muncul di depan pintu penumpang saat ke
 [![Lima pasang pose penumpang](tema-grafis/aktivitas.png)](tema-grafis/aktivitas.png)
 
 Dari kiri ke kanan, setiap pasangan memperlihatkan dua tahap gerakan saat makan, menerima belanjaan, mengurus koper di loker, memotret dan memeriksa ponsel. Gambar diperbesar dari atlas gim. Wisatawan dan fotografer sesekali mengangkat kamera saat menunggu. Gerakan ini mengikuti aktivitas yang sudah berlangsung tanpa menambah kebutuhan, waktu layanan atau isi data simpanan.
+
+## Pegawai dan layanan
+
+[![Gerakan pegawai dengan perlengkapan kerja](tema-grafis/pegawai-aksi.png)](tema-grafis/pegawai-aksi.png)
+
+Dari kiri ke kanan, gambar menampilkan petugas kebersihan, juru masak, petugas peron, tukang kebun, petugas medis, teknisi, petugas tiket dan kasir yang sedang istirahat. Tiap pasangan gambar berasal dari atlas gim. Gerakan kerja muncul saat pegawai berhenti. Troli dan barang bawaan tetap mengikuti perjalanan portir.
+
+Saat pelayanan dimulai, tiket muncul di loket atau mesin tiket dan kantong belanja muncul di kios yang buka. Jam tiang mengikuti waktu gim. Percikan air mancur, uap rumah ketel dan gerak alat di bengkel mengikuti pengaturan animasi, pengurangan gerak dan jeda.
+
+## Depo dan bengkel
+
+Pilih **Kereta → Armada → Depo → Lihat depo di peta**. Saat ada pekerjaan perakitan, deretan sepuluh lampu di bengkel menandai kemajuan. Dua katrol bergerak setelah unit masuk. Tombol **Atap stasiun** juga menampilkan atap bengkel.
+
+| Bengkel terbuka | Atap bengkel | Depo malam |
+| --- | --- | --- |
+| [![Perakitan di bengkel](tema-grafis/depo.png)](tema-grafis/depo.png) | [![Atap dan deretan lampu](tema-grafis/depo-atap.png)](tema-grafis/depo-atap.png) | [![Lampu kerja dan menara](tema-grafis/depo-malam.png)](tema-grafis/depo-malam.png) |
+
+Tangkapan layar berasal dari stasiun uji. Di peta dengan dua jalur utama, bangunan di sepanjang pagar tampak lebih kecil agar rel tetap terlihat. [Pada peta tiga jalur](tema-grafis/depo-tiga-jalur.png), bangunan berpindah ke seberang rel. Menara air, gudang dan bangunan lain di luar pagar hanya menjadi latar. Kapasitas penyimpanan maupun waktu perakitan tetap mengikuti simulasi.
 
 ## Antarmuka Refined
 
@@ -113,7 +147,7 @@ Renderer memilih kunci sesuai level, model, warna, arah dan fase animasi. Tema m
 | --- | --- | --- |
 | Lokomotif dan kabin | Dua arah dan tiga warna, pintu sesuai model | 128 × 44 atau 192 × 44 |
 | Gerbong | Tiga warna, lima tahap pintu pada ekonomi, bisnis, eksekutif dan restoran | 192 × 44 |
-| Karakter | 56 atlas dengan 5.776 bingkai dan 56 avatar | 16 × 24, dengan troli 32 × 24 |
+| Karakter | 56 atlas dengan 6.096 bingkai dan 56 avatar | 16 × 24, dengan troli 32 × 24 |
 | Lingkungan level 1–6 | Pohon, tanaman, lampu jalan, mobil dan merpati | 12 × 32 sampai 40 × 54, merpati 16 × 12 |
 | Tepi jalur | Delapan rumpun tanaman, kucing dengan enam bingkai dan satu tekstur cahaya | Kucing 28 × 20, tanaman mengikuti ruang tersisa |
 | Peron level 1–6 | Sisi selatan dan pulau, masing-masing kiri, tengah, kanan | 16 × 48 |
@@ -123,23 +157,29 @@ Renderer memilih kunci sesuai level, model, warna, arah dan fase animasi. Tema m
 | Lantai dan dinding | Papan kayu, ubin, ambang, pintu, jendela, kolom dan sudut | Modul 16 × 16 atau 16 × 32, pintu 32 × 32 |
 | Loket dan toko | Loket tiket dan tujuh jenis toko dengan modul perluasan | 32–64 × 32, modul 16 × 32 |
 | Fasilitas | Bangku, lampu berdiri dan lentera | 32 × 16, 12 × 32 dan 12 × 16 |
+| Depo | Enam bangunan, bengkel, atap, pos jaga dan dua belas perlengkapan dan bagian jalur | Bengkel dan atap 352 × 112 |
+| Kampung | Enam ilustrasi rumah, kebun, kios, pendopo dan pepohonan | Lebar menyesuaikan lahan |
+| Aktivitas dan status | Sepuluh gelembung dan tiga ikon aktivitas | 14 × 14 dan 10 × 10 |
 | Jam | Jam dinding dan ornamen jam atap | 16 × 16 dan 228 × 120 |
 
-Paket Refined berisi 902 PNG, empat latar WebP dan satu lembar ikon SVG (sekitar 12,66 MiB di penyimpanan). Sebanyak 261 gambar armada mencakup tiga warna yang tersedia dalam gim. Seluruh 54 entri katalog pembangunan dan 52 pilihan tampilan tambahan memiliki gambar Refined. Beberapa benda, seperti loket dan bangku, memakai desain yang sama di setiap level. Ilustrasi dasar tokoh, gedung khusus depo dan ikon yang belum memiliki padanan Refined tetap memakai sumber sebelumnya.
+Paket Refined berisi 942 PNG, empat latar WebP dan satu lembar ikon SVG (sekitar 13,42 MiB di penyimpanan). Sebanyak 261 gambar armada mencakup tiga warna yang tersedia dalam gim. Seluruh 54 entri katalog pembangunan dan 52 pilihan tampilan tambahan memiliki gambar Refined. Beberapa benda, seperti loket dan bangku, memakai desain yang sama di setiap level. Potret dan ekspresi tokoh dialog tetap memakai ilustrasi asli dengan latar dan bingkai Refined.
 
 ## Membuat aset
 
-Jalankan `node --experimental-strip-types scripts/build-refined.mjs` dari akar repositori dengan ImageMagick yang menyediakan perintah `convert`. PNG hasil olahan dan `src/refined-assets.json` disimpan di repositori sehingga build biasa dapat langsung memakainya. Sepuluh gambar sumber hasil generasi di `art-source/refined/` berada di luar paket rilis.
+Jalankan `node --experimental-strip-types scripts/build-refined.mjs` dari akar repositori dengan ImageMagick yang menyediakan perintah `convert`. PNG hasil olahan dan `src/refined-assets.json` disimpan di repositori sehingga build biasa dapat langsung memakainya. Dua belas gambar sumber hasil generasi di `art-source/refined/` berada di luar paket rilis.
 
 - **Armada** menggunakan `heritage.png`, `engines.png` dan `freight.png`. Skrip utama dan `scripts/refined-fleet.mjs` menyiapkan transparansi, memisahkan pintu, menggambar interior, menata jendela, lalu membuat variasi arah, warna dan tahap pintu sesuai kunci Classic. Titik acuan kereta berada di tengah bawah.
-- **Karakter** digambar secara terprogram oleh `scripts/refined-actors.mjs`. Skrip membaca posisi bingkai atlas Classic dan menggandakan resolusinya. Sebanyak 3.152 bingkai asal tetap memakai nama yang sama. Skrip menambahkan 1.184 bingkai gerak kecil dan 1.440 bingkai aktivitas penumpang menggunakan koordinat dari `src/refined-poses.ts`. Setiap avatar berasal dari pose `idle_south_0`.
+- **Karakter** digambar secara terprogram oleh `scripts/refined-actors.mjs`. Skrip membaca posisi bingkai atlas Classic dan menggandakan resolusinya. Sebanyak 3.152 bingkai asal tetap memakai nama yang sama. Skrip menambahkan 1.184 bingkai gerak kecil, 1.440 bingkai aktivitas penumpang dan 320 bingkai kerja serta istirahat pegawai menggunakan koordinat dari `src/refined-poses.ts`. Setiap avatar berasal dari pose `idle_south_0`.
+- **Kampung** memakai enam potongan `countryside.png`. `src/country-layout.ts` menentukan letak bangunan dan lintasan perahu. `src/refined-country.ts` menggambar sungai, jembatan, jalan dan riak air. Gambar kampung dimuat terpisah dari bengkel.
+- **Status** dibuat oleh `scripts/refined-signs.mjs` untuk emosi, kebutuhan, aktivitas dan tanda stok habis.
+- **Depo** memakai enam bangunan dari `depot.png`. Skrip `scripts/refined-depot.mjs` memisahkan gambar serta membuat bengkel, atap, pos jaga, ubin dan perlengkapan halaman. Skrip ini juga mengikuti bentuk wesel dan rel inspeksi asli saat menggambar bantalan dan kerikil Refined. Kode `src/yard-layout.ts` dan `src/refined-yard.ts` mengatur lokasi, penerangan dan alat bengkel. Bila salah satu gambar kelompok ini gagal dimuat, bangunan depo memakai tampilan Classic sampai kelompok lengkap tersedia.
 - **Lingkungan** menggunakan `gardens.png`. Skrip `scripts/refined-landscape.mjs` menyiapkan pohon, tanaman, kendaraan, lampu dan animasi merpati. Kode `src/terrain-art.ts` menggambar jalan, marka, taman serta hamparan rumput yang juga digunakan di tepi depo.
 - **Tepi rel** menggunakan `verge.png`. Skrip `scripts/refined-verge.mjs` memisahkan tanaman, menggambar kucing dan menyiapkan tekstur cahaya. Kode `src/refined-life.ts` menempatkan efek di peta. Tata letak jendela dan pintu tambahan di `src/coach-layout.ts` juga dipakai ketika membuat gambar gerbong.
 - **Kawasan stasiun** memakai enam gambar dari `district.png`. Skrip utama memisahkannya menjadi gambar 384 × 360. Kode `src/diorama-layout.ts` menentukan posisi bangunan, perlengkapan peron dan penanda pintu. Kode `src/station-diorama.ts` menggambar detail aula, halaman dan peron.
 - **Bangunan** menggunakan `concourse.png` dan `gable.png`. Skrip `scripts/refined-concourse.mjs` menyiapkan kios, tirai, bangku, ubin, lampu, dinding dan muka jam. Kode `src/refined-architecture.ts` menggambar panel atap dan jarum jam.
 - **Kios dan fasilitas** menggunakan `stalls.png`. Skrip `scripts/refined-stations.mjs` membuat varian arsitektur, memisahkan kios, lalu menambahkan tirai dan sambungan. Skrip `scripts/refined-fittings.mjs` menggambar perabot dan dekorasi sesuai ukuran katalog.
 - **Latar dialog dan layar muat** berasal dari empat panel `scenes.png`. Bingkai dan warna antarmuka mengikuti atribut `data-graphics` di `src/graphics-theme.css`.
-- **Ikon** digambar langsung dalam `public/assets/refined/interface.svg`, enam kolom dan lima baris dengan ukuran sel 40 × 40. Pemetaan ikon gambar di `src/interface-icons.ts` dan elemen dekoratif di `src/refined-interface.css` mengikuti urutan sel itu. Ikon asli tetap tersedia sampai lembar ikon selesai dimuat.
+- **Ikon** digambar langsung dalam `public/assets/refined/interface.svg`, enam kolom dan tujuh baris dengan ukuran sel 40 × 40. Pemetaan ikon gambar di `src/interface-icons.ts` dan elemen dekoratif di `src/refined-interface.css` mengikuti urutan sel itu. Ikon asli tetap tersedia sampai lembar ikon selesai dimuat.
 - **Cuaca** menggunakan 49 gambar hujan, percikan, genangan, kabut dan daun yang dibuat oleh `scripts/refined-weather.mjs`. Setiap kelompok dimuat saat efek terkait muncul.
 
 Gunakan skala 4× untuk gambar dunia dan 2× untuk karakter. Saat menambahkan aset, pertahankan semua arah, tahap animasi dan variasi bentuk dalam kelompok yang sama.

@@ -6,7 +6,7 @@ export type GraphicsMode='classic'|'refined';
 type Asset={path:string,w:number,h:number};
 const groups:Record<string,Record<string,Asset>>=manifest;
 const assets=new Map(Object.values(groups).flatMap(group=>Object.entries(group)));
-const deferred=(id:string)=>id.startsWith('fleet_')||id.startsWith('service_')||id.startsWith('weather_')||id.startsWith('fitting_');
+const deferred=(id:string)=>id==='yard'||id==='country'||id.startsWith('fleet_')||id.startsWith('service_')||id.startsWith('weather_')||id.startsWith('fitting_');
 const lazyGroups=new Map<string,string>();
 for(const [id,group] of Object.entries(groups)){
  if(deferred(id))for(const name in group)lazyGroups.set(name,id);

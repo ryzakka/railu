@@ -6,6 +6,8 @@ const rows=[
  ['zoom_in','zoom_out','close','wrench','demolish','ticket'],
  ['schedule','clock','platform','depot','mail','gift'],
  ['save','settings','help','exit','upgrade','passengers'],
+ ['route','bag','seat','check','plus','play'],
+ ['health','chart','sun','rain','moon','warning'],
 ];
 const positions=new Map(rows.flatMap((row,y)=>row.map((name,x)=>
  [name,(x*100/(row.length-1))+'% '+(y*100/(rows.length-1))+'%'] as const)));
@@ -29,7 +31,7 @@ export async function prepareIcons(){
   const sheet=new Image();
   sheet.src='./assets/refined/interface.svg';
   await sheet.decode();
-  if(sheet.naturalWidth===240&&sheet.naturalHeight===200)root.classList.add('interface-ready');
+  if(sheet.naturalWidth===240&&sheet.naturalHeight===280)root.classList.add('interface-ready');
  }catch{/* A later selection can retry. */}
  finally{pending=false;}
 }

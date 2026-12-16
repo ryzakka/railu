@@ -57,9 +57,9 @@ test('resting gestures follow each actor clock without replacing movement or wor
  assert.equal(gestureFrame(base,1,0),base);
  for(const group of ['p_casual_man','employee_porter']){
   const frames=gestureFrames(group,500);
-  assert.equal(frames.length,group.startsWith('p_')?24+activityPoses.length*8:16);
+  assert.equal(frames.length,group.startsWith('p_')?24+activityPoses.length*8:32);
   for(const frame of frames){
-   if(activityPoses.some(pose=>frame.name.startsWith(group+'_'+pose+'_')))continue;
+   if([...activityPoses,'duty','break'].some(pose=>frame.name.startsWith(group+'_'+pose+'_')))continue;
    const key=frame.name.slice(0,-1)+'0';
    const elapsed=frame.name.endsWith('_1')?50:2150;
    assert.equal(gestureFrame(key,0,elapsed),frame.name);

@@ -1,8 +1,10 @@
+import {RefinedCountry} from './refined-country';
+import {RefinedYard} from './refined-yard';
 import type {GraphicsTheme} from './graphics-theme';
 import type Phaser from 'phaser';
 import {lightingAt} from './atmosphere';
 import {
- depotEnd,depotHeight,depotLeadRow,depotSpine,depotStart,depotTrackCount,
+ type DepotJob,depotEnd,depotHeight,depotLeadRow,depotSpine,depotStart,depotTrackCount,
  depotTrackRow,depotWidth,workshopRow,
 } from './depot';
 import {themes} from './progression';
@@ -20,6 +22,8 @@ export function preloadDepotArt(scene:Phaser.Scene){
 
 export type DepotArt={
  group:Phaser.GameObjects.Group;
+ yard?:RefinedYard;
+ country?:RefinedCountry;
  roof:Phaser.GameObjects.Image;
  lamps:{sprite:Phaser.GameObjects.Image;glow:Phaser.GameObjects.Image}[];
 };
@@ -33,14 +37,21 @@ export function drawDepotArt(
  const trackKey=graphics.active('shared')?graphics.key(themeKey('railfield1')):themeKey('track');
  const group=scene.add.group();
  const image=(frame:string,x:number,y:number,depth:number)=>{
-  const item=scene.add.image(x*TILE,y*TILE,art,frame).setOrigin(0).setDepth(depth);
+  const key='yard_'+frame;
+  const item=graphics.active('yard')&&graphics.key(key)!==key
+   ?scene.add.image(x*TILE,y*TILE,graphics.key(key)).setScale(.25)
+   :scene.add.image(x*TILE,y*TILE,art,frame);
+  item.setOrigin(0).setDepth(depth);
   group.add(item);
   return item;
  };
  const tile=(frame:string,x:number,y:number,w:number,h:number,depth:number)=>{
   if(w<=0||h<=0)return;
-  const item=scene.add.tileSprite(x*TILE,y*TILE,w*TILE,h*TILE,art,frame).setOrigin(0).setDepth(depth);
-  group.add(item);
+  const key='yard_'+frame;
+  const item=graphics.active('yard')&&graphics.key(key)!==key
+   ?scene.add.tileSprite(x*TILE,y*TILE,w*TILE,h*TILE,graphics.key(key)).setTileScale(.25)
+   :scene.add.tileSprite(x*TILE,y*TILE,w*TILE,h*TILE,art,frame);
+  group.add(item.setOrigin(0).setDepth(depth));
  };
  const label=(text:string,x:number,y:number,background:string)=>{
   group.add(scene.add.text(x*TILE,y*TILE,text,{
@@ -122,12 +133,16 @@ export function drawDepotArt(
  image('cart',depotStart+17.6,workshopRow+1.95,-.12);
  image('crates',depotStart+23.6,workshopRow-1.4,-.14);
  const roof=image('workshop_roof',workshopX,workshopY,800);
- return {group,roof,lamps};
+ const yard=graphics.active('yard')?new RefinedYard(scene,graphics,group,r.lanes.length):undefined;
+ const country=graphics.active('country')?new RefinedCountry(scene,graphics,group,r.lanes.length):undefined;
+ return {group,roof,lamps,yard,country};
 }
 
-export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme){
+export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean){
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
+ depot.country?.update(elapsed,animate,dark);
+ depot.yard?.update(job,elapsed,animate,dark,roof);
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){
   graphics.apply(sprite,texture);

@@ -1,3 +1,5 @@
+import {buildSigns,buildActivitySigns} from "./refined-signs.mjs";
+import {buildDepot,buildTurnouts} from "./refined-depot.mjs";
 import {buildVerge} from './refined-verge.mjs';
 import {buildStations} from './refined-stations.mjs';
 import {buildActors} from './refined-actors.mjs';
@@ -178,6 +180,14 @@ buildConcourse({cut,save,tile,flip,rect});
 buildActors();
 buildLandscape({cut,save,flip,tile});
 buildVerge({cut,tile,save});
+buildDepot({cut,tile,save});
+buildTurnouts({tile,save,track});
+buildSigns({tile,save});
+buildActivitySigns({tile,save});
+for(let i=0;i<6;i++){
+ const x=i%3*512,y=i<3?100:584;
+ save("country","country_"+i,cut("512x380+"+x+"+"+y,448,332,"countryside"),true);
+}
 // Six independent streetside silhouettes. Retain the pavement baseline.
 for(let i=0;i<6;i++){
  const x=i%3*512,y=i<3?0:512;
