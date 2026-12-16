@@ -80,6 +80,13 @@ export class GraphicsTheme {
  scale(key:string){
   return key.startsWith('refined:') ? .25 : 1;
  }
+ active(group:keyof typeof manifest){
+  return this.mode==='refined'&&this.loadedGroups.has(group);
+ }
+ apply(image:Phaser.GameObjects.Image,classic:string){
+  const key=this.key(classic);
+  if(image.texture.key!==key)image.setTexture(key).setScale(this.scale(key));
+ }
  key(classic:string){
   return this.mode==='refined'&&this.ready.has(classic)?textureKey(classic):classic;
  }

@@ -1,3 +1,4 @@
+import {buildConcourse} from './refined-concourse.mjs';
 // Offline art build. ImageMagick handles PNG I/O and resampling. All geometry is in
 // source pixels at 4x world resolution, including the sliding door components.
 import {execFileSync} from 'node:child_process';
@@ -12,8 +13,8 @@ function save(group,key,{w,h,pixels},palette=false){
   ...(palette?['+dither','-colors','256','PNG8:public/'+path]:['public/'+path])],{input:pixels});
  (manifest[group]??={})[key]={path,w,h};
 }
-function cut(box,w,h){
- const pixels=execFileSync('convert',['art-source/refined/heritage.png','-crop',box,'+repage',
+function cut(box,w,h,source='heritage'){
+ const pixels=execFileSync('convert',['art-source/refined/'+source+'.png','-crop',box,'+repage',
   '-channel','A','-threshold','50%','+channel','-filter','Lanczos','-resize',w+'x'+h+'!',
   '-depth','8','rgba:-'],{maxBuffer:2**21});
  return {w,h,pixels};
@@ -168,4 +169,5 @@ for(const y of [32,96]){
  track.band(y-5,4,0xffead3);track.band(y-1,4,0xc4bcb4);
 }
 save('platform','theme1_railfield1',track);
+buildConcourse({cut,save,tile,flip,rect});
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');

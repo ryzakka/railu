@@ -1,3 +1,4 @@
+import type {GraphicsTheme} from './graphics-theme';
 import type Phaser from 'phaser';
 import {lightingAt} from './atmosphere';
 import {
@@ -123,12 +124,12 @@ export function drawDepotArt(
  return {group,roof,lamps};
 }
 
-export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string){
+export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme){
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){
-  if(sprite.texture.key!==texture)sprite.setTexture(texture);
+  graphics.apply(sprite,texture);
   glow.setVisible(dark>.33).setAlpha(dark*.68);
  }
 }

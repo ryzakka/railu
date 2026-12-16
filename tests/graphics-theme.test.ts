@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {EventEmitter} from 'node:events';
 import {setImmediate} from 'node:timers/promises';
+import {clockHands,refinedRoof} from '../src/refined-architecture.ts';
 import {GraphicsTheme,refinedPath} from '../src/graphics-theme.ts';
 import {normalizePreferences} from '../src/experience.ts';
 import {rollingTexture} from '../src/rolling-visuals.ts';
@@ -31,6 +32,11 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
   seen.add(key);
   assert.equal(refinedPath(key),path);
   assert.deepEqual(dimensions(path),[w,h]);
+  // The clock gable is an overlay on a procedural roof, with no Classic sprite.
+  if(key==='theme1_roofClock'){
+   assert.deepEqual([w/4,h/4],[228,120]);
+   continue;
+  }
   const original=assets[key as keyof typeof assets];
   assert.ok(original,key);
   // A 64px repeating rail strip covers the same field as the original panorama.
@@ -107,4 +113,66 @@ test('late image loads respect the latest selection and scene shutdown',async()=
  other.events.emit('shutdown');
  await setImmediate();
  assert.equal(other.textures.size,0);
+});
+
+test('a missing shutter keeps both shop states and extensions Classic independently of the hall',async()=>{
+ const {fail,theme}=harness();
+ fail.add(manifest.market.theme1_market_closed.path);
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('market'),false);
+ for(const k of Object.keys(manifest.market))assert.equal(theme.key(k),k);
+ for(const k of ['theme1_floor','theme1_roofClock','theme1_lamp_off','theme1_cafe_closed','theme1_module_cafe_left']){
+  assert.equal(theme.key(k),'refined:'+k);
+ }
+ assert.equal(theme.active('hall'),true);
+ theme.sync('classic');
+ assert.equal(theme.active('hall'),false);
+ assert.equal(theme.key('theme1_floor'),'theme1_floor');
+});
+
+test('day/night lamps and opening shops keep logical scale on texture swaps',async()=>{
+ const {theme}=harness();
+ theme.sync('refined');
+ await setImmediate();
+ const image={
+  texture:{key:'theme1_lamp_off'},scale:1,
+  setTexture(key:string){this.texture.key=key;return this;},
+  setScale(value:number){this.scale=value;return this;},
+ };
+ const apply=(key:string)=>theme.apply(image as unknown as import('phaser').GameObjects.Image,key);
+ for(const key of ['theme1_lamp_off','theme1_lamp','theme1_market','theme1_market_closed']){
+  apply(key);
+  assert.equal(image.texture.key,'refined:'+key);
+  assert.equal(image.scale,.25);
+ }
+ apply('theme2_market');
+ assert.equal(image.texture.key,'theme2_market');
+ assert.equal(image.scale,1);
+ theme.sync('classic');
+ apply('theme1_market');
+ assert.equal(image.texture.key,'theme1_market');
+ assert.equal(image.scale,1);
+});
+
+test('wall and gable clocks follow displayed game minutes across midnight',()=>{
+ assert.deepEqual(clockHands(1440),{hour:0,minute:0});
+ assert.deepEqual(clockHands(390.9),clockHands(390));
+ assert.equal(clockHands(360).hour,Math.PI);
+ assert.ok(Math.abs(clockHands(390).minute-Math.PI)<1e-10);
+ assert.ok(Math.abs(clockHands(390).hour-Math.PI*6.5/6)<1e-10);
+});
+
+test('edited one-tile roofs and annexes keep their panel details within the roof edges',()=>{
+ for(const [width,height,main] of [[22,28,false],[54,92,false],[774,204,true]] as const){
+  const graphics={
+   fillStyle(){return this;},
+   fillRect(x:number,y:number,w:number,h:number){
+    assert.ok(w>0&&h>0);
+    if(x===4&&y===(main?-15:7))return; // cast shadow
+    assert.ok(x>=0&&y>=(main?-22:0)&&x+w<=width&&y+h<=height);
+   },
+  };
+  refinedRoof(graphics as unknown as import('phaser').GameObjects.Graphics,0,0,width,height,main);
+ }
 });
