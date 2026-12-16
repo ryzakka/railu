@@ -34,6 +34,12 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
   seen.add(key);
   assert.equal(refinedPath(key),path);
   assert.deepEqual(dimensions(path),[w,h]);
+  if(key.startsWith('life_')){
+   if(key.startsWith('life_cat'))assert.deepEqual([w,h],[112,80]);
+   else if(key==='life_glow')assert.deepEqual([w,h],[128,128]);
+   else assert.ok(key.startsWith('life_garden')&&w===512&&h>0,key);
+   continue;
+  }
   // The clock gable is an overlay on a procedural roof, with no Classic sprite.
   if(key.endsWith('_roofClock')){
    assert.deepEqual([w/4,h/4],[228,120]);
@@ -77,6 +83,26 @@ function harness(){
  });
  return {events,textures,requests,fail,theme};
 }
+test('scenery loads atomically, retries on reselection and stays hidden in Classic',async()=>{
+ const {theme,fail,requests}=harness();
+ theme.sync('classic');
+ assert.deepEqual(requests,[]);
+ fail.add(manifest.verge.life_cat3.path);
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('verge'),false);
+ assert.equal(theme.active('hall'),true);
+ assert.equal(theme.key('life_garden1'),'life_garden1');
+ fail.clear();
+ theme.sync('classic');
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('verge'),true);
+ assert.equal(theme.key('life_garden1'),'refined:life_garden1');
+ theme.sync('classic');
+ assert.equal(theme.active('verge'),false);
+});
+
 test('one missing door frame keeps its whole train Classic until a successful retry',async()=>{
  const {theme,fail,requests}=harness();
  const car='economy_green_gold_open',engine='loco_green_gold_right';

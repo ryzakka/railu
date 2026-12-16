@@ -1,5 +1,6 @@
 // Draw articulated 2x sprites into the same frame rectangles as the Classic
 // atlases. The simulation owns the poses and timing, including reduced motion.
+import {gestureFrames,gestureRows} from '../src/refined-poses.ts';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,readFileSync} from 'node:fs';
 
@@ -31,7 +32,9 @@ function sprite(group,index,key,width){
   /office|executive/.test(name)?'tie':/artist|winter/.test(name)?'beret':''];
  const pixels=Buffer.alloc(width*48*4);
  const cx=width/2+(cart?(side?-10:-5):0);
- const y0=(child?7:0)+(sitting?3:0)+(stride!==0?1:0);
+ const still=['idle','sit','queue'].includes(pose);
+ const blink=still&&f==='1',gesture=still&&f==='2';
+ const y0=(child?7:0)+(sitting?3:0)+(stride!==0||gesture?1:0);
  function box(x,y,w,h,c,r=0){
   for(let v=0;v<h;v++)for(let u=0;u<w;u++){
    if(Math.min(u,w-1-u)+Math.min(v,h-1-v)<r)continue;
@@ -80,13 +83,35 @@ function sprite(group,index,key,width){
  if(/winter/.test(name))box(-9,shoulder,18,4,0xcf3839);
  if(/photographer/.test(name)&&front){panel(-5,shoulder+5,11,8,0x323343);box(-2,shoulder+7,5,4,0x819ba3,1);}
  if(/backpacker|student|university|traveler/.test(name)&&!front)panel(side?-12:-7,shoulder+1,side?8:14,13,0xbc623a,2);
- const reach=pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
+ const reach=gesture?5:pose==='work'?4+Number(f)*3:pose==='queue'?3:cart||carry?6:0;
  for(const sign of side?[1]:[-1,1]){
   const x=side?-3+reach-stride*3:sign*(reach?7:9)-3;
-  const y=shoulder+2-(pose==='work'?Number(f)*3:0);
+  const y=shoulder+2-(gesture?4:pose==='work'?Number(f)*3:0);
   const len=child?7:10;
   panel(x,y,7,len,shade(jacket,sign===1?0:-16),2);
   panel(x+1,y+len-2,6,6,skin,1);
+ }
+ if(gesture&&!back){
+  const x=side?4:-6,y=shoulder+5;
+  if(sitting&&!worker){
+   // Open pocket guide, two pages and a binding.
+   panel(x-2,y,16,10,0x397f82);box(x,y+1,12,6,white);box(x+5,y+1,2,7,0x997754);
+  }else if(worker){
+   panel(x,y-2,11,13,0x754230);box(x+2,y,7,7,white);box(x+3,y+1,5,1,ink);
+  }else{
+   panel(x,y,11,8,white);box(x+3,y+2,6,2,0x337472);
+  }
+ }
+ if(pose==='work'&&!back){
+  const u=side?6:-5,v=shoulder+8-Number(f)*3;
+  if(name==='cleaner'||name==='gardener'){
+   box(u+1,v-8,2,25,0x704030);
+   panel(u-4,40,13,7,name==='cleaner'?brass:0x688595);
+  }else if(name==='ticket'||name==='cashier'||name==='information'){
+   panel(u,v,10,7,white);box(u+2,v+1,6,2,0x337472);
+  }else if(name==='cook'||name==='cafe_worker'){
+   panel(u-3,v,12,10,white);box(u-2,v+2,10,2,0x90492a);
+  }
  }
  if(carry)bag(side?3:4,32,worker?0xba703b:0x9e4d3a);
  if(cart&&!back)trolley();
@@ -99,7 +124,8 @@ function sprite(group,index,key,width){
   box(x+1,head+6,w-2,12,skin,2);
   box(x+2,head+7,w-5,2,shade(skin,18));
   for(const eye of side?[6]:[-6,3]){
-   box(eye,head+10,3,5,ink,1);box(eye+1,head+10,1,1,white);
+   if(blink)box(eye,head+13,3,1,ink);
+   else {box(eye,head+10,3,5,ink,1);box(eye+1,head+10,1,1,white);}
    if(elder||/executive/.test(name)){
     box(eye-2,head+9,6,1,ink);box(eye-2,head+15,6,1,ink);
     box(eye-2,head+10,1,5,ink);box(eye+4,head+10,1,5,ink);
@@ -133,7 +159,11 @@ export function buildActors(){
  const png=(key,w,h,pixels)=>execFileSync('convert',['-size',w+'x'+h,'-depth','8','rgba:-','-strip',root+'/'+key+'.png'],{input:pixels});
  for(const [index,group] of [...groups].entries()){
   const {frames,meta}=JSON.parse(readFileSync('public/assets/Rail_U_RC9_3/actors/'+group+'.json'));
-  const width=meta.size.w*2,height=meta.size.h*2;
+  const width=meta.size.w*2,top=meta.size.h*2,height=top+gestureRows(group).length*52;
+  for(const {name,x,y,w,h} of gestureFrames(group,top)){
+   if(x+w>width||y+h>height)throw Error('Gesture outside atlas '+name);
+   frames[name]={frame:{x:x/2,y:y/2,w:w/2,h:h/2}};
+  }
   const pixels=Buffer.alloc(width*height*4);
   for(const [key,{frame}] of Object.entries(frames)){
    const w=frame.w*2,h=frame.h*2;
