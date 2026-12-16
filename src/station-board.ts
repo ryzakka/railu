@@ -1,3 +1,4 @@
+import {markIcon} from './interface-icons';
 import {el} from './presentation-ui';
 import type {TrainBoardTimes} from './train-board-times';
 
@@ -8,6 +9,7 @@ type Phase='upcoming'|'waiting'|'entering'|'stopped'|'leaving';
 function boardIcon(key:string){
  const image=el('img');
  image.src=icons+key+'.png';
+ markIcon(image);
  image.alt='';
  image.width=16;
  image.height=16;
