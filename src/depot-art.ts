@@ -25,7 +25,7 @@ export type DepotArt={
 };
 
 export function drawDepotArt(
- scene:Phaser.Scene,state:State,themeKey:(key:string)=>string,tr:(id:string,en:string)=>string,
+ scene:Phaser.Scene,state:State,themeKey:(key:string)=>string,tr:(id:string,en:string)=>string,refined=false,
 ):DepotArt{
  const r=state.rail,depot=r.depot!;
  const height=depotHeight(r);
@@ -53,7 +53,7 @@ export function drawDepotArt(
  };
 
  const yardLeft=depotStart-5,yardTop=depotLeadRow-1;
- const grass=grassExtensionTexture(scene);
+ const grass=grassExtensionTexture(scene,refined);
  group.addMultiple([
   scene.add.tileSprite(WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,grass).setOrigin(0).setDepth(-.99),
   scene.add.tileSprite(0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,grass).setOrigin(0).setDepth(-.99),

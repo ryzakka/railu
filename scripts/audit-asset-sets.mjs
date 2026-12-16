@@ -15,6 +15,8 @@ const direct=new Set([...manifest,...json('src/portraits.json').map(p=>assetPath
 for(const group of Object.values(json('src/refined-assets.json')))for(const asset of Object.values(group))direct.add(assetPath(asset.path));
 for(const group of new Set(Object.values(json('src/actor-atlases.json')))){
  direct.add('assets/Rail_U_RC9_3/actors/'+group+'.png');
+ direct.add('assets/refined/actors/'+group+'.png');
+ direct.add('assets/refined/actors/'+group+'_avatar.png');
 }
 // Dialogue URLs are generated from character and pose declarations in the cast.
 const {dialogueCast}=await import('../src/dialogue-cast.ts');

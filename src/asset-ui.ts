@@ -11,6 +11,13 @@ export function portraitCard(key:string,caption:string){const box=document.creat
 export function vehiclePreview(kind:string,paint:Livery,isLoco:boolean,east=true){const img=document.createElement('img');img.className='vehicle-preview';img.alt=kind.replaceAll('_',' ');const key=rollingTexture(isLoco?'loco':kind as Car,paint,isLoco?kind as LocoModel:undefined,east,0,assets);assetPreview(img,key);
  return img;
 }
+export function actorPreview(img:HTMLImageElement,key:string){
+ const classic=(assets as Record<string,string>)[key];
+ if(preferences.graphics==='refined'){
+  img.onerror=()=>{img.onerror=null;img.src=classic;};
+  img.src='./assets/refined/actors/'+key.replace(/_idle_south_0$/,'')+'_avatar.png';
+ }else img.src=classic;
+}
 export function assetPreview(img:HTMLImageElement,key:string){
  const classic=(assets as Record<string,string>)[key];
  const refined=preferences.graphics==='refined'?refinedPath(key):undefined;

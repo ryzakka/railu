@@ -1,7 +1,7 @@
 import type {State} from './state.ts';
 import {roles,roleLabel,staffName,staffLevel,salaryBase,staffFacilities,facilityRoles,jobSlots,effectiveFacility,assignStaff,recruit,candidates,refreshCandidates,setBonus,setDriverFleet,configure,dismiss,onShift,warehouseFacility,platformFacility,type Role,type Employee} from './employees.ts';
 import {staffTexture} from './staff-appearance';
-import assets from './assets.json';
+import {actorPreview} from './asset-ui';
 import {isOpen} from './commercial.ts';
 import {choiceCard,tile,meter,takeAfter} from './presentation-ui';
 const roleId:Record<Role,string>={ticket:'Petugas loket',cashier:'Kasir',cook:'Koki',porter:'Logistik',cleaner:'Kebersihan',security:'Keamanan',dispatcher:'Pengatur perjalanan',platform:'Petugas peron',information:'Informasi',driver:'Masinis',workshop:'Teknisi',firstAid:'Petugas kesehatan',gardener:'Pertamanan'};
@@ -16,7 +16,7 @@ export function workforceView(s:State,lang:string,body:HTMLElement,changed:()=>v
  let page=options.page??'list',selected=options.employee??0,facility=options.facility,filter:Role|'all'=options.train===undefined?'all':'driver',status='all',message='',query='';
  const active=(e:Employee)=>onShift(e,s.minute)&&!e.resting&&e.energy>=20;
  const statusText=(e:Employee)=> (e.drivingUntil??0)>s.minute?tr('Perjalanan kereta','Train journey'):!onShift(e,s.minute)?tr('Di luar shift','Off shift'):e.resting?tr('Istirahat','Resting'):e.cover?tr('Pengganti sementara','Relief'):e.ready||['carry','service','patrol','clean'].includes(e.activity??'')?tr('Bekerja','Working'):e.activity==='travel'?tr('Menuju lokasi','Walking'):tr('Siaga','Available');
- const img=(r:Role,appearance?:string)=>{const i=document.createElement('img');i.className='staff-appearance-preview';i.alt='';i.src=(assets as Record<string,string>)[staffTexture(r,appearance,'idle','south',0)];return i;};
+ const img=(r:Role,appearance?:string)=>{const i=document.createElement('img');i.className='staff-appearance-preview';i.alt='';actorPreview(i,staffTexture(r,appearance,'idle','south',0));return i;};
  const act=(ok:boolean)=>{message=ok?tr('Tersimpan.','Saved.'):tr('Tidak tersedia. Periksa dana, profesi dan tugas aktif.','Unavailable. Check funds, role and active tasks.');if(ok)changed();render();};
  const open=(id:number)=>{selected=id;render();};
  const title=(t:string)=>body.append(el('h3','workforce-title',t));

@@ -97,8 +97,8 @@ function graphicsPicker(lang:string){
  field.className='graphics-picker';
  const cards=element('div');
  const help=element('p',tr(
-  'Refined memperbarui Heritage Diesel, gerbong ekonomi, serta aula, fasilitas awal dan peron level 1. Aset lainnya tetap Classic.',
-  'Refined updates the Heritage Diesel, economy coaches and the level 1 hall, starter facilities and platforms. Other art stays Classic.'));
+  'Refined memperbarui semua kereta, penumpang, pegawai, dan lingkungan stasiun. Aula, fasilitas awal, dan peron baru tersedia di level 1.',
+  'Refined updates all trains, passengers, staff and station surroundings. The new hall, starter facilities and platforms appear at level 1.'));
  for(const mode of ['classic','refined'] as const){
   const label=element('label'),radio=element('input');
   radio.type='radio';
