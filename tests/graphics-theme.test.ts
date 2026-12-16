@@ -35,6 +35,10 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
   seen.add(key);
   assert.equal(refinedPath(key),path);
   assert.deepEqual(dimensions(path),[w,h]);
+  if(key==='meadow'||key==='ballastEdge'){
+   assert.deepEqual([w,h],[512,key==='meadow'?512:52]);
+   continue;
+  }
   if(key.startsWith('yard_')){
    if(key.startsWith('yard_building'))assert.deepEqual([w,h],[384,375]);
    else{
@@ -360,4 +364,21 @@ test('countryside failures do not hide the depot or stop passenger feedback',asy
  await setImmediate();
  assert.equal(theme.active('country'),true);
  assert.equal(theme.key('country_4'),'refined:country_4');
+});
+
+test('a missing ground texture preserves the underlying map until the next theme selection',async()=>{
+ const {theme,fail}=harness();
+ fail.add(manifest.landscape.meadow.path);
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('landscape'),false);
+ assert.equal(theme.key('ballastEdge'),'ballastEdge');
+ assert.equal(theme.active('hall'),true);
+ fail.clear();
+ theme.sync('classic');
+ theme.sync('refined');
+ await setImmediate();
+ assert.equal(theme.active('landscape'),true);
+ assert.equal(theme.key('meadow'),'refined:meadow');
+ assert.equal(theme.key('ballastEdge'),'refined:ballastEdge');
 });

@@ -41,10 +41,10 @@ export class RefinedYard{
    }
    // The two towers have a continuous band of glass on their top floor.
    if(b.model===1||b.model===5){
-    this.windows.push(glow(x,base-w*.49,w*.97,w*.61,b.model===5));
+    this.windows.push(glow(x,base-w*(b.model===5?.71:.60),w*.9,w*.45,b.model===5));
    }else if(b.model!==0){
-    const spread=b.model===4?.18:.33;
-    for(const sign of [-1,1])this.windows.push(glow(x+sign*spread*w,base-w*.26,w*.54,w*.51));
+    const spread=b.model===4?.24:.28;
+    for(const sign of [-1,1])this.windows.push(glow(x+sign*spread*w,base-w*.31,w*.50,w*.44));
    }
    strip.fillStyle(0x334338,.33).fillEllipse(x+3,base-6,w,20);
    strip.fillStyle(0xf3d59b).fillRect(x-w*.39,base-6,w*.78,8);

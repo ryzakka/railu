@@ -1,3 +1,4 @@
+export {brush,hipRoof,windowPane,ink,cream,gold,stone,pine,rust,slate};
 // Scenery uses the depot's ink, enamel, glass and brass. Coordinates are
 // world pixels, including half-pixel bevels on the same 4x grid as the trains.
 const ink=0x222637,cream=0xffefcd,gold=0xe4a44e,stone=0xb6a190;

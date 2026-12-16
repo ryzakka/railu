@@ -1,10 +1,11 @@
+import {industrialBuilding} from "./refined-industrial.mjs";
 // World coordinates mirror the original depot atlas. Draw at 4x, including
 // the removable roof, so opening a workshop never shifts the tracks.
-export function buildDepot({cut,tile,save}){
- const ink=0x222637,slate=0x3a4857,teal=0x185961,rib=0x48858b,
-  cream=0xffefcd,brass=0xf6ac3f,rust=0xa24938,glass=0x5087af;
+export function buildDepot({tile,save}){
+ const ink=0x222637,slate=0x3a4857,teal=0x205752,rib=0x39736a,
+  cream=0xffefcd,brass=0xe4a44e,rust=0xa24938,glass=0x5487ac;
  for(let i=0;i<6;i++){
-  const art=cut('512x500+'+(i%3*512)+'+'+(i<3?0:512),384,375,'depot');
+  const art=industrialBuilding(tile,i);
   save('yard','yard_building'+i,art,true);
  }
  function draw(name,w,h,paint){
@@ -15,7 +16,7 @@ export function buildDepot({cut,tile,save}){
   };
   const window=(x,y,w,h)=>{
    panel(x,y,w,h,glass);
-   box(x+1,y+1,w-2,2,0x9adcf4);
+   box(x+1,y+1,w-2,2,0x9bc4d6);
    for(let i=3;i<8;i++)box(x+i,y+9-i,2,1,0x82b6dc);
    for(let u=x+6;u<x+w-2;u+=6)box(u,y+1,1,h-2,slate);
    box(x,y+h/2,w,1,ink);
@@ -31,7 +32,14 @@ export function buildDepot({cut,tile,save}){
   box(0,0,32,32,0xb3a498);
   box(0,0,32,.5,0x907d73);box(0,0,.5,32,0x907d73);
   box(.5,.5,31,.5,0xc5b8a3);box(.5,.5,.5,31,0xc5b8a3);
-  for(let i=1;i<30;i++)box((i*13)%30+1,(i*i*7)%30+1,i%2?1:.5,.5,i%2?0xc4b6a2:0xa19288);
+  // Sanded concrete, patches, staggered joints and recessed anchor bolts.
+  for(let y=0;y<32;y+=16){
+   box(0,y,32,.5,0x8c7d72);box(0,y+.5,32,.5,0xcebfaa);
+   const x=y?8:22;
+   box(x,y,.5,16,0x89766b);box(x+.5,y+1,.5,15,0xcebfaa);
+   for(const u of [x-2,x+2])box(u,y+2,1,1,0x75685f);
+  }
+  for(let i=1;i<32;i++)box((i*13)%27+1,(i*i*7)%30+1,1+i%3,.75,i%2?0xc4b6a2:0xa19288);
  });
  draw('service_walk',16,16,({box})=>{
   box(0,0,16,16,0x817566);
@@ -45,9 +53,9 @@ export function buildDepot({cut,tile,save}){
   window(7,13,42,12);
   for(const v of [28,31,34,37])box(6,v,44,1,0x783936);
   panel(31,26,12,14,teal);box(32,28,8,1,rib);box(39,33,2,2,brass);
-  panel(0,0,56,12,teal);
+  panel(0,0,56,12,teal);box(2,1,52,2,rib);
   for(let x=2;x<55;x+=4)box(x,1,1,9,rib);
-  box(1,9,54,2,brass);
+  box(1,9,54,2,brass);box(2,9,52,.5,cream);
  });
  draw('workshop',352,112,({box,panel,window,stripe})=>{
   panel(1,10,350,100,0xc5bba0);
@@ -63,7 +71,7 @@ export function buildDepot({cut,tile,save}){
   for(let i=0;i<5;i++){
    const x=3+69*i;
    window(x+16,9,38,16);
-   box(x+15,25,40,2,cream);
+   box(x+15,25,40,2,cream);box(x+15,27,40,1,brass);
    panel(x+20,30,28,4,cream);
    // Tool cabinets and the suspended, painted gantry.
    panel(x+6,33,13,11,teal);panel(x+50,33,13,11,slate);
@@ -81,7 +89,7 @@ export function buildDepot({cut,tile,save}){
  });
  draw('workshop_roof',352,112,({panel,box,window})=>{
   panel(0,0,352,110,teal);
-  box(2,2,348,48,0x317577);
+  box(2,2,348,48,0x336961);
   for(let x=2;x<346;x+=8){
    box(x,1,2,106,0x103e4b);box(x+2,1,1,106,rib);
   }
@@ -93,7 +101,11 @@ export function buildDepot({cut,tile,save}){
    panel(x,14,50,24,slate);window(x+3,16,44,18);
    box(x+1,35,48,2,brass);
    panel(x+12,65,26,19,slate);
-   for(let j=0;j<4;j++)box(x+16,68+j*4,18,1,rib);
+   for(let j=0;j<4;j++){
+    box(x+16,68+j*4,18,2,ink);box(x+16,68+j*4,18,1,rib);
+   }
+   box(x+13,66,23,1,0xb6a190);
+   for(const u of [x+3,x+44])for(const v of [16,35])box(u,v,2,2,cream);
   }
  });
  draw('rack',48,24,({panel,box})=>{

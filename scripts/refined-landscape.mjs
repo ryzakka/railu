@@ -1,11 +1,10 @@
+import {roadVehicle} from './refined-services.mjs';
 import {roadsidePlant} from './refined-streets.mjs';
 // Preserve the original transparent bounds and bottom anchor for each plant.
-export function buildLandscape({cut,save,flip,tile}){
+export function buildLandscape({save,flip,tile}){
  const put=(key,art)=>save('landscape',key,art,true);
  for(let i=0;i<3;i++)put('tree'+i,roadsidePlant(tile,160,216,i));
- for(const [i,box] of ['359x198+20+967','359x210+433+955','400x223+836+943'].entries()){
-  put('road_car_'+i,cut(box,136,68,'gardens'));
- }
+ for(let i=0;i<3;i++)put('road_car_'+i,roadVehicle(tile,i));
  const plants={
   small:roadsidePlant(tile,64,64,3),
   medium:roadsidePlant(tile,64,96,4),

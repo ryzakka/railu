@@ -675,6 +675,16 @@
       "path": "./assets/refined/fx_pigeon_left_03.png",
       "w": 64,
       "h": 48
+    },
+    "meadow": {
+      "path": "./assets/refined/meadow.png",
+      "w": 512,
+      "h": 512
+    },
+    "ballastEdge": {
+      "path": "./assets/refined/ballastEdge.png",
+      "w": 512,
+      "h": 52
     }
   },
   "verge": {
