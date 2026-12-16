@@ -1,3 +1,4 @@
+import {CounterLife} from './counter-life';
 import {StationDiorama} from './station-diorama';
 import {RefinedLife} from './refined-life';
 import type {GraphicsTheme} from './graphics-theme';
@@ -20,6 +21,7 @@ type Actor={image:Phaser.GameObjects.Sprite};
 export class WorldVisuals {
  private life?:RefinedLife;
  private diorama?:StationDiorama;
+ private counters?:CounterLife;
  private reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  private sunlight:Phaser.GameObjects.Graphics;
  private ambientA:Image; private ambientB:Image; private rain:Phaser.GameObjects.TileSprite; private fog:Phaser.GameObjects.TileSprite;
@@ -93,6 +95,8 @@ export class WorldVisuals {
   const originalFacade=!Object.keys(s.progress.architecture?.shell??{}).length;
   if(!this.diorama&&preferences.graphics==='refined')this.diorama=new StationDiorama(this.scene,this.graphics,this.image.bind(this));
   this.diorama?.update(s,originalFacade,time,preferences.motion&&!this.reducedMotion.matches,env?light.night:0);
+  if(!this.counters&&preferences.graphics==='refined')this.counters=new CounterLife(this.scene,this.graphics);
+  this.counters?.update(s,openShops,time,preferences.motion&&!this.reducedMotion.matches,preferences.graphics==='refined');
   if(!this.life&&this.graphics.active('verge'))this.life=new RefinedLife(this.scene,this.graphics,this.image.bind(this));
   this.life?.update(s,time,light.night,openShops,exterior.opacity,originalFacade,exterior.gable,trains,exterior.cars,exterior.walkers);
   const sunny=env&&!rainy&&!foggy&&originalFacade&&light.night<.5;

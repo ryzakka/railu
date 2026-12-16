@@ -1,3 +1,4 @@
+import type {Employee} from './employees.ts';
 import type {Passenger} from './passengers.ts';
 
 export const activityPoses=['meal','purchase','luggage','photo','watch'] as const;
@@ -5,7 +6,7 @@ export const activityPoses=['meal','purchase','luggage','photo','watch'] as cons
 // Additional frames live below the original atlas, with 2px gutters on each
 // side. The existing idle, queue and sit keys still work without these rows.
 export function gestureRows(group:string){
- return group.startsWith('p_')?['idle','sit','queue',...activityPoses]:['idle','sit'];
+ return group.startsWith('p_')?['idle','sit','queue',...activityPoses]:['idle','sit','duty','break'];
 }
 
 export function gestureFrames(group:string,top:number){
@@ -45,4 +46,23 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
  const phase=(elapsed+id*1439)%period;
  const frame=phase<150?1:phase>1900&&phase<2800?2:0;
  return frame?key.slice(0,-1)+frame:key;
+}
+
+// Called only on a loaded Refined employee atlas. Never replace movement,
+// deliveries or a rest pose with a job animation.
+export function staffGesture(key:string,e:Pick<Employee,'id'|'activity'|'active'|'resting'|'role'>,elapsed:number){
+ const match=/_(idle|sit|work)_(north|east|west|south)_[01]$/.exec(key);
+ if(!match)return key;
+ const pose=match[1],t=elapsed+e.id*757;
+ const frame=(action:string,raised:boolean)=>key.slice(0,match.index)+'_'+action+'_'+match[2]+(raised?'_2':'_1');
+ if(pose==='sit'&&e.activity==='rest'&&t%6700<2600)return frame('break',t%6700<1000);
+ if(e.active&&!e.resting){
+  const patrol=pose==='idle'&&e.activity==='patrol';
+  const standby=pose==='idle'&&e.activity==='idle'&&['driver','dispatcher','workshop'].includes(e.role);
+  if(pose==='work'||((patrol||standby)&&t%6300<2400)){
+   const period=e.activity==='clean'?900:1850+e.id%5*115;
+   return frame('duty',t%period<period*.44);
+  }
+ }
+ return gestureFrame(key,e.id,elapsed);
 }

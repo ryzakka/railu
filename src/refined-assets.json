@@ -754,6 +754,93 @@
       "h": 80
     }
   },
+  "yard": {
+    "yard_building0": {
+      "path": "./assets/refined/yard_building0.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building1": {
+      "path": "./assets/refined/yard_building1.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building2": {
+      "path": "./assets/refined/yard_building2.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building3": {
+      "path": "./assets/refined/yard_building3.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building4": {
+      "path": "./assets/refined/yard_building4.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_building5": {
+      "path": "./assets/refined/yard_building5.png",
+      "w": 384,
+      "h": 375
+    },
+    "yard_service_ground": {
+      "path": "./assets/refined/yard_service_ground.png",
+      "w": 128,
+      "h": 128
+    },
+    "yard_service_walk": {
+      "path": "./assets/refined/yard_service_walk.png",
+      "w": 64,
+      "h": 64
+    },
+    "yard_cabin": {
+      "path": "./assets/refined/yard_cabin.png",
+      "w": 224,
+      "h": 160
+    },
+    "yard_workshop": {
+      "path": "./assets/refined/yard_workshop.png",
+      "w": 1408,
+      "h": 448
+    },
+    "yard_workshop_roof": {
+      "path": "./assets/refined/yard_workshop_roof.png",
+      "w": 1408,
+      "h": 448
+    },
+    "yard_rack": {
+      "path": "./assets/refined/yard_rack.png",
+      "w": 192,
+      "h": 96
+    },
+    "yard_crates": {
+      "path": "./assets/refined/yard_crates.png",
+      "w": 128,
+      "h": 96
+    },
+    "yard_cart": {
+      "path": "./assets/refined/yard_cart.png",
+      "w": 104,
+      "h": 88
+    },
+    "yard_buffer": {
+      "path": "./assets/refined/yard_buffer.png",
+      "w": 128,
+      "h": 128
+    },
+    "yard_fence": {
+      "path": "./assets/refined/yard_fence.png",
+      "w": 64,
+      "h": 96
+    },
+    "yard_parking_marker": {
+      "path": "./assets/refined/yard_parking_marker.png",
+      "w": 96,
+      "h": 48
+    }
+  },
   "district": {
     "district_house0": {
       "path": "./assets/refined/district_house0.png",

@@ -1,0 +1,135 @@
+// World coordinates mirror the original depot atlas. Draw at 4x, including
+// the removable roof, so opening a workshop never shifts the tracks.
+export function buildDepot({cut,tile,save}){
+ const ink=0x222637,slate=0x3a4857,teal=0x185961,rib=0x48858b,
+  cream=0xffefcd,brass=0xf6ac3f,rust=0xa24938,glass=0x5087af;
+ for(let i=0;i<6;i++){
+  const art=cut('512x500+'+(i%3*512)+'+'+(i<3?0:512),384,375,'depot');
+  save('yard','yard_building'+i,art,true);
+ }
+ function draw(name,w,h,paint){
+  const art=tile(w*4,h*4);
+  const box=(x,y,w,h,c)=>art.box(x*4,y*4,w*4,h*4,c);
+  const panel=(x,y,w,h,c,edge=ink)=>{
+   box(x,y,w,h,edge);box(x+1,y+1,w-2,h-2,c);
+  };
+  const window=(x,y,w,h)=>{
+   panel(x,y,w,h,glass);
+   box(x+1,y+1,w-2,2,0x9adcf4);
+   for(let i=3;i<8;i++)box(x+i,y+9-i,2,1,0x82b6dc);
+   for(let u=x+6;u<x+w-2;u+=6)box(u,y+1,1,h-2,slate);
+   box(x,y+h/2,w,1,ink);
+  };
+  const stripe=(x,y,w)=>{
+   box(x,y,w,3,ink);
+   for(let i=0;i<w-6;i+=8)for(let j=0;j<3;j++)box(x+i+2-j,y+j,4,1,brass);
+  };
+  paint({box,panel,window,stripe});
+  save('yard','yard_'+name,art);
+ }
+ draw('service_ground',32,32,({box})=>{
+  box(0,0,32,32,0xb3a498);
+  box(0,0,32,.5,0x907d73);box(0,0,.5,32,0x907d73);
+  box(.5,.5,31,.5,0xc5b8a3);box(.5,.5,.5,31,0xc5b8a3);
+  for(let i=1;i<30;i++)box((i*13)%30+1,(i*i*7)%30+1,i%2?1:.5,.5,i%2?0xc4b6a2:0xa19288);
+ });
+ draw('service_walk',16,16,({box})=>{
+  box(0,0,16,16,0x817566);
+  for(let i=0;i<4;i++){
+   box(.5,i*4,15.5,3.5,0xe3cda1);box(.5,i*4,15.5,.5,cream);
+   box(i%2?4:12,i*4,.5,4,0xa49278);
+  }
+ });
+ draw('cabin',56,40,({box,window,panel})=>{
+  panel(4,10,48,30,rust);panel(5,11,46,16,cream);
+  window(7,13,42,12);
+  for(const v of [28,31,34,37])box(6,v,44,1,0x783936);
+  panel(31,26,12,14,teal);box(32,28,8,1,rib);box(39,33,2,2,brass);
+  panel(0,0,56,12,teal);
+  for(let x=2;x<55;x+=4)box(x,1,1,9,rib);
+  box(1,9,54,2,brass);
+ });
+ draw('workshop',352,112,({box,panel,window,stripe})=>{
+  panel(1,10,350,100,0xc5bba0);
+  for(let x=3;x<338;x+=16)box(x,34,1,74,0xa89c85);
+  for(let y=41;y<108;y+=12)box(2,y,348,1,0xb0a48f);
+  panel(1,3,350,31,rust);
+  for(let j=0;j<6;j++){
+   const y=6+4*j;
+   box(2,y,348,1,0x723435);
+   for(let x=5+j%2*6;x<350;x+=12)box(x,y,1,4,0x793f36);
+  }
+  panel(0,0,352,6,teal);box(2,1,348,1,rib);
+  for(let i=0;i<5;i++){
+   const x=3+69*i;
+   window(x+16,9,38,16);
+   box(x+15,25,40,2,cream);
+   panel(x+20,30,28,4,cream);
+   // Tool cabinets and the suspended, painted gantry.
+   panel(x+6,33,13,11,teal);panel(x+50,33,13,11,slate);
+   for(const u of [x+8,x+52])for(const v of [35,38,41])box(u,v,8,1,brass);
+   box(x+9,52,48,1,cream);
+   stripe(x+9,96,48);
+  }
+  for(const x of [2,71,140,209,278,343]){
+   for(const [y,h] of [[5,46],[99,11]]){
+    panel(x,y,7,h,slate);box(x+1,y+1,2,h-2,rib);
+    stripe(x,y+h-5,7);
+   }
+  }
+  box(2,108,348,2,ink);box(3,107,346,1,brass);
+ });
+ draw('workshop_roof',352,112,({panel,box,window})=>{
+  panel(0,0,352,110,teal);
+  box(2,2,348,48,0x317577);
+  for(let x=2;x<346;x+=8){
+   box(x,1,2,106,0x103e4b);box(x+2,1,1,106,rib);
+  }
+  for(const y of [2,48,101]){
+   panel(0,y,352,7,slate);box(1,y+1,350,2,brass);
+  }
+  for(let i=0;i<5;i++){
+   const x=12+i*69;
+   panel(x,14,50,24,slate);window(x+3,16,44,18);
+   box(x+1,35,48,2,brass);
+   panel(x+12,65,26,19,slate);
+   for(let j=0;j<4;j++)box(x+16,68+j*4,18,1,rib);
+  }
+ });
+ draw('rack',48,24,({panel,box})=>{
+  panel(0,0,48,23,slate);
+  for(const v of [2,12]){
+   for(let j=0;j<4;j++){
+    const x=2+j*11;
+    panel(x,v,10,9,[teal,rust,0xb37642,glass][(j+v)%4]);
+    box(x+3,v+2,4,2,cream);
+   }
+   box(1,v+9,46,1,brass);
+  }
+ });
+ draw('crates',32,24,({box,panel})=>{
+  for(const [x,y] of [[8,1],[1,11],[16,11]]){
+   panel(x,y,15,12,0xbd703d);box(x+1,y+1,13,2,0xffcf81);
+   for(const u of [x+2,x+11])box(u,y+1,2,10,0x77402c);
+   box(x+6,y+4,4,3,cream);
+  }
+ });
+ draw('cart',26,22,({panel,box})=>{
+  for(const x of [4,18])panel(x,16,5,6,slate);
+  panel(0,1,5,16,brass);panel(2,5,23,13,rust);
+  for(const y of [7,11,15])box(6,y,15,1,cream);
+  panel(9,0,8,6,teal);
+ });
+ draw('buffer',32,32,({panel,box,stripe})=>{
+  panel(1,1,10,30,rust);panel(11,4,6,24,slate);
+  for(const y of [4,23]){panel(2,y,19,6,slate);box(5,y+1,14,1,cream);}
+  stripe(1,14,14);
+ });
+ draw('fence',16,24,({panel,box})=>{
+  for(const y of [7,16])panel(0,y,16,4,teal);
+  for(const x of [0,8]){panel(x,4,4,19,slate);box(x+1,4,2,3,brass);}
+ });
+ draw('parking_marker',24,12,({stripe,box})=>{
+  stripe(0,2,24);box(0,5,3,6,cream);box(3,9,18,2,cream);
+ });
+}

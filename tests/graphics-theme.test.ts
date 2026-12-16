@@ -9,6 +9,7 @@ import {clockHands,refinedRoof} from '../src/refined-architecture.ts';
 import {GraphicsTheme,refinedPath} from '../src/graphics-theme.ts';
 import {normalizePreferences} from '../src/experience.ts';
 import {rollingTexture} from '../src/rolling-visuals.ts';
+import depot from '../public/assets/Rail_U_Depot_Kit_V1/frames.json' with {type:'json'};
 import assets from '../src/assets.json' with {type:'json'};
 import manifest from '../src/refined-assets.json' with {type:'json'};
 
@@ -34,6 +35,14 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
   seen.add(key);
   assert.equal(refinedPath(key),path);
   assert.deepEqual(dimensions(path),[w,h]);
+  if(key.startsWith('yard_')){
+   if(key.startsWith('yard_building'))assert.deepEqual([w,h],[384,375]);
+   else{
+    const {frame}=depot.frames[key.slice(5) as keyof typeof depot.frames];
+    assert.deepEqual([w/4,h/4],[frame.w,frame.h]);
+   }
+   continue;
+  }
   if(key.startsWith('district_house')){
    assert.deepEqual([w,h],[384,360]);
    continue;
@@ -296,4 +305,27 @@ test('a missing shutter or rain frame fails locally and retries on theme reselec
  for(const key of keys)theme.key(key);
  await setImmediate();
  for(const key of keys)assert.ok(theme.key(key).startsWith('refined:'),key);
+});
+
+test('yard art loads together on demand and retries with a Classic workshop as fallback',async()=>{
+ const {theme,fail,requests}=harness();
+ const bad=manifest.yard.yard_rack.path;
+ theme.sync('refined');
+ await setImmediate();
+ assert.ok(!requests.includes(bad));
+ fail.add(bad);
+ assert.equal(theme.key('yard_workshop'),'yard_workshop');
+ await setImmediate();
+ assert.equal(theme.active('yard'),false);
+ assert.equal(theme.key('yard_workshop_roof'),'yard_workshop_roof');
+ fail.clear();
+ theme.sync('classic');
+ theme.sync('refined');
+ theme.key('yard_workshop');
+ await setImmediate();
+ assert.equal(theme.active('yard'),true);
+ for(const key of Object.keys(manifest.yard))assert.equal(theme.key(key),'refined:'+key);
+ theme.sync('classic');
+ assert.equal(theme.active('yard'),false);
+ assert.equal(theme.key('yard_workshop'),'yard_workshop');
 });

@@ -12,14 +12,14 @@ import {platformUsage} from './railway';
 import {architectureEditor} from './architecture-ui';
 import {shellCell,shapedRoof,warehousePoint,warehouseCells,customWarehouse} from './architecture';
 import {workforceView} from './workforce-ui';
-import {facilityRoles,jobSlots,effectiveFacility,staffName,onShift,warehouseFacility,platformFacility,roleLabel} from './employees.ts';
+import {type Employee,facilityRoles,jobSlots,effectiveFacility,staffName,onShift,warehouseFacility,platformFacility,roleLabel} from './employees.ts';
 import {SaveQueue,lockControls} from './release-safety';
 import {hubs,workspaceLanding,workspaceSections,constructionGroup,type Hub} from './navigation';
 import {StationClocks,refinedRoof,hallPalette} from './refined-architecture';
 import {roofSections,roofPalette} from './architecture-view';
 import {sampleBoarding,damp,zoomScroll,trafficPose,type BoardingEvent} from './living-motion';
 import {porterUsesTrolley,staffTaskTexture} from './staff-appearance';
-import {gestureFrame} from './refined-poses';
+import {gestureFrame,staffGesture} from './refined-poses';
 import actorAtlases from './actor-atlases.json';
 import {variants,variantKey,moduleSide,passengerPose,waitingSeatLooks} from './asset-variants';
 import {rollingTexture} from './rolling-visuals';
@@ -364,11 +364,12 @@ class Station extends Phaser.Scene {
   const texture=group?this.graphicsTheme.actor(group):key;
   return this.add.sprite(x,y,texture,group?key:undefined).setOrigin(.5,1).setScale(group&&texture!==group ? .5 : 1);
  }
- private updateActor(sprite:Phaser.GameObjects.Sprite,key:string,id?:number,passenger?:Passenger){
+ private updateActor(sprite:Phaser.GameObjects.Sprite,key:string,id?:number,actor?:Passenger|Employee){
   const group=this.actorTexture(key);
   if(group){
    const texture=this.graphicsTheme.actor(group);
-   if(id!==undefined&&texture!==group&&preferences.motion&&!reducedMotion.matches)key=gestureFrame(key,id,this.streetTime,passenger);
+   if(id!==undefined&&texture!==group&&preferences.motion&&!reducedMotion.matches)key=actor&&'role' in actor
+    ?staffGesture(key,actor,this.streetTime):gestureFrame(key,id,this.streetTime,actor);
    if(sprite.texture.key!==texture||sprite.frame.name!==key)sprite.setTexture(texture,key).setScale(texture===group?1:.5);
   }else if(sprite.texture.key!==key)sprite.setTexture(key).setScale(1);
  }
@@ -495,7 +496,7 @@ class Station extends Phaser.Scene {
   this.zoomAnchor=undefined;
   this.centerTarget=false;
   const camera=this.cameras.main;
-  const left=depotStart-12,top=24;
+  const left=depotStart-12,top=preferences.graphics==='refined'&&state.rail.lanes.length>=3?10:24;
   const bottom=Math.min(depotHeight(state.rail),depotTrackRow(5)+6);
   const fit=Math.min(camera.width/((depotWidth-left)*TILE),camera.height/((bottom-top)*TILE));
   this.zoomTarget=Phaser.Math.Clamp(fit,.5,1.2);
@@ -513,14 +514,14 @@ class Station extends Phaser.Scene {
  private drawDepot(){
   const r=state.rail,d=r.depot;
   if(!d)return;
-  const sig=`${d.storage}:${d.parking}:${state.progress.level}`;
+  const sig=`${d.storage}:${d.parking}:${state.progress.level}:${r.lanes.length}:${this.graphicsTheme.key('yard_workshop')}`;
   if(sig!==this.depotSignature){
    this.depotSignature=sig;
    this.cameras.main.setBounds(0,0,depotWidth*TILE,depotHeight(r)*TILE);
    this.depotArt?.group.destroy(true);
    this.depotArt=drawDepotArt(this,state,themeKey,tr,this.graphicsTheme);
   }
-  if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme);
+  if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme,d.job,this.streetTime,preferences.motion&&!reducedMotion.matches);
   const visible=new Set<number>(),job=d.job;
   const drawUnit=(id:number,pose:{x:number;y:number;angle:number})=>{
    const unit=r.units?.find(u=>u.id===id);
@@ -697,7 +698,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   }
  }
  private drawStaff(){const staff=state.staff.employees.filter(e=>(e.drivingUntil??0)<=state.minute),active=new Set(staff.map(e=>e.id));for(const [id,o] of this.staffSprites)if(!active.has(id)){o.image.destroy();this.staffSprites.delete(id);this.staffMotion.forget(id);}const f=state.minute-Math.floor(state.minute);for(const e of staff){const pose=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;const anim=staffPose(e.activity,pose.walking,e.resting,pose.frame,state.minute,e.id,preferences.motion);const seated=!pose.walking&&e.activity==='rest'&&state.items.some(i=>(i.kind==='staffRest'||i.kind==='bench')&&Math.abs(i.x-pose.x)<=1.5&&Math.abs(i.y+1-pose.y)<.6);const x=(pose.x+.5)*TILE,y=(pose.y+.9)*TILE-(seated?TILE*.45:0);const usesTrolley=e.role==='porter'&&anim.pose==='carry'&&porterUsesTrolley(state.commerce,e.id);
- const texture=staffTaskTexture(e.role,e.appearance,seated?'sit':anim.pose,pose.dir,seated?0:anim.frame,preferences.motion,usesTrolley);let o=this.staffSprites.get(e.id);if(!o){o={image:this.actorSprite(x,y,texture)};this.staffSprites.set(e.id,o);}this.updateActor(o.image,texture,e.id);o.image.setPosition(x,y).setDepth(Math.abs(pose.x-bridgeX)<.35&&pose.y>=24?710:y+1);}this.litterLayer.clear();this.taskLayer.clear();for(const e of staff){if(!e.resting||!onShift(e,state.minute))continue;const p=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;this.taskLayer.fillStyle(0xc58d54).fillCircle((p.x+.5)*TILE,(p.y-.5)*TILE,2);}const c=state.commerce;this.warehouseLayer.clear();const width=Math.min(60,40+Math.floor((c.capacity-300)/100)*4);const wp=warehousePoint(state.progress),wx=wp.x*TILE-width/2,wy=(wp.y-1.3)*TILE;this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE).setDepth(wp.y*TILE+5);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-1.6)*TILE).setDepth(wp.y*TILE+6);this.warehouseLayer.setDepth(wp.y*TILE+4);this.warehouseLayer.fillStyle(0x655740).fillRect(wx,wy,width,20);this.warehouseLayer.fillStyle(0xa58b62).fillRect(wx+2,wy+2,width-4,16);this.warehouseLayer.fillStyle(0x786548).fillRect(wx-2,wy-5,width+4,7);for(let n=0;n<Math.min(6,Math.ceil(Object.values(c.warehouse).reduce((a,b)=>a+b,0)/50));n++){this.warehouseLayer.fillStyle(0xc2a373).fillRect(wx+3+n%3*8,wy+4+Math.floor(n/3)*7,7,6);}if(customWarehouse(state.progress)){this.warehouseLayer.clear();const racks=warehouseCells(state.progress,c.capacity);for(const r of racks){const x=r.x*TILE,y=r.y*TILE;this.warehouseLayer.fillStyle(0x655740).fillRect(x+1,y+1,14,14);this.warehouseLayer.fillStyle(0xa58b62).fillRect(x+2,y+2,12,11);this.warehouseLayer.fillStyle(0xc2a373).fillRect(x+4,y+4,8,6);}this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-.8)*TILE);}this.warehouseLabel.setText(lang==='id'?'GUDANG':'WAREHOUSE');for(const d of c.unloads??[]){if(d.picked)continue;const x=d.source.x*TILE+2+(d.id%3)*5,y=d.source.y*TILE+2+(Math.floor(d.id/3)%2)*6;this.taskLayer.fillStyle(0x765739).fillRect(x,y,7,6);this.taskLayer.fillStyle(0xc8a572).fillRect(x+1,y+1,5,4);}for(const l of state.rail.lanes.filter(l=>l.freight&&l.platform)){this.taskLayer.fillStyle(0xa98d59).fillRect(44*TILE,(l.row-2)*TILE,14,4);}for(const a of state.items.filter(a=>binCapacity(a.kind)>0&&(state.staff.bins?.[a.id]??0)>=binCapacity(a.kind))){this.taskLayer.fillStyle(0xc66d42).fillRect(a.x*TILE+4,a.y*TILE+1,8,3);}for(const p of state.staff.litter){this.litterLayer.fillStyle(0x807762).fillRect(p.x*TILE+5,p.y*TILE+8,7,4);this.litterLayer.fillStyle(0xe8ddc4).fillRect(p.x*TILE+5,p.y*TILE+7,5,3);}}
+ const texture=staffTaskTexture(e.role,e.appearance,seated?'sit':anim.pose,pose.dir,seated?0:anim.frame,preferences.motion,usesTrolley);let o=this.staffSprites.get(e.id);if(!o){o={image:this.actorSprite(x,y,texture)};this.staffSprites.set(e.id,o);}this.updateActor(o.image,texture,e.id,e);o.image.setPosition(x,y).setDepth(Math.abs(pose.x-bridgeX)<.35&&pose.y>=24?710:y+1);}this.litterLayer.clear();this.taskLayer.clear();for(const e of staff){if(!e.resting||!onShift(e,state.minute))continue;const p=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;this.taskLayer.fillStyle(0xc58d54).fillCircle((p.x+.5)*TILE,(p.y-.5)*TILE,2);}const c=state.commerce;this.warehouseLayer.clear();const width=Math.min(60,40+Math.floor((c.capacity-300)/100)*4);const wp=warehousePoint(state.progress),wx=wp.x*TILE-width/2,wy=(wp.y-1.3)*TILE;this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE).setDepth(wp.y*TILE+5);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-1.6)*TILE).setDepth(wp.y*TILE+6);this.warehouseLayer.setDepth(wp.y*TILE+4);this.warehouseLayer.fillStyle(0x655740).fillRect(wx,wy,width,20);this.warehouseLayer.fillStyle(0xa58b62).fillRect(wx+2,wy+2,width-4,16);this.warehouseLayer.fillStyle(0x786548).fillRect(wx-2,wy-5,width+4,7);for(let n=0;n<Math.min(6,Math.ceil(Object.values(c.warehouse).reduce((a,b)=>a+b,0)/50));n++){this.warehouseLayer.fillStyle(0xc2a373).fillRect(wx+3+n%3*8,wy+4+Math.floor(n/3)*7,7,6);}if(customWarehouse(state.progress)){this.warehouseLayer.clear();const racks=warehouseCells(state.progress,c.capacity);for(const r of racks){const x=r.x*TILE,y=r.y*TILE;this.warehouseLayer.fillStyle(0x655740).fillRect(x+1,y+1,14,14);this.warehouseLayer.fillStyle(0xa58b62).fillRect(x+2,y+2,12,11);this.warehouseLayer.fillStyle(0xc2a373).fillRect(x+4,y+4,8,6);}this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-.8)*TILE);}this.warehouseLabel.setText(lang==='id'?'GUDANG':'WAREHOUSE');for(const d of c.unloads??[]){if(d.picked)continue;const x=d.source.x*TILE+2+(d.id%3)*5,y=d.source.y*TILE+2+(Math.floor(d.id/3)%2)*6;this.taskLayer.fillStyle(0x765739).fillRect(x,y,7,6);this.taskLayer.fillStyle(0xc8a572).fillRect(x+1,y+1,5,4);}for(const l of state.rail.lanes.filter(l=>l.freight&&l.platform)){this.taskLayer.fillStyle(0xa98d59).fillRect(44*TILE,(l.row-2)*TILE,14,4);}for(const a of state.items.filter(a=>binCapacity(a.kind)>0&&(state.staff.bins?.[a.id]??0)>=binCapacity(a.kind))){this.taskLayer.fillStyle(0xc66d42).fillRect(a.x*TILE+4,a.y*TILE+1,8,3);}for(const p of state.staff.litter){this.litterLayer.fillStyle(0x807762).fillRect(p.x*TILE+5,p.y*TILE+8,7,4);this.litterLayer.fillStyle(0xe8ddc4).fillRect(p.x*TILE+5,p.y*TILE+7,5,3);}}
  private drawPreview(p:Phaser.Input.Pointer){this.preview.clear();const k=tool==='move'?state.items.find(i=>i.id===selected)?.kind:tool in catalog?tool as Kind:undefined;if(!k)return;const {x,y}=this.tile(p,k),a=catalog[k];let px=x,py=y,w=a.w,h=a.h;
  if(k==='ticketGate'){px=mainGateSite.x;py=mainGateSite.y;}
  let ok=k==='doorway'&&tool!=='move'?canPlaceDoor(state,x,y):valid(state,k,px,py,tool==='move'?selected:0)&&(tool==='move'||state.money>=a.cost);if(isFloor(k)&&areaMode&&areaStart&&tool!=='move'){px=Math.min(x,areaStart.x);py=Math.min(y,areaStart.y);w=Math.abs(x-areaStart.x)+1;h=Math.abs(y-areaStart.y)+1;ok=w*h<=512;let cost=0;for(let j=py;j<py+h&&ok;j++)for(let i=px;i<px+w&&ok;i++){if(state.items.some(o=>o.kind===k&&o.x===i&&o.y===j))continue;ok=valid(state,k,i,j);cost+=a.cost;}ok=ok&&cost<=state.money;}const c=ok?0x7bcf8f:0xe46b5d;this.preview.fillStyle(c,.3).fillRect(px*TILE,py*TILE,w*TILE,h*TILE);this.preview.lineStyle(2,c,.9).strokeRect(px*TILE,py*TILE,w*TILE,h*TILE);}
