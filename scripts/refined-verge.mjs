@@ -1,11 +1,8 @@
+import {vergeBed} from './refined-streets.mjs';
 // The verge is purely scenery. No sprites are registered as buildable items.
-export function buildVerge({cut,tile,save}){
+export function buildVerge({tile,save}){
  const put=(key,art)=>save('verge','life_'+key,art,true);
- for(let i=0;i<8;i++){
-  const y=[36,38,272,336,535,548,807,807][i];
-  const bottom=[250,250,507,507,761,761,980,980][i];
-  put('garden'+i,cut('748x'+(bottom-y)+'+'+(i%2*768+10)+'+'+y,512,Math.round((bottom-y)*.685),'verge'));
- }
+ for(const [i,h] of [147,145,161,117,155,146,119,119].entries())put('garden'+i,vergeBed(tile,i,h));
  // Soft-edged light source. Its tint and dimensions depend on each fitting.
  const glow=tile(128,128);
  for(let y=0;y<128;y++)for(let x=0;x<128;x++){

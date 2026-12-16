@@ -30,13 +30,35 @@ export class RefinedCountry{
    const x=(86+5*i)*T;
    group.add(scene.add.image(x,3.4*T-i%4*3,key).setScale(theme.scale(key)).setOrigin(.5,1).setDepth(-.9));
   }
+  // Connect both streets to the road through the gaps between the plots.
+  const upper=lanes===3?12:15,lower=lanes===3?upper:23;
+  for(const y of new Set([upper,lower])){
+   rect(banks,84*T,y*T,(depotWidth-84)*T,13,0x997a5c);
+   rect(banks,84*T,y*T+1,(depotWidth-84)*T,10,0xe2c495);
+   for(let x=84;x<depotWidth;x++)rect(banks,x*T,y*T+1,1,10,0xb79e89);
+  }
+  const joinY=Math.max(20,lower)*T;
+  rect(banks,84*T,upper*T,13,joinY-upper*T+12,0x997a5c);
+  rect(banks,84*T+1,upper*T+1,11,joinY-upper*T+10,0xe2c495);
+  rect(banks,84*T-1,20*T-2,10,13,0xe2c495);
+  for(const x of [108,156]){
+   const h=(lower-7)*T;
+   rect(banks,x*T-7,7*T+6,14,h,0x997a5c);
+   rect(banks,x*T-6,7*T+6,12,h,0xe2c495);
+   for(let y=8;y<=lower;y++)rect(banks,x*T-6,y*T,12,1,0xb79e89);
+  }
   for(const {model,x,y,w} of countryPlots(lanes)){
    const key=theme.key('country_'+model);
    const base=y*T,width=w*T;
    banks.fillStyle(0x354f3a,.28).fillEllipse(x*T+2,base-8,width*.84,14);
-   group.add(scene.add.image(x*T,base,key).setOrigin(.5,1).setDisplaySize(width,width*332/448).setDepth(-.89));
+   const sprite=scene.add.image(x*T,base,key).setOrigin(.5,1).setDisplaySize(width,width*332/448).setDepth(-.89);
+   if(model===3||model===5)sprite.setFlipX(x%3===0);
+   group.add(sprite);
    if(model===0||model===2||model===4){
-    const light=scene.add.image(x*T,base-width*.23,'fx_lamp_warm_small')
+    const door=x*T-(model===4?width*13/112:0);
+    const street=x>=84?(y>upper?lower:upper):y<38?37:65;
+    rect(banks,door-10,base-1,20,street*T-base+2,0xe2c495);
+    const light=scene.add.image(door,base-width*.19,'fx_lamp_warm_small')
      .setDepth(8993).setBlendMode('ADD').setDisplaySize(width*.82,width*.54);
     this.lamps.push(light);group.add(light);
    }
@@ -62,17 +84,17 @@ export class RefinedCountry{
     if(x%5<2)rect(river,x-2,u-4,4,3,0xffadc2);
    }
   }
-  for(const [x,y,w] of [[79,44,9],[84,51,7],[75,54,6],[16,53,5],[32,52,6],[62,54,7]]){
+  for(const [x,y,w] of [[85,43,6],[86,52,5],[75,56,6],[16,53,5],[32,52,6],[62,54,7]]){
    const key=theme.key('country_5');
    group.add(scene.add.image(x*T,y*T,key).setOrigin(.5,1).setDisplaySize(w*T,w*T*.74).setDepth(-.88));
   }
   // A narrow village footpath leads to a wooden footbridge.
   const cx=41*T,cy=Math.round(riverLine(41)*T);
-  for(const [x,y,w,h] of [[0,65*T,89*T,19],[cx-12,cy+46,24,73*T-cy-46],[cx-12,37*T,24,cy-37*T-48],[22*T,37*T,39*T,15]]){
+  for(const [x,y,w,h] of [[0,65*T,89*T,19],[cx-12,cy+46,24,73*T-cy-46],[cx-12,37*T,24,cy-37*T-48],[10*T,37*T,62*T,15]]){
    rect(banks,x,y,w,h,0xb38c56);rect(banks,x+1,y+1,w-2,h-2,0xe3c48e);
   }
   for(let i=0;i<89;i++){
-   for(const [left,right,y] of [[0,89,65],[22,61,37]]){
+   for(const [left,right,y] of [[0,89,65],[10,72,37]]){
     if(i<left||i>=right||i===40||i===41)continue;
     rect(banks,i*T,y*T+1,1,14,0xac8d62,.65);
     if(i%5===0){

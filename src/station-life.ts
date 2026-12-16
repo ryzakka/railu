@@ -18,9 +18,6 @@ export function vergePlan(lastRow:number,width:number,height:number,tile:number)
   patches.push({kind,x:Math.min(x+w/2,width-w/2),y,w,h});
   x+=w+(shallow?43:j%3===0?-16:8);
  }
- if(room>=120)for(let i=0;104+i*199<=width;i++){
-  patches.push({kind:6+i%2,x:55+i*199,y:height-14-i%3*9,w:98,h:20});
- }
  return patches;
 }
 

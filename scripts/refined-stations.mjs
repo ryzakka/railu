@@ -1,10 +1,11 @@
+import {buildShop} from './refined-streets.mjs';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {buildFittings} from './refined-fittings.mjs';
 import {buildWeather} from './refined-weather.mjs';
 
 const assets=JSON.parse(readFileSync('src/assets.json','utf8'));
-const ink=0x262439,cream=0xffedce,brass=0xe5a449;
+const ink=0x262439,cream=0xffedce;
 const rgb=(c,i)=>c>>(16-8*i)&255;
 const styles=[
  // Roof enamel, paving, hall tile, contrasting aisle, trim
@@ -15,7 +16,7 @@ const styles=[
  [0x434983,0xabbada,0xc4c8e1,0xe2f5ff,0x52e5df],
 ];
 
-export function buildStations({manifest,cut,save,tile,rect}){
+export function buildStations({manifest,cut,save,tile}){
  const source=(key)=>assets['theme1_'+key]?'theme1_'+key:key;
  function size(name){
   const png=readFileSync('public/'+assets[source(name)]);
@@ -88,48 +89,16 @@ export function buildStations({manifest,cut,save,tile,rect}){
   }
  }
  const services=[
-  ['restaurant',0,6,334,0xa82f30],['bakery',1,6,334,0xe79c32],['flower',2,6,334,0xd96782],
-  ['news',0,350,672,0x186059],['souvenir',1,342,672,0x844a90],['clinic',2,350,672],
+  ['restaurant',0,6,334,true],['bakery',1,6,334,true],['flower',2,6,334,true],
+  ['news',0,350,672,true],['souvenir',1,342,672,true],['clinic',2,350,672],
   ['securityPost',0,685,1019],['dispatchDesk',1,680,1019],['workshopDesk',2,681,1019],
  ];
- for(const [kind,col,y,end,accent] of services){
+ for(const [kind,col,y,end,shop] of services){
   const [w,h]=size(kind);
   const art=cut('496x'+(end-y)+'+'+(col*512+8)+'+'+y,w,h,'stalls');
   const group='service_'+kind;
-  put(kind,art,group);
-  if(!accent)continue;
-  const x=Math.round(w*.115),top=kind==='bakery'?61:51;
-  const shutter=(a,x,y,width,height)=>{
-   rect(a,x,y,width,height,ink);
-   for(let j=y+3;j<y+height-3;j+=6){
-    rect(a,x+2,j,width-4,5,0x52506a);rect(a,x+2,j,width-4,2,0x918b90);
-   }
-   rect(a,x+3,y+height-3,width-6,3,brass);
-   rect(a,x+Math.floor(width/2)-5,y+height-6,10,6,ink);
-  };
-  for(const closed of [false,true]){
-   const suffix=closed?'_closed':'';
-   if(closed){
-    shutter(art,x,top,w-2*x,96-top);
-    put(kind+suffix,art,group);
-   }
-   for(const side of ['left','middle','right']){
-    const a=tile(64,128);
-    a.band(20,105,ink);a.band(24,97,accent);a.band(39,57,ink);
-    for(let row=0;row<53;row++){
-     const start=((49+row)*w+Math.floor(w/2)-32)*4;
-     art.pixels.copy(a.pixels,(row+43)*256,start,start+256);
-    }
-    if(closed)shutter(a,0,43,64,53);
-    for(const p of [23,95,116]){a.band(p,5,brass);a.band(p,2,cream);}
-    for(let u=0;u<64;u+=16)a.box(u,29,16,13,u%32?cream:accent);
-    if(side!=='middle'){
-     const u=side==='left'?0:56;
-     a.box(u,20,8,106,ink);a.box(u+2,21,4,101,brass);
-    }
-    put('module_'+kind+'_'+side+suffix,a,group);
-   }
-  }
+  if(shop)buildShop(tile,kind,art,(name,sprite)=>put(name,sprite,group));
+  else put(kind,art,group);
  }
  buildFittings({put,size,tile,cut});
  buildWeather({save,tile});

@@ -34,16 +34,25 @@ function landscapeNoise(seed:number){
 function drawMeadow(g:Phaser.GameObjects.Graphics){
  const random=landscapeNoise(1247);
  const size=TILE*16;
- g.fillStyle(0x83af6d).fillRect(0,0,size,size);
- for(let i=0;i<460;i++){
-  const x=Math.floor(random()*(size-9)),y=Math.floor(random()*(size-6));
-  const tint=random();
-  if(tint<.74)g.fillStyle(tint<.35?0x56945c:0xc8d977,.22).fillRect(x,y,3+i%6,2);
-  else{
-   g.fillStyle(0x508858,.7).fillRect(x,y,2,3).fillRect(x+4,y+1,1,2);
-   g.fillStyle(0xb9d679).fillRect(x+1,y-1,2,2);
-   if(tint>.982)g.fillStyle(i%2?0xffedbd:0xf8b360).fillRect(x+3,y,3,2);
+ // Wide low-contrast patches behind the strongly outlined architecture.
+ // Wrap the strokes at both edges so the tile has no empty border.
+ g.fillStyle(0x89aa77).fillRect(0,0,size,size);
+ function stroke(x:number,y:number,w:number,h:number,c:number){
+  x=(x+size)%size;
+  y=(y+size)%size;
+  for(const u of [x,x-size])for(const v of [y,y-size]){
+   if(u+w>0&&v+h>0)g.fillStyle(c).fillRect(u,v,w,h);
   }
+ }
+ for(let i=0;i<74;i++){
+  const x=Math.floor(random()*size),y=Math.floor(random()*size),w=8+Math.floor(random()*17);
+  const tint=i%3?0x83a673:0x91af7b;
+  stroke(x,y,w,3,tint);stroke(x+4,y+3,w-6,2,tint);
+ }
+ for(let i=0;i<56;i++){
+  const x=Math.floor(random()*size),y=Math.floor(random()*size);
+  stroke(x,y,4,1,0x729763);stroke(x+1,y-1,1,1,0x729763);
+  stroke(x+3,y-2,1,2,0xaec885);
  }
 }
 

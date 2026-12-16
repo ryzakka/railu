@@ -299,7 +299,12 @@ class Station extends Phaser.Scene {
    this.refinedLandscape=landscape;
    if(landscape&&!this.scenery)this.scenery=createLandscape(this);
    this.scenery?.setVisible(landscape);
-   for(const {image,key} of this.forest)this.graphicsTheme.apply(image,key);
+   for(const {image,key} of this.forest){
+    this.graphicsTheme.apply(image,key);
+    // The district gardens and southern groves replace the four isolated
+    // trees that otherwise cover the footpaths or poke through track three.
+    image.setVisible(!landscape||image.y<4*TILE);
+   }
    this.depotSignature='';
   }
   const levelChanged=this.shownLevel!==state.progress.level;
@@ -692,7 +697,11 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    const texture=shop.kind==='vendingDecor'
     ?variantKey(shop.kind,state.items.find(item=>item.id===id)?.variant)
     :open?shop.kind:`${shop.kind}_closed`;
-   this.graphicsTheme.apply(sign.image,themeKey(texture));
+   const original=themeKey(texture);
+   this.graphicsTheme.apply(sign.image,original);
+   // Keep the enamel shop badge visible even on the narrowest kiosk.
+   const badge=shop.kind!=='vendingDecor'&&sign.image.texture.key!==original;
+   sign.bubble.setPosition(sign.image.x+(badge?sign.image.displayWidth/2-4:0),sign.image.y-(badge?34:30));
    const status=this.graphicsTheme.key('bubble_sold_out');
    if(sign.bubble.texture.key!==status)sign.bubble.setTexture(status).setDisplaySize(14,14);
    sign.bubble.setVisible(withinHours&&shopOutOfStock(shop).length>0);

@@ -187,8 +187,8 @@ export class StationDiorama{
    const w=h.size*T,height=w*360/384;
    this.draw('house'+i,this.theme.key('district_house'+h.model),h.x*T,h.y*T-height/2,-.8,1,w,height);
    if(night>.1&&this.theme.active('verge')){
-    const dx=[.26,.26,.29,.26,.32,.29][h.model]*w;
-    const y=h.y*T-height*(h.model===2?.51:.22);
+    const dx=[21,20,25,24,23,22][h.model]*w/96;
+    const y=h.y*T-height*17/90;
     for(const sign of [-1,1]){
      this.draw('districtLight'+i+':'+sign,this.theme.key('life_glow'),h.x*T+sign*dx,y,8995,.55*night,w*.54,w*.49)
       .setTint(h.model===5?0x9adeff:0xffbd6a).setBlendMode(1);
