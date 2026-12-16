@@ -24,6 +24,7 @@ html[data-graphics=refined].interface-ready #app {
   & .rail-panel[data-hub=menu] { --cell: 20% 16.666667%; }
   & .rail-section-nav [data-page=schedule] { --cell: 0% 50%; }
   & .rail-section-nav [data-page=control] { --cell: 20% 50%; }
+  & .rail-section-nav [data-page=traffic] { --cell: 0% 0%; }
   & .rail-section-nav [data-page=infra] { --cell: 40% 50%; }
   & .rail-section-nav [data-page=fleet] { --cell: 60% 50%; }
   & #build-tray .tray-header strong { --cell: 20% 0%; }

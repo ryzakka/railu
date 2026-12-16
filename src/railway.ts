@@ -18,8 +18,8 @@ export const ticketClasses:TicketClass[]=['economy','business','executive'];
 export type RouteDay={fleetId?:number,contractId?:number,day:number,serviceId:number,name:string,from:string,to:string,tickets:number,boarded:number,revenue:number,fees:number,cost:number,completed:number};
 export type ContractRule={startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,usage?:ServiceUsage};
 export type Service={usage?:ServiceUsage,supply?:boolean,fares?:Partial<Record<TicketClass,number>>,contractId?:number,contractWindowId?:string,contractRule?:ContractRule,timeMode?:'arrival',id:number,name:string,owner:'external'|'owned',fleetId?:number,cars:Car[],livery:Livery,locoModel?:LocoModel,carLiveries?:Livery[],from:string,to:string,direction:'east'|'west',minute:number,days:number[],dwell:number,travel:number,preferred:number,trackPolicy?:'preferred'|'fixed',pass:boolean,fare:number,fee:number,enabled:boolean};
-export type Trip={passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
-export type Rail={departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
+export type Trip={through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
+export type Rail={traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
 export const cities=['Arunika','Cakrawala','Nirmala','Savana','Pesisir','Lembah','Kirana','Wana','Hayuna','Adikara','Sentana','Samudra'];
 export const carPrice:Record<Car,number>={economy:900,business:1400,executive:2000,dining:1600,freight:1100,commuter:950,highspeed_middle:2400,sleeper:2200,baggage:850,airport_express:1700,double_deck:1800,heritage_wood:1000,metro_middle:1100,tram_middle:850,panorama_observation:2300,dome_lounge:2100,postal_express:1000,box_van:1100,container_flat:1300,open_hopper:1150,tank_wagon:1400};
 export const carCapacity:Record<Car,number>={economy:80,business:56,executive:40,dining:0,freight:0,commuter:96,highspeed_middle:64,sleeper:32,baggage:0,airport_express:64,double_deck:112,heritage_wood:64,metro_middle:96,tram_middle:48,panorama_observation:36,dome_lounge:0,postal_express:0,box_van:0,container_flat:0,open_hopper:0,tank_wagon:0};
@@ -41,7 +41,11 @@ export function shortenPlatform(s:Wallet & {passengers?:{tripBoarded?:Record<str
 export const locoPrice:Record<LocoModel,number>={heritage_diesel:2500,diesel_hood:3200,electric:4200,commuter_cab:3000,highspeed_cab:5200,airport_cab:4400,intercity_cab:4600,metro_cab:3400,steam_heritage:2800,diesel_shunter:2200};
 export const liveries:Livery[]=['green_gold','blue_cream','red_cream'];
 export function holdLane(s:Wallet,id:number,hold:boolean){const l=s.rail.lanes.find(l=>l.id===id);if(!l||!!l.hold===hold)return false;l.hold=hold;return true;}
-export function laneSignal(r:Rail,id:number){const l=r.lanes.find(l=>l.id===id);return !!l&&!l.hold&&!r.trips.some(t=>t.lane===id&&t.phase!=='waiting');}
+export function laneSignal(r:Rail,id:number,exceptTrip?:number){
+ const l=r.lanes.find(l=>l.id===id);
+ return !!l&&!l.hold&&!r.traffic?.active.some(t=>t.lane===id&&t.through.clear>r.lastTick)
+  &&!r.trips.some(t=>t.id!==exceptTrip&&t.lane===id&&t.phase!=='waiting');
+}
 // Migrate old pre-inventory consists without charging again or altering their ids.
 export function ensureDepot(r:Rail){r.units??=[];for(const f of r.fleet){if(f.unitIds)continue;const loco:Unit={id:r.nextId++,kind:'loco',model:f.locoModel??'heritage_diesel',livery:f.livery};const cars:Unit[]=f.cars.map((car,i)=>({id:r.nextId++,kind:'car',car,livery:f.carLiveries?.[i]??f.livery}));r.units.push(loco,...cars);f.unitIds=[loco.id,...cars.map(c=>c.id)];}return r.units;}
 export function buyUnit(s:Wallet,kind:LocoModel|Car,livery:Livery){if(!liveries.includes(livery))return false;const loco=Object.hasOwn(locoPrice,kind),car=Object.hasOwn(carPrice,kind);if(!loco&&!car)return false;const cost=loco?locoPrice[kind as LocoModel]:carPrice[kind as Car];if(s.money<cost)return false;const units=ensureDepot(s.rail);if(units.length>=240)return false;const id=s.rail.nextId,u:Unit=loco?{id,kind:'loco',model:kind as LocoModel,livery}:{id,kind:'car',car:kind as Car,livery};if(!canStore(s.rail,[u]))return false;s.money-=cost;s.rail.nextId++;units.push(u);markDelivery(s.rail,[id]);return true;}
@@ -176,7 +180,7 @@ export type ScheduleEdit=Pick<Service,'name'|'from'|'to'|'direction'|'minute'|'d
 export function scheduleLocked(s:Wallet,id:number){return s.rail.trips.some(t=>t.service.id===id)||!!s.passengers?.people.some(p=>p.serviceId===id&&p.kind!=='arrival'&&p.kind!=='visitor'&&p.phase!=='exit');}
 export function contractLocked(s:Wallet,id:number){return !!s.regional?.contracts?.some(c=>(c.legacy||c.status===undefined)&&(c.serviceId===id||c.serviceIds?.includes(id))&&(c.endAt??c.end??0)>s.rail.lastTick);}
 export function editSchedule(s:Wallet,id:number,patch:Partial<ScheduleEdit>){const r=s.rail,v=r.services.find(v=>v.id===id);if(!v||s.rail.depot?.job?.fleetId!==undefined&&s.rail.depot.job.fleetId===v.fleetId)return false;const next={...v,...patch};const timingChanged=(next.usage??'both')!==(v.usage??'both')||next.minute!==v.minute||next.from!==v.from||next.to!==v.to||next.direction!==v.direction||next.dwell!==v.dwell||next.travel!==v.travel||next.fleetId!==v.fleetId||[...next.days].sort().join(',')!==[...v.days].sort().join(',');if(timingChanged&&(scheduleLocked(s,id)||contractLocked(s,id)))return false;if(v.owner==='external'&&next.fleetId!==v.fleetId)return false;if(v.contractRule){const q=v.contractRule;const sameDays=[...next.days].sort((a,b)=>a-b).join(',')===[...q.days].sort((a,b)=>a-b).join(',');if(next.from!==q.origin||next.to!==q.destination||next.direction!==q.direction||q.usage!==undefined&&next.usage!==q.usage||next.owner!=='external'||next.pass||next.cars.join(',')!==q.cars.join(',')||next.livery!==q.livery||next.minute<q.startMinute||next.minute>q.endMinute||!sameDays||next.dwell<q.minDwell||next.dwell>q.maxDwell||next.trackPolicy!=='fixed'||next.preferred<1||scheduleConflicts(r,{...next,id,enabled:true}).length)return false;}const f=r.fleet.find(f=>f.id===next.fleetId);if(v.owner==='owned'&&f)next.cars=[...f.cars];if(timingChanged&&v.owner==='owned'&&v.cars.some(isCargoCar)&&s.regional?.cargoOrders.some(o=>o.city===v.from)&&(next.from!==v.from||!allowsCargo(next)))return false;if(!serviceValid(r,next))return false;Object.assign(v,normalizedService(r,next));return true;}
-function approachLead(r:Rail,service:Pick<Service,'owner'>){
+export function approachLead(r:Rail,service:Pick<Service,'owner'>){
  return movement+(service.owner==='owned'&&r.depot?shuntMinutes:0);
 }
 
@@ -235,7 +239,7 @@ export function scheduleConflicts(r:Rail,v:Omit<Service,'id'>&{id?:number}){
  }
  return [...conflicts];
 }
-export function available(s:Wallet,t:Trip,lane:number){const r=s.rail;const l=r.lanes.find(a=>a.id===lane);return !!l&&!l.hold&&trackOrder(r,t.service).includes(lane)&&!r.trips.some(a=>a.id!==t.id&&a.lane===lane&&a.phase!=='waiting');}
+export function available(s:Wallet,t:Trip,lane:number){const r=s.rail;return laneSignal(r,lane,t.id)&&trackOrder(r,t.service).includes(lane);}
 function fromDepot(r:Rail,t:Trip){
  const id=t.service.fleetId;
  return t.service.owner==='owned'&&id!==undefined&&!!r.depot&&parkedFleet(r,id);
@@ -338,7 +342,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
   }
  }
 }
-export function railPosition(t:Trip,minute:number){const len=length(t.service.cars);const f=Math.max(0,Math.min(1,(minute-t.since)/movement));const east=t.service.direction==='east';const center=t.phase==='entering'?(east?-len/2:84+len/2)+(42-(east?-len/2:84+len/2))*f:t.phase==='leaving'?42+((east?84+len/2:-len/2)-42)*f:42;return center;}
+export function railPosition(t:Trip,minute:number){if(t.through)return 42+(t.service.direction==='east'?1:-1)*(minute-t.through.at)*t.through.speed;const len=length(t.service.cars);const f=Math.max(0,Math.min(1,(minute-t.since)/movement));const east=t.service.direction==='east';const center=t.phase==='entering'?(east?-len/2:84+len/2)+(42-(east?-len/2:84+len/2))*f:t.phase==='leaving'?42+((east?84+len/2:-len/2)-42)*f:42;return center;}
 
 export const cargoCars:readonly Car[]=["freight","box_van","container_flat","open_hopper","tank_wagon"];
 export function isCargoCar(c:Car){return cargoCars.includes(c);}

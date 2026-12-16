@@ -1,5 +1,5 @@
 // Render-only fictional railway motion. No change to schedules, fares or dispatch.
-import {length,movement,type Lane,type Trip} from './railway.ts';
+import {length,movement,railPosition,type Lane,type Trip} from './railway.ts';
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const brakeStart=.48;
 export const doorDuration=.7;
@@ -10,6 +10,10 @@ export function arrivalCurve(t:number){const f=clamp(t);if(f<=brakeStart)return 
 export function departureCurve(t:number){return 1-arrivalCurve(1-clamp(t));}
 export function arrivalSpeed(t:number){const f=clamp(t);return (f<=brakeStart?1:(1+Math.cos(Math.PI*(f-brakeStart)/ramp))/2)/norm;}
 export function trainMotion(t:Trip,minute:number,eastEdge=84){const elapsed=Math.max(0,minute-t.since),f=clamp(elapsed/movement),east=t.service.direction==='east',dir=east?1:-1,half=length(t.service.cars)/2;
+ if(t.through){
+  const {speed,clear}=t.through;
+  return {center:railPosition(t,minute),velocity:speed,progress:clamp(elapsed/(clear-t.since)),braking:false,departing:false};
+ }
  const edgeDir=t.phase==='entering'?-dir:dir;
  const distance=(t.service.pass?Math.max(eastEdge-42,42):edgeDir>0?eastEdge-42:42)+half;
  const moving=t.phase==='entering'||t.phase==='leaving';

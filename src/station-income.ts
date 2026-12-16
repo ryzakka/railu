@@ -1,5 +1,5 @@
 export type StationIncome=
- | {kind:'arrival'|'contract';lane:number;amount:number}
+ | {kind:'arrival'|'contract'|'transit';lane:number;amount:number}
  | {kind:'shop';shopId:number;amount:number;margin:number}
  | {kind:'grant';amount:number};
 
