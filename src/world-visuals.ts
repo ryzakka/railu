@@ -1,3 +1,4 @@
+import {RefinedLife} from './refined-life';
 import type {GraphicsTheme} from './graphics-theme';
 import {standingLampShowsGlow,standingLampTexture} from './facility-lighting.ts';
 import {isCargoCar} from './railway';
@@ -16,6 +17,7 @@ const W=WIDTH*TILE,H=HEIGHT*TILE;
 type Image=Phaser.GameObjects.Image;
 type Actor={image:Phaser.GameObjects.Sprite};
 export class WorldVisuals {
+ private life?:RefinedLife;
  private sunlight:Phaser.GameObjects.Graphics;
  private ambientA:Image; private ambientB:Image; private rain:Phaser.GameObjects.TileSprite; private fog:Phaser.GameObjects.TileSprite;
  private pool=new Map<string,Image>(); private seen=new Set<string>(); private elapsed=0;private rainAlpha=0;private fogAlpha=0;private weatherInit=false;
@@ -62,7 +64,8 @@ export class WorldVisuals {
   let p=this.pool.get(id);if(!p){p=this.scene.add.image(x,y,key);this.pool.set(id,p);}this.seen.add(id);
   if(p.texture.key!==key)p.setTexture(key);p.setVisible(true).setPosition(x,y).setDepth(depth).setAlpha(alpha);if(w!==undefined&&h!==undefined)p.setDisplaySize(w,h);return p;
  }
- update(s:State,delta:number,speed:number,people:Map<number,{sprite:Phaser.GameObjects.Sprite}>,staff:Map<number,Actor>,trains:Map<number,Image[]>,roofs:boolean,standingLamps:ReadonlyMap<number,Image>,openShops:ReadonlySet<number>,roofOpacity:number){
+ update(s:State,delta:number,speed:number,people:Map<number,{sprite:Phaser.GameObjects.Sprite}>,staff:Map<number,Actor>,trains:Map<number,Image[]>,roofs:boolean,standingLamps:ReadonlyMap<number,Image>,openShops:ReadonlySet<number>,exterior:{opacity:number,gable:boolean,cars:Image[],walkers:Phaser.GameObjects.Sprite[]}){
+  const roofOpacity=exterior.gable?exterior.opacity:0;
   this.seen.clear();if(speed>0&&preferences.motion)this.elapsed+=Math.min(delta,100);const time=this.elapsed,env=preferences.weather;const light=lightingAt(s.minute);const budget=visualBudget(this.scene.scale.width,this.scene.scale.height);
   this.ambientA.setVisible(env).setAlpha(1-light.mix);this.ambientB.setVisible(env).setAlpha(light.mix);
   const a='fx_ambient_'+light.from,b='fx_ambient_'+light.to;
@@ -85,6 +88,8 @@ export class WorldVisuals {
   }
   if(env&&this.fogAlpha>.015){const key=this.graphics.key(frameKey('fog_low',frameAt(time,8,220)));if(this.fog.texture.key!==key)this.fog.setTexture(key);this.fog.setTileScale(4*this.graphics.scale(key),3*this.graphics.scale(key)).setAlpha(.85*this.fogAlpha);this.fog.tilePositionX=-time*.013;}
   const originalFacade=!Object.keys(s.progress.architecture?.shell??{}).length;
+  if(!this.life&&this.graphics.active('verge'))this.life=new RefinedLife(this.scene,this.graphics,this.image.bind(this));
+  this.life?.update(s,time,light.night,openShops,exterior.opacity,originalFacade,exterior.gable,trains,exterior.cars,exterior.walkers);
   const sunny=env&&!rainy&&!foggy&&originalFacade&&light.night<.5;
   this.sunlight.setVisible(sunny);
   if(sunny){
@@ -125,7 +130,7 @@ export class WorldVisuals {
    for(const lane of s.rail.lanes)for(const x of [18,66])this.image(`signal${lane.id}:${x}`,laneSignal(s.rail,lane.id)?'fx_signal_green':'fx_signal_red',x*TILE,(lane.row+2)*TILE-19,9000,light.night*.85);
   }
   for(const trip of s.rail.trips){const parts=trains.get(trip.id);if(!parts?.length)continue;const east=trip.service.direction==='east',loco=parts[east?parts.length-1:0];const fx=trainVisual(trip.phase,trip.service.pass,light.night),motion=trainMotion(trip,s.minute);
-   for(let i=0;i<parts.length;i++){const p=parts[i];if(p.x<-p.displayWidth||p.x>W+p.displayWidth)continue;this.image(`train${trip.id}:${i}`,p===loco?'fx_shadow_locomotive':'fx_shadow_train',p.x,p.y-1,p.depth-.1,.75,p.displayWidth,12).setRotation(p.rotation);if(env&&light.night>.15&&p!==loco&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`windowTrain${trip.id}:${i}`,'fx_train_window',p.x,p.y-p.displayHeight*.43,9000,light.night*.5,p.displayWidth*.8,12).setRotation(p.rotation);
+   for(let i=0;i<parts.length;i++){const p=parts[i];if(p.x<-p.displayWidth||p.x>W+p.displayWidth)continue;this.image(`train${trip.id}:${i}`,p===loco?'fx_shadow_locomotive':'fx_shadow_train',p.x,p.y-1,p.depth-.1,.75,p.displayWidth,12).setRotation(p.rotation);if(env&&light.night>.15&&p!==loco&&!(this.graphics.active('verge')&&p.texture.key.startsWith('refined:'))&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`windowTrain${trip.id}:${i}`,'fx_train_window',p.x,p.y-p.displayHeight*.43,9000,light.night*.5,p.displayWidth*.8,12).setRotation(p.rotation);
     if(env&&fx.doors&&(trip.phase==='stopped'||motion.departing)&&p!==loco&&!isCargoCar(trip.service.cars[carIndex(i,trip.service.cars.length,east)]))this.image(`door${trip.id}:${i}`,frameKey('door_status_'+fx.doors,frameAt(time,6,130)),p.x,p.y-p.displayHeight*.7,9002,.85,24,12);
    }
    if(env&&fx.headlight){const offset=loco.displayWidth*.5;this.image('head'+trip.id,east?'fx_headlight_right':'fx_headlight_left',loco.x+(east?offset+38:-offset-38),loco.y-12,9000,light.night*.8);}

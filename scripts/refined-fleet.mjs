@@ -1,3 +1,4 @@
+import {coachWindows,transitDoors} from '../src/coach-layout.ts';
 import {readFileSync} from 'node:fs';
 // A family shares its roof, couplers and exact door anchors. The window spacing,
 // service fittings and silhouette distinguish vehicles even at normal zoom.
@@ -93,16 +94,11 @@ export function buildFleet({cut,save,rect,flip,doors,green}){
   }
  }
 
- const windows={
-  business:7,executive:6,dining:5,commuter:9,highspeed_middle:10,sleeper:6,
-  baggage:2,airport_express:7,double_deck:8,heritage_wood:9,metro_middle:8,
-  tram_middle:7,panorama_observation:4,dome_lounge:5,postal_express:3,
- };
- for(const [kind,n] of Object.entries(windows)){
+ for(const [kind,n] of Object.entries(coachWindows)){
   const body=copy(green);
   const wood=kind==='heritage_wood',double=kind==='double_deck';
   const postal=kind==='postal_express',cargo=kind==='baggage'||postal;
-  const transit=['commuter','metro_middle','tram_middle'].includes(kind);
+  const transit=transitDoors[kind];
   const express=kind==='highspeed_middle',panorama=kind==='panorama_observation';
   const top=double?46:panorama?62:79;
   rect(body,81,top,606,153-top,forest);
@@ -154,8 +150,7 @@ export function buildFleet({cut,save,rect,flip,doors,green}){
    if(!classic[kind+'_green_gold_'+suffix])continue;
    const a=frame?doors(body,frame):copy(body);
    if(transit){
-    const positions=kind==='commuter'?[332]:kind==='metro_middle'?[158,504]:[254,433];
-    for(const x of positions)for(let j=0;j<2;j++)entry(a,x+j*51,74,51,83,frame>0);
+    for(const x of transit)for(let j=0;j<2;j++)entry(a,x+j*51,74,51,83,frame>0);
    }
    if(cargo){
     step(a,348,75,294,81,ink);

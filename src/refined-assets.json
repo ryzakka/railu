@@ -677,6 +677,83 @@
       "h": 48
     }
   },
+  "verge": {
+    "life_garden0": {
+      "path": "./assets/refined/life_garden0.png",
+      "w": 512,
+      "h": 147
+    },
+    "life_garden1": {
+      "path": "./assets/refined/life_garden1.png",
+      "w": 512,
+      "h": 145
+    },
+    "life_garden2": {
+      "path": "./assets/refined/life_garden2.png",
+      "w": 512,
+      "h": 161
+    },
+    "life_garden3": {
+      "path": "./assets/refined/life_garden3.png",
+      "w": 512,
+      "h": 117
+    },
+    "life_garden4": {
+      "path": "./assets/refined/life_garden4.png",
+      "w": 512,
+      "h": 155
+    },
+    "life_garden5": {
+      "path": "./assets/refined/life_garden5.png",
+      "w": 512,
+      "h": 146
+    },
+    "life_garden6": {
+      "path": "./assets/refined/life_garden6.png",
+      "w": 512,
+      "h": 119
+    },
+    "life_garden7": {
+      "path": "./assets/refined/life_garden7.png",
+      "w": 512,
+      "h": 119
+    },
+    "life_glow": {
+      "path": "./assets/refined/life_glow.png",
+      "w": 128,
+      "h": 128
+    },
+    "life_cat0": {
+      "path": "./assets/refined/life_cat0.png",
+      "w": 112,
+      "h": 80
+    },
+    "life_cat1": {
+      "path": "./assets/refined/life_cat1.png",
+      "w": 112,
+      "h": 80
+    },
+    "life_cat2": {
+      "path": "./assets/refined/life_cat2.png",
+      "w": 112,
+      "h": 80
+    },
+    "life_cat3": {
+      "path": "./assets/refined/life_cat3.png",
+      "w": 112,
+      "h": 80
+    },
+    "life_cat4": {
+      "path": "./assets/refined/life_cat4.png",
+      "w": 112,
+      "h": 80
+    },
+    "life_cat5": {
+      "path": "./assets/refined/life_cat5.png",
+      "w": 112,
+      "h": 80
+    }
+  },
   "fleet_steam_heritage": {
     "loco_steam_heritage_green_gold_right_closed": {
       "path": "./assets/refined/loco_steam_heritage_green_gold_right_closed.png",

@@ -6,6 +6,7 @@ import {EventEmitter} from 'node:events';
 import {carPrice,locoPrice,liveries,type LocoModel,type Car} from '../src/railway.ts';
 import {rollingTexture} from '../src/rolling-visuals.ts';
 import {GraphicsTheme,refinedPath} from '../src/graphics-theme.ts';
+import {gestureFrames} from '../src/refined-poses.ts';
 import actors from '../src/actor-atlases.json' with {type:'json'};
 import assets from '../src/assets.json' with {type:'json'};
 
@@ -83,6 +84,13 @@ test('all 56 character atlases preserve the complete frame map including wide tr
   const atlas=textures.get(group),key=theme.actor(group);
   const actual=installed.get(key);
   assert.ok(actual,group);
+  const [width,height]=dimensions('assets/refined/actors/'+group+'.png');
+  const extras=gestureFrames(group,atlas.source[0].height*2);
+  assert.equal(actual.size,atlas.getFrameNames().length+extras.length,group);
+  for(const {x,y,w,h,name} of extras){
+   assert.ok(x+w<=width&&y+h<=height,name);
+   assert.deepEqual(actual.get(name),[x,y,w,h],name);
+  }
   for(const name of atlas.getFrameNames()){
    const f=atlas.get(name);
    assert.equal(actors[name as keyof typeof actors],group);

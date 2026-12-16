@@ -1,0 +1,179 @@
+import type Phaser from 'phaser';
+import type {GraphicsTheme} from './graphics-theme';
+import {TILE,WIDTH,HEIGHT,catalog,type State} from './state';
+import {coachPanes,occupiedPanes,vergePlan} from './station-life';
+import {occurrenceKey} from './departure-report';
+import {carIndex,doorFrame} from './train-motion';
+import {windowColumns} from './scene-detail';
+import {platformStart} from './railway';
+import {preferences} from './experience';
+import {isShop} from './commercial';
+
+type Image=Phaser.GameObjects.Image;
+type Draw=(id:string,key:string,x:number,y:number,depth:number,alpha:number,w:number,h:number)=>Image;
+const W=WIDTH*TILE,H=HEIGHT*TILE;
+const gold=0xffbd63,milk=0xffefbd;
+
+// All pooled light sprites are owned by WorldVisuals. These drawing layers
+// carry no input handlers or state used by the simulation.
+export class RefinedLife {
+ private lights:Phaser.GameObjects.Graphics;
+ private street:Phaser.GameObjects.Graphics;
+ private glass:Phaser.GameObjects.Graphics;
+ private lastRow=-1;
+ private patches:ReturnType<typeof vergePlan>=[];
+ private reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ constructor(scene:Phaser.Scene,private theme:GraphicsTheme,private draw:Draw){
+  this.lights=scene.add.graphics().setDepth(8996);
+  this.street=scene.add.graphics().setDepth(126);
+  this.glass=scene.add.graphics().setDepth(8989);
+ }
+ private glow(id:string,x:number,y:number,w:number,h:number,tint:number,alpha:number){
+  if(alpha<.01)return;
+  this.draw('halo:'+id,this.theme.key('life_glow'),x,y,8995,alpha,w,h).setTint(tint).setBlendMode(1);
+ }
+ update(s:State,elapsed:number,darkness:number,open:ReadonlySet<number>,roof:number,original:boolean,gable:boolean,
+        trains:Map<number,Image[]>,cars:Image[],walkers:Phaser.GameObjects.Sprite[]){
+  this.lights.clear();this.street.clear();this.glass.clear();
+  if(!this.theme.active('verge'))return;
+  const motion=preferences.motion&&!this.reducedMotion.matches;
+  const time=motion?elapsed:0,night=preferences.weather?darkness:0;
+  const rain=preferences.weather&&s.progress.weather==='rain';
+  this.gardens(s,time,night,motion);
+  this.streetLife(cars,walkers,night,rain);
+  this.compartments(s,trains,night);
+  if(night>.04)this.concourse(s,open,night,roof,original,gable);
+ }
+ private gardens(s:State,time:number,night:number,motion:boolean){
+  const row=Math.max(...s.rail.lanes.map(l=>l.row));
+  if(row!==this.lastRow){
+   this.lastRow=row;
+   this.patches=vergePlan(row,W,H,TILE);
+  }
+  const calm=!preferences.weather||s.progress.weather==='clear';
+  for(const [i,a] of this.patches.entries()){
+   const key=this.theme.key('life_garden'+a.kind);
+   this.draw('root'+i,'fx_shadow_plant',a.x,a.y-1,-1.6,.74,a.w,Math.min(10,a.h*.35));
+   this.draw('hedge'+i,key,a.x,a.y-a.h/2,-1.5+a.y/10000,1,a.w,a.h).setFlipX(i%3===2);
+   if(!calm||!motion||row>=35||i%2===1)continue;
+   const x=a.x+Math.cos(time*.00066+i*3)*19;
+   const y=a.y-a.h+3+Math.sin(time*.0011+i)*6;
+   if(night>.52){
+    const pulse=(.62+.38*Math.sin(time*.003+i))*(night-.52)*2;
+    this.glow('fly'+i,x,y,20,20,0xdfff64,.64*pulse);
+    this.lights.fillStyle(0xfff8a2,pulse).fillRect(x,y,2,2);
+   }else{
+    const w=1+Math.round(Math.abs(Math.sin(time*.016+i))*2);
+    this.street.fillStyle(i%4===0?0xffe299:0xf9ecff).fillRect(x-w,y,w,3).fillRect(x+1,y,w,3);
+    this.street.fillStyle(0x412839).fillRect(x,y+1,1,3);
+   }
+  }
+  if(!calm||row>=35)return;
+  const x=40.5*TILE,y=(row+2)*TILE+24;
+  const frame=[0,1,2,3,4,5,0,0,0,0,0,0][Math.floor(time/180)%12];
+  this.draw('catShadow','fx_shadow_plant',x,y,-1.4,.8,27,7);
+  this.draw('cat',this.theme.key('life_cat'+frame),x,y-10,-1.3,1,28,20);
+ }
+ private streetLife(cars:Image[],walkers:Phaser.GameObjects.Sprite[],night:number,rain:boolean){
+  if(night>.12)for(const [i,car] of cars.entries()){
+   if(!car.visible)continue;
+   const dir=car.flipX?-1:1,x=car.x+dir*15,y=car.y-5;
+   this.glow('car'+i,x+dir*11,y+1,52,16,milk,.5*night);
+   this.lights.fillStyle(milk,night).fillRect(x-1,y,3,2);
+   this.lights.fillStyle(0xff5032,night).fillRect(x-dir*30-1,y,3,2);
+   if(rain)for(let j=0;j<3;j++)this.lights.fillStyle(gold,(.45-j*.12)*night).fillRect(x+j,y+6+j*2,6-j,1);
+  }
+  if(!rain)return;
+  for(const [i,walker] of walkers.entries()){
+   if(!walker.visible)continue;
+   const x=walker.x,y=walker.y-22,cloth=[0xfbbb4d,0xf0675b,0x55b4c9,0x9188d4][i];
+   const g=this.street;
+   g.fillStyle(0x272840).fillRect(x+5,y-1,1,15).fillRect(x-1,y-8,2,3);
+   for(let j=0;j<7;j++){
+    const w=5+Math.round(8*Math.sin(j*.22));
+    g.fillStyle(0x272840).fillRect(x-w-1,y-6+j,w*2+2,2);
+    g.fillStyle(cloth).fillRect(x-w,y-6+j,w*2,1);
+    g.fillStyle(milk,.85).fillRect(x-w+2,y-6+j,2,1);
+   }
+  }
+ }
+ private concourse(s:State,open:ReadonlySet<number>,night:number,roof:number,original:boolean,gable:boolean){
+  const indoor=night*(1-roof),accent=s.progress.level>=5?0x91deff:gold;
+  const g=this.lights;
+  if(original){
+   for(const col of windowColumns){
+    const x=(col+2.5)*TILE;
+    this.glow('floor'+col,x+4,10*TILE,95,105,accent,.25*indoor);
+    for(const offset of [-5,1]){
+     g.fillStyle(milk,.78*indoor).fillRect(x+offset,9*TILE-24,4,7);
+     g.fillStyle(gold,.63*indoor).fillRect(x+offset,9*TILE-15,4,8);
+    }
+   }
+   for(const y of [9,21])this.glow('entry'+y,41*TILE,y*TILE,114,97,gold,.48*indoor);
+  }
+  if(gable&&roof>.01&&this.theme.active(s.progress.level===1?'hall':'level'+s.progress.level)){
+   this.glow('clock',41*TILE,21*TILE-25,115,115,gold,.52*roof*night);
+   for(const dx of [-74,74])this.glow('gable'+dx,41*TILE+dx,21*TILE-24,66,56,milk,.42*roof*night);
+  }
+  // A closed counter has no display lighting. The aisle lighting remains on.
+  if(indoor>.01){
+   for(const x of [26,36,46,56])this.glow('aisle'+x,x*TILE,16*TILE,206,158,milk,.115*indoor);
+   for(const item of s.items){
+    const k=item.kind,dim=catalog[k];
+    const x=(item.x+dim.w/2)*TILE,y=(item.y+dim.h)*TILE;
+    if(k==='lamp'){
+     this.glow('standing'+item.id,x,y,122,76,accent,.34*indoor);
+    }else if(k==='ticket'||k==='infoDesk'||k==='ticketMachine'||open.has(item.id)){
+     this.glow('store'+item.id,x,y-5,dim.w*24+40,64,isShop(k)?gold:accent,.49*indoor);
+     g.fillStyle(milk,.73*indoor).fillRect(x-dim.w*5,y-9,dim.w*10,1);
+    }
+   }
+  }
+  for(const lane of s.rail.lanes){
+   if(!lane.platform)continue;
+   const start=platformStart(lane);
+   for(let j=2;j<lane.platform-1;j+=5){
+    const x=(start+j+.5)*TILE,y=(lane.row-.65)*TILE;
+    this.glow('edge'+lane.id+'-'+j,x,y-8,110,47,accent,night*.24);
+    g.fillStyle(milk,night*.92).fillRect(x-3,y,6,1.5);
+   }
+  }
+ }
+ private compartments(s:State,trains:Map<number,Image[]>,night:number){
+  for(const trip of s.rail.trips){
+   const parts=trains.get(trip.id);
+   if(!parts)continue;
+   const {cars,direction,id}=trip.service;
+   const count=s.passengers.tripBoarded[occurrenceKey(id,trip.scheduled)]??0;
+   const open=doorFrame(trip,s.minute);
+   if(!count&&!open&&night<=.04)continue;
+   const occupied=occupiedPanes(cars,count);
+   for(const [i,part] of parts.entries()){
+    if(!part.texture.key.startsWith('refined:')||part.x<-part.displayWidth||part.x>W+part.displayWidth)continue;
+    const index=carIndex(i,cars.length,direction==='east');
+    if(index<0||index>=cars.length)continue;
+    const windows=coachPanes(cars[index]);
+    const left=part.x-part.displayWidth/2,top=part.y-part.displayHeight;
+    for(const [n,pane] of windows.entries()){
+     const x=left+pane.x,y=top+pane.y,w=pane.w,h=pane.h;
+     if(night>.04){
+      const light=night*(.73+.08*Math.cos(n*13+i));
+      this.lights.fillStyle(0xffb752,light).fillRect(x,y,w,h);
+      this.lights.fillStyle(0xffefb4,light).fillRect(x,y,w,1.6);
+     }
+     // Fill alternate windows first, keeping the same occupants when boarding.
+     const order=n%2===0?n/2:Math.ceil(windows.length/2)+(n-1)/2;
+     if(order>=occupied[index])continue;
+     const u=x+w*(n%2?.42:.58),v=y+h;
+     const g=night>.04?this.lights:this.glass;
+     g.fillStyle(0x24263d,.85).fillCircle(u,v-3.7,1.65).fillRect(u-2.6,v-2.3,5.2,2.3);
+    }
+    if(open&&windows.length){
+     for(const u of [13.75,178.25]){
+      this.lights.fillStyle(0xffd571,.2*open).fillRect(left+u-3,top+38,6,1);
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,3 +1,4 @@
+import {gestureFrames,gestureRows} from './refined-poses.ts';
 import type Phaser from 'phaser';
 import manifest from './refined-assets.json' with {type:'json'};
 
@@ -112,13 +113,16 @@ export class GraphicsTheme {
    if(!textures.exists(name)){
     const atlas=textures.get(group);
     const image=await this.load({path:'./assets/refined/actors/'+group+'.png',
-     w:atlas.source[0].width*2,h:atlas.source[0].height*2});
+     w:atlas.source[0].width*2,h:atlas.source[0].height*2+gestureRows(group).length*52});
     if(this.disposed)return;
     const texture=textures.addImage(name,image);
     if(!texture)throw Error(name);
     for(const frameName of atlas.getFrameNames()){
      const f=atlas.get(frameName);
      texture.add(frameName,0,f.cutX*2,f.cutY*2,f.cutWidth*2,f.cutHeight*2);
+    }
+    for(const frame of gestureFrames(group,atlas.source[0].height*2)){
+     texture.add(frame.name,0,frame.x,frame.y,frame.w,frame.h);
     }
     texture.setFilter(0);
    }

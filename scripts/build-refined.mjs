@@ -1,3 +1,4 @@
+import {buildVerge} from './refined-verge.mjs';
 import {buildStations} from './refined-stations.mjs';
 import {buildActors} from './refined-actors.mjs';
 import {buildLandscape} from './refined-landscape.mjs';
@@ -19,7 +20,7 @@ function save(group,key,{w,h,pixels},palette=false){
 }
 function cut(box,w,h,source='heritage'){
  const pixels=execFileSync('convert',['art-source/refined/'+source+'.png','-crop',box,'+repage',
-  '-channel','A','-threshold','50%','+channel','-filter','Lanczos','-resize',w+'x'+h+'!',
+  '-channel','A','-threshold',source==='verge'?'86%':'50%','+channel','-filter','Lanczos','-resize',w+'x'+h+'!',
   '-depth','8','rgba:-'],{maxBuffer:2**21});
  return {w,h,pixels};
 }
@@ -176,6 +177,7 @@ save('platform','theme1_railfield1',track);
 buildConcourse({cut,save,tile,flip,rect});
 buildActors();
 buildLandscape({cut,save,flip,tile});
+buildVerge({cut,tile,save});
 buildFleet({cut,save,rect,flip,doors,green});
 buildStations({manifest,cut,save,tile,rect});
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');
