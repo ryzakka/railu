@@ -354,6 +354,7 @@ export class StationDiorama{
   for(const sign of [-1,1]){
    const extent=sign===1?0:84*T;
    const last=this.houses.filter(h=>sign===1?h.x<18:h.x>66);
+   if(!last.length)continue;
    const length=Math.max(...last.map(h=>(sign===1?h.x:84-h.x)+h.size/2))*T;
    const start=sign===1?extent:extent-length;
    box(g,start,20*T-3,length,17,0x968462);

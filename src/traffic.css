@@ -75,3 +75,31 @@
   left:8px; transform:none; max-width:calc(100% - 126px); padding:6px; font-size:12px;
  }
 }
+#app .rail-panel .through-panel {
+ & .through-settings {grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0;}
+ & .through-settings label:last-child {grid-column:auto;}
+ & .post-settings summary {padding:9px 7px;border-block:1px solid #c7a877;color:#185653;font-weight:700;font-size:13px;}
+ & .post-title, & .post-track {display:flex;align-items:center;gap:9px;}
+ & .post-title {justify-content:space-between;color:#23454c;margin-bottom:5px;}
+ & .post-title strong {margin-right:auto;}
+ & .post-title button {width:auto;font-size:12px;min-height:32px;padding:4px 8px;}
+ & .post-live {background:#173943;padding:7px;border-radius:8px;box-shadow:inset 0 3px #092a30;border-bottom:3px solid #ce904e;}
+ & .post-live :is(span,small){color:#fff4d4;font-size:13px;}
+ & .post-live>small {display:block;padding:4px;color:#ffcd86;}
+ & .post-track {padding:3px;font-variant-numeric:tabular-nums;}
+ & .post-track span {flex:1;overflow-wrap:anywhere;}
+ & .post-track small {color:#ffe192;}
+ & .post-track b {display:flex;align-items:center;gap:6px;color:#fff3ce;font-size:14px;}
+ & .post-track b::before {content:'';width:10px;height:10px;border:2px solid #11212d;border-radius:50%;background:#67ef9c;box-shadow:0 0 4px #75eeb980;}
+ & .post-track b[data-aspect=red]::before {background:#ff6a58;}
+ & .post-track b[data-aspect=amber]::before {background:#ffc449;}
+ & .post-letter:not([hidden]), & .post-wait {display:grid;gap:6px;margin-top:8px;padding:10px 12px;border:1px solid #ca9250;border-left:5px solid #c76036;border-radius:8px;background:linear-gradient(#fff9e4,#ffebbd);color:#303b40;font-size:13px;}
+ & .post-letter strong {color:#7d381f;font-size:15px;}
+ & .post-letter small, & .post-wait span {color:#18514f;font-size:13px;}
+ & .post-buttons {display:grid;grid-template-columns:1fr 1.4fr;gap:7px;}
+}
+@media(max-width:960px){
+ #app:has(.operations-hud:not([hidden])) #world .through-notice:not([hidden]) {
+  top:62px;bottom:auto;left:9px;transform:none;max-width:calc(100% - 74px);
+ }
+}

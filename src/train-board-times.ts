@@ -23,7 +23,7 @@ export function liveBoardTimes(trip:Trip,minute:number):TrainBoardTimes{
       return {...schedule,arrival,departure:arrival+schedule.stop,arrivalKind:'estimated',departureKind:'earliest'};
     }
     case 'stopped': {
-      const earliest=trip.since+schedule.stop;
+      const earliest=Math.max(trip.meeting?.until??0,trip.since+schedule.stop);
       const departure=minute<earliest?earliest:undefined;
       return {...schedule,arrival:trip.since,arrivalKind:'actual',departure,departureKind:'earliest'};
     }

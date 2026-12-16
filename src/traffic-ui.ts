@@ -1,3 +1,4 @@
+import {dispatchBoard} from './dispatch-ui';
 import type {State} from './state';
 import {action,el} from './presentation-ui';
 import {fleetPictures,trainStrip} from './fleet-ui';
@@ -8,13 +9,13 @@ function clock(t:number){
  const m=t%1440;
  return [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
-export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>void){
+export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>void,focus?:(station?:boolean)=>void){
  const tr=(id:string,en:string)=>lang==='id'?id:en;
  const root=el('section',undefined,'through-panel'),r=s.rail;
  parent.append(root);
  const traffic=prepareTraffic(s);
  const trackOptions:[string,string][]=[['0',tr('Otomatis','Automatic')],...r.lanes.map(l=>
-  [String(l.id),tr('Jalur ','Track ')+l.id+(l.platform?'':tr(' · tanpa peron',' · no platform'))] as [string,string])];
+  [String(l.id),tr('Jalur ','Track ')+l.id+ (l.bypass?tr(' · khusus',' · express'):l.platform?'':tr(' · tanpa peron',' · no platform'))] as [string,string])];
  function field(title:string,choices:[string,string][],value:string,change:(value:string)=>void){
   const label=el('label',title),input=el('select');
   for(const [key,text] of choices)input.add(new Option(text,key));
@@ -36,11 +37,17 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
    key=>{traffic.mode=key==='auto'?'auto':'manual';}),
   field(tr('Frekuensi','Frequency'),frequencies.map((key,i)=>[key,frequencyLabel(key,i)]),
    traffic.frequency,key=>prepareTraffic(s,key as Frequency)),
-  field(tr('Jalur prioritas','Preferred track'),trackOptions,String(traffic.preferred),key=>traffic.preferred=Number(key)));
+  field(tr('Jalur prioritas','Preferred track'),trackOptions,String(traffic.preferred),key=>traffic.preferred=Number(key)),
+  field(tr('Persilangan & susul','Meets & overtakes'),[['yes',tr('Tunggu ≤ 6 mnt','Wait ≤ 6 min')],['no',tr('Ikuti jadwal','Keep schedule')]],
+   traffic.meets===false?'no':'yes',key=>traffic.meets=key==='yes'));
  const help=el('p'),board=el('div',undefined,'through-board');
  const past=el('details'),history=el('summary'),finished=el('div');
  past.append(history,finished);
- root.append(head,form,help,board,past);
+ const post=dispatchBoard(s,traffic,lang,commit,focus);
+ const settings=el('details',undefined,'post-settings');
+ settings.append(el('summary'),form,help);
+ settings.open=traffic.day<0;
+ root.append(head,post.root,settings,board,past);
  let signature='';
  const expanded=new Set<number>();
  function commit(){save();signature='';update();}
@@ -56,7 +63,7 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
   const lane=slot.used||slot.track||(ready?free:undefined);
   const state=slot.result==='done'?tr('Selesai','Cleared'):slot.result==='missed'?tr('Dialihkan','Rerouted'):
    t?tr('Melintas','Passing'):held?tr('Ditahan','Held'):manual?tr('Perlu izin','Needs clearance'):
-   ready&&!free?tr('Menunggu jalur','Awaiting track'):approved?tr('Diizinkan','Approved'):tr('Terjadwal','Scheduled');
+   ready&&!free?tr('Menunggu jalur','Awaiting track'):approved?tr('Diizinkan','Approved'):slot.special?tr('Prioritas','Priority'):tr('Terjadwal','Scheduled');
   const card=el('details',undefined,'through-row'),title=el('summary');
   const name=el('span');
   name.append(el('strong',p.name[lang==='id'?0:1]),el('small',state+(lane?' · '+tr('Jalur ','Track ')+lane:'')));
@@ -78,11 +85,13 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
   const info=el('div',undefined,'through-detail');
   const direction=slot.east?tr('Ke timur','Eastbound'):tr('Ke barat','Westbound');
   info.append(el('span',direction+' · '+tr('Hak lintas','Access fee')+' +'+accessFee(slot)));
+  if(slot.meet)info.append(el('strong',(slot.meet.kind==='cross'?tr('Bersilang · ','Meeting · '):tr('Menyusul · ','Overtaking · '))+slot.meet.name));
+  if(slot.special)info.append(el('small',tr('Permintaan operator · prioritas','Priority request')));
   if(t)info.append(el('strong',tr('Jalur bebas ','Track clears ')+clock(t.through.clear)));
   if(waiting){
    info.append(el('small',tr('Izin masuk ','Entry window ')+clock(start)+' – '+clock(deadline)+tr(' · Setelah itu dialihkan tanpa denda.',' · Then rerouted without penalty.')));
    const controls=el('div',undefined,'through-actions');
-   controls.append(field(tr('Jalur tetap','Fixed track'),trackOptions,String(slot.track??0),key=>slot.track=Number(key)));
+   controls.append(field(tr('Jalur tetap','Fixed track'),trackOptions.filter(([value])=>Number(value)!==slot.avoid),String(slot.track??0),key=>slot.track=Number(key)));
    const hold=action(held?tr('Lepas','Release'):tr('Tahan','Hold'),()=>{slot.permission=held?undefined:'hold';commit();});
    controls.append(hold);
    if(traffic.mode==='manual'){
@@ -102,6 +111,7 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
    }
   }
   prepareTraffic(s);
+  post.update();
   const day=Math.floor(s.minute/1440);
   const locked=traffic.day<0;
   const active=traffic.slots.filter(slot=>!slot.result);
@@ -110,9 +120,9 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
   date.textContent=tr('Hari ','Day ')+(day+1)+' · '+clock(Math.floor(s.minute));
   tally.textContent=tr('Hak lintas hari ini','Today’s fees')+'  +'+(traffic.daily[day+1]??0);
   // Do not replace controls while a native track picker is in use.
-  const key=[day,locked,traffic.mode,traffic.frequency,traffic.level,done.length,
+  const key=[day,locked,traffic.mode,traffic.meets,traffic.frequency,traffic.level,done.length,
    ...active.map(slot=>{
-    if(slot.used)return 'active'+slot.used;
+    if(slot.used)return 'active'+slot.used+slot.meet?.kind;
     const w=windowFor(slot);
     if(s.minute<w.start)return 'future';
     return 'ready'+(trafficTracks(r,slot).find(id=>!trackBlock(r,id,r.lastTick,w.duration))??0);
@@ -120,6 +130,8 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
   if(signature===key||(signature&&board.querySelector('select:focus')))return;
   if(!traffic.slots.some(slot=>expanded.has(slot.at)))expanded.clear();
   signature=key;
+  settings.querySelector('summary')!.textContent=tr('Pengaturan','Settings')+' · '+
+   (traffic.mode==='manual'?'Manual':tr('Otomatis','Automatic'))+' · '+frequencyLabel(traffic.frequency,frequencies.indexOf(traffic.frequency));
   help.textContent=locked?tr('Kereta langsung mulai melintas setelah layanan penumpang pertama selesai. Pengaturanmu akan dipakai saat itu.','Through traffic begins after your first passenger service. Your settings will apply then.'):
    tr('Kereta yang berhenti didahulukan. ','Stopping trains have priority. ')+(traffic.mode==='manual'?
     tr('Buka baris kereta dan pilih Izinkan. Izin bisa diberikan lebih awal.','Open a train and approve its passage, even in advance.'):

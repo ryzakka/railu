@@ -1,3 +1,4 @@
+import {jobNames} from './dispatch.ts';
 import type Phaser from 'phaser';
 import type {State} from './state';
 import {effectsContext,preferences} from './experience.ts';
@@ -16,11 +17,23 @@ export function trafficNotice(world:HTMLElement,tr:(id:string,en:string)=>string
   const traffic=s.rail.traffic;
   sign.hidden=true;
   if(!visible||!traffic)return;
+  const job=traffic.job;
   const run=traffic.active.find(t=>Math.abs(t.through.at-s.minute)<6);
   if(run){
    const name=patterns[run.through.kind].name;
    title.textContent=tr(...name)+' · '+tr('Jalur ','Track ')+run.lane+(run.service.direction==='east'?' →':' ←');
-   caption.textContent=tr('Melintas langsung. Jauhi tepi peron.','Nonstop train. Stand back from the edge.');
+   const meet=traffic.slots.find(q=>q.at===run.scheduled)?.meet;
+   caption.textContent=meet?(meet.kind==='pass'?tr('Menyusul ','Overtaking '):tr('Bersilang dengan ','Meeting '))+meet.name:
+    tr('Melintas langsung. Jauhi tepi peron.','Nonstop train. Stand back from the edge.');
+   sign.hidden=false;
+  }else if(job?.finishedAt!==undefined&&s.minute-job.finishedAt<14){
+   title.textContent=tr(...jobNames[job.kind]);
+   caption.textContent=job.status==='won'?tr('Misi berhasil · +','Task complete · +')+job.reward+tr(' koin',' coins'):
+    tr('Misi terlewat · tanpa denda','Missed · no penalty');
+   sign.hidden=false;
+  }else if(job?.status==='offer'&&(s.minute-job.announced<15||job.deadline-s.minute<=10)){
+   title.textContent=tr(...jobNames[job.kind]);
+   caption.textContent=tr('Permintaan operator · ','Operator request · ')+'+'+job.reward+' ›';
    sign.hidden=false;
   }else if(traffic.mode==='manual'){
    const slot=traffic.slots.find(row=>!row.used&&!row.result&&!row.permission&&windowFor(row).start<=s.minute);
@@ -95,8 +108,9 @@ export class PassingAudio{
 
 export function signalStaff(g:Phaser.GameObjects.Graphics,s:State,actors:Map<number,{image:Phaser.GameObjects.Sprite}>){
  g.clear();
- for(const t of s.rail.traffic?.active??[]){
-  const dt=s.minute-t.through.at;
+ const departures=s.rail.trips.filter(t=>t.phase==='leaving'&&!t.service.pass);
+ for(const t of [...s.rail.traffic?.active??[],...departures]){
+  const dt=s.minute-(t.through?.at??t.since);
   if(Math.abs(dt)>5)continue;
   const lane=s.rail.lanes.find(l=>l.id===t.lane);
   if(!lane)continue;

@@ -4,7 +4,7 @@ export function countryPlots(lanes:number){
  const plots:{model:number,x:number,y:number,w:number}[]=[];
  function place(model:number,x:number,y:number,w:number){plots.push({model,x,y,w});}
  if(lanes===1){
-  for(const [x,model,w] of [[5,3,9],[16,1,12],[29,0,9],[40,5,7],[52,2,10],[65,4,10],[79,3,9]])
+  for(const [x,model,w] of [[5,3,9],[16,1,12],[29,0,9],[40,5,7],[52,2,10],[65,4,10],[74.5,3,7]])
    place(model,x,36.8,w);
  }
  // Across the river. The centre is kept open for the footbridge.

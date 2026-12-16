@@ -15,7 +15,7 @@ export function nextDepartureGoal(s:State):TimeGoal|undefined{
  const active=s.rail.trips.reduce((soonest,trip)=>{
   const stop=trip.service.pass?0:trip.service.dwell;
   const at=trip.phase==='leaving'?trip.since+movement:
-   trip.phase==='stopped'?trip.since+stop:
+   trip.phase==='stopped'?Math.max(trip.meeting?.until??0,trip.since+stop):
    trip.phase==='entering'?trip.since+movement+stop:trip.scheduled+stop;
   return Math.min(soonest,Math.max(s.minute,at));
  },Infinity);

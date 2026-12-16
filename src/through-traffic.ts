@@ -1,5 +1,6 @@
 // Visiting operators use the same tracks as scheduled services. Keep their
 // manifests separate so they cannot generate tickets, freight or mission credit.
+import {planMeetings,priority,updateJob,type DispatchJob} from './dispatch.ts';
 import {depotWidth} from './depot.ts';
 import {firstContractTripCompleted} from './opening-mission.ts';
 import {approachLead,laneSignal,length,movement,trackOrder,type Car,type Livery,type LocoModel,type Rail,type Trip} from './railway.ts';
@@ -20,10 +21,11 @@ export const patterns:Record<string,Pattern>={
  night:{name:['Malam Savana','Savana Night'],model:'electric',cars:['sleeper','sleeper','dining','executive'],speed:11,paint:'blue_cream'},
 };
 export type Frequency='quiet'|'normal'|'busy';
-export type Slot={at:number,kind:string,east:boolean,track?:number,permission?:'hold'|'go',result?:'done'|'missed',used?:number};
-export type Passage={kind:string,speed:number,at:number,clear:number};
+export type Slot={special?:boolean,avoid?:number,meet?:{kind:'pass'|'cross',name:string,until:number},at:number,kind:string,east:boolean,track?:number,permission?:'hold'|'go',result?:'done'|'missed',used?:number};
+export type Passage={approach?:number,kind:string,speed:number,at:number,clear:number};
 export type PassingTrip=Trip & {through:Passage};
 export type Traffic={
+ job?:DispatchJob,meets?:boolean,
  mode:'auto'|'manual',frequency:Frequency,preferred:number,
  day:number,level:number,slots:Slot[],active:PassingTrip[],
  income:number,daily:Record<number,number>,
@@ -66,10 +68,11 @@ export function prepareTraffic(s:State,frequency?:Frequency){
  if(frequency)traffic.frequency=frequency;
  if(!trafficUnlocked(s))return traffic;
  if(traffic.day===day&&!changed&&traffic.level===s.progress.level)return traffic;
+ if(traffic.day!==day)delete traffic.job;
  const old=traffic.day===day?traffic.slots:[];
- const keep=old.filter(slot=>windowFor(slot).start<=s.minute||slot.permission||slot.track);
+ const keep=old.filter(slot=>windowFor(slot).start<=s.minute||slot.permission||slot.track||slot.special);
  const next=trafficPlan(day,s.progress.level,traffic.frequency).filter(slot=>
-  windowFor(slot).start>=Math.floor(s.minute)&&!keep.some(k=>k.at===slot.at));
+  windowFor(slot).start>=Math.floor(s.minute)&&traffic.job?.slot?.at!==slot.at&&!keep.some(k=>k.at===slot.at));
  traffic.slots=[...keep,...next].sort((a,b)=>a.at-b.at);
  traffic.day=day;
  traffic.level=s.progress.level;
@@ -77,10 +80,10 @@ export function prepareTraffic(s:State,frequency?:Frequency){
 }
 
 export function trafficTracks(r:Rail,slot:Slot){
- if(slot.track)return [slot.track];
+ if(slot.track)return slot.track===slot.avoid?[]:[slot.track];
  const preferred=r.traffic?.preferred;
- const priority=(id:number,platform:number)=>id===preferred?2:platform?0:1;
- return [...r.lanes].sort((a,b)=>priority(b.id,b.platform)-priority(a.id,a.platform)).map(l=>l.id);
+ const rank=(l:Rail['lanes'][number])=>l.id===preferred?3:l.bypass?2:l.platform?0:1;
+ return r.lanes.filter(l=>l.id!==slot.avoid).sort((a,b)=>rank(b)-rank(a)).map(l=>l.id);
 }
 // Reserve a stopping train's approach, including its depot transfer and
 // tomorrow's first arrival. A queued service also keeps its eligible tracks.
@@ -114,23 +117,30 @@ export function tickTraffic(s:State,now:number,onIncome?:IncomeListener){
   s.money+=fee;
   onIncome?.({kind:'transit',lane:t.lane,amount:fee});
  }
- for(const slot of traffic.slots){
-  if(slot.used||slot.result)continue;
-  const {start,lead,duration,deadline}=windowFor(slot);
-  if(now<start)continue;
+ const queue=traffic.slots.filter(slot=>!slot.used&&!slot.result&&windowFor(slot).start<=now);
+ queue.sort((a,b)=>priority(b)-priority(a)||a.at-b.at);
+ for(const slot of queue){
+  const {lead,duration,deadline}=windowFor(slot);
   if(now>deadline){slot.result='missed';continue;}
   if(slot.permission==='hold'||(traffic.mode==='manual'&&slot.permission!=='go'))continue;
   const lane=trafficTracks(r,slot).find(id=>!trackBlock(r,id,now,duration));
   if(!lane)continue;
   const p=patterns[slot.kind],id=-slot.at;
   const [from,to]=slot.east?['Lembah','Kirana']:['Kirana','Lembah'];
+  // A dedicated bypass can borrow the adjacent eastern approach only
+  // when its entire movement fits before the next scheduled reservation.
+  const approach=lane>1&&r.lanes.find(l=>l.id===lane)?.bypass&&lane-1!==slot.avoid
+   &&!trackBlock(r,lane-1,now,duration)
+   &&!queue.some(q=>q!==slot&&!q.used&&!q.result&&q.permission!=='hold')?lane-1:undefined;
   slot.used=lane;
   traffic.active.push({id,lane,phase:'entering',since:now,scheduled:slot.at,
-   through:{kind:slot.kind,speed:p.speed,at:now+lead,clear:now+duration},
+   through:{approach,kind:slot.kind,speed:p.speed,at:now+lead,clear:now+duration},
    service:{id,name:p.name[0],owner:'external',direction:slot.east?'east':'west',from,to,
     minute:slot.at%1440,days:[traffic.day%7],dwell:0,travel:duration,preferred:lane,pass:true,
     fare:0,fee:accessFee(slot),enabled:true,livery:p.paint,locoModel:p.model,cars:[...p.cars]}});
  }
+ planMeetings(r,now);
+ updateJob(s,now,onIncome);
 }
 export function visibleTrips(r:Rail):Trip[]{
  return r.traffic?.active.length?r.trips.concat(r.traffic.active):r.trips;

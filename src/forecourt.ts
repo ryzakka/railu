@@ -1,0 +1,92 @@
+import type Phaser from 'phaser';
+import type {GraphicsTheme} from './graphics-theme';
+import {TILE as T,type State} from './state';
+import {preferences} from './experience';
+import {lightingAt} from './atmosphere';
+
+const ink=0x342c43,cream=0xffe6b9;
+type Sprite=Phaser.GameObjects.Sprite;
+
+// Decorative actors stay outside the passenger manifest and never occupy
+// navigation cells, spend money, or queue for station services.
+export class Forecourt{
+ private people:Sprite[]=[];
+ private cart:Phaser.GameObjects.Graphics;
+ private shadows:Phaser.GameObjects.Graphics;
+ private taxi:Phaser.GameObjects.Image;
+ constructor(private scene:Phaser.Scene,private theme:GraphicsTheme){
+  this.shadows=scene.add.graphics().setDepth(.2);
+  this.cart=scene.add.graphics().setDepth(136);
+  this.taxi=scene.add.image(0,0,'road_car_1').setDepth(113);
+ }
+ private actor(id:number,model:string,x:number,y:number,facing:string,walk:boolean,time:number,gesture?:string){
+  const group='p_'+model,texture=this.theme.actor(group);
+  const pose=walk?'walk':gesture&&texture!==group?gesture:'idle';
+  const frame=walk?Math.floor(time/148+id)%4:pose==='idle'?0:Math.floor(time/540+id)%2+1;
+  const key=group+'_'+pose+'_'+facing+'_'+frame;
+  const image=this.people[id]??=this.scene.add.sprite(x,y,texture,key).setOrigin(.5,1);
+  if(image.frame.name!==key||image.texture.key!==texture)image.setTexture(texture,key);
+  image.setPosition(x,y).setScale(group===texture?1:.5).setDepth(y).setVisible(true);
+  this.shadows.fillStyle(ink,.23).fillEllipse(x,y,14,5);
+ }
+ update(s:State,time:number,active:boolean){
+  const g=this.cart.clear();
+  this.shadows.clear();
+  for(const p of this.people)if(p)p.setVisible(false);
+  this.taxi.setVisible(false);
+  if(!active)return;
+  const m=s.minute%1440,day=m>=345&&m<1240;
+  const rain=preferences.weather&&s.progress.weather==='rain';
+  const night=preferences.weather?lightingAt(s.minute).night:0;
+  const visit=s.rail.trips.find(t=>!t.service.pass&&t.phase!=='waiting');
+  const scenic=s.rail.traffic?.active.find(t=>Math.abs(t.through.at-s.minute)<8);
+  const box=(x:number,y:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(Math.round(x),Math.round(y),w,h);
+  // Snack cart with striped canopy, fruit crates and a hanging lantern.
+  if(!s.progress.land.includes(4)&&(day||rain)){
+   const x=34*T,y=8*T+4;
+   this.actor(0,'elder_man',x,y-3,'south',false,time);
+   this.shadows.fillStyle(ink,.26).fillEllipse(x,y,51,10);
+   for(const edge of [-17,16]){
+    box(x+edge,y-29,2,29,ink);box(x+edge-2,y-1,6,5,ink);box(x+edge,y,2,2,cream);
+   }
+   box(x-20,y-11,40,12,ink);box(x-18,y-10,36,9,0x248577);
+   for(let j=0;j<9;j++)box(x-17+4*j,y-13+j%2,3,5,[0xf27445,0xffc74b,0xbdda6a][j%3]);
+   box(x-23,y-32,46,12,ink);
+   for(let j=0;j<7;j++)box(x-21+6*j,y-30,6,9+j%2*2,j%2?cream:0xda5740);
+   g.fillStyle(0xffc656,.25*night).fillEllipse(x+19,y-16,37,33);
+   box(x+18,y-19,5,7,night>.3?0xffed9e:0xdf653b);
+   const phase=(time%17000)/17000;
+   const distance=rain?0:Math.max(0,Math.abs(phase-.5)-.12)*110;
+   this.actor(1,'tourist_woman',x+27+distance,y+4,phase<.62?'west':'east',distance>0,time,'purchase');
+  }
+  if(!s.progress.land.includes(5)&&(day||visit)){
+   const rush=m<540||m>=960&&m<1140;
+   const loop=rush?17000:27000,phase=time%loop;
+   if(phase<13500){
+    const shift=phase<3000?(1-phase/3000)**2*215:phase>10500?((phase-10500)/3000)**2*(-215):0;
+    this.theme.apply(this.taxi,'road_car_1');
+    this.taxi.setPosition(48*T+shift,7.63*T).setDisplaySize(37,16).setFlipX(true).setVisible(true);
+    this.taxi.setAlpha(Math.min(1,phase/600,(13500-phase)/600));
+    if(phase>=3000&&phase<10500){
+     const t=(phase-3000)/7500,pickup=visit?.phase==='stopped'||visit?.phase==='leaving';
+     const travel=Math.max(0,Math.min(1,(t-.1)/.72));
+     const x=(41.8+5.1*(pickup?travel:1-travel))*T;
+     for(let i=0;i<2;i++){
+      this.actor(2+i,i?'child_boy':'parent_woman',x+i*11,8.62*T-i*3,pickup?'east':'west',travel>0&&travel<1,time,'wave');
+      this.people[2+i].setAlpha(Math.min(1,t*15,(1-t)*15));
+     }
+    }
+   }
+  }
+  if(scenic&&s.rail.lanes[0].platform>=16){
+   const x=46*T,y=23.6*T;
+   if(!s.items.some(a=>Math.abs(a.x-46)<2&&a.y>=22)){
+    this.actor(4,'photographer_man',x,y,'south',false,time,'photo');
+    this.people[4].setAlpha(Math.min(1,8-Math.abs(scenic.through.at-s.minute)));
+    if(Math.abs(scenic.through.at-s.minute)<.28){
+     box(x-3,y-16,7,2,cream);box(x,y-19,2,8,cream);
+    }
+   }
+  }
+ }
+}
