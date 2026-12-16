@@ -195,6 +195,41 @@
   padding: 0 12px 10px;
   gap: 6px;
 }
+/* The three stops count separate passenger groups on the current train. */
+.boarding-flow:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  color: #264355;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  background: linear-gradient(#9dac9e,#9dac9e) center 11px / 66.67% 3px no-repeat;
+}
+.boarding-flow b {
+  display: block;
+  width: fit-content;
+  min-width: 25px;
+  margin: 0 auto 3px;
+  padding: 0 4px;
+  border: 2px solid #799284;
+  border-radius: 14px;
+  line-height: 21px;
+  background: #fffbed;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.boarding-flow b.active { border-color: #86572c; background: #ffd26e; color: #503417; }
+.boarding-flow span:nth-child(2) b.active { border-color: #184263; background: #285a81; color: white; }
+.boarding-flow span:last-child b.active { border-color: #135442; background: #16715a; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.rail-reduced-motion) .boarding-flow b.active { animation: boarding-arrival .24s ease-out; }
+  @keyframes boarding-arrival { from { transform: scale(.78); } 65% { transform: scale(1.12); } }
+}
+@media (max-width: 740px) {
+  .boarding-flow:not([hidden]) { font-size: 11px; }
+}
 #app #opening-mission.collapsed { width: fit-content; padding-bottom: 0; }
 #opening-mission.collapsed > :not(.mission-toggle) { display: none; }
 #opening-mission .mission-toggle {
@@ -301,8 +336,44 @@
   #app #opening-mission { left: 6px; width: min(265px, calc(100% - 60px)); }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  #app #opening-mission:not(.collapsed) { gap: 3px; padding-bottom: 5px; }
+  #app #opening-mission:not(.collapsed) {
+    gap: 3px;
+    padding-bottom: 5px;
+    max-height: calc(100dvh - var(--hud-height) - var(--nav-height) - 12px);
+    overflow-y: auto;
+  }
+  #app #opening-mission[data-step=run] .train-time-board {
+    grid-template-columns: 1fr 56px 1fr;
+    padding: 3px 4px;
+    gap: 3px;
+  }
+  #opening-mission .train-time-label { font-size: 11px; line-height: 1.1; }
+
+  #app #opening-mission[data-step=run] .opening-mission-action button { min-height: 33px; padding-block: 3px; }
   #opening-mission .mission-toggle { min-height: 32px; padding-block: 3px 6px; }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  #app #opening-mission[data-step=run]:not(.collapsed) { gap: 1px; width: 286px; }
+  #opening-mission .boarding-flow { background: none; margin-block: 1px; font-size: 11px; }
+  #opening-mission .boarding-flow b {
+    display: inline-block;
+    font-size: 12px;
+    min-width: 20px;
+    line-height: 16px;
+    padding: 0 2px;
+    margin: 0 3px 0 0;
+  }
+  #opening-mission .train-time-value { font-size: 16px; }
+  #app #opening-mission[data-step=run] p { font-size: 12px; line-height: 1.2; }
+  #app #opening-mission[data-step=run] .train-time-board { margin-block: 0; padding-block: 2px; }
+}
+@media (max-width: 640px) and (orientation: landscape) {
+  #app.playing .station-identity > div { display: none; }
+  #app.playing .hud-topline { flex: none; width: auto; }
+  #app.playing .hud-bottomline { flex: 1; gap: 4px; }
+  #app.playing .hud-metrics { gap: 4px; }
+  #app.playing .hud-stat { font-size: 10px; padding: 2px; }
 }
 
 @keyframes station-rise {

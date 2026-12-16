@@ -4,18 +4,18 @@ import {freshGame,advance} from '../src/state.ts';
 import {acceptOffer,addContractService} from '../src/regional.ts';
 import {campaignStatus,goodsSold,served,renovate} from '../src/progression.ts';
 import {beginTasks,availableRewards,collectReward} from '../src/task-book.ts';
-import {openingArrivalTime,recommendedOpeningOffer} from '../src/opening-mission.ts';
+import {suggestedContractSlot,recommendedOpeningOffer} from '../src/opening-mission.ts';
 import {recommendedSecondOffer} from '../src/station-grants.ts';
-import {movement,scheduleConflicts} from '../src/railway.ts';
+import {scheduleConflicts} from '../src/railway.ts';
 
 function activate(s,o){
  assert.ok(acceptOffer(s,o.id));
  const c=s.regional.contracts.at(-1);
  for(const w of c.windows){
+  let {minute,dwell}=suggestedContractSlot(s,c,w);
   const draft={name:o.operatorName,owner:'external',usage:'passenger',cars:o.cars,livery:o.livery,
-   from:o.origin,to:o.destination,direction:o.direction,days:w.days,dwell:w.minDwell,
+   from:o.origin,to:o.destination,direction:o.direction,days:w.days,dwell,
    travel:120,preferred:1,trackPolicy:'fixed',pass:false,fare:0,fee:o.fee,enabled:true};
-  let minute=openingArrivalTime(w,s.minute,movement);
   while(minute<=w.endMinute&&scheduleConflicts(s.rail,{...draft,minute}).length)minute++;
   assert.ok(addContractService(s,c.id,w.id,{...draft,minute,enabled:false}));
  }

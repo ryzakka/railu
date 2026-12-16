@@ -1,5 +1,5 @@
 import {catalog} from './catalog.ts';
-import {recentDepartures} from './departure-report.ts';
+import {missedCount,missCauses,recentDepartures,type MissCause} from './departure-report.ts';
 import {secondDailyContractRoute} from './station-grants.ts';
 import {dialogueCast} from './dialogue-cast.ts';
 import {campaignChapters} from './progression.ts';
@@ -17,7 +17,9 @@ export type StationDialogue = {
   action?:{label:Localized;route:string};
 };
 
-type Milestone = StationDialogue & { reached:(state:State)=>boolean; route?:(state:State)=>string };
+type Milestone = Omit<StationDialogue,'lines'> & {
+  lines:StationDialogue['lines']|((state:State)=>StationDialogue['lines']);
+  reached:(state:State)=>boolean; route?:(state:State)=>string };
 
 export const firstTrainBriefing:StationDialogue={
   id:'opening-briefing',
@@ -28,15 +30,41 @@ export const firstTrainBriefing:StationDialogue={
   action:{label:['Pilih kontrak','Choose contract'],route:openingCatalogRoute},
 };
 
+const boardingAdvice:Record<MissCause,Localized>={
+  boarding_time:['Ada yang sudah punya tiket, tapi belum sampai ke kereta. Coba tambah waktu berhenti atau perpendek jalan dari loket ke peron.','Some ticket holders ran out of time. Try a longer stop or a shorter walk from the counter to the platform.'],
+  platform_access:['Ada yang tak bisa mencapai peron. Pastikan jalur dari loket sampai ke pintu peron terbuka.','Some passengers couldn’t reach the platform. Check the path from the counter to the platform entrance.'],
+  ticket_queue:['Antrean belum habis saat kereta berangkat. Coba pasang mesin tiket di dekat pintu masuk.','People were still in line at departure. Try placing a ticket machine near the entrance.'],
+  ticket_pending:['Ada yang belum selesai membeli tiket. Tambah waktu berhenti supaya mereka sempat naik.','Some passengers were still buying tickets. Allow a longer stop so they can board.'],
+  ticket_unavailable:['Ada yang tak bisa membeli tiket. Periksa jam kerja petugas dan jalan menuju loket.','Some passengers couldn’t buy tickets. Check the clerk’s shift and the path to the counter.'],
+  capacity:['Kereta penuh! Coba buka perjalanan lain ke tujuan yang sama.','The train was full! Try adding another service to the same destination.'],
+  cancelled:['Ada perjalanan yang batal. Periksa konflik jalur di jadwal.','A trip was cancelled. Check the timetable for track conflicts.'],
+};
+
+function firstTripLines(s:State):DialogueLine[]{
+  const contracts=s.regional.contracts.filter(c=>c.category!=='freight');
+  const report=recentDepartures(s.rail,s.minute).find(r=>r.passengerService&&r.delay!==undefined&&
+    contracts.some(c=>c.serviceIds?.includes(r.serviceId)||c.serviceId===r.serviceId||
+      s.rail.services.some(v=>v.id===r.serviceId&&v.contractId===c.id)));
+  const missed=report?missedCount(report):0;
+  const cause=report&&missCauses.filter(c=>report.misses[c]).sort((a,b)=>report.misses[b]!-report.misses[a]!)[0];
+  const result:Localized=report
+    ?[`${report.boarded} naik, ${missed} tertinggal.`,`${report.boarded} boarded, ${missed} left behind.`]
+    :['Kereta melaju!','Off we go!'];
+  const advice:Localized=cause?boardingAdvice[cause]:report?.boarded
+    ?['Semuanya naik! Saat kita menambah jadwal, jaga agar jalan dari loket ke peron tetap lapang.','Everyone made it! As we add services, keep the path from the counter to the platform clear.']
+    :['Beri penumpang waktu untuk datang dan membeli tiket. Coba jadwalkan kereta berikutnya sedikit lebih siang.','Give passengers time to arrive and buy tickets. Try scheduling the next train a little later.'];
+  return [
+    {speaker:'bayu',copy:[`${result[0]} Ambil 500 koin di Tugas → Hadiah.`,`${result[1]} Collect 500 coins in Tasks → Gifts.`]},
+    {speaker:'nisa',copy:advice},
+    {speaker:'ratri',pose:'smile',copy:['Bagus. Jalankan dua kontrak harian, masing-masing dengan satu perjalanan tepat waktu. Setelah 100 penumpang naik atau turun, kita mendapat bantuan renovasi 3.000 koin.','Well done. Run two daily contracts, each with an on-time trip. Once 100 passengers have boarded or alighted, we’ll earn a 3,000-coin renovation grant.']},
+  ];
+}
+
 const milestones:readonly Milestone[] = [
   {
     id:'first-trip',
     reached:firstContractTripCompleted,
-    lines:[
-      {speaker:'bayu',copy:['Kereta melaju! Ambil 500 koin di Tugas → Hadiah.','Off we go! Collect 500 coins in Tasks → Gifts.']},
-      {speaker:'nisa',copy:['Saat kereta berikutnya datang, perhatikan antrean loket. Kalau mulai padat, buka Informasi untuk melihat loket mana yang perlu dibantu.','Watch the ticket line when the next train comes in. If it gets busy, open Information to see which counter needs help.']},
-      {speaker:'ratri',pose:'smile',copy:['Bagus. Jalankan dua kontrak harian, masing-masing dengan satu perjalanan tepat waktu. Setelah 100 penumpang naik atau turun, kita mendapat bantuan renovasi 3.000 koin.','Well done. Run two daily contracts, each with an on-time trip. Once 100 passengers have boarded or alighted, we’ll earn a 3,000-coin renovation grant.']},
-    ],
+    lines:firstTripLines,
     action:{label:['Lanjutkan ke kontrak harian','Continue to daily contracts'],route:'progress:0'},
     route:secondDailyContractRoute,
   },
@@ -100,11 +128,12 @@ export function stationDialogueQueue(initial:State){
       for(const scene of milestones){
         if(observed.has(scene.id)||!scene.reached(state))continue;
         observed.add(scene.id);
+        const lines=typeof scene.lines==='function'?scene.lines(state):scene.lines;
         if(scene.route&&scene.action){
           const route=scene.route(state);
           const label=route==='progress:0'?['Lihat bantuan renovasi','View renovation grant'] as const:scene.action.label;
-          pending.push({...scene,action:{label,route}});
-        }else pending.push(scene);
+          pending.push({...scene,lines,action:{label,route}});
+        }else pending.push({...scene,lines});
       }
     },
     next(){return pending.shift();},

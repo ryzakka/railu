@@ -49,6 +49,7 @@ test('decoration placement rejects occupied walkway cells, rail and existing fix
  worker.pos={x:43,y:14};
  assert.equal(valid(s,'stationFountain',43,14),false);
  assert.equal(valid(s,'flowerBox',42,25),false);
- assert.equal(valid(s,'luggageTrolley',23,10),false);
+ const counter=s.items.find(item=>item.kind==='ticket')!;
+ assert.equal(valid(s,'luggageTrolley',counter.x,counter.y),false);
  assert.equal(valid(s,'stationBunting',40,21),false);
 });

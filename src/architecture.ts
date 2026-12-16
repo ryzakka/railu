@@ -133,7 +133,7 @@ export function validateDraft(s:State,d:Draft):string[]{
    }
   }
   for(const role of facilityRoles(n,a.id)){
-   const t=topology(n,role),r=reachable(t,entrance),g=staffSpot(a,{...t,path:()=>undefined},role);
+   const t=topology(n,role),r=reachable(t,entrance),g=staffSpot(a,t,role);
    if(!g||!has(r,g))errors.add('staffFacility:'+a.id);
   }
  }

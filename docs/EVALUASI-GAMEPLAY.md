@@ -1,5 +1,25 @@
 # Evaluasi gameplay Rail U
 
+## Keberangkatan pertama
+
+Pada stasiun baru, loket kini berada di dekat pintu masuk. Pegawai memulai giliran di pos masing-masing dan bangku berada di sisi lorong. Memuat simpanan lama tetap memakai tata letak dan posisi pegawainya sendiri.
+
+| Uji kontrak pengumpan pada pukul 06.00 | Tiba | Berhenti | Naik | Tertinggal | Menit kekurangan petugas |
+| --- | --- | --- | --- | --- | --- |
+| Stasiun lama di komit a180287 | 06.30 | 10 menit | 0 | 3 | 18 |
+| Stasiun baru dengan jadwal lama | 06.30 | 10 menit | 3 | 0 | 0 |
+| Stasiun baru dengan jadwal usulan | 06.40 | 15 menit | 9 | 0 | 0 |
+
+Ketiga penumpang yang tertinggal di tata letak lama sudah memegang tiket saat kereta berangkat. Memindahkan loket mempersingkat jalan mereka ke peron. Pada jadwal usulan, waktu tambahan sebelum kereta tiba memberi kesempatan kepada lebih banyak penumpang untuk datang. Pemain tetap bisa mengatur jam tiba dan lama berhenti.
+
+Kartu misi menunjukkan tiga kelompok penumpang untuk satu keberangkatan. Jumlahnya berubah saat mereka membeli tiket dan naik kereta. Setelah kereta berangkat, Bayu menyampaikan hasil perjalanan dan Nisa memberi saran sesuai penyebab terbanyak penumpang tertinggal.
+
+[Lihat tampilan desktop](perjalanan-pertama/peron.png) · [Lihat tampilan ponsel](perjalanan-pertama/ponsel.png) · [Lihat tampilan mendatar](perjalanan-pertama/mendatar.png)
+
+Ulangi pengujian dengan `node --experimental-strip-types --test tests/opening-service.test.ts` dan `node --experimental-strip-types scripts/playthrough.mjs`. Dalam simulasi dua kontrak pada 1× selama 30 menit, 145 penumpang naik atau turun dan renovasi berlangsung pada menit ke-25. Hasil ini bergantung pada jadwal, penagihan hadiah dan keputusan renovasi dalam skrip.
+
+## Evaluasi sebelumnya
+
 Evaluasi dimulai dari main setelah PR #25 (bdf99cc). Pengamatan mencakup alur dari layar awal ke kontrak, penjadwalan, keberangkatan pertama, bab kedua dan klaim hadiah di Chromium. Simulasi melengkapi pengamatan dengan angka yang dapat diulang. Ini belum merupakan riset pemain manusia atau pengukuran retensi.
 
 ## Tiga puluh menit pertama

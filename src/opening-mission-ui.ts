@@ -1,6 +1,7 @@
 import {eventSpeed} from './event-time';
 import type {Focus} from './task-book-ui';
-import {openingMission} from './opening-mission';
+import {missedCount} from './departure-report';
+import {openingMission,openingPassengers} from './opening-mission';
 import {trainTimeBoard} from './station-board';
 import {liveBoardTimes,scheduledBoardTimes} from './train-board-times';
 import type {State} from './state';
@@ -39,7 +40,16 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
  shortcut.className='mission-extra';
  shortcut.hidden=true;
  actionRow.append(action,shortcut);
- root.append(toggle,objective,timing.root,detail,actionRow);
+ const flow=document.createElement('div');
+ flow.className='boarding-flow';
+ const counts=[tr('Beli tiket','No ticket'),tr('Bertiket','Ticketed'),tr('Sudah naik','On board')].map(label=>{
+  const stop=document.createElement('span');
+  const number=document.createElement('b');
+  stop.append(number,label);
+  flow.append(stop);
+  return number;
+ });
+ root.append(toggle,objective,timing.root,detail,flow,actionRow);
  let runAction:()=>void=()=>{};
  action.onclick=()=>runAction();
  function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
@@ -53,6 +63,7 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
   text(shortcut,jumping?tr('Hentikan ■','Stop ■'):upcoming?tr('Ke awal acara »','Skip to start »'):invite?tr('Undangan warga ✦','Town invitation ✦'):tr('Ke keberangkatan »','Next departure »'));
   shortcut.onclick=()=>open(!jumping&&invite?'book:agenda':!jumping&&upcoming?'time:occasion':'time:next');
   if(focus){
+   flow.hidden=true;
    if(root.dataset.step!=='task')collapse(false);
    root.dataset.step='task';
    root.hidden=false;
@@ -76,6 +87,7 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
   root.hidden=!mission;
   if(!mission)return;
   timing.root.hidden=mission.step!=='run';
+  if(mission.step!=='run')flow.hidden=true;
   if(root.dataset.step!==mission.step){
    root.dataset.step=mission.step;
    const step=mission.step==='contract'?1:mission.step==='schedule'?2:3;
@@ -99,6 +111,14 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
     ?liveBoardTimes(mission.trip,s.minute)
     :scheduledBoardTimes(mission.at,mission.service.dwell,mission.service.pass);
    timing.update(times,mission.phase);
+   const {unticketed,ticketed,boarded}=openingPassengers(s,mission.service.id,mission.at);
+   flow.hidden=mission.phase==='leaving'||unticketed+ticketed+boarded===0;
+   if(!flow.hidden){
+    [unticketed,ticketed,boarded].forEach((n,i)=>{
+     text(counts[i],String(n));
+     counts[i].classList.toggle('active',n>0);
+    });
+   }
    const timetable=`${tr('Hari','Day')} ${Math.floor(mission.at/1440)+1} · ${tr('Jalur','Track')} ${mission.lane}`;
    if(mission.phase==='upcoming'){
     text(objective,tr('Tunggu kereta tiba','Wait for the train'));
@@ -118,7 +138,10 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
      leaving:tr('Kereta sedang berangkat','Train departing'),
     };
     text(objective,phases[mission.phase]);
-    text(detail,`${mission.service.name} · ${tr('Jalur','Track')} ${mission.lane}`);
+    if(mission.phase==='leaving'){
+     const missed=missedCount({misses:mission.trip.passengerMisses??{}});
+     text(detail,tr(`${boarded} naik · ${missed} tertinggal`,`${boarded} boarded · ${missed} left behind`));
+    }else text(detail,`${mission.service.name} · ${tr('Jalur','Track')} ${mission.lane}`);
     text(action,tr('Lihat peron','View platform'));
     runAction=()=>focusPlatform(mission.lane);
    }
