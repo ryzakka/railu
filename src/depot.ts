@@ -1,7 +1,8 @@
 import {carTiles,locomotiveTiles,maxPlatformLength} from './rail-dimensions.ts';
-import {ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
+import {movement,ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
 export type DepotJob={name:string,ids:number[],fleetId?:number,remaining:number,total:number};
-export type Depot={storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
+export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;end:number};
+export type Depot={transfer?:ParkingTransfer;assigned?:Record<number,number>;storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
 export const depotTrackLength=maxPlatformLength;
 export const depotStart=96,depotEnd=depotStart+depotTrackLength,depotSpine=depotEnd+10,depotWidth=depotSpine+10;
 export const depotLeadRow=40, workshopRow=46, depotExtendCost=900, shuntMinutes=12, deliveryMinutes=12, parkingGap=45;
@@ -11,13 +12,13 @@ export const depotTrackCount=(r:Rail)=>(r.depot?.storage??2)+(r.depot?.parking??
 export const unitLength=(u:Unit)=>u.kind==='loco'?locomotiveTiles:carTiles;
 export type Berth={track:number,x:number,row:number,ids:number[],fleetId?:number,length:number};
 export const depotHeight=(r:Rail)=>r.depot?depotTrackRow(depotTrackCount(r)-1)+6:38;
-export function layoutDepot(r:Rail):{berths:Berth[],overflow:number[]} {const d=r.depot;if(!d)return {berths:[],overflow:[]};const units=ensureDepot(r),berths:Berth[]=[],overflow:number[]=[],used=new Set<number>();for(const f of [...r.fleet].sort((a,b)=>Number(!!d.preferred[b.id])-Number(!!d.preferred[a.id])||a.id-b.id)){const wanted=d.preferred[f.id];const n=wanted>=1&&wanted<=d.parking&&!used.has(wanted)?wanted:Array.from({length:d.parking},(_,i)=>i+1).find(i=>!used.has(i));if(!n||length(f.cars)>depotTrackLength){overflow.push(...(f.unitIds??[]));continue;}used.add(n);berths.push({track:n,x:depotStart,row:depotTrackRow(d.storage+n-1),ids:f.unitIds??[],fleetId:f.id,length:length(f.cars)});}let track=1,x=depotStart;for(const u of units.filter(u=>!unitOwner(r,u.id)).sort((a,b)=>a.id-b.id)){const w=unitLength(u);if(x+w>depotEnd){track++;x=depotStart;}if(track>d.storage){overflow.push(u.id);continue;}berths.push({track,x,row:depotTrackRow(track-1),ids:[u.id],length:w});x+=w;}return {berths,overflow};}
+export function layoutDepot(r:Rail):{berths:Berth[],overflow:number[]} {const d=r.depot;if(!d)return {berths:[],overflow:[]};const units=ensureDepot(r),berths:Berth[]=[],overflow:number[]=[],used=new Set<number>();for(const f of [...r.fleet].sort((a,b)=>Number(!!d.preferred[b.id])-Number(!!d.preferred[a.id])||a.id-b.id)){const wanted=d.preferred[f.id]??d.assigned?.[f.id]??0;const n=wanted>=1&&wanted<=d.parking&&!used.has(wanted)?wanted:Array.from({length:d.parking},(_,i)=>i+1).find(i=>!used.has(i));if(!n||length(f.cars)>depotTrackLength){overflow.push(...(f.unitIds??[]));continue;}used.add(n);berths.push({track:n,x:depotStart,row:depotTrackRow(d.storage+n-1),ids:f.unitIds??[],fleetId:f.id,length:length(f.cars)});}let track=1,x=depotStart;for(const u of units.filter(u=>!unitOwner(r,u.id)).sort((a,b)=>a.id-b.id)){const w=unitLength(u);if(x+w>depotEnd){track++;x=depotStart;}if(track>d.storage){overflow.push(u.id);continue;}berths.push({track,x,row:depotTrackRow(track-1),ids:[u.id],length:w});x+=w;}return {berths,overflow};}
 export function activateDepot(r:Rail){if(r.depot)return r.depot;ensureDepot(r);const d:Depot=r.depot={storage:2,parking:Math.max(2,r.fleet.length),preferred:{},delivery:{},returning:{},staged:{}};while(layoutDepot(r).overflow.length)d.storage++;return d;}
-export function extendDepot(w:Wallet,kind:'storage'|'parking'){const d=activateDepot(w.rail);if(w.money<depotExtendCost||d[kind]>=240)return false;w.money-=depotExtendCost;d[kind]++;return true;}
-export function canStore(r:Rail,units:Unit[],fleet?:Fleet){if(!r.depot)return true;if(r.depot.job)return false;const copy=structuredClone(r);copy.units=[...ensureDepot(copy),...units];if(fleet)copy.fleet.push(fleet);return !layoutDepot(copy).overflow.length;}
+export function extendDepot(w:Wallet,kind:'storage'|'parking'){const d=activateDepot(w.rail);if(d.transfer||w.money<depotExtendCost||d[kind]>=240)return false;w.money-=depotExtendCost;d[kind]++;return true;}
+export function canStore(r:Rail,units:Unit[],fleet?:Fleet){if(!r.depot)return true;if(r.depot.job||r.depot.transfer)return false;const copy=structuredClone(r);copy.units=[...ensureDepot(copy),...units];if(fleet)copy.fleet.push(fleet);return !layoutDepot(copy).overflow.length;}
 export function depotLeadBusy(r:Rail,now:number){
  const d=r.depot;
- return !!d&&(r.trips.some(t=>t.shuntFrom!==undefined&&t.phase==='entering'&&now<t.since)
+ return !!d&&((d.transfer?.end??0)>now||r.trips.some(t=>t.shuntFrom!==undefined&&t.phase==='entering'&&now<t.since)
   ||Object.values(d.returning).some(start=>start+shuntMinutes>now)
   ||Object.values(d.delivery).some(ready=>ready-deliveryMinutes<=now&&now<ready));
 }
@@ -26,15 +27,41 @@ export function markDelivery(r:Rail,ids:number[]){
  if(!d)return;
  const booked=r.trips.filter(t=>t.shuntFrom!==undefined&&t.phase==='entering').map(t=>t.since);
  const returns=Object.values(d.returning).map(start=>start+shuntMinutes);
- const end=Math.max(r.lastTick,...Object.values(d.delivery),...booked,...returns)+deliveryMinutes;
+ const end=Math.max(r.lastTick,d.transfer?.end??0,...Object.values(d.delivery),...booked,...returns)+deliveryMinutes;
  for(const id of ids)d.delivery[id]=end;
 }
 export function unitReady(r:Rail,id:number){return !r.depot||((r.depot.delivery[id]??0)<=r.lastTick&&!r.depot.job?.ids.includes(id));}
-export function depotFleetBusy(r:Rail,id:number){const d=r.depot,f=r.fleet.find(f=>f.id===id);return !!d&&(d.job?.fleetId===id||(d.returning[id]??-100)+shuntMinutes>r.lastTick||!!f?.unitIds?.some(id=>!unitReady(r,id)));}
-export function setParking(r:Rail,id:number,track:number){const d=r.depot;if(!d||d.job||!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||!Number.isInteger(track)||track<0||track>d.parking)return false;if(track&&layoutDepot(r).berths.some(b=>b.fleetId!==undefined&&b.fleetId!==id&&b.track===track))return false;if(track)d.preferred[id]=track;else delete d.preferred[id];return true;}
+export function depotFleetBusy(r:Rail,id:number){const d=r.depot,f=r.fleet.find(f=>f.id===id);return !!d&&(d.transfer?.fleetId===id||d.job?.fleetId===id||(d.returning[id]??-100)+shuntMinutes>r.lastTick||!!f?.unitIds?.some(id=>!unitReady(r,id)));}
+export function setParking(r:Rail,id:number,track:number){const d=r.depot;if(!d||d.transfer||d.job||!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||!Number.isInteger(track)||track<0||track>d.parking)return false;if(track&&layoutDepot(r).berths.some(b=>b.fleetId!==undefined&&b.fleetId!==id&&b.track===track))return false;if(track)d.preferred[id]=track;else delete d.preferred[id];
+ if(d.assigned)delete d.assigned[id];
+ return true;}
+// A manual move reserves the yard lead. Auto routing still owns all scheduled runs.
+export function shuntParking(r:Rail,id:number,track:number){
+ const d=r.depot,now=r.lastTick;
+ if(!d||d.transfer||d.job||!fleetEditable(r,id)||depotLeadBusy(r,now))return false;
+ const berths=layoutDepot(r).berths.filter(b=>b.fleetId!==undefined);
+ const origin=berths.find(b=>b.fleetId===id);
+ if(!origin||!Number.isInteger(track)||track<0||track>d.parking)return false;
+ if(!track||track===origin.track){
+  // Returning to automatic mode must not teleport parked trains.
+  if(!setParking(r,id,track))return false;
+  (d.assigned??={})[id]=origin.track;
+  return true;
+ }
+ if(berths.some(b=>b.track===track))return false;
+ const end=now+shuntMinutes;
+ if(Object.values(d.delivery).some(ready=>ready>now&&ready-deliveryMinutes<end))return false;
+ if(r.fleet.some(f=>nextFleetArrival(r,f.id,now)<end+movement+shuntMinutes))return false;
+ // Keep every other consist in place while the new preference is allocated.
+ d.assigned=Object.fromEntries(berths.map(b=>[b.fleetId!,b.track]));
+ d.preferred[id]=track;
+ d.transfer={fleetId:id,from:origin.track,to:track,start:now,end};
+ return true;
+}
 export function cancelAssembly(r:Rail){if(!r.depot?.job)return false;delete r.depot.job;return true;}
 export function queueAssemblyIssue(w:Wallet,name:string,ids:number[],fleetId?:number):AssemblyIssue|undefined{
  const r=w.rail,d=r.depot;
+ if(d?.transfer)return {code:'fleet-busy',name:r.fleet.find(f=>f.id===d.transfer!.fleetId)?.name};
  if(d?.job)return {code:'job',name:d.job.name};
  const plan=fleetAssemblyPlan(w,name,ids,fleetId);
  if('issue' in plan)return plan.issue;
@@ -67,6 +94,7 @@ export function assemblyJobIssue(w:Wallet):AssemblyIssue|undefined{
 export function tickDepot(w:Wallet,now:number){
  const r=w.rail,d=r.depot;
  if(!d)return;
+ if(d.transfer&&now>=d.transfer.end)delete d.transfer;
  for(const [id,end] of Object.entries(d.delivery))if(end<=now)delete d.delivery[Number(id)];
  for(const [id,start] of Object.entries(d.returning))if(start+shuntMinutes<=now){
   delete d.returning[Number(id)];
@@ -152,6 +180,20 @@ export function berthPosition(r:Rail,b:Berth,minute:number,offset=0,width=0){
  const start=b.fleetId!==undefined?d.returning[b.fleetId]:undefined;
  const outbound=b.fleetId!==undefined?r.trips.find(t=>t.service.fleetId===b.fleetId&&t.shuntFrom!==undefined&&minute<t.since):undefined;
  const x=b.x+offset;
+ const move=d.transfer;
+ if(move&&move.fleetId===b.fleetId){
+  // Pull the tail past the common turnout, then reverse along the other siding.
+  // Both paths share the same straight spine beyond the upper connector.
+  const from=depotTrackRow(d.storage+move.from-1);
+  const common=Math.min(from,b.row)-6;
+  const phase=clamp((minute-move.start)/(move.end-move.start));
+  const row=phase<.5?from:b.row;
+  const path=depotExit(row);
+  const distance=pathLength(path)-(depotWidth-depotSpine)-(common-depotLeadRow);
+  const leg=Math.min(1,Math.min(phase,1-phase)*2.12);
+  const eased=leg*leg*(3-2*leg);
+  return pathPose(path,distance*eased+offset,width);
+ }
  if(start!==undefined&&b.fleetId!==undefined&&d.workshopReturn?.[b.fleetId]){
   const path=depotTransfer({x:depotStart+offset,y:workshopRow},{x,y:b.row});
   return pathPose(path,pathLength(path)*clamp((minute-start)/shuntMinutes),width);

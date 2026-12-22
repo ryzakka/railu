@@ -15,3 +15,37 @@ test('parked owned train shunts before entering, without double occupancy',()=>{
 
 test('short regional turnaround waits outside depot, then returns when schedule is removed',()=>{const w=world();w.rail.services=[];activateDepot(w.rail);buyFleet(w,'A',['economy'],'green_gold');advance(w,12);const f=w.rail.fleet[0];w.rail.away[f.id]=380;w.rail.services.push({id:99,name:'A',owner:'owned',fleetId:f.id,cars:f.cars,livery:f.livery,from:'Arunika',to:'Kirana',direction:'west',minute:400,days:[0],dwell:10,travel:30,preferred:1,pass:false,fare:10,fee:0,enabled:true});tickRail(w,380);assert.equal(w.rail.depot!.staged![f.id],true);assert.equal(parkedFleet(w.rail,f.id),false);w.rail.services[0].enabled=false;advance(w,1);assert.equal(w.rail.depot!.staged![f.id],undefined);assert.equal(w.rail.depot!.returning[f.id],381);});
 test('cancel assembly releases reserved units without charging or deleting them',()=>{const w=world();activateDepot(w.rail);buyUnit(w,'heritage_diesel','green_gold');buyUnit(w,'economy','green_gold');advance(w,24);const ids=w.rail.units!.map(u=>u.id),money=w.money;assert.ok(queueAssembly(w,'A',ids));assert.ok(cancelAssembly(w.rail));assert.equal(w.money,money);assert.ok(ids.every(id=>unitReady(w.rail,id)));advance(w,25);assert.equal(w.rail.fleet.length,0);assert.deepEqual(w.rail.units!.map(u=>u.id),ids);});
+
+import {depotLeadBusy,shuntParking,shuntMinutes} from '../src/depot.ts';
+test('manual parking transfer holds the lead, follows the spine and survives a save',()=>{
+ const w=world(),r=w.rail;
+ r.services=[];
+ activateDepot(r);
+ assert.ok(buyFleet(w,'Kenanga',['economy','business'],'green_gold'));
+ assert.ok(buyFleet(w,'Melati',['economy'],'green_gold'));
+ advance(w,24);
+ assert.ok(extendDepot(w,'parking'));
+ const [a,b]=r.fleet;
+ const from=layoutDepot(r).berths.find(x=>x.fleetId===a.id)!;
+ assert.equal(shuntParking(r,a.id,2),false);
+ assert.ok(shuntParking(r,a.id,3));
+ assert.equal(layoutDepot(r).berths.find(x=>x.fleetId===b.id)?.track,2);
+ const to=layoutDepot(r).berths.find(x=>x.fleetId===a.id)!;
+ const start=r.lastTick;
+ assert.equal(berthPosition(r,to,start,4,8).y,from.row);
+ assert.equal(berthPosition(r,to,start+shuntMinutes,4,8).y,to.row);
+ assert.ok(depotLeadBusy(r,start));
+ assert.equal(shuntParking(r,b.id,1),false);
+ assert.equal(dismantleFleet(w,a.id),false);
+ advance(w,6);
+ const save=JSON.parse(JSON.stringify(w));
+ for(const offset of [4,14,26]){
+  const p=berthPosition(save.rail,to,start+5.99,offset,8);
+  const q=berthPosition(save.rail,to,start+6.01,offset,8);
+  assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<.01);
+ }
+ advance(save,6);
+ assert.equal(save.rail.depot.transfer,undefined);
+ assert.equal(depotLeadBusy(save.rail,start+12),false);
+ assert.equal(layoutDepot(save.rail).berths.find(x=>x.fleetId===a.id)?.track,3);
+});

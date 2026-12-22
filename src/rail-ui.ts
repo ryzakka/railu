@@ -9,7 +9,7 @@ import {trainTimeBoard} from './station-board';
 import {liveBoardTimes,scheduledBoardTimes} from './train-board-times';
 import {fleetReport} from './finance';
 import {staffName,effectiveFacility,platformFacility,onShift} from './employees';
-import {activateDepot,canStore,cancelAssembly,layoutDepot,extendDepot,unitReady,queueAssembly,queueAssemblyIssue,assemblyJobIssue,sellUnit,saleValue,setParking,depotTrackLength,depotExtendCost,depotLeadBusy,nextFleetArrival,parkedFleet} from './depot';
+import {activateDepot,canStore,cancelAssembly,layoutDepot,extendDepot,unitReady,queueAssembly,queueAssemblyIssue,assemblyJobIssue,sellUnit,saleValue,shuntParking,shuntMinutes,depotTrackLength,depotExtendCost,depotLeadBusy,nextFleetArrival,parkedFleet} from './depot';
 import {setPlatformUsage,platformUsage,platformLengthLimit,plannedLane,requiresExtendedPlatform,movement,type PlatformUsage} from './railway';
 import {vehicleCatalog,dailyTimetable,nextArrival,type VehicleCategory} from './game-flow';
 import {contractCapacity} from './regional.ts';
@@ -65,6 +65,8 @@ function fleet(){
   const train=r.fleet.find(f=>f.id===id)!;
   const active=r.trips.find(t=>t.service.fleetId===id&&t.phase!=='waiting');
   if(active)return active.shuntFrom!==undefined&&r.lastTick<active.since?tr('Langsir keluar','Shunting out'):phase(active.phase);
+  const transfer=r.depot?.transfer;
+  if(transfer?.fleetId===id)return tr('Langsir ','Shunt ')+`D${transfer.from} → D${transfer.to} · ${transfer.end-r.lastTick} min`;
   if(r.away[id])return tr('Dalam perjalanan','Away');
   if(r.depot?.staged?.[id])return tr('Siaga di luar peta','Staged off-map');
   if(r.depot?.job?.fleetId===id)return tr('Di bengkel','In workshop');
@@ -124,9 +126,17 @@ function fleet(){
    pick.disabled=!!i&&berths.some(b=>b.fleetId!==undefined&&b.fleetId!==f.id&&b.track===i);
    places.append(pick);
   }
-  const save=button(tr('Simpan parkir','Save parking'),()=>change(setParking(r,f.id,desired)));
-  save.disabled=!fleetEditable(r,f.id)||!!depot.job;
-  parking.append(places,save);
+  const save=button(tr('Terapkan pilihan','Apply choice'),()=>{
+   const ok=shuntParking(r,f.id,desired);
+   change(ok);
+   if(!ok)note.textContent=tr('Periksa jalur kosong, akses depo dan keberangkatan dalam 42 menit ke depan.',
+    'Check the free siding, depot access and departures in the next 42 minutes.');
+   if(ok&&r.depot?.transfer)world?.focusDepot();
+  });
+  save.disabled=!fleetEditable(r,f.id)||!!depot.job||!!depot.transfer;
+  parking.append(places,el('p',tr(`Pilih jalur kosong untuk melangsir selama ${shuntMinutes} menit. Otomatis mempertahankan posisi saat ini.`,
+    `Choose a free siding for a ${shuntMinutes}-minute shunt. Auto keeps the current position.`)),save);
+  if(depot.transfer&&world)parking.append(button(tr('Lihat langsiran','View shunt'),world.focusDepot));
   card.append(parking);
  }
  const fin=fleetReport(r,f.id,r.lastTick);
@@ -569,8 +579,13 @@ function render(){
  else if(fleetPages.includes(tab))depot();
  else schedule();
 }
+let moving=s.rail.depot?.transfer;
 render();
 return {panel,refresh:()=>{
+ if(moving!==s.rail.depot?.transfer){
+  moving=s.rail.depot?.transfer;
+  if(tab==='fleet')render();
+ }
  if(tab==='traffic')refreshTraffic();
  if(tab==='control'&&!panel.contains(document.activeElement))render();
  if(tab==='assemble'){refreshAssemblyStatus();refreshAssemblyJob();}
