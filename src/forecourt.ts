@@ -117,6 +117,17 @@ export class Forecourt{
     });
    }
   }
+  // A relative stays on the public side of the gate. Their appearance
+  // and departure are tied to a real traveller, with no extra fare or seat.
+  const escort=s.passengers.people.find(p=>p.family?.role==='parent'&&p.phase!=='exit'&&p.spawned+17>s.minute);
+  const incoming=s.passengers.people.find(p=>p.kind==='arrival'&&p.pos.y<17);
+  if(!s.progress.land.includes(5)&&(incoming||escort)){
+   const leaving=incoming?.phase==='exit'&&incoming.pos.y<=10;
+   const progress=incoming?0:Math.min(1,(s.minute-escort!.spawned)/17);
+   const shift=leaving?3:Math.max(0,progress-.6)*10;
+   this.actor(10,'elder_woman',(42+shift)*T,8.65*T,shift?'east':'west',shift>0,time,'wave');
+   this.people[10].setAlpha(1-shift/5);
+  }
   if(scenic&&s.rail.lanes[0].platform>=16){
    const x=46*T,y=23.6*T;
    if(!s.items.some(a=>Math.abs(a.x-46)<2&&a.y>=22)){

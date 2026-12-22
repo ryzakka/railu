@@ -17,6 +17,8 @@ const thoughts:Partial<Record<Passenger['emotion'],Line>>={
 };
 
 function passengerLine(p:Passenger):Line|undefined{
+  if(p.companion?.met&&p.phase==='platform')return p.companion.group==='school'?
+   ['Besok bareng lagi, ya!','Same train tomorrow?']:['Foto dulu, yuk!','Let’s take a picture!'];
   if(p.family&&p.phase!=='exit'&&!p.family.soldOut){
    if(p.seated)return ['Duduk di sini, ya!','Let’s sit here!'];
    if(p.phase==='ticket'&&p.family.role==='parent')return ['Dua tiket, ya.','Two tickets, please.'];

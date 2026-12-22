@@ -417,7 +417,7 @@ class Station extends Phaser.Scene {
     else if(actor&&'role' in actor)key=staffGesture(key,actor,this.streetTime);
     else if(actor&&key.includes('_idle_')){
      const trip=state.rail.trips.find(t=>t.service.id===actor.serviceId&&t.scheduled===actor.scheduled);
-     const farewell=actor.kind==='arrival'&&actor.pos.y>=22&&trip?.phase==='leaving';
+     const farewell=!!actor.companion?.met&&actor.phase==='platform'&&this.streetTime%6800<1700||actor.kind==='arrival'&&actor.pos.y>=22&&trip?.phase==='leaving';
      const late=state.minute>actor.scheduled&&(trip?.phase==='waiting'||trip?.phase==='entering');
      const {phase,appearance,visit,shopProgress,serviceProgress}=actor;
      key=gestureFrame(key,id,this.streetTime,{phase,appearance,visit,shopProgress,serviceProgress,late,farewell});

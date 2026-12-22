@@ -49,6 +49,12 @@ export function passengerPanel(s:State,lang:string,onClose:()=>void,focus?:(p:Ce
   identity.append(name,activity);
   hero.append(avatar,identity);
   body.append(hero);
+  const friend=p.companion;
+  if(friend){
+   const name=friend.group==='school'?tr('Teman sekolah','School friends'):tr('Rombongan wisata','Tour group');
+   line(name,friend.met?tr('Bertemu · +2 kepuasan','Met · +2 satisfaction'):tr('Menuju kereta','Heading to train'));
+   if(s.passengers.people.some(q=>q.id===friend.friend))button(tr('Lihat teman #','See friend #')+friend.friend,()=>{chosen=friend.friend;refresh();});
+  }
   const partner=relative(p,s.passengers);
   if(p.family&&partner){
    const pair=document.createElement('div');

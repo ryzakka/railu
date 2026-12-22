@@ -11,3 +11,12 @@ test('boarding board scopes counts to one run, and ignores arrivals and past dep
  assert.equal(liveCounts(s,v,1920,1).total,0);
  assert.equal(liveCounts(s,v,480,1,s.minute).risk,0);
 });
+test('school friends are linked without creating extra family members or demand',()=>{
+ const s=fresh();s.progress.level=2;
+ s.rail.services=[{...s.rail.services[0],minute:480}];
+ advance(s,43,1);
+ const pair=s.passengers.people.filter(p=>p.companion);
+ assert.equal(pair.length,2);
+ assert.ok(pair.every(p=>!p.family&&p.companion?.group==='school'));
+ assert.equal(pair[0].companion?.friend,pair[1].id);
+});
