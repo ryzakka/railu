@@ -7,7 +7,7 @@ export function formParty(ps:PassengerState,p:Passenger){
  const school=Math.floor(p.scheduled/1440)%7<5&&(m>=360&&m<540||m>=840&&m<1020);
  const group=school?'school':'tour';
  if(ps.people.some(q=>q.companion&&q.serviceId===p.serviceId&&q.scheduled===p.scheduled))return;
- const q=ps.people.find(q=>!q.ticket&&q.id!==p.id&&!q.family&&!q.companion&&q.kind==='departure'&&q.serviceId===p.serviceId&&q.scheduled===p.scheduled);
+ const q=ps.people.find(q=>!q.ticket&&q.id!==p.id&&!q.family&&q.regular===undefined&&!q.companion&&q.kind==='departure'&&q.serviceId===p.serviceId&&q.scheduled===p.scheduled);
  if(!q)return;
  p.companion={friend:q.id,group};
  q.companion={friend:p.id,group};

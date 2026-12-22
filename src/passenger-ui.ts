@@ -1,3 +1,4 @@
+import {regulars} from './regulars';
 import {relative} from './family';
 import {preferences} from './experience';
 import {stationRoute} from './station-board';
@@ -49,6 +50,7 @@ export function passengerPanel(s:State,lang:string,onClose:()=>void,focus?:(p:Ce
   identity.append(name,activity);
   hero.append(avatar,identity);
   body.append(hero);
+  if(p.regular!==undefined)line(tr('Pelanggan tetap','Regular'),regulars[p.regular].name);
   if(p.feeder)line(tr('Naik angkot dari','Minibus from'),p.feeder==='homes'?tr('Kampung Melati','Jasmine Village'):tr('Simpang Timur','East Junction'));
   const friend=p.companion;
   if(friend){

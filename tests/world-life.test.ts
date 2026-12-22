@@ -58,3 +58,18 @@ test('optional shift work charges once, expires, and never pays twice',()=>{
  assert.equal(shiftHelp(s,s.minute),false);
  s.minute=1440;checkLetters(s);assert.equal(shiftChoice(s,0,'help'),false);
 });
+import {chapter} from '../src/regulars.ts';
+test('a regular returns on the next day with the same profile and a new story after three rides',()=>{
+ const s=fresh();s.progress.level=2;
+ s.rail.services=[{...s.rail.services[0],minute:480}];
+ beginTasks(s);
+ advance(s,85,1);
+ const person=s.progress.book!.regulars![0];
+ assert.equal(person.rides,1);
+ const save=structuredClone(s);
+ advance(save,1440,1);
+ const riders=save.progress.book!.regulars!;
+ assert.equal(riders.length,1);
+ assert.equal(riders[0].rides,3);
+ assert.equal(chapter(riders[0]),2);
+});

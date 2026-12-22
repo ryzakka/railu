@@ -17,6 +17,11 @@ const thoughts:Partial<Record<Passenger['emotion'],Line>>={
 };
 
 function passengerLine(p:Passenger):Line|undefined{
+  if(p.regular!==undefined&&p.phase==='wait')return [
+   ['Semoga bengkel ramai hari ini!','Hope the bicycle shop is busy!'],
+   ['Sudut yang bagus untuk sketsa.','A good spot for sketching.'],
+   ['Cucu saya pasti sudah menunggu.','My grandchild must be waiting.'],
+  ][p.regular] as [string,string];
   if(p.companion?.met&&p.phase==='platform')return p.companion.group==='school'?
    ['Besok bareng lagi, ya!','Same train tomorrow?']:['Foto dulu, yuk!','Let’s take a picture!'];
   if(p.family&&p.phase!=='exit'&&!p.family.soldOut){

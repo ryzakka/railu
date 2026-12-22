@@ -94,6 +94,7 @@ const goals:Record<Metric,{title:TextPair;route:string;target:number}>={
 type Challenge={metric:Metric;start:number;target:number;paid:boolean};
 type Period={index:number;tasks:Challenge[]};
 export type TaskBook={
+  regulars?:import('./regulars.ts').Regular[];
   shift?:ShiftStory;
   city?:City;
   community?:Community;

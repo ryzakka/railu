@@ -1,3 +1,5 @@
+import {chapter as regularChapter} from './regulars';
+import {regularLetter} from './regulars-ui';
 import {incidents,shiftChoice} from './shift-stories';
 import {districtPage,districtName} from './district-ui';
 import {districtOffer,districts,type District} from './districts';
@@ -149,7 +151,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   if(id==='cityBonus')return tr('Dana proyek kota','City grant');
   if(id==='eventBonus')return tr('Hadiah acara','Event prizes');
   if(id==='reopening')return tr('Bantuan gaji renovasi','Reopening wage grant');
-  if(id==='bank')return tr('Hadiah periode lalu','Saved rewards');
+  if(id==='bank')return tr('Hadiah terkumpul','Saved rewards');
   if(id==='firstDeparture')return tr('Kereta pertama','First train');
   const letter=requests.find(r=>r.id===id);
   if(letter)return tr(...letter.title);
@@ -373,6 +375,13 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
  }
  function letters(){
   switcher(tr('Kotak surat','Inbox'),tr('Sahabat','Friends'));
+  const riders=book.regulars??[];
+  for(const [index,r] of riders.entries()){
+   if(!subpage&&(r.read??0)>=regularChapter(r))continue;
+   paper.append(regularLetter(r,index,tr,()=>{
+    r.read=regularChapter(r);changed();render('letters',true);
+   }));
+  }
   if(subpage){paper.append(town().friends());return;}
   const event=book.community?.event;
   if(event&&!event.plan){
@@ -382,7 +391,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   }
   const order={new:0,ready:1,accepted:2,later:3,paid:4};
   const sorted=requests.filter(r=>book.letters[r.id]).sort((a,b)=>order[book.letters[a.id]]-order[book.letters[b.id]]);
-  if(!sorted.length)paper.append(talk('ratri',tr('Belum ada surat. Temui warga saat stasiun mulai ramai!','No mail yet. Meet the locals as the station gets busier!')));
+  if(!sorted.length&&!riders.some(r=>(r.read??0)<regularChapter(r)))paper.append(talk('ratri',tr('Belum ada surat. Temui warga saat stasiun mulai ramai!','No mail yet. Meet the locals as the station gets busier!')));
   for(const r of sorted){
    const status=book.letters[r.id];
    const card=el('article',undefined,'request-letter');
@@ -569,7 +578,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   const mail=unread();
   nextLetter=mail[0];
   for(const [key,badge] of badges){
-   const count=key==='letters'?mail.length+Number(invite):ready.size;
+   const count=key==='letters'?mail.length+Number(invite)+(book.regulars??[]).filter(r=>(r.read??0)<regularChapter(r)).length:ready.size;
    if(buttons.get(key)!.dataset.count===String(count||''))continue;
    badge.hidden=count===0;
    badge.querySelector('strong')!.textContent=String(count);
