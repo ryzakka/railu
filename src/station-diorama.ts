@@ -226,6 +226,7 @@ function balustrade(g:Graphics,level:number){
 export class StationDiorama{
  private garden:Graphics;
  private shade:Graphics;
+ private street:Graphics;
  private fans:Graphics;
  private floor:Graphics;
  private wall:Graphics;
@@ -239,6 +240,7 @@ export class StationDiorama{
   const layer=(depth:number)=>scene.add.graphics().setDepth(depth);
   this.garden=layer(-.95);
   this.shade=layer(-.91);
+  this.street=layer(-.72);
   this.fans=layer(9*T+2);
   this.floor=layer(.08).setAlpha(.82);
   this.wall=layer(9*T+1);
@@ -254,6 +256,7 @@ export class StationDiorama{
   // The station can request its houses even before a depot is available.
   const modern=district&&this.theme.key('town_0')!=='town_0';
   this.garden.setVisible(district);
+  this.street.clear().setVisible(district);
   this.shade.clear().setVisible(district);
   this.fans.clear().setVisible(hall&&original);
   if(hall&&original)this.ventilation(animate?elapsed:0);
@@ -283,13 +286,50 @@ export class StationDiorama{
    const lot=townFacade(Math.min(6,level+(i<rank?1:0)+(plan?.levels[plotDistrict(h.x)]??0)),(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);
    const w=modern?lot.size:h.size*T,height=modern?w:w*360/384;
    const x=h.x*T,y=h.y*T;
-   const key=modern?'town_'+lot.model:'district_house'+h.model;
+   const districtKey=plotDistrict(h.x);
+   const cafe=modern&&districtKey==='market'&&(plan?.levels.market??0)<3;
+   const key=cafe?'town_coffee':modern?'town_'+lot.model:'district_house'+h.model;
+   const street=this.street,minute=s.minute%1440;
+   const phase=animate?elapsed/690+i:0;
+   const open=minute>=360&&minute<1260;
+   if(cafe){
+    for(const sign of [-1,1]){
+     const u=x+sign*w*.245;
+     if(!open){
+      box(street,u-w*.113,y-w*.202,w*.226,w*.136,ink);
+      for(let n=0;n<6;n++)box(street,u-w*.108,y-w*(.2-.022*n),w*.216,w*.016,0x5c6c75);
+     }else if(animate){
+      for(let j=0;j<3;j++){
+       const f=(phase*.3+j/3)%1;
+       street.fillStyle(cream,(1-f)*.7).fillCircle(u+2*Math.sin(f*5),y-w*.74-f*18,1+f*2);
+      }
+     }
+    }
+   }
+   if(plan?.works?.district===districtKey&&s.minute<plan.works.until){
+    for(const d of [-.42,0,.42])box(street,x+w*d,y-w*.66,3,w*.67,0x835235);
+    for(const d of [.06,.33,.64]){
+     box(street,x-w*.45,y-w*d,w*.9,4,ink);
+     box(street,x-w*.45,y-w*d,w*.9,2,0xffc464);
+    }
+    const u=x+Math.cos(phase*.5)*w*.35;
+    street.fillStyle(ink).fillCircle(u,y-9,5);
+    box(street,u-4,y-8,8,6,0x296e78);box(street,u-5,y-14,10,4,brass);
+   }
+   const u=x+w*.37;
+   for(let j=0;j<4;j++){
+    const a=u+j*3+Math.round(Math.sin(phase+j)),b=y+10+j%2*3;
+    street.fillStyle(0x315f43).fillCircle(a,b,4);
+    street.fillStyle(0x9cc958).fillCircle(a-1,b-2,2);
+    box(street,a,b-3,2,2,j%2?cream:0xf27549);
+   }
    this.draw('house'+i,this.theme.key(key),x,y-height/2,-.8,1,w,height);
    const dx=sun.dx*.72,dy=sun.dy;
    if(preferences.weather&&s.progress.weather==='clear')this.shade.fillStyle(0x203545,.24*sun.strength)
     .fillPoints([{x:x-w*.42,y:y-1},{x:x+w*.42,y:y-1},{x:x+w*.42+dx,y:y+dy},{x:x-w*.42+dx,y:y+dy}],true);
    if(night>.1&&this.theme.active('verge')){
-    if(modern&&lot.upper>0){
+    if(cafe&&!open)continue;
+    if(modern&&!cafe&&lot.upper>0){
      for(const d of [-1,1]){
       this.draw('attic'+i+':'+d,this.theme.key('life_glow'),x+d*w*.25,y-lot.upper,8995,.65*night,w*.43,w*.25)
        .setTint(lot.model===6||lot.model===7?0xa8ddff:0xffc071).setBlendMode(1);
@@ -340,6 +380,23 @@ export class StationDiorama{
   for(const h of this.houses){
    const x=h.x*T,y=h.y*T,w=h.size*T;
    const base=20*T;
+   // Drain, roadside gravel and a pair of sagging lines over the verge.
+   box(g,x-w*.48,base+1,w*.96,4,0x46464a);
+   box(g,x-w*.48,base+2,w*.96,2,0x729699);
+   for(let j=0;j<Math.floor(w*.9);j++){
+    const a=x-w*.45+j,b=base+6+(j*j*17+j*11)%23;
+    box(g,a,b,1+j%3,1+j%2,[0x918454,0xc4b474,0x557541][j%3],.72);
+   }
+   for(const d of [-1,1]){
+    const u=x+d*w*.42;
+    box(g,u-2,base-38,4,34,0x573e3a);
+    box(g,u-1,base-37,2,33,0xbd8156);
+    box(g,u-6,base-36,12,3,ink);
+   }
+   for(let j=0;j<30;j++){
+    const v=base-35+6*Math.sin(j*Math.PI/30);
+    box(g,x-w*.42+j*w*.028,v,w*.028+1,1,ink);
+   }
    // Patches of worn earth around the yard, with a fence on the street side.
    for(let j=0;j<6;j++){
     const u=x+(j-2.5)*w*.13;

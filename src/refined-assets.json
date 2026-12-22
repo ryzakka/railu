@@ -4356,6 +4356,11 @@
     }
   },
   "town": {
+    "town_coffee": {
+      "path": "./assets/refined/town_coffee.png",
+      "w": 288,
+      "h": 288
+    },
     "town_0": {
       "path": "./assets/refined/town_0.png",
       "w": 288,

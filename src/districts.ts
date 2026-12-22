@@ -5,6 +5,7 @@ export const districts=['homes','market','junction'] as const;
 export type District=typeof districts[number];
 type RecordDay={day:number;boarded:number;missed:number;sales:number;punctual:number;earned:District[]};
 export type DistrictPlan={
+ works?:{district:District;until:number};
  feeder?:import('./feeder.ts').Feeder;
  riders?:{day:number;homes:number;junction:number};
  since:number;
@@ -56,6 +57,7 @@ export function developDistrict(s:State,key:District,expectedTier:number){
  s.money-=price;
  plan.stamps[key]=0;
  plan.levels[key]++;
+ plan.works={district:key,until:s.minute+90};
  return true;
 }
 
