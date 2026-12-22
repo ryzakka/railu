@@ -108,7 +108,7 @@ function facilityName(kind:Kind){
 function openOperations(selected?:string,platform?:number){
  if(!closeWorkspaces())return;
  const scene=game?.scene.getScene('station') as Station|undefined;
- const panel=operationsPanel(state,lang,{navigate:openStationTask,focus:(platform,access)=>scene?.highlightPlatform(platform,access)},selected);
+ const panel=operationsPanel(state,lang,{navigate:openStationTask,follow:preferences.graphics==='refined'&&preferences.motion&&!reducedMotion.matches?id=>scene?.followTrain(id):undefined,focus:(platform,access)=>scene?.highlightPlatform(platform,access)},selected);
  mountWorkspace(panel,'rail','rail:operations');
  if(platform)scene?.highlightPlatform(platform);
 }
@@ -678,6 +678,33 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   if(panel)drawPlatformNotices(panel,rows,state.minute,lang);
  }
  private town!:ReturnType<typeof communityWorld>;
+ private tracking?:number;
+ followTrain(id:number){
+  if(!this.trainSprites.has(id)){
+   status(tr('Kereta sudah keluar stasiun.','The train has left.'));
+   return;
+  }
+  if(!closeWorkspaces())return;
+  this.zoomAnchor=undefined;
+  this.centerTarget=false;
+  this.tracking=id;
+  this.scenic?.enter();
+ }
+ private followMotion(delta:number){
+  if(this.tracking===undefined)return;
+  const parts=this.trainSprites.get(this.tracking);
+  const run=visibleTrips(state.rail).find(t=>t.id===this.tracking);
+  if(!parts?.length||!run||!this.scenic?.active()||!preferences.motion||reducedMotion.matches){
+   this.tracking=undefined;
+   this.scenic?.exit();
+   return;
+  }
+  if(this.dragging){this.tracking=undefined;return;}
+  const lead=parts[run.service.direction==='east'?parts.length-1:0];
+  const cam=this.cameras.main;
+  const x=lead.x+(run.service.direction==='east'?-1:1)*Math.min(cam.width/cam.zoom*.23,lead.displayWidth);
+  cam.centerOn(damp(cam.midPoint.x,x,delta,160),damp(cam.midPoint.y,lead.y-38,delta,160));
+ }
  private departureSeen=false;
  private throughNotice!:ReturnType<typeof trafficNotice>;
  private staffSignals!:Phaser.GameObjects.Graphics;
@@ -884,13 +911,13 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.income.draw(state,this.cameras.main,preferences.motion);
   this.ensureMotion();cashCheckpoint=state.money;this.updateTheme();this.drawLand();
   this.clocks.update(state.minute,this.refinedHall&&!this.customWalls,this.gableKey,this.buildingRoofAlpha);
-  this.drawRail();this.drawTrains();this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps,this.openShops,{opacity:this.buildingRoofAlpha,gable:!!this.gableKey,cars:this.trafficSprites,walkers:this.streetPeople});
+  this.drawRail();this.drawTrains();this.followMotion(delta);this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps,this.openShops,{opacity:this.buildingRoofAlpha,gable:!!this.gableKey,cars:this.trafficSprites,walkers:this.streetPeople});
   const showChatter=!this.scenic?.active()&&runningSpeed>0&&preferences.motion&&tool==='select'&&!this.exterior&&this.passengerOverlay==='normal';
   journal.placeMarker(this.cameras.main,tool==='select'&&!this.exterior&&this.passengerOverlay==='normal',this.people,this.staffSprites);
   this.chatter(state,this.cameras.main,this.streetTime,showChatter,this.people,this.staffSprites);
   if(preferences.motion&&!reducedMotion.matches)signalStaff(this.staffSignals,state,this.staffSprites);
   else this.staffSignals.clear();
-  this.worldAudio.update(state,runningSpeed);if(progressUI?.panel.isConnected&&!progressUI.panel.contains(document.activeElement)&&performance.now()-progressRefresh>1500){progressRefresh=performance.now();progressUI.refresh();}if(managementUI?.panel.isConnected&&performance.now()-managementRefresh>1000){managementRefresh=performance.now();managementUI.refresh();}if(commerceUI?.panel.isConnected&&performance.now()-commerceRefresh>1000){commerceRefresh=performance.now();commerceUI.refresh();}if(passengerUI?.panel.isConnected&&!passengerUI.panel.contains(document.activeElement)&&performance.now()-passRefresh>1000){passRefresh=performance.now();passengerUI.refresh();}if(_time-this.lastHud>200){this.lastHud=_time;
+  this.worldAudio.update(state,runningSpeed,(41*TILE-this.cameras.main.midPoint.x)/this.cameras.main.width);if(progressUI?.panel.isConnected&&!progressUI.panel.contains(document.activeElement)&&performance.now()-progressRefresh>1500){progressRefresh=performance.now();progressUI.refresh();}if(managementUI?.panel.isConnected&&performance.now()-managementRefresh>1000){managementRefresh=performance.now();managementUI.refresh();}if(commerceUI?.panel.isConnected&&performance.now()-commerceRefresh>1000){commerceRefresh=performance.now();commerceUI.refresh();}if(passengerUI?.panel.isConnected&&!passengerUI.panel.contains(document.activeElement)&&performance.now()-passRefresh>1000){passRefresh=performance.now();passengerUI.refresh();}if(_time-this.lastHud>200){this.lastHud=_time;
   if(openingFastForward){
    const mission=openingMission(state);
    if(mission?.step!=='run'||mission.phase!=='upcoming'){

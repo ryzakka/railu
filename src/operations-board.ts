@@ -60,7 +60,7 @@ const causes:Record<MissCause,[string,string]>={
  cancelled:['Perjalanan batal','Service cancelled'],
 };
 
-type BoardActions={navigate:(route:string)=>void;focus:(platform:number,access?:boolean)=>void};
+type BoardActions={follow?:(id:number)=>void;navigate:(route:string)=>void;focus:(platform:number,access?:boolean)=>void};
 
 export function operationsHud(lang:string,open:(platform?:number,key?:string)=>void){
  const tr=(id:string,en:string)=>lang==='id'?id:en;
@@ -140,6 +140,9 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
   status.dataset.phase=current.phase;
   card.append(el('strong',`${service.name} · ${service.to}`),status,
    el('p',`${timeRange(times,s.minute,tr)}${platform?` · ${tr('Peron','Platform')} ${platform}`:''}`));
+  if(actions.follow&&trip&&trip.phase!=='waiting'&&s.minute>=trip.since){
+   card.append(action(tr('Ikuti kereta','Follow train'),()=>actions.follow!(trip.id)));
+  }
   if(platform)card.append(action(tr('Sorot peron','Highlight platform'),()=>focus(platform)));
   if(trip?.phase==='waiting')card.append(action(tr('Periksa jalur','Check tracks'),()=>actions.navigate(`rail:trip-${trip.id}`)));
   card.append(action(tr('Buka jadwal','Open timetable'),()=>actions.navigate(scheduleRoute(s,service.id))));

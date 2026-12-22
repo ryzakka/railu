@@ -6,3 +6,10 @@ export const frameKey=(name:string,index:number)=>`fx_${name}_${String(index).pa
 export function visualBudget(width:number,height:number){return width*height<500000?{birds:3,leaves:4,weatherScale:2.5}:{birds:5,leaves:7,weatherScale:2};}
 export function trainVisual(phase:string,pass:boolean,night:number){return {doors:phase==='stopped'&&!pass?'green':phase==='leaving'&&!pass?'amber':null,headlight:night>.15,brake:phase==='entering'} as const;}
 export function audioTransition(previous:string|undefined,next:string){if(!previous||previous===next)return null;return next==='entering'?'trainArrival':next==='stopped'?'doorOpen':next==='leaving'?'trainDeparture':null;}
+
+// Weather belongs to the game clock. Pausing or reloading freezes the same shower.
+export function showerStrength(minute:number){
+ const pulse=.5+.5*Math.sin(minute*Math.PI/97);
+ const front=.5+.5*Math.cos(minute*Math.PI/221);
+ return .42+.36*pulse+.22*front;
+}
