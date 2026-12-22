@@ -1,3 +1,5 @@
+import {neighbourhood} from './diorama-layout';
+import {plotDistrict} from './districts';
 import {Forecourt} from './forecourt';
 import {JunctionArt} from './junction-art';
 import {crossingX,junctionPose} from './junction';
@@ -113,6 +115,14 @@ function openOperations(selected?:string,platform?:number){
  if(platform)scene?.highlightPlatform(platform);
 }
 function openStationTask(route:string){
+ if(route.startsWith('district:')){
+  const plot=neighbourhood(state.progress.level,state.progress.land).find(h=>route==='district:'+plotDistrict(h.x));
+  if(plot&&closeWorkspaces()){
+   const scene=game?.scene.getScene('station') as Station|undefined;
+   scene?.focusPassenger({x:plot.x-.5,y:plot.y-3});
+  }
+  return;
+ }
  if(route==='progress:3')route='book:medals';
  if(route.startsWith('book:')){
   if(!closeWorkspaces())return;
@@ -901,6 +911,15 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   });
  }
  private tap(p:Phaser.Input.Pointer){if(leaving)return;if(this.scenic?.active()){this.scenic.exit();return;}const point=this.point(p),{x,y}=this.tile(p);const item=[...state.items].reverse().sort((a,b)=>Number(isFloor(a.kind))-Number(isFloor(b.kind))).find(i=>{const a=catalog[i.kind];return point.x>=i.x&&point.y>=i.y&&point.x<i.x+a.w&&point.y<i.y+a.h;});if(tool==='select'){
+  if(!item&&state.progress.level>=2&&state.progress.book?.city&&preferences.graphics==='refined'){
+   const plot=neighbourhood(state.progress.level,state.progress.land).find(h=>
+    Math.abs(point.x-h.x)<h.size*.45&&point.y<=h.y&&point.y>Math.max(8,h.y-h.size));
+   if(plot&&closeWorkspaces()){
+    cancelTimeGoal();
+    journal.open('story',plotDistrict(plot.x));
+    return;
+   }
+  }
   if(state.rail.traffic?.active.some(t=>this.trainSprites.get(t.id)?.some(img=>img.getBounds().contains(point.x*TILE,point.y*TILE)))){
    void openDestination('rail:traffic','rail');return;
   }

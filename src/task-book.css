@@ -268,3 +268,22 @@
 #app .journal .city-gazette h3 {
  font:700 21px Georgia,serif; border-bottom:1px solid #997e53; padding-bottom:6px;
 }
+
+.town-switch,.district-head,.district-stamps {
+ display:flex; gap:8px; align-items:center; justify-content:space-between;
+}
+.town-switch button { flex:1; }
+.city-tally { display:grid; padding:8px 12px; background:#e1edd8; border-radius:8px; }
+#app .journal .city-district {
+ --ribbon:#17695b;
+ padding:10px; margin:12px 0; background:#fffaf0; border:1px solid #cda464;
+ border-left:6px solid var(--ribbon); border-radius:8px; box-shadow:0 3px #9c75482b;
+}
+#app .journal [data-district=market] { --ribbon:#a34719; }
+#app .journal [data-district=junction] { --ribbon:#335896; }
+#app .journal .district-head h3,.district-head strong { color:var(--ribbon); margin:0; }
+.district-head strong,.district-stamps b { white-space:nowrap; }
+.district-stamps { border-block:1px dashed #cda464; padding:6px 0; margin:7px 0; }
+.district-stamps b { letter-spacing:3px; color:var(--ribbon); }
+.city-district button { margin:3px 6px 0 0; }
+.city-district small { display:block; }

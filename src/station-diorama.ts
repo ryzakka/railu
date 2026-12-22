@@ -1,3 +1,4 @@
+import {plotDistrict,type DistrictPlan} from './districts';
 import {cityRank} from './city-projects';
 import {townFacade,solarAngle} from './miniature-layout';
 import type Phaser from 'phaser';
@@ -260,7 +261,8 @@ export class StationDiorama{
   this.platform.setVisible(platform);
   this.live.setVisible(platform);
   if(!hall&&!platform&&!district)return;
-  const sig=[level,s.progress.land.join(','),...s.rail.lanes.map(l=>[l.id,l.row,l.platform,l.offset,l.usage].join(',')),
+  const plan=s.progress.book?.city?.districts;
+  const sig=[level,...Object.values(plan?.levels??{}),s.progress.land.join(','),...s.rail.lanes.map(l=>[l.id,l.row,l.platform,l.offset,l.usage].join(',')),
    ...s.items.filter(i=>i.y>=22||isShop(i.kind)||i.kind==='ticket'||i.kind==='infoDesk').map(i=>i.kind+','+i.x+','+i.y)].join('|');
   if(this.signature!==sig){
    this.signature=sig;
@@ -269,13 +271,13 @@ export class StationDiorama{
    facade(this.wall.clear(),level);
    balustrade(this.ledge.clear(),level);
    this.houses=neighbourhood(level,s.progress.land);
-   this.neighbours();
+   this.neighbours(plan);
    this.platforms(s);
   }
   const rank=cityRank(s.progress.book?.city);
   const sun=solarAngle(s.minute);
   if(district)for(const [i,h] of this.houses.entries()){
-   const lot=townFacade(Math.min(6,level+(i<rank?1:0)),(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);
+   const lot=townFacade(Math.min(6,level+(i<rank?1:0)+(plan?.levels[plotDistrict(h.x)]??0)),(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);
    const w=modern?lot.size:h.size*T,height=modern?w:w*360/384;
    const x=h.x*T,y=h.y*T;
    const key=modern?'town_'+lot.model:'district_house'+h.model;
@@ -330,7 +332,7 @@ export class StationDiorama{
    box(g,x-2,y-2,4,4,brass);
   }
  }
- private neighbours(){
+ private neighbours(plan?:DistrictPlan){
   const g=this.garden.clear();
   for(const h of this.houses){
    const x=h.x*T,y=h.y*T,w=h.size*T;
@@ -355,6 +357,17 @@ export class StationDiorama{
    box(g,x-w*.48,y-6,w*.96,17,0x466845,.4);
    box(g,x-w*.45,y-5,w*.90,10,0xd9b987);
    box(g,x-14,y+4,28,3,0xffdfa8);
+   // One enamel pennant per completed stage, on the garden side of the fence.
+   const key=plotDistrict(h.x);
+   const color={homes:0x168578,market:0xd96532,junction:0x3865ac}[key];
+   for(let j=0;j<(plan?.levels[key]??0);j++){
+    const u=x+18+j*10,v=base-24;
+    box(g,u,v,2,20,0x624231);
+    box(g,u-1,v-2,4,3,brass);
+    box(g,u+2,v+1,8,9,0x513b40);
+    box(g,u+2,v,8,9,color);
+    box(g,u+2,v+6,8,2,cream);
+   }
    for(const sign of [-1,1]){
     const u=x+sign*w*.29;
     box(g,u-w*.14,y+11,w*.28,9,0x456544,.55);

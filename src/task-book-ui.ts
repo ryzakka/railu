@@ -1,3 +1,5 @@
+import {districtPage,districtName} from './district-ui';
+import {districtOffer,districts,type District} from './districts';
 import {projects,projectKeys,startProject,cityRank} from './city-projects';
 import {jobNames,jobGoal,jobPin,type DispatchJob} from './dispatch';
 import {operatorGoal} from './event-time';
@@ -123,10 +125,17 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   badges.set(key,badge);
   shortcuts.append(badge);
  }
- function open(key:Page='story'){
+ let districtView=false;
+ function open(key:Page='story',location?:District){
+  districtView=!!location;
   subpage=false;
   render(key);
+  if(location){
+   subpage=true;
+   render('story');
+  }
   if(!dialog.open)dialog.showModal();
+  if(location)paper.querySelector('[data-district="'+location+'"]')?.scrollIntoView({block:'nearest'});
  }
  function go(route:string){
   dialog.close();
@@ -249,9 +258,28 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
  }
  function newspaper(){
   const city=book.city;
+  const plan=city?.districts;
+  if(plan){
+   const nav=el('div',undefined,'town-switch');
+   for(const [i,name] of [tr('Proyek','Projects'),tr('Kawasan','Districts')].entries()){
+    const pick=action(name,()=>{districtView=i===1;render('story');});
+    pick.setAttribute('aria-pressed',String(districtView===(i===1)));
+    nav.append(pick);
+   }
+   paper.append(nav);
+   if(districtView){
+    paper.append(districtPage(s,tr,()=>{changed();render('story',true);},key=>go('district:'+key)));
+    return;
+   }
+  }
   const title=el('article',undefined,'city-gazette');
   title.append(el('h3',tr('Warta Kota','Town Gazette')+' · '+tr('Hari ','Day ')+clock(s).day),
    el('strong',s.name+' · '+cityRank(city)+' / 5 '+tr('proyek selesai','projects complete')));
+  if(!plan)title.append(el('p',tr('Pilih proyek pertama untuk membuka pembangunan kawasan.','Choose a project to unlock district development.')));
+  else{
+   const ready=districts.filter(k=>districtOffer(plan,k).ready);
+   if(ready.length)title.append(action(tr('Siap dibangun · ','Ready to build · ')+ready.map(k=>districtName(k,tr)).join(', '),()=>{districtView=true;render('story');}));
+  }
   const news=city?.news;
   if(news)title.append(el('p',tr('Hari ','Day ')+news.day+' · '+tr(projects[news.project].name[0],projects[news.project].name[1])+tr(' meraih penghargaan kota!',' wins a city award!')));
   const yesterday=s.progress.performance?.find(row=>row.day===clock(s).day-1);
@@ -476,6 +504,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   views[page]();
   paper.scrollTop=scroll;
  }
+ let lastDistrictDay=book.city?.districts?.history.at(-1)?.day??0;
  let cityAwards=cityRank(book.city);
  let lastLevel=s.progress.level;
  let lastWins=book.community?.wins??0;
@@ -499,6 +528,11 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   lastMinute=minute;
   book=beginTasks(s);
   ready=availableRewards(s,book);
+  const latest=book.city?.districts?.history.at(-1);
+  if(latest&&latest.day>lastDistrictDay){
+   lastDistrictDay=latest.day;
+   if(latest.earned.length)announce(tr('Cap kawasan baru · Warta Kota','New district stamps · Town Gazette'));
+  }
   const rank=cityRank(book.city);
   if(rank>cityAwards)announce(tr('Proyek kota selesai! Ambil 450 koin.','Project complete! Collect 450 coins.'));
   cityAwards=rank;

@@ -1,3 +1,4 @@
+import {settleDistricts,newDistrictPlan,type DistrictPlan} from './districts.ts';
 import type {State} from './state.ts';
 import {goodsSold} from './progression.ts';
 
@@ -11,6 +12,7 @@ export const projects={
 export type Project=keyof typeof projects;
 export const projectKeys=Object.keys(projects) as Project[];
 export type City={
+ districts?:DistrictPlan;
  active:Project;
  progress:Partial<Record<Project,number>>;
  baseline:number;
@@ -32,6 +34,7 @@ export function startProject(s:State,key:Project){
  if(!book||s.progress.level<2||!projectKeys.includes(key)||book.city?.active===key)return false;
  const city:City=book.city??={active:key,baseline:0,progress:{},bonus:0};
  if((city.progress[key]??0)>=projects[key].target)return false;
+ city.districts??=newDistrictPlan(s.minute);
  city.active=key;
  city.baseline=metric(s,key);
  book.pin='city';
@@ -41,6 +44,7 @@ export function cityRank(city?:City){
  return projectKeys.filter(key=>(city?.progress[key]??0)>=projects[key].target).length;
 }
 export function updateCity(s:State,city:City){
+ settleDistricts(s,city);
  const key=city.active;
  const goal=projects[key].target;
  const value=city.progress[key]??0;
