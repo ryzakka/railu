@@ -1,3 +1,5 @@
+import {liveCounts} from './live-service';
+import {allowsPassengers} from './railway';
 import {watchService} from './event-time';
 import {boardingAdvice} from './station-dialogue';
 import {dialogueCast} from './dialogue-cast';
@@ -11,8 +13,8 @@ import type {State} from './state';
 
 const phasePriority:Record<Trip['phase'],number>={stopped:0,entering:1,waiting:2,leaving:3};
 
-function currentService(rail:Rail,minute:number){
- const trip=[...rail.trips].sort((a,b)=>phasePriority[a.phase]-phasePriority[b.phase]||a.scheduled-b.scheduled)[0];
+function currentService(rail:Rail,minute:number,id?:number){
+ const trip=id!==undefined?rail.trips.find(t=>t.id===id):[...rail.trips].sort((a,b)=>phasePriority[a.phase]-phasePriority[b.phase]||a.scheduled-b.scheduled)[0];
  const next=trip?{service:trip.service,at:trip.scheduled}:nextArrival(rail.services,minute);
  if(!next)return;
  const {service,at}=next;
@@ -21,7 +23,7 @@ function currentService(rail:Rail,minute:number){
  const times=trip?liveBoardTimes(trip,minute):scheduledBoardTimes(at,service.dwell,service.pass);
  const delayed=(trip?.phase==='waiting'&&minute>at)||times.arrival>at;
  const phase:keyof typeof phases=delayed?'delayed':trip?.phase??'upcoming';
- return {service,trip,platform,times,phase};
+ return {service,trip,platform,times,phase,lane,at};
 }
 
 function clock(at:number|undefined,reference:number){
@@ -99,13 +101,15 @@ export function operationsHud(lang:string,open:(platform?:number,key?:string)=>v
    return;
   }
   const {service,times:board,platform}=current;
-  const copy=phases[current.phase][lang==='id'?0:1];
+  const live=allowsPassengers(service)&&!service.pass&&current.phase!=='leaving'?
+   liveCounts(s,service,current.at,current.lane,board.departure):undefined;
+  const copy=live?.risk?tr(live.risk+' berisiko',live.risk+' at risk'):phases[current.phase][lang==='id'?0:1];
   const platformText=platform?tr(`Peron ${platform}`,`Platform ${platform}`):tr('Peron belum ditetapkan','Platform pending');
   const timing=`${timeRange(board,s.minute,tr)} · ${platformText}`;
   if(title.textContent!==service.name)title.textContent=service.name;
   if(phase.textContent!==copy)phase.textContent=copy;
   if(times.textContent!==timing)times.textContent=timing;
-  root.dataset.phase=current.phase;
+  root.dataset.phase=live?.risk?'delayed':current.phase;
  }
  return {root,update};
 }
@@ -114,7 +118,7 @@ function previousRun(s:State,report:DepartureReport){
  return s.rail.departures?.filter(r=>r.serviceId===report.serviceId&&r.to===report.to&&r.passengerService&&r.scheduled<report.scheduled&&r.delay!==undefined).at(-1);
 }
 
-export function operationsPanel(s:State,lang:string,actions:BoardActions,selected?:string){
+export function operationsPanel(s:State,lang:string,actions:BoardActions,selected?:string,tripId?:number){
  const tr=(id:string,en:string)=>lang==='id'?id:en;
  const panel=el('section',undefined,'rail-panel operations-panel');
  const head=el('div',undefined,'rail-head');
@@ -132,7 +136,7 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
   panel.remove();
   actions.focus(platform,access);
  }
- const current=currentService(s.rail,s.minute);
+ const current=currentService(s.rail,s.minute,tripId);
  if(current){
   const {service,platform,trip,times}=current;
   const card=el('article',undefined,'game-profile operations-current');
@@ -140,6 +144,40 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
   status.dataset.phase=current.phase;
   card.append(el('strong',`${service.name} · ${service.to}`),status,
    el('p',`${timeRange(times,s.minute,tr)}${platform?` · ${tr('Peron','Platform')} ${platform}`:''}`));
+  if(!service.pass&&allowsPassengers(service)){
+   const info=el('section',undefined,'live-service');
+   const counts=el('strong'),line=el('span'),risk=el('b');
+   const meter=el('progress');
+   const locate=action(tr('Sorot antrean','Find queue'),()=>{});
+   info.append(counts,meter,line,risk,locate);
+   card.append(info);
+   const refresh=()=>{
+    const active=s.rail.trips.find(t=>t.service.id===service.id&&t.scheduled===current.at);
+    const report=s.rail.departures?.find(r=>r.serviceId===service.id&&r.scheduled===current.at);
+    if(report||active?.phase==='leaving'){
+     status.textContent=tr('Berangkat','Departed');
+     counts.textContent=tr('Perjalanan selesai','Run complete');
+     meter.hidden=line.hidden=risk.hidden=locate.hidden=true;
+     if(report)counts.textContent=tr(report.boarded+' naik · '+missedCount(report)+' tertinggal',report.boarded+' boarded · '+missedCount(report)+' missed');
+     return;
+    }
+    const times=active?liveBoardTimes(active,s.minute):current.times;
+    const n=liveCounts(s,service,current.at,active?.lane||current.lane,times.departure);
+    if(active)status.textContent=phases[active.phase][lang==='id'?0:1];
+    counts.textContent=tr('Sudah naik ','Boarded ')+n.boarded+' / '+n.total;
+    meter.max=Math.max(1,n.total);meter.value=n.boarded;
+    meter.setAttribute('aria-label',counts.textContent);
+    line.textContent=tr(`Loket ${n.tickets} · Aula ${n.hall} · Peron ${n.waiting}`,`Tickets ${n.tickets} · Hall ${n.hall} · Platform ${n.waiting}`);
+    risk.hidden=!n.risk;
+    risk.textContent=tr(n.risk+' berisiko tertinggal · cek akses dan loket',n.risk+' at risk · check access and ticket queues');
+    const counter=n.counter;
+    locate.hidden=counter===undefined;
+    locate.onclick=()=>actions.navigate('queue:'+counter);
+   };
+   refresh();
+   panel.addEventListener('station-refresh',refresh);
+  }
+  if(trip)card.append(action(tr('Atur perjalanan','Manage trip'),()=>actions.navigate('rail:trip-'+trip.id)));
   if(actions.follow&&trip&&trip.phase!=='waiting'&&s.minute>=trip.since){
    card.append(action(tr('Ikuti kereta','Follow train'),()=>actions.follow!(trip.id)));
   }

@@ -922,3 +922,9 @@
 .coupling-preview .train-strip { max-width:100%; }
 .coupler .game-meter { width:100%; }
 .coupler[open]>button { margin:4px; }
+#app .operations-current .live-service {
+ display:grid; gap:5px; border-block:1px dashed #c89855; padding:8px 0; margin:6px 0;
+}
+.live-service progress { width:100%; accent-color:#187866; }
+.live-service b { color:#9f3917; }
+#app .live-service [hidden] { display:none; }
