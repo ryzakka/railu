@@ -40,7 +40,8 @@ import {progressionPanel} from './progression-ui';
 import {parcels,recordCash,sideDoor,campaignStatus,syncCampaignProgress} from './progression';
 import {cloud,identity,remote,push} from './cloud';
 import {managementPanel} from './management-ui';
-import {staffedShop,binCapacity} from './employees';
+import {machineTicketRate} from './ticket-machines';
+import {productivity,presentWorker,staffedShop,binCapacity} from './employees';
 import Phaser from 'phaser';
 import assets from './assets.json';
 import {TILE,WIDTH,HEIGHT,catalog,freshGame,valid,build,move,remove,advance,clock,buildArea,extendShop,rotate,undoConstruction,canPlaceDoor,type ConstructionUndo,type Item,type Kind,type State} from './state';
@@ -481,6 +482,19 @@ class Station extends Phaser.Scene {
 
   if(controls){
    this.scenic=scenicView(app,controls,tr);
+   const fold=document.createElement('button');
+   fold.className='camera-fold';
+   fold.type='button';
+   const expand=(yes:boolean)=>{
+    controls.classList.toggle('compact',!yes);
+    fold.textContent=yes?'−':'•••';
+    fold.title=yes?tr('Ringkas kamera','Fold camera tools'):tr('Alat kamera','Camera tools');
+    fold.setAttribute('aria-label',fold.title);
+    fold.setAttribute('aria-expanded',String(yes));
+   };
+   fold.onclick=()=>expand(controls.classList.contains('compact'));
+   controls.prepend(fold);
+   expand(!matchMedia('(max-width:740px), (max-height:500px)').matches);
    this.input.keyboard?.on('keydown-ESC',()=>{if(this.scenic?.active())this.scenic.exit();});
   }
   app.querySelector('.station-loading')?.remove();
@@ -531,8 +545,7 @@ class Station extends Phaser.Scene {
   this.zoomAnchor=undefined;
   this.centerTarget=false;
   this.cameras.main.centerOn((counter.x+1)*TILE,(counter.y+2)*TILE);
-  if(counter.kind==='ticketMachine')this.inspectItem(id);
-  else this.openWorkforce(id);
+  this.inspectItem(id);
  }
  public focusCrossing(station=false){
   if(!closeWorkspaces())return;
@@ -788,7 +801,19 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   const board=document.createElement('div');board.className='platform-info-records';
   drawPlatformNotices(board,platformNotices(state.rail,state.minute),state.minute,lang);panel.append(board);
  }
- const fid=item.parent??item.id;const sh=state.commerce.shops[fid];const metrics=document.createElement('p');metrics.className='rail-note';if(sh){metrics.textContent=`${isOpen(sh,state.minute)?tr('Jam buka','Open hours'):tr('Di luar jam buka','Outside opening hours')} · ${tr('Penjualan','Sales')} ${sh.sales} · ${tr('Pendapatan','Revenue')} ${sh.revenue} · ${tr('Stok','Stock')} ${Object.values(sh.stock).reduce((n,v)=>n+v,0)}/${sh.capacity}`;}else if(item.kind==='ticketGate'){metrics.textContent=tr('Memeriksa tiket di pintu peron. Penumpang yang turun dapat langsung keluar.','Checks tickets at the platform entrance. Arriving passengers can exit directly.');}else if(isLocker(item.kind)){metrics.textContent=tr(`Terpakai ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Tarif simpan ${serviceFee(state,item.id,item.kind)}`,`In use ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Storage fee ${serviceFee(state,item.id,item.kind)}`);}else if(item.kind==='ticket'||item.kind==='ticketMachine'){metrics.textContent=`${tr('Antrean','Queue')}: ${state.passengers.people.filter(p=>p.counter===fid&&p.phase==='ticket').length}`;}else if(item.kind==='staffRest'){metrics.textContent=tr('Dua tempat istirahat per modul.','Two rest places per module.');}if(metrics.textContent)panel.append(metrics);const roles=facilityRoles(state,fid);if(roles.length){const info=document.createElement('div');info.className='workforce-unit';const heading=document.createElement('strong');heading.textContent=tr('Staff ditugaskan','Assigned staff');info.append(heading);for(const r of roles){const es=state.staff.employees.filter(e=>e.role===r&&(e.facility===fid||effectiveFacility(e)===fid));const row=document.createElement('small');row.textContent=`${roleLabel(r,lang)} · ${es.filter(e=>onShift(e,state.minute)&&!e.resting&&e.ready).length}/${jobSlots(state,fid,r)} ${tr('siap','ready')}`;info.append(row);for(const e of es){const b=document.createElement('button');b.textContent=staffName(e)+' · '+(e.resting?tr('Istirahat','Resting'):e.ready?tr('Bekerja','Working'):tr('Siaga / di luar shift','Available / off shift'));b.onclick=()=>this.openWorkforce(fid,e.id);info.append(b);}}const assign=document.createElement('button');assign.textContent=tr('Kelola staff unit','Manage unit staff');assign.onclick=()=>this.openWorkforce(fid);info.append(assign);panel.append(info);}panel.append(tasks);app.append(panel);}
+ const fid=item.parent??item.id;const sh=state.commerce.shops[fid];const metrics=document.createElement('p');metrics.className='rail-note';if(sh){metrics.textContent=`${isOpen(sh,state.minute)?tr('Jam buka','Open hours'):tr('Di luar jam buka','Outside opening hours')} · ${tr('Penjualan','Sales')} ${sh.sales} · ${tr('Pendapatan','Revenue')} ${sh.revenue} · ${tr('Stok','Stock')} ${Object.values(sh.stock).reduce((n,v)=>n+v,0)}/${sh.capacity}`;}else if(item.kind==='ticketGate'){metrics.textContent=tr('Memeriksa tiket di pintu peron. Penumpang yang turun dapat langsung keluar.','Checks tickets at the platform entrance. Arriving passengers can exit directly.');}else if(isLocker(item.kind)){metrics.textContent=tr(`Terpakai ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Tarif simpan ${serviceFee(state,item.id,item.kind)}`,`In use ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Storage fee ${serviceFee(state,item.id,item.kind)}`);}else if(item.kind==='ticket'||item.kind==='ticketMachine'){
+  const refreshQueue=()=>{
+   const count=state.passengers.people.filter(p=>p.counter===fid&&p.phase==='ticket').length;
+   const rate=item.kind==='ticketMachine'?machineTicketRate:presentWorker(state,'ticket',state.minute,fid)?
+    productivity(state,'ticket',state.minute,fid)*(state.progress.research.includes('ticket')?1.25:1):0;
+   const minutes=Math.ceil(3/rate);
+   const label=rate>0?tr(`±${minutes} menit per tiket`,`~${minutes} min per ticket`):tr('Menunggu petugas','Waiting for clerk');
+   metrics.textContent=tr(`${count} mengantre`,`${count} queued`)+' · '+label;
+  };
+  refreshQueue();
+  const timer=this.time.addEvent({delay:500,loop:true,callback:()=>panel.isConnected?refreshQueue():timer.remove()});
+  action('Lihat keberangkatan','View departures','schedule',()=>openOperations());
+ }else if(item.kind==='staffRest'){metrics.textContent=tr('Dua tempat istirahat per modul.','Two rest places per module.');}if(metrics.textContent)panel.append(metrics);const roles=facilityRoles(state,fid);if(roles.length){const info=document.createElement('div');info.className='workforce-unit';const heading=document.createElement('strong');heading.textContent=tr('Staff ditugaskan','Assigned staff');info.append(heading);for(const r of roles){const es=state.staff.employees.filter(e=>e.role===r&&(e.facility===fid||effectiveFacility(e)===fid));const row=document.createElement('small');row.textContent=`${roleLabel(r,lang)} · ${es.filter(e=>onShift(e,state.minute)&&!e.resting&&e.ready).length}/${jobSlots(state,fid,r)} ${tr('siap','ready')}`;info.append(row);for(const e of es){const b=document.createElement('button');b.textContent=staffName(e)+' · '+(e.resting?tr('Istirahat','Resting'):e.ready?tr('Bekerja','Working'):tr('Siaga / di luar shift','Available / off shift'));b.onclick=()=>this.openWorkforce(fid,e.id);info.append(b);}}const assign=document.createElement('button');assign.textContent=tr('Kelola staff unit','Manage unit staff');assign.onclick=()=>this.openWorkforce(fid);info.append(assign);panel.append(info);}panel.append(tasks);app.append(panel);}
  openWorkforce(facility?:number,employee?:number,page:'list'|'recruit'|'assign'|'shifts'='list',back?:()=>void,train?:number){if(!closeWorkspaces())return;const panel=document.createElement('section');panel.className='rail-panel management-skin';const head=document.createElement('div');head.className='rail-head';const h=document.createElement('h2');h.textContent=tr('Kepegawaian','Workforce');head.append(h,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));const body=document.createElement('div');panel.append(head,body);workforceView(state,lang,body,changed,{facility,employee,page,back,train,focus:e=>{panel.remove();this.cameras.main.centerOn((e.pos.x+.5)*TILE,(e.pos.y+.5)*TILE);},manage:facility===warehouseFacility?()=>openCommerce(undefined,'stock'):facility&&state.items.some(i=>i.id===facility)?()=>this.inspectItem(facility):undefined});mountWorkspace(panel,'station','staff:0');}
 
  private constructionFeedback(point:{x:number,y:number},ok:boolean,cost:number){
