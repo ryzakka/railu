@@ -1,3 +1,4 @@
+import {expansionRisk} from './service-pressure';
 import {carePanel} from './care-ui';
 import {couplingControls} from './coupling-ui';
 import {patterns,visibleTrips} from './through-traffic';
@@ -538,12 +539,19 @@ function scheduleEditor(v?:Service){
   note.textContent=tr('Jadwal tersimpan.','Timetable saved.');
  });
  save.className='game-primary';
- form.append(warning,save);
+ const budget=el('p');
+ form.append(budget,warning,save);
  content.append(form);
  function refresh(){
   const d=read(),options=trackOrder(r,d);
   preferred.disabled=mode.value==='any';
   const hasTime=Number.isInteger(d.minute)&&Number.isInteger(d.dwell)&&d.dwell>=10&&d.dwell<=120;
+  const risk=expansionRisk(s,d,v?.id);
+  budget.textContent=!hasTime?'':[
+   risk.cost?tr('Biaya dasar per perjalanan ','Base running cost ')+risk.cost+' ◉':'',
+   risk.crowded?tr('Loket berisiko padat. Beri jarak jadwal atau tambah mesin tiket.','Ticket queues likely. Space arrivals or add a machine.'):'',
+   risk.low?tr('Cadangan untuk perjalanan dan gaji ','Keep for wages and travel ')+risk.reserve+' ◉':''
+  ].filter(Boolean).join(' · ');
   timing.root.hidden=!hasTime;
   if(hasTime)timing.update(scheduledBoardTimes(d.minute,d.dwell,d.pass));
   const needsPlatform=d.owner==='owned'&&!!d.fleetId&&requiresExtendedPlatform(d.cars)&&!options.length;

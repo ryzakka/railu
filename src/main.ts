@@ -1,3 +1,4 @@
+import {ticketBoost} from './service-pressure';
 import {neighbourhood} from './diorama-layout';
 import {plotDistrict} from './districts';
 import {hallLife} from './hall-life';
@@ -907,7 +908,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    const count=state.passengers.people.filter(p=>p.counter===fid&&p.phase==='ticket').length;
    const rate=item.kind==='ticketMachine'?machineTicketRate:presentWorker(state,'ticket',state.minute,fid)?
     productivity(state,'ticket',state.minute,fid)*(state.progress.research.includes('ticket')?1.25:1):0;
-   const minutes=Math.ceil(3/rate);
+   const minutes=Math.ceil(3/(rate*ticketBoost(state,state.minute,count,item.kind==='ticketMachine')));
    const label=rate>0?tr(`±${minutes} menit per tiket`,`~${minutes} min per ticket`):tr('Menunggu petugas','Waiting for clerk');
    metrics.textContent=tr(`${count} mengantre`,`${count} queued`)+' · '+label;
   };
