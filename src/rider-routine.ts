@@ -7,7 +7,7 @@ export function routine(p:Passenger,minute:number){
  if(p.phase==='dining')return ['Makan di meja','Having a meal'];
  if(p.phase==='platform'&&!p.path.length&&p.goal&&(p.goal.x!==p.pos.x||p.goal.y!==p.pos.y))return ['Mencari akses peron','Looking for platform access'];
  if(p.phase==='platform'&&p.walked&&p.scheduled<=minute)return ['Mengejar kereta','Catching the train'];
- if(p.phase==='wait'&&p.seated)return p.id%2?['Membaca kabar kota','Reading the paper']:['Mengecek ponsel','Checking phone'];
+ if(p.phase==='wait'&&p.seated)return p.id%2===0?['Membaca kabar kota','Reading the paper']:['Mengecek ponsel','Checking phone'];
  if(p.companion?.met&&p.phase!=='exit')return ['Bersama teman','With a friend'];
  if(p.family?.role==='child')return ['Mengikuti orang tua','Following parent'];
 }
@@ -19,7 +19,7 @@ export function riderDetails(g:Phaser.GameObjects.Graphics,s:State,people:People
   if(!sprite?.visible||sprite.alpha<.7)continue;
   const x=sprite.x,y=sprite.y,side=p.dir==='west'?-1:1;
   const t=time/420+p.id;
-  if(p.seated&&p.phase==='wait'&&p.id%2===0){
+  if(p.seated&&p.phase==='wait'&&p.id%2===1){
    const v=y-11+Math.round(Math.sin(t));
    g.fillStyle(0x302442).fillRoundedRect(x+2,v,5,7,1);
    g.fillStyle(0x83eef2).fillRect(x+3,v+1,3,4);

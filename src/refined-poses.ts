@@ -29,7 +29,7 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
   const active=(name:typeof activityPoses[number],raised:boolean)=>
    key.slice(0,match.index)+'_'+name+'_'+match[2]+(raised?'_2':'_1');
   if(pose==='idle'&&p.farewell)return active('wave',t%850<420);
-  if(pose==='sit'&&p.phase==='wait'&&id%2===1&&t%9000<4500)return active('paper',t%2700<1100);
+  if(pose==='sit'&&p.phase==='wait'&&id%2===0&&t%9000<4500)return active('paper',t%2700<1100);
   if(pose==='sit'&&p.phase==='dining')return active('meal',t%1950<680);
   if(pose==='queue'){
    if(p.phase==='shop'&&(p.shopProgress??0)>0)return active('purchase',t%1350<640);

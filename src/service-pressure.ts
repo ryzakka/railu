@@ -9,7 +9,7 @@ import type {State} from './state.ts';
 // At busy desks, prepare forms in line. Machines already have a fixed throughput.
 export function ticketBoost(w:PassengerWorld,now:number,queue:number,machine:boolean){
  return (shiftHelp(w,now)?1.25:1)*identityTicket(w.progress?.book?.city,now)*
-  (machine?1:1+Math.max(0,Math.min(6,queue-3))*.09);
+  (machine||!w.rail.completed?1:1+Math.max(0,Math.min(6,queue-3))*.09);
 }
 
 // Only reroute unissued fares. Keep the original miss in that train's statistics.
