@@ -4,7 +4,7 @@ import {footprint} from './catalog.ts';
 import type {Cell,Navigation} from './commercial.ts';
 export const roles=['ticket','cashier','cook','porter','cleaner','security','dispatcher','platform','information','driver','workshop','firstAid','gardener'] as const;
 export type Role=typeof roles[number];
-export type Employee={appearance?:string,name?:string,level?:number,bonus?:number,assignment?:'fixed'|'relief'|'auto',cover?:number,driverFleet?:number,drivingUntil?:number,completed?:number,id:number,role:Role,skill:number,xp:number,energy:number,wage:number,start:number,end:number,facility:number,zone:'hall'|'platform'|'all',pos:Cell,active:boolean,resting:boolean,ready?:boolean,activity?:"travel"|"service"|"patrol"|"clean"|"rest"|"carry"|"idle"|"off"};
+export type Employee={mentor?:number,mentoredDay?:number,appearance?:string,name?:string,level?:number,bonus?:number,assignment?:'fixed'|'relief'|'auto',cover?:number,driverFleet?:number,drivingUntil?:number,completed?:number,id:number,role:Role,skill:number,xp:number,energy:number,wage:number,start:number,end:number,facility:number,zone:'hall'|'platform'|'all',pos:Cell,active:boolean,resting:boolean,ready?:boolean,activity?:"travel"|"service"|"patrol"|"clean"|"rest"|"carry"|"idle"|"off"};
 export type Candidate={id:string,name:string,role:Role,skill:number,level:number,appearance?:string,cost:number};
 export type Staff={candidates?:Candidate[],candidateCycle?:number,bonusesPaid?:number,facilityFees?:Record<number,number>,facilityDays?:Record<number,number>,facilityRevenue?:number,facilityUses?:Record<string,number>,gardenCare?:Record<number,number>,gardensTended?:number,toiletDays?:Record<number,number>,employees:Employee[],nextId:number,auto:boolean,lastTick:number,litter:Cell[],cleaned:number,incidents:number,wages:number,utilities:number,toiletRevenue:number,toiletFees:Record<number,number>,charges:{day:number,wages:number,utilities:number,byFacility?:Record<number,{wages:number,utilities:number}>}[],bins?:Record<number,number>,emptied?:number,assisted?:number,prevented?:number,};
 export type StaffWorld={progress?:import("./progression.ts").Progress,money:number,items:{id:number,kind:string,x:number,y:number,parent?:number}[],staff?:Staff,rail?:{lanes:{id:number,row:number,platform:number}[],fleet:{id:number,name:string}[]},commerce?:{capacity:number}};
@@ -67,9 +67,16 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
  for(const e of s.employees){const nav=roleNav?.(e.role)??baseNav;e.active=onShift(e,now);e.ready=false;
  let goal:Cell|undefined;let binId:number|undefined;let a=w.items.find(a=>a.id===effectiveFacility(e));
  if((e.drivingUntil??0)>now){e.activity='travel';continue;}
- if(!e.active||e.resting){const rest=restSpot(e,nav);goal=rest.g;e.activity='rest';if(goal&&same(e.pos,goal)){e.energy=Math.min(100,e.energy+rest.rate);if(e.energy>=80)e.resting=false;}}
+ const exit={x:40,y:8};
+ if(!e.active&&e.energy>=95&&nav.walkable(exit)&&nav.path(e.pos,exit)!==undefined){
+  goal=exit;e.activity=same(e.pos,exit)?'off':'travel';
+ }else if(!e.active||e.resting){const rest=restSpot(e,nav);goal=rest.g;e.activity='rest';if(goal&&same(e.pos,goal)){e.energy=Math.min(100,e.energy+rest.rate);if(e.energy>=80)e.resting=false;}}
  else if(e.role==='gardener'&&s.auto&&e.assignment!=='fixed'){const picks=w.items.filter(p=>p.kind==='planter'&&inZone(e,p)&&!gardenClaims.has(p.id)).map(p=>({p,g:staffSpot(p,nav,e.role),last:s.gardenCare?.[p.id]??-10000})).filter(p=>p.g&&nav.path(e.pos,p.g)!==undefined).sort((u,v)=>u.last-v.last||dist(u.p,e.pos)-dist(v.p,e.pos)||u.p.id-v.p.id);a=picks[0]?.p;if(a){gardenClaims.add(a.id);goal=staffSpot(a,nav,e.role);e.activity='service';}}
  else if(e.role==='porter'){e.activity='idle';continue;} // Commerce owns movement of the assigned porter, including return to warehouse.
+ else if(e.role==='security'&&a&&now%40<12&&e.assignment!=='fixed'){
+  goal=[{x:a.x+(e.id%2?4:-3),y:a.y+3},{x:40,y:14}].find(q=>nav.walkable(q)&&inZone(e,q));
+  e.activity='patrol';
+ }
  else if(a){const first=staffSpot(a,nav,e.role);const x=Math.floor(a.x),y=Math.floor(a.y),f=footprint(a.kind),modules=w.items.filter(m=>m.parent===a!.id&&m.kind==='shopModule');const choices=[first,...Array.from({length:f.w+modules.length},(_,i)=>({x:x+i,y:y+f.h})),{x:x+f.w+modules.length,y:y+1},{x:x,y:y-1}];goal=choices.find(p=>p&&nav.walkable(p)&&!serviceClaims.has(`${p.x}:${p.y}`)&&nav.path(e.pos,p)!==undefined);if(goal)serviceClaims.add(`${goal.x}:${goal.y}`);e.activity='service';}
  else if(e.role==='cleaner'){const litter=s.litter.filter(p=>inZone(e,p)).sort((a,b)=>dist(a,e.pos)-dist(b,e.pos));goal=litter[0];if(!goal){const full=bins.filter(b=>(s.bins![b.id]??0)>=binCapacity(b.kind)&&inZone(e,b)).map(b=>({b,g:staffSpot(b,nav,e.role)})).filter(x=>x.g&&nav.path(e.pos,x.g)!==undefined).sort((a,b)=>dist(a.g!,e.pos)-dist(b.g!,e.pos))[0];if(full){goal=full.g;binId=full.b.id;}}e.activity=goal?'clean':'idle';}
  else if(e.role==='security'||e.role==='platform'||e.role==='information'){const lane=w.rail?.lanes.find(l=>platformFacility(l.id)===effectiveFacility(e));const y=lane?lane.row-2:e.zone==='platform'||e.role==='platform'&&e.zone!=='hall'?23:15;goal={x:25+(Math.floor(now/20)+e.id*7)%30,y};if(!nav.walkable(goal))goal=[{x:40,y},{x:41,y},{x:42,y}].find(nav.walkable);e.activity='patrol';}
@@ -78,6 +85,15 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
  if(e.active&&!e.resting&&goal&&same(e.pos,goal)&&a&&(e.activity==='service'||e.activity==='travel')){e.ready=true;e.activity='service';}
  if(e.active&&e.role==='gardener'&&a&&e.ready&&now-(s.gardenCare?.[a.id]??-10000)>=30){(s.gardenCare??={})[a.id]=now;s.gardensTended=(s.gardensTended??0)+1;credit(e);}
  if(e.active&&e.role==='cleaner'&&!e.resting&&goal&&same(e.pos,goal)){if(s.litter.some(p=>same(p,goal!))){s.litter=s.litter.filter(p=>!same(p,goal!));s.cleaned++;credit(e);}else if(binId!==undefined){s.bins[binId]=0;s.emptied++;credit(e);}}
+ }
+ if(now%15===0){
+  for(const junior of s.employees){
+   const day=Math.floor(now/1440);
+   if(junior.mentoredDay===day||!junior.active||!junior.ready)continue;
+   const senior=s.employees.find(e=>e.role===junior.role&&e.ready&&e.active&&staffLevel(e)>staffLevel(junior)&&dist(e.pos,junior.pos)<=6);
+   if(!senior)continue;
+   junior.mentor=senior.id;junior.mentoredDay=day;credit(junior);
+  }
  }
  if(now%13===0&&people.length){const p=people[now%people.length];const b=bins.filter(a=>dist(a,p.pos)<=4&&(s.bins![a.id]??0)<binCapacity(a.kind)).sort((a,b)=>dist(a,p.pos)-dist(b,p.pos))[0];if(b)s.bins[b.id]=(s.bins[b.id]??0)+1;else if(s.litter.length<80&&nav.walkable(p.pos)&&!s.litter.some(x=>same(x,p.pos)))s.litter.push({...p.pos});}
  if(now%30===0){const plants=w.items.filter(a=>a.kind==='planter'&&(s.gardenCare?.[a.id]??-1000)>=now-90);for(const p of people)if(plants.some(a=>dist(a,p.pos)<=3))p.satisfaction=Math.min(100,p.satisfaction+1);}
