@@ -11,6 +11,8 @@ const slots:AudioSlot[]=['stationLoop','rainLoop','trainArrival','doorOpen','tra
 export function localAudioPath(value:unknown){return typeof value==='string'&&/^[\w-]+\.(ogg|mp3|wav|m4a)$/i.test(value)?'./audio/'+value:null;}
 function loadManifest(){return loaded??=fetch('./audio/world-audio.json').then(r=>r.ok?r.json():{}).then((r:unknown)=>{if(!r||typeof r!=='object')return;const raw=r as Record<string,unknown>;for(const k of slots)if(localAudioPath(raw[k]))manifest[k]=String(raw[k]);}).catch(()=>{}).finally(()=>{ready=true;});}
 export class WorldAudio{
+ private lastCalls=new Set<number>();
+ private shunt?:number;
  private fallback=new PlatformSound();
  private passing=new PassingAudio();
  private previous=new Map<number,string>();private initialized=false;private loop?:HTMLAudioElement;private current='';private shots=new Set<HTMLAudioElement>();private failed=new Set<string>();
@@ -21,6 +23,17 @@ export class WorldAudio{
   if(!localAudioPath(manifest[wanted]))this.fallback.mix(s,s.progress.weather==='rain');
   else this.fallback.stopBed();
   if(this.loop)this.loop.volume=preferences.volume/100*.25;
+  for(const id of this.lastCalls)if(!next.has(id))this.lastCalls.delete(id);
+  for(const t of s.rail.trips){
+   const left=Math.max(t.meeting?.until??0,t.since+t.service.dwell)-s.minute;
+   if(t.phase==='stopped'&&!t.service.pass&&left<=4&&left>0&&!this.lastCalls.has(t.id)){
+    this.lastCalls.add(t.id);
+    if(this.initialized)this.fallback.signal('lastCall',pan);
+   }
+  }
+  const shunt=s.rail.depot?.lastCoupling;
+  if(shunt&&this.shunt!==shunt.at&&s.minute-shunt.at<1&&this.initialized&&shunt.result==='done')this.fallback.signal('coupler',pan);
+  this.shunt=shunt?.at;
   if(this.initialized)for(const [id,phase] of next){const slot=audioTransition(this.previous.get(id)??'waiting',phase);if(slot&&this.shots.size<4){
     if(localAudioPath(manifest[slot]))this.play(slot);
     else this.fallback.signal(slot,pan);

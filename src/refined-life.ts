@@ -6,7 +6,7 @@ import {coachPanes,occupiedPanes,vergePlan} from './station-life';
 import {occurrenceKey} from './departure-report';
 import {carIndex,doorFrame} from './train-motion';
 import {windowColumns} from './scene-detail';
-import {platformStart} from './railway';
+import {movement,platformStart} from './railway';
 import {preferences} from './experience';
 import {isShop} from './commercial';
 
@@ -151,11 +151,31 @@ export class RefinedLife {
    const count=s.passengers.tripBoarded[occurrenceKey(id,trip.scheduled)]??0;
    const open=doorFrame(trip,s.minute);
 
-   const occupied=occupiedPanes(cars,count);
+   const load=trip.coachLoad;
+   const occupied=load&&load.reduce((n,v)=>n+v,0)===count?
+    cars.map((c,i)=>occupiedPanes([c],load[i])[0]):occupiedPanes(cars,count);
    for(const [i,part] of parts.entries()){
     if(!part.texture.key.startsWith('refined:')||part.x<-part.displayWidth||part.x>W+part.displayWidth)continue;
     const index=carIndex(i,cars.length,direction==='east');
-    if(index<0||index>=cars.length)continue;
+    const sign=direction==='east'?1:-1;
+    if(motion&&trip.phase==='entering'&&trip.since+movement-s.minute<3){
+     const drift=(time%720)/720;
+     for(const u of [-.33,.33])this.glass.fillStyle(0xe1c29d,.36*(1-drift))
+      .fillCircle(part.x+part.displayWidth*u-sign*drift*17,part.y-4-drift*6,2+drift*6);
+    }
+    if(index<0||index>=cars.length){
+     if(motion&&trip.phase!=='stopped'&&trip.service.locoModel?.includes('diesel')){
+      for(let j=0;j<4;j++){
+       const u=((time+j*425)%1700)/1700;
+       this.glass.fillStyle(0x696a75,.33*(1-u)).fillCircle(part.x-sign*u*49,part.y-part.displayHeight+5-u*17,3+u*8);
+      }
+     }
+     continue;
+    }
+    if(index===cars.length-1){
+     const tail=part.x-sign*(part.displayWidth/2-4);
+     this.lights.fillStyle(0xff6851,.9).fillCircle(tail,part.y-11,2);
+    }
     const windows=coachPanes(cars[index]);
     const left=part.x-part.displayWidth/2,top=part.y-part.displayHeight;
     for(const [n,pane] of windows.entries()){

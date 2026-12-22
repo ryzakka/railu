@@ -147,9 +147,10 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
   if(!service.pass&&allowsPassengers(service)){
    const info=el('section',undefined,'live-service');
    const counts=el('strong'),line=el('span'),risk=el('b');
+   const coaches=el('small');
    const meter=el('progress');
    const locate=action(tr('Sorot antrean','Find queue'),()=>{});
-   info.append(counts,meter,line,risk,locate);
+   info.append(counts,meter,line,coaches,risk,locate);
    card.append(info);
    const refresh=()=>{
     const active=s.rail.trips.find(t=>t.service.id===service.id&&t.scheduled===current.at);
@@ -163,7 +164,9 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
     }
     const times=active?liveBoardTimes(active,s.minute):current.times;
     const n=liveCounts(s,service,current.at,active?.lane||current.lane,times.departure);
-    if(active)status.textContent=phases[active.phase][lang==='id'?0:1];
+    const lastCall=active?.phase==='stopped'&&times.departure!==undefined&&times.departure-s.minute<=4;
+    if(active)status.textContent=lastCall?tr('Panggilan terakhir','Last call'):phases[active.phase][lang==='id'?0:1];
+    coaches.textContent=active?.coachLoad?tr('Gerbong ','Coaches ')+active.coachLoad.map((n,i)=>`${i+1} · ${n}`).join('  /  '):'';
     counts.textContent=tr('Sudah naik ','Boarded ')+n.boarded+' / '+n.total;
     meter.max=Math.max(1,n.total);meter.value=n.boarded;
     meter.setAttribute('aria-label',counts.textContent);

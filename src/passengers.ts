@@ -1,3 +1,4 @@
+import {seatCoach} from './coach-load.ts';
 import {formParty,meetFriend,type Companion} from './companions.ts';
 import {marketVisit} from './districts.ts';
 import {familySlice,linkFamily,relative,canTicketPair,type Relative} from './family.ts';
@@ -396,8 +397,9 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
    ps.tripBoarded[k]=(ps.tripBoarded[k]??0)+1;
    ps.boarded++;routeDay(w.rail,trip.service,now).boarded++;
    changeSatisfaction(rider,now,'boarded',5);
+   const coach=seatCoach(trip,rider.pos.x,rider.ticketClass);
    if(onVisual&&lane){
-    const e=boardingEvent('board',rider,trip,lane,now,readyToBoard.get(rider.id)!);
+    const e=boardingEvent('board',rider,trip,lane,now,readyToBoard.get(rider.id)!,coach);
     if(e)onVisual(e);
    }
    finish(w,rider,now,'boarded');

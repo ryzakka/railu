@@ -20,3 +20,13 @@ test('school friends are linked without creating extra family members or demand'
  assert.ok(pair.every(p=>!p.family&&p.companion?.group==='school'));
  assert.equal(pair[0].companion?.friend,pair[1].id);
 });
+import {seatCoach} from '../src/coach-load.ts';
+import type {Trip} from '../src/railway.ts';
+test('coaches respect travel direction, class and freight capacity',()=>{
+ const trip={service:{cars:['economy','freight','business','economy'],direction:'east'}} as Trip;
+ assert.equal(seatCoach(trip,15),3);
+ assert.equal(seatCoach(trip,15,'business'),2);
+ trip.service.direction='west';
+ assert.equal(seatCoach(trip,15),0);
+ assert.deepEqual(trip.coachLoad,[1,0,1,1]);
+});
