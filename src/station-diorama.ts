@@ -345,7 +345,17 @@ export class StationDiorama{
   }
   if(!platform)return;
   const g=this.live.clear();
-  for(const {x,y} of this.clocks)hands(g,x,y,7,s.minute);
+  for(const {x,y} of this.clocks){
+   hands(g,x,y,7,s.minute);
+   if(s.studio?.theme===1)planter(g,x,y+17,26,0xf08067);
+   if(s.studio?.theme===2){
+    for(let j=-2;j<=2;j++){
+     const u=x+j*10,v=y-12+Math.abs(j)*-2;
+     box(g,u-5,v,11,1,ink);
+     g.fillStyle(j%2?brass:0xc14947).fillTriangle(u-3,v,u+3,v,u,v+6);
+    }
+   }
+  }
   for(const trip of s.rail.trips){
    if(trip.phase!=='stopped'||!doorFrame(trip,s.minute))continue;
    const lane=s.rail.lanes.find(l=>l.id===trip.lane);

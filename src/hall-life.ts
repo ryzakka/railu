@@ -40,6 +40,11 @@ export function hallLife(g:Phaser.GameObjects.Graphics,s:State,staff:Actors,elap
   const sprite=staff.get(e.id)?.image;
   if(!sprite?.visible||!onShift(e,s.minute))continue;
   const x=sprite.x+7,y=sprite.y-8;
+  if(s.studio){
+   const ink=[0x209681,0xd84959,0x496fc8,0xb97442][s.studio.uniform];
+   g.fillStyle(ink).fillRect(x-11,y-3,8,3);
+   g.fillStyle(cream).fillRect(x-6,y-3,2,2);
+  }
   const t=animate?(elapsed+e.id*543)%3600:0;
   if(e.mentoredDay===Math.floor(s.minute/1440)&&e.ready&&e.mentor&&s.minute%30<3){
    g.fillStyle(0xffc642).fillCircle(x,y-19,4);

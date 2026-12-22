@@ -295,6 +295,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
     `Yesterday ${yesterday.boarded} boarded and ${yesterday.completed} trips finished.`)));
   title.append(el('small',tr('Pilih satu fokus. Kemajuan tersimpan saat berganti. Setiap proyek memberi 450 koin di Hadiah.',
    'Choose one focus. Switching keeps progress. Each project awards 450 coins in Gifts.')));
+  title.append(link(tr('Identitas & album','Identity & album'),'studio'));
   paper.append(title);
   if(city)paper.append(identityChoices(s,tr,changed));
   for(const key of projectKeys){

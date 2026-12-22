@@ -22,7 +22,7 @@ export const TILE=16, WIDTH=84, HEIGHT=38;
 import {catalog,isFloor,isStructure,isSubgrid,isPassable,cells,isDecoration,isWaitingSeat,type Kind} from './catalog.ts';
 export {catalog,type Kind} from './catalog.ts';
 export type Item={id:number,kind:Kind,x:number,y:number,parent?:number,variant?:number};
-export type State={version:11,name:string,money:number,minute:number,items:Item[],nextId:number,rail:Rail,passengers:PassengerState,commerce:Commerce,staff:Staff,regional:Regional,progress:Progress};
+export type State={studio?:import('./station-studio.ts').Studio,version:11,name:string,money:number,minute:number,items:Item[],nextId:number,rail:Rail,passengers:PassengerState,commerce:Commerce,staff:Staff,regional:Regional,progress:Progress};
 export function fresh(name='Stasiun Embun'):State {
  return initialStation(name,false);
 }

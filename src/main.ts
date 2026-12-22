@@ -1,3 +1,4 @@
+import {studioPanel,signText,colors} from './station-studio';
 import {collapsible} from './map-controls';
 import {roadRate,streetTransport,streetWeather} from './road-life';
 import {platformCue} from './platform-sequence';
@@ -121,6 +122,11 @@ function openOperations(selected?:string,platform?:number,tripId?:number){
  if(platform)scene?.highlightPlatform(platform);
 }
 function openStationTask(route:string){
+ if(route==='studio'){
+  if(!closeWorkspaces()||!game)return;
+  const panel=studioPanel(state,tr,changed,callback=>game!.renderer.snapshot(image=>callback(image as HTMLImageElement)));
+  mountWorkspace(panel,'menu',route);return;
+ }
  if(route.startsWith('rider:')){openPassengers(Number(route.slice(6)));return;}
  if(route.startsWith('district:')){
   const plot=neighbourhood(state.progress.level,state.progress.land).find(h=>route==='district:'+plotDistrict(h.x));
@@ -735,6 +741,12 @@ class Station extends Phaser.Scene {
   const now=performance.now();
   if(this.platformNoticesAt>now)return;
   this.platformNoticesAt=now+250;
+  const style=state.studio;
+  const sign=signText(state);
+  if(this.stationName.text!==sign){
+   this.stationName.setText(sign).setScale(Math.min(1,54/this.stationName.width));
+  }
+  if(style)this.stationName.setBackgroundColor(colors[style.color]);
   const rows=platformNotices(state.rail,state.minute);
   const runs=visibleTrips(state.rail);
   const next=rows[0];
@@ -749,7 +761,10 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
     run?.meeting&&run.phase==='stopped'&&run.meeting.until>state.minute?(run.meeting.kind==='pass'?tr('DISUSUL','PASS'):tr('SILANG','MEET')):
     cue&&Math.floor(state.minute*2)%3!==0?tr(cue[0],cue[1]).toUpperCase():
     row?row.destination.slice(0,9):`P${lane}`;
-   if(text.text!==label)text.setText(label);
+   const name=style?.lanes[lane];
+   const copy=name&&(!run||Math.floor(state.minute)%4===0)?lane+' · '+name:label;
+   if(text.text!==copy)text.setText(copy);
+   if(style)text.setBackgroundColor(colors[style.color]);
   }
   const panel=app.querySelector<HTMLElement>('.platform-info-records');
   if(panel)drawPlatformNotices(panel,rows,state.minute,lang);
@@ -1110,6 +1125,7 @@ function openHub(hub:Hub){
  head.append(title,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));
  const tasks=document.createElement('div');
  tasks.className='task-list';
+ tasks.append(iconButton(tr('Identitas & album','Identity & album'),'station',()=>openStationTask('studio')));
  for(const task of hubs.menu.tasks){
   tasks.append(iconButton(tr(task.idName,task.enName),task.icon,()=>void openDestination(task.id,hub)));
  }
