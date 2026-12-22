@@ -1,3 +1,4 @@
+import {dailyPaper} from './day-paper-ui';
 import {identityChoices} from './identity-ui';
 import {chapter as regularChapter} from './regulars';
 import {regularLetter} from './regulars-ui';
@@ -286,6 +287,8 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   }
   const news=city?.news;
   if(news)title.append(el('p',tr('Hari ','Day ')+news.day+' · '+tr(projects[news.project].name[0],projects[news.project].name[1])+tr(' meraih penghargaan kota!',' wins a city award!')));
+  const report=dailyPaper(s,tr,go);
+  if(report)title.append(report);
   const yesterday=s.progress.performance?.find(row=>row.day===clock(s).day-1);
   if(yesterday)title.append(el('p',tr(`Kemarin ada ${yesterday.boarded} penumpang naik dan ${yesterday.completed} perjalanan selesai.`,
     `Yesterday ${yesterday.boarded} boarded and ${yesterday.completed} trips finished.`)));
@@ -420,6 +423,8 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   }
  }
  function calendar(){
+  const report=dailyPaper(s,tr,go);
+  if(report)paper.append(report);
   const community=town();
   const job=s.rail.traffic?.job;
   if(job&&job.status!=='declined'){
@@ -551,6 +556,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(()=>{news.hidden=true;},3900);
  }
+ let editionDay=Math.floor(s.minute/1440);
  let lastMinute=-1;
  let lastFocus:Focus|undefined;
  function update(force=false){
@@ -559,6 +565,11 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   lastMinute=minute;
   book=beginTasks(s);
   ready=availableRewards(s,book);
+  const day=Math.floor(s.minute/1440);
+  if(day>editionDay){
+   editionDay=day;
+   announce(tr('Kabar stasiun tersedia di Agenda','Station gazette available in Agenda'));
+  }
   const latest=book.city?.districts?.history.at(-1);
   if(latest&&latest.day>lastDistrictDay){
    lastDistrictDay=latest.day;

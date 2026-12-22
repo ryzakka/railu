@@ -6,6 +6,7 @@ type Operation=Coupling&{storage:{x:number;row:number}};
 export type DepotJob={care?:{kind:Care;unit:number;cost:number;auto:boolean};coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;end:number};
 export type Depot={
+ serviceCosts?:Record<number,number>;
  automatic?:Record<number,boolean>;
  lastCare?:{at:number;unit:number;ok:boolean};
  lastCoupling?:Coupling&{fleetId:number;at:number;result:'done'|'cancelled'|'interrupted'};
@@ -192,6 +193,9 @@ export function tickDepot(w:Wallet,now:number){
    finishCare(u,kind,now);
    w.money-=cost;
    r.operating+=cost;
+   const day=Math.floor(now/1440)+1;
+   const costs=d.serviceCosts??={};
+   costs[day]=(costs[day]??0)+cost;
    d.lastCare={unit,at:now,ok:true};
    d.returning[id]=now;
    (d.workshopReturn??={})[id]=true;

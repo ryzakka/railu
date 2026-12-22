@@ -287,3 +287,17 @@
 .district-stamps b { letter-spacing:3px; color:var(--ribbon); }
 .city-district button { margin:3px 6px 0 0; }
 .city-district small { display:block; }
+
+.day-paper {
+ margin:9px 0; border:2px solid #674832; padding:7px; color:#39352c;
+ background:repeating-linear-gradient(0deg,#fff4d7,#fff4d7 22px,#faeacf 23px);
+ box-shadow:0 3px #73502f24;
+}
+.day-paper summary { cursor:pointer; padding:5px; font-weight:800; }
+.paper-head { display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:center; border-block:3px double #987743; padding:5px 0; }
+.paper-head strong { overflow-wrap:anywhere; font-family:Georgia,serif; font-size:1.22em; }
+.day-paper h3 { text-align:center; margin:10px 0; }
+.paper-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+.paper-stats div { display:grid; text-align:center; padding:5px; background:#e9d7ad90; overflow-wrap:anywhere; }
+.paper-stats b { color:#185955; font-size:1.18em; }
+@media(max-width:480px){ .paper-stats {grid-template-columns:repeat(2,minmax(0,1fr));} }

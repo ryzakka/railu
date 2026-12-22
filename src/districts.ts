@@ -69,7 +69,7 @@ export function districtDemand(plan:DistrictPlan|undefined,minute:number){
 // Separate the extra visitors from the existing 40-minute visitor cadence.
 export function marketVisit(plan:DistrictPlan|undefined,minute:number){
  const m=minute%1440;
- return !!plan&&m>=480&&m<1200&&[500,620,740,860,980,1100].slice(0,2*plan.levels.market).includes(m);
+ return !!plan&&m>=500&&m<500+240*plan.levels.market&&(m-500)%120===0;
 }
 
 export function plotDistrict(x:number):District{

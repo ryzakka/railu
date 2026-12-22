@@ -92,3 +92,19 @@ test('specialisations depend on completed projects, support two slots, and stack
  assert.equal(identityDemand(city,5),1.12);
  assert.equal(identityTicket(city,480),1);
 });
+import {edition} from '../src/day-paper.ts';
+test('yesterday uses closed one-based traffic days and zero-based satisfaction, includes maintenance',()=>{
+ const s=fresh();
+ const d=activateDepot(s.rail);
+ assert.equal(edition(s),undefined);
+ s.minute=1440;
+ s.commerce.reportingSince=0;
+ d.serviceCosts={1:24};
+ s.passengers.reputationDays=[{day:0,count:2,sum:155}];
+ s.progress.performance=[{day:1,boarded:22,missed:3,completed:4,delayed:1,alighted:8,cancelled:0,peakPeople:0,peakQueue:4,blockedSpawns:0,staffGapMinutes:0,minutes:1000}];
+ const news=edition(s)!;
+ assert.equal(news.punctual,3);
+ assert.equal(news.satisfaction,78);
+ assert.equal(news.net,-24);
+ assert.equal(edition(s,2),undefined);
+});
