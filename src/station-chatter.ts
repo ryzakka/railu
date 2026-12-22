@@ -17,6 +17,11 @@ const thoughts:Partial<Record<Passenger['emotion'],Line>>={
 };
 
 function passengerLine(p:Passenger):Line|undefined{
+  if(p.family&&p.phase!=='exit'&&!p.family.soldOut){
+   if(p.seated)return ['Duduk di sini, ya!','Let’s sit here!'];
+   if(p.phase==='ticket'&&p.family.role==='parent')return ['Dua tiket, ya.','Two tickets, please.'];
+   if(p.phase==='platform')return p.family.role==='child'?['Itu kereta kita?','Is that our train?']:['Kita naik bersama, ya.','Let’s board together.'];
+  }
   if(p.phase==='wait'||p.phase==='platform'){
    if(p.appearance.startsWith('student'))return ['Semoga keburu bel…','Hope I beat the bell…'];
    if(p.appearance.startsWith('photographer'))return ['Pas untuk difoto!','Perfect shot!'];

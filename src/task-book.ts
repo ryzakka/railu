@@ -59,6 +59,15 @@ export const requests:Request[]=[
     done:s=>destinations(s)>=2,
   },
   {
+    id:'family',speaker:'bayu',title:['Berangkat bersama','All aboard together'],
+    message:['Ada keluarga yang mau naik kereta bersama. Bantu mereka dapat dua tiket dan cukup waktu menuju peron.',
+     'A family wants to travel together. Help them get two tickets and reach the platform in time.'],
+    goal:['Antar 3 keluarga naik bersama','Board 3 families together'],route:'passenger:0',reward:180,
+    progress:s=>[s.passengers.familiesBoarded??0,3],
+    available:s=>s.progress.level>=2&&(s.passengers.familiesBoarded??0)<3,
+    done:s=>(s.passengers.familiesBoarded??0)>=3,
+  },
+  {
     id:'fleet',speaker:'damar',title:['Dari bengkel','From the workshop'],
     message:['Lokomotif kita sudah ada. Yuk, pasangkan gerbong dan rakit rangkaian pertama!', 'We have a locomotive. Let’s couple the cars and build our first train!'],
     goal:['Rakit satu rangkaian','Assemble a train'],route:'rail:assemble',reward:500,
