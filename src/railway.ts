@@ -2,13 +2,14 @@ import {initialPlatformLength,maxCars,maxPlatformLength,trainLength} from './rai
 import {occurrenceKey,saveDeparture,type DepartureReport,type MissSummary} from './departure-report.ts';
 import type {IncomeListener} from './station-income.ts';
 import {canStore,markDelivery,unitReady,depotFleetBusy,tickDepot,layoutDepot,nextFleetArrival,parkingGap,parkedFleet,depotLeadBusy,shuntMinutes,type Depot} from './depot.ts';
+import {wear,type Condition} from './unit-care.ts';
 import {journeyCost} from './balancing.ts';
 import {worker,work,presentWorker,credit,onShift,type Staff} from './employees.ts';
 // Fictional station simulation. All coordinates and timings are game units.
 export type Car='economy'|'business'|'executive'|'dining'|'freight'|'commuter'|'highspeed_middle'|'sleeper'|'baggage'|'airport_express'|'double_deck'|'heritage_wood'|'metro_middle'|'tram_middle'|'panorama_observation'|'dome_lounge'|'postal_express'|'box_van'|'container_flat'|'open_hopper'|'tank_wagon';
 export type Livery='green_gold'|'blue_cream'|'red_cream';
 export type LocoModel='heritage_diesel'|'diesel_hood'|'electric'|'commuter_cab'|'highspeed_cab'|'airport_cab'|'intercity_cab'|'metro_cab'|'steam_heritage'|'diesel_shunter';
-export type Unit={id:number,livery:Livery}&({kind:'loco',model:LocoModel}|{kind:'car',car:Car});
+export type Unit={condition?:Condition,id:number,livery:Livery}&({kind:'loco',model:LocoModel}|{kind:'car',car:Car});
 export type Fleet={id:number,name:string,cars:Car[],livery:Livery,unitIds?:number[],locoModel?:LocoModel,carLiveries?:Livery[]};
 export type Lane={bypass?:boolean,id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
 export type PlatformUsage='passenger'|'mixed'|'cargo';
@@ -320,7 +321,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
     if(payout>0)onIncome?.({kind:'contract',lane:t.lane,amount:payout});
     if(contract?.finance){contract.finance.serviceIncome+=v.fee;contract.finance.qualityAdjustment+=payout-v.fee;contract.finance.settledTrips++;}
    }else{
-    const cost=journeyCost(v,!!s.progress?.research.includes("rail"));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;
+    const cost=journeyCost(v,!!s.progress?.research.includes("rail"))+(v.fleetId===undefined?0:wear(r,v.fleetId,v.travel));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;
     if(v.fleetId!==undefined)r.away[v.fleetId]=now+v.travel;
     const e=s.staff?.employees.find(e=>e.id===t.driverId);if(e){credit(e);e.drivingUntil=now+v.travel;}
    }

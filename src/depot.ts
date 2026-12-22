@@ -1,10 +1,13 @@
+import {condition,careOffer,finishCare,type Care} from './unit-care.ts';
 import {carTiles,locomotiveTiles,maxPlatformLength} from './rail-dimensions.ts';
 import {movement,scheduleLocked,trackOrder,ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
 export type Coupling={kind:'attach'|'detach';unit:number;slot:number};
 type Operation=Coupling&{storage:{x:number;row:number}};
-export type DepotJob={coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
+export type DepotJob={care?:{kind:Care;unit:number;cost:number;auto:boolean};coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;end:number};
 export type Depot={
+ automatic?:Record<number,boolean>;
+ lastCare?:{at:number;unit:number;ok:boolean};
  lastCoupling?:Coupling&{fleetId:number;at:number;result:'done'|'cancelled'|'interrupted'};
  transfer?:ParkingTransfer;assigned?:Record<number,number>;storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
 export const depotTrackLength=maxPlatformLength;
@@ -149,6 +152,17 @@ export function assemblyJobIssue(w:Wallet):AssemblyIssue|undefined{
  const plan=fleetAssemblyPlan({...w,rail},job.name,job.ids,job.fleetId);
  if('issue' in plan)return plan.issue;
 }
+export function queueCare(w:Wallet,id:number,unit:number,auto=false){
+ const r=w.rail,d=r.depot,f=r.fleet.find(f=>f.id===id);
+ const u=r.units?.find(u=>u.id===unit);
+ if(!d||!u||!f?.unitIds?.includes(unit)||d.job||d.transfer||!fleetEditable(r,id)||!workshopReady(w))return false;
+ const offer=careOffer(u);
+ if(!offer||w.money<offer.cost+(auto?1000:0)||depotLeadBusy(r,r.lastTick)||
+    bookingConflict(w,id,offer.minutes+shuntMinutes))return false;
+ const {minutes:total,cost,kind}=offer;
+ d.job={name:f.name,ids:[...f.unitIds],fleetId:id,remaining:total,total,care:{unit,kind,cost,auto}};
+ return true;
+}
 export function tickDepot(w:Wallet,now:number){
  const r=w.rail,d=r.depot;
  if(!d)return;
@@ -158,8 +172,32 @@ export function tickDepot(w:Wallet,now:number){
   delete d.returning[Number(id)];
   if(d.workshopReturn)delete d.workshopReturn[Number(id)];
  }
+ if(!d.job&&now%60===0&&d.automatic){
+  for(const f of r.fleet){
+   if(!d.automatic[f.id])continue;
+   const due=r.units?.find(u=>f.unitIds?.includes(u.id)&&
+    (condition(u).clean<=40||Math.min(condition(u).engine,condition(u).wheels)<=55));
+   if(due&&queueCare(w,f.id,due.id,true))break;
+  }
+ }
  const job=d.job;
- if(job?.coupling){
+ if(job?.care){
+  const {cost,unit,kind,auto}=job.care;
+  const u=r.units?.find(u=>u.id===unit);
+  const id=job.fleetId!;
+  if(!u||!workshopReady(w)||bookingConflict(w,id,shuntMinutes)||w.money<cost+(auto?1000:0)){
+   d.lastCare={unit,at:now,ok:false};
+   delete d.job;
+  }else if((job.remaining=Math.max(0,job.remaining-1))===0&&!depotLeadBusy(r,now)){
+   finishCare(u,kind,now);
+   w.money-=cost;
+   r.operating+=cost;
+   d.lastCare={unit,at:now,ok:true};
+   d.returning[id]=now;
+   (d.workshopReturn??={})[id]=true;
+   delete d.job;
+  }
+ }else if(job?.coupling){
   // Never leave the lead blocked by an unattended operation. Roll back
   // without changing ownership, seat counts, tickets or service liveries.
   if(!workshopReady(w)||bookingConflict(w,job.fleetId!,0)){

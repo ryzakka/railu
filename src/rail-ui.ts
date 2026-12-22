@@ -1,3 +1,4 @@
+import {carePanel} from './care-ui';
 import {couplingControls} from './coupling-ui';
 import {patterns,visibleTrips} from './through-traffic';
 import {trafficPanel} from './traffic-ui';
@@ -110,7 +111,9 @@ function fleet(){
  if(r.depot){
   const controls=couplingControls(s,f,lang,change,world?.focusDepot);
   card.append(controls.root);
-  refreshCoupling=controls.update;
+  const care=carePanel(s,f,lang,change,world?.focusDepot);
+  card.append(care.root);
+  refreshCoupling=()=>{controls.update();care.update();};
   const depot=r.depot;
   const berths=layoutDepot(r).berths;
   const berth=berths.find(b=>b.fleetId===f.id);
@@ -325,6 +328,7 @@ function depot(){const r=s.rail,units=ensureDepot(r);let workshopStatus:HTMLDeta
   cancel.disabled=!job;
   const state=issue?assemblyIssueMessage(issue,lang):
    job?.remaining===0&&depotLeadBusy(r,r.lastTick)?tr('Menunggu akses langsir','Waiting for yard access'):
+    job?.care?tr('Perawatan','Maintenance')+' #'+job.care.unit:
     job?.coupling?tr('Langsir gerbong','Shunting cars')+' #'+job.coupling.unit:
     tr('Sedang dirakit','Assembly in progress');
   const text=job?`${job.name} · ${job.remaining}/${job.total} min · ${state}`
@@ -588,12 +592,12 @@ function render(){
  else if(fleetPages.includes(tab))depot();
  else schedule();
 }
-let coupling=s.rail.depot?.job?.coupling;
+let coupling=s.rail.depot?.job;
 let moving=s.rail.depot?.transfer;
 render();
 return {panel,refresh:()=>{
- if(coupling!==s.rail.depot?.job?.coupling){
-  coupling=s.rail.depot?.job?.coupling;
+ if(coupling!==s.rail.depot?.job){
+  coupling=s.rail.depot?.job;
   if(tab==='fleet')render();
  }
  if(tab==='fleet')refreshCoupling();
