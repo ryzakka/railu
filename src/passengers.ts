@@ -410,7 +410,8 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
   reached=go(p,g,t,now,occupancy);
   if(p.pos!==via)p.sprintVia=via;
  }
- if(reached&&trip.phase==='stopped'&&p.ticket){
+ // Keep doorways clear while arrivals and transfers step down.
+ if(reached&&trip.phase==='stopped'&&p.ticket&&now>trip.since){
   readyToBoard.set(p.id,g);
   if(partner&&!readyToBoard.has(partner.id))continue;
   const group=partner?[partner,p]:[p];

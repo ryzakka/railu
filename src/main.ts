@@ -1,3 +1,4 @@
+import {platformCue} from './platform-sequence';
 import {riderDetails} from './rider-routine';
 import {ticketBoost} from './service-pressure';
 import {neighbourhood} from './diorama-layout';
@@ -721,8 +722,10 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   for(const [lane,text] of this.platformBoards){
    const row=rows.find(r=>r.platform===lane);
    const run=runs.find(t=>t.lane===lane&&t.phase!=='waiting');
+   const cue=run&&platformCue(run,state.minute,state.name);
    const label=run?.through?tr('LANGSUNG','NONSTOP')+(run.service.direction==='east'?' →':' ←'):
     run?.meeting&&run.phase==='stopped'&&run.meeting.until>state.minute?(run.meeting.kind==='pass'?tr('DISUSUL','PASS'):tr('SILANG','MEET')):
+    cue&&Math.floor(state.minute*2)%3!==0?tr(cue[0],cue[1]).toUpperCase():
     row?row.destination.slice(0,9):`P${lane}`;
    if(text.text!==label)text.setText(label);
   }

@@ -1,3 +1,4 @@
+import {platformCue} from './platform-sequence';
 import {liveCounts} from './live-service';
 import {allowsPassengers,carCapacity} from './railway';
 import {watchService} from './event-time';
