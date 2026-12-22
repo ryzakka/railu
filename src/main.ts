@@ -15,7 +15,7 @@ import {drawPlatformNotices} from './platform-information-ui.ts';
 import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
 import {decorations,isDecoration,isWaitingSeat,isLocker} from './catalog.ts';
 import {contractPanel,type ContractListPosition} from './contract-ui';
-import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotTrackRow,berthPosition,parkedFleet,unitLength,deliveryVisible,workshopUnitPosition} from './depot';
+import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotTrackRow,berthPosition,parkedFleet,unitLength,deliveryVisible,couplingPoses,workshopUnitPosition} from './depot';
 import {platformUsage} from './railway';
 import {architectureEditor} from './architecture-ui';
 import {shellCell,shapedRoof,warehousePoint,warehouseCells,customWarehouse} from './architecture';
@@ -582,6 +582,17 @@ class Station extends Phaser.Scene {
   const left=depotStart-12,top=preferences.graphics==='refined'&&state.rail.lanes.length>=3?10:24;
   const yard=state.rail.depot;
   const move=yard?.transfer;
+  const coupling=yard?.job?.coupling;
+  if(coupling){
+   const berth=layoutDepot(state.rail).berths.find(b=>b.fleetId===yard!.job!.fleetId);
+   if(berth){
+    this.trackedUnit=coupling.unit;
+    const pose=couplingPoses(state.rail,berth,state.minute).get(coupling.unit)!;
+    this.zoomTarget=Phaser.Math.Clamp(camera.width/860,.55,1);
+    camera.setZoom(this.zoomTarget).centerOn(pose.x*TILE,pose.y*TILE);
+    return;
+   }
+  }
   if(move&&yard){
    const berth=layoutDepot(state.rail).berths.find(b=>b.fleetId===move.fleetId);
    this.trackedUnit=berth?.ids.at(-1);
@@ -634,6 +645,10 @@ class Station extends Phaser.Scene {
   for(const berth of layoutDepot(r).berths){
    if(!deliveryVisible(r,berth,state.minute))continue;
    const id=berth.fleetId;
+   if(job?.coupling&&id===job.fleetId){
+    for(const [unitId,pose] of couplingPoses(r,berth,state.minute))drawUnit(unitId,pose);
+    continue;
+   }
    if(id!==undefined&&!parkedFleet(r,id)&&!r.trips.some(t=>t.service.fleetId===id&&t.shuntFrom!==undefined&&state.minute<t.since))continue;
    let offset=0;
    for(const unitId of berth.ids){
@@ -644,7 +659,7 @@ class Station extends Phaser.Scene {
     offset+=width;
    }
   }
-  if(job)for(const [index,id] of job.ids.entries()){
+  if(job&&!job.coupling)for(const [index,id] of job.ids.entries()){
    const pose=workshopUnitPosition(r,id,index);
    if(pose)drawUnit(id,pose);
   }
@@ -656,7 +671,7 @@ class Station extends Phaser.Scene {
     app.querySelector('.rail-panel,dialog[open]')||tool!=='select'||this.scenic?.active())this.trackedUnit=undefined;
    else{
     cam.centerOn(image.x,image.y-TILE);
-    if(!d.transfer)this.trackedUnit=undefined;
+    if(!d.transfer&&!job?.coupling)this.trackedUnit=undefined;
    }
   }
   this.routeLayer??=this.add.graphics().setDepth(1800);

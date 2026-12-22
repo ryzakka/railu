@@ -1,3 +1,4 @@
+import {couplingControls} from './coupling-ui';
 import {patterns,visibleTrips} from './through-traffic';
 import {trafficPanel} from './traffic-ui';
 import {preferences} from './experience';
@@ -21,6 +22,7 @@ import {addLane,setBypass,setPlatform,shortenPlatform,shiftPlatform,holdLane,lan
 export function railwayPanel(s:State,lang:string,onChange:()=>void,initialTab='control',openTask?:(route:string)=>void,world?:{follow?:(id:number)=>void,focusCrossing?:(station?:boolean)=>void,focusDepot:()=>void,route:(id:number,direction:'east'|'west',mode:'entry'|'exit')=>void,staff:(id:number)=>void,crew:(id:number)=>void}){const tr=(a:string,b:string)=>lang==='id'?a:b;const panel=document.createElement('section');panel.className='rail-panel fleet-skin';panel.setAttribute('aria-label',tr('Pengelolaan kereta','Railway management'));const el=<K extends keyof HTMLElementTagNameMap>(tag:K,t?:string)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;};const button=(t:string,fn:()=>void)=>{const b=el('button',t);b.onclick=fn;return b;};const select=(options:[string,string][])=>{const x=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;x.append(o);}return x;};const field=(p:HTMLElement,t:string,input:HTMLElement)=>{const l=el('label',t);l.append(input);p.append(l);};const input=(v:string,type='text')=>{const x=el('input');x.type=type;x.value=v;return x;};const money=(n:number)=>n.toLocaleString(lang==='id'?'id-ID':'en-US');const time=(n:number)=>`${String(Math.floor(n%1440/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
 let platformId=initialTab.startsWith("platform-")?Number(initialTab.slice(9)):undefined,tripId=initialTab.startsWith("trip-")?Number(initialTab.slice(5)):undefined;let fleetDetail=initialTab.startsWith('fleet-')?Number(initialTab.slice(6)):undefined;
 let invCategory="all";
+let refreshCoupling=()=>{};
 let refreshTraffic:()=>void=()=>{};
 let refreshAssemblyStatus:()=>void=()=>{};
 let refreshAssemblyJob:()=>void=()=>{};
@@ -69,7 +71,7 @@ function fleet(){
   if(transfer?.fleetId===id)return tr('Langsir ','Shunt ')+`P${transfer.from} → P${transfer.to} · ${transfer.end-r.lastTick} min`;
   if(r.away[id])return tr('Dalam perjalanan','Away');
   if(r.depot?.staged?.[id])return tr('Siaga di luar peta','Staged off-map');
-  if(r.depot?.job?.fleetId===id)return tr('Di bengkel','In workshop');
+  if(r.depot?.job?.fleetId===id)return r.depot.job.coupling?tr('Langsir gerbong','Shunting cars'):tr('Di bengkel','In workshop');
   if(train.unitIds?.some(id=>!unitReady(r,id)))return tr('Dalam pengiriman','In delivery');
   if(r.depot?.returning[id]!==undefined)return tr('Menuju parkir','Returning to parking');
   return tr('Parkir','Parked');
@@ -106,6 +108,9 @@ function fleet(){
  }));
  card.append(top,trainStrip(fleetPictures(f),f.name),metrics,links);
  if(r.depot){
+  const controls=couplingControls(s,f,lang,change,world?.focusDepot);
+  card.append(controls.root);
+  refreshCoupling=controls.update;
   const depot=r.depot;
   const berths=layoutDepot(r).berths;
   const berth=berths.find(b=>b.fleetId===f.id);
@@ -320,6 +325,7 @@ function depot(){const r=s.rail,units=ensureDepot(r);let workshopStatus:HTMLDeta
   cancel.disabled=!job;
   const state=issue?assemblyIssueMessage(issue,lang):
    job?.remaining===0&&depotLeadBusy(r,r.lastTick)?tr('Menunggu akses langsir','Waiting for yard access'):
+    job?.coupling?tr('Langsir gerbong','Shunting cars')+' #'+job.coupling.unit:
     tr('Sedang dirakit','Assembly in progress');
   const text=job?`${job.name} · ${job.remaining}/${job.total} min · ${state}`
    :tr('Perakitan selesai. Lihat hasilnya di Rangkaian.','Assembly complete. View the result in Train sets.');
@@ -549,6 +555,7 @@ function scheduleEditor(v?:Service){
  refresh();
 }
 function render(){
+ refreshCoupling=()=>{};
  refreshAssemblyStatus=()=>{};refreshAssemblyJob=()=>{};
  panel.dataset.view=tab;
  content.replaceChildren();
@@ -581,9 +588,15 @@ function render(){
  else if(fleetPages.includes(tab))depot();
  else schedule();
 }
+let coupling=s.rail.depot?.job?.coupling;
 let moving=s.rail.depot?.transfer;
 render();
 return {panel,refresh:()=>{
+ if(coupling!==s.rail.depot?.job?.coupling){
+  coupling=s.rail.depot?.job?.coupling;
+  if(tab==='fleet')render();
+ }
+ if(tab==='fleet')refreshCoupling();
  if(moving!==s.rail.depot?.transfer){
   moving=s.rail.depot?.transfer;
   if(tab==='fleet')render();

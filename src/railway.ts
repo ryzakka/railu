@@ -62,7 +62,7 @@ export function fleetEditable(r:Rail,id:number){return !r.depot?.staged?.[id]&&!
 export type AssemblyIssue={
  code:'name'|'locomotive'|'cars'|'duplicate'|'unit-missing'|'delivery'|'unit-busy'|'unit-owned'
   |'fleet-missing'|'fleet-busy'|'technician-missing'|'technician-shift'|'technician-rest'|'technician-desk'
-  |'service-cargo'|'service-passenger'|'platform-length'|'platform-usage'|'platform-missing'|'cargo-orders'|'job'|'storage'|'parking';
+  |'service-cargo'|'service-passenger'|'platform-length'|'platform-usage'|'platform-missing'|'cargo-orders'|'slot'|'schedule'|'lead'|'job'|'storage'|'parking';
  name?:string;unit?:number;at?:number;platform?:number;tiles?:number;available?:number;
 };
 type Consist=Required<Pick<Fleet,'unitIds'|'locoModel'|'livery'|'cars'|'carLiveries'>>;

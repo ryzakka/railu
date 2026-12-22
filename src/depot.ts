@@ -1,8 +1,12 @@
 import {carTiles,locomotiveTiles,maxPlatformLength} from './rail-dimensions.ts';
-import {movement,ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
-export type DepotJob={name:string,ids:number[],fleetId?:number,remaining:number,total:number};
+import {movement,scheduleLocked,trackOrder,ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
+export type Coupling={kind:'attach'|'detach';unit:number;slot:number};
+type Operation=Coupling&{storage:{x:number;row:number}};
+export type DepotJob={coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;end:number};
-export type Depot={transfer?:ParkingTransfer;assigned?:Record<number,number>;storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
+export type Depot={
+ lastCoupling?:Coupling&{fleetId:number;at:number;result:'done'|'cancelled'|'interrupted'};
+ transfer?:ParkingTransfer;assigned?:Record<number,number>;storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
 export const depotTrackLength=maxPlatformLength;
 export const depotStart=96,depotEnd=depotStart+depotTrackLength,depotSpine=depotEnd+10,depotWidth=depotSpine+10;
 export const depotLeadRow=40, workshopRow=46, depotExtendCost=900, shuntMinutes=12, deliveryMinutes=12, parkingGap=45;
@@ -14,11 +18,11 @@ export type Berth={track:number,x:number,row:number,ids:number[],fleetId?:number
 export const depotHeight=(r:Rail)=>r.depot?depotTrackRow(depotTrackCount(r)-1)+6:38;
 export function layoutDepot(r:Rail):{berths:Berth[],overflow:number[]} {const d=r.depot;if(!d)return {berths:[],overflow:[]};const units=ensureDepot(r),berths:Berth[]=[],overflow:number[]=[],used=new Set<number>();for(const f of [...r.fleet].sort((a,b)=>Number(!!d.preferred[b.id])-Number(!!d.preferred[a.id])||a.id-b.id)){const wanted=d.preferred[f.id]??d.assigned?.[f.id]??0;const n=wanted>=1&&wanted<=d.parking&&!used.has(wanted)?wanted:Array.from({length:d.parking},(_,i)=>i+1).find(i=>!used.has(i));if(!n||length(f.cars)>depotTrackLength){overflow.push(...(f.unitIds??[]));continue;}used.add(n);berths.push({track:n,x:depotStart,row:depotTrackRow(d.storage+n-1),ids:f.unitIds??[],fleetId:f.id,length:length(f.cars)});}let track=1,x=depotStart;for(const u of units.filter(u=>!unitOwner(r,u.id)).sort((a,b)=>a.id-b.id)){const w=unitLength(u);if(x+w>depotEnd){track++;x=depotStart;}if(track>d.storage){overflow.push(u.id);continue;}berths.push({track,x,row:depotTrackRow(track-1),ids:[u.id],length:w});x+=w;}return {berths,overflow};}
 export function activateDepot(r:Rail){if(r.depot)return r.depot;ensureDepot(r);const d:Depot=r.depot={storage:2,parking:Math.max(2,r.fleet.length),preferred:{},delivery:{},returning:{},staged:{}};while(layoutDepot(r).overflow.length)d.storage++;return d;}
-export function extendDepot(w:Wallet,kind:'storage'|'parking'){const d=activateDepot(w.rail);if(d.transfer||w.money<depotExtendCost||d[kind]>=240)return false;w.money-=depotExtendCost;d[kind]++;return true;}
+export function extendDepot(w:Wallet,kind:'storage'|'parking'){const d=activateDepot(w.rail);if(d.transfer||d.job?.coupling||w.money<depotExtendCost||d[kind]>=240)return false;w.money-=depotExtendCost;d[kind]++;return true;}
 export function canStore(r:Rail,units:Unit[],fleet?:Fleet){if(!r.depot)return true;if(r.depot.job||r.depot.transfer)return false;const copy=structuredClone(r);copy.units=[...ensureDepot(copy),...units];if(fleet)copy.fleet.push(fleet);return !layoutDepot(copy).overflow.length;}
 export function depotLeadBusy(r:Rail,now:number){
  const d=r.depot;
- return !!d&&((d.transfer?.end??0)>now||r.trips.some(t=>t.shuntFrom!==undefined&&t.phase==='entering'&&now<t.since)
+ return !!d&&(!!d.job?.coupling||(d.transfer?.end??0)>now||r.trips.some(t=>t.shuntFrom!==undefined&&t.phase==='entering'&&now<t.since)
   ||Object.values(d.returning).some(start=>start+shuntMinutes>now)
   ||Object.values(d.delivery).some(ready=>ready-deliveryMinutes<=now&&now<ready));
 }
@@ -30,7 +34,7 @@ export function markDelivery(r:Rail,ids:number[]){
  const end=Math.max(r.lastTick,d.transfer?.end??0,...Object.values(d.delivery),...booked,...returns)+deliveryMinutes;
  for(const id of ids)d.delivery[id]=end;
 }
-export function unitReady(r:Rail,id:number){return !r.depot||((r.depot.delivery[id]??0)<=r.lastTick&&!r.depot.job?.ids.includes(id));}
+export function unitReady(r:Rail,id:number){return !r.depot||((r.depot.delivery[id]??0)<=r.lastTick&&!r.depot.job?.ids.includes(id)&&r.depot.job?.coupling?.unit!==id);}
 export function depotFleetBusy(r:Rail,id:number){const d=r.depot,f=r.fleet.find(f=>f.id===id);return !!d&&(d.transfer?.fleetId===id||d.job?.fleetId===id||(d.returning[id]??-100)+shuntMinutes>r.lastTick||!!f?.unitIds?.some(id=>!unitReady(r,id)));}
 export function setParking(r:Rail,id:number,track:number){const d=r.depot;if(!d||d.transfer||d.job||!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||!Number.isInteger(track)||track<0||track>d.parking)return false;if(track&&layoutDepot(r).berths.some(b=>b.fleetId!==undefined&&b.fleetId!==id&&b.track===track))return false;if(track)d.preferred[id]=track;else delete d.preferred[id];
  if(d.assigned)delete d.assigned[id];
@@ -59,21 +63,74 @@ export function shuntParking(r:Rail,id:number,track:number){
  d.transfer={fleetId:id,from:origin.track,to:track,start:now,end};
  return true;
 }
-export function cancelAssembly(r:Rail){if(!r.depot?.job)return false;delete r.depot.job;return true;}
+function couplingResult(d:Depot,job:DepotJob,at:number,result:'done'|'cancelled'|'interrupted'){
+ const {kind,unit,slot}=job.coupling!;
+ d.lastCoupling={kind,unit,slot,fleetId:job.fleetId!,at,result};
+}
+export function cancelAssembly(r:Rail){
+ const d=r.depot;
+ if(!d?.job)return false;
+ if(d.job.coupling)couplingResult(d,d.job,r.lastTick,'cancelled');
+ delete d.job;
+ return true;
+}
 export function queueAssemblyIssue(w:Wallet,name:string,ids:number[],fleetId?:number):AssemblyIssue|undefined{
- const r=w.rail,d=r.depot;
- if(d?.transfer)return {code:'fleet-busy',name:r.fleet.find(f=>f.id===d.transfer!.fleetId)?.name};
- if(d?.job)return {code:'job',name:d.job.name};
- const plan=fleetAssemblyPlan(w,name,ids,fleetId);
+ const plan=yardPlan(w,name,ids,fleetId);
  if('issue' in plan)return plan.issue;
- if(!d)return;
+}
+function yardPlan(w:Wallet,name:string,ids:number[],fleetId?:number):{issue:AssemblyIssue}|{consist:Fleet;berths:Berth[]}{
+ const r=w.rail,d=r.depot;
+ if(d?.transfer)return {issue:{code:'fleet-busy',name:r.fleet.find(f=>f.id===d.transfer!.fleetId)?.name}};
+ if(d?.job)return {issue:{code:'job',name:d.job.name}};
+ const plan=fleetAssemblyPlan(w,name,ids,fleetId);
+ if('issue' in plan)return plan;
  const proposed={...plan.consist,id:plan.fleet?.id??r.nextId,name};
  const targetId=plan.fleet?.id;
  const fleet=targetId===undefined?[...r.fleet,proposed]:r.fleet.map(f=>f.id===targetId?proposed:f);
  const preview={...r,fleet};
- const overflow=layoutDepot(preview).overflow;
- if(overflow.some(id=>unitOwner(preview,id)))return {code:'parking'};
- if(overflow.length)return {code:'storage'};
+ const {overflow,berths}=layoutDepot(preview);
+ if(overflow.some(id=>unitOwner(preview,id)))return {issue:{code:'parking'}};
+ if(overflow.length)return {issue:{code:'storage'}};
+ return {consist:proposed,berths};
+}
+
+function bookingConflict(w:Wallet,id:number,minutes:number){
+ const r=w.rail;
+ return nextFleetArrival(r,id)<=r.lastTick+minutes+84||
+  r.services.some(v=>v.fleetId===id&&scheduleLocked(w,v.id));
+}
+
+// Slots are one-based, immediately behind the locomotive. Keep the old
+// consist authoritative until the last coupler is secured.
+export function planCoupling(w:Wallet,id:number,op:Coupling):{issue:AssemblyIssue}|{job:DepotJob;consist:Fleet}{
+ const r=w.rail,f=r.fleet.find(f=>f.id===id);
+ if(!r.depot||!f?.unitIds)return {issue:{code:'fleet-missing'}};
+ const ids=[...f.unitIds];
+ const {slot,unit,kind}=op;
+ if(!Number.isInteger(slot)||slot<1||slot>ids.length||
+  (kind!=='attach'&&kind!=='detach')||kind==='detach'&&ids[slot]!==unit)return {issue:{code:'slot'}};
+ if(kind==='attach')ids.splice(slot,0,unit);
+ else ids.splice(slot,1);
+ const plan=yardPlan(w,f.name,ids,id);
+ if('issue' in plan)return plan;
+ const total=slot<Math.max(f.unitIds.length,ids.length)-1?24:8;
+ if(bookingConflict(w,id,total))return {issue:{code:'schedule'}};
+ if(depotLeadBusy(r,r.lastTick)||r.fleet.some(t=>nextFleetArrival(r,t.id)<=r.lastTick+total+movement+shuntMinutes)
+  ||r.trips.some(t=>t.service.owner==='owned'&&t.phase==='waiting'))return {issue:{code:'lead'}};
+ for(const v of r.services)if(v.enabled&&v.fleetId===id&&!trackOrder(r,{...v,cars:plan.consist.cars}).length){
+  return {issue:{code:'platform-usage',name:v.name}};
+ }
+ const loose=kind==='detach'?plan.berths:layoutDepot(r).berths;
+ const storage=loose.find(b=>b.fleetId===undefined&&b.ids[0]===unit);
+ if(!storage)return {issue:{code:'storage'}};
+ const coupling={kind,unit,slot,storage:{x:storage.x,row:storage.row}};
+ return {consist:plan.consist,job:{name:f.name,ids,fleetId:id,total,remaining:total,coupling}};
+}
+export function startCoupling(w:Wallet,id:number,op:Coupling){
+ const plan=planCoupling(w,id,op);
+ if('issue' in plan)return false;
+ w.rail.depot!.job=plan.job;
+ return true;
 }
 export function queueAssembly(w:Wallet,name:string,ids:number[],fleetId?:number){
  if(queueAssemblyIssue(w,name,ids,fleetId))return false;
@@ -102,7 +159,18 @@ export function tickDepot(w:Wallet,now:number){
   if(d.workshopReturn)delete d.workshopReturn[Number(id)];
  }
  const job=d.job;
- if(job&&workshopReady(w)){
+ if(job?.coupling){
+  // Never leave the lead blocked by an unattended operation. Roll back
+  // without changing ownership, seat counts, tickets or service liveries.
+  if(!workshopReady(w)||bookingConflict(w,job.fleetId!,0)){
+   delete d.job;
+   couplingResult(d,job,now,'interrupted');
+  }else if(--job.remaining<=0){
+   delete d.job;
+   const ok=assembleFleet(w,job.name,job.ids,job.fleetId);
+   couplingResult(d,job,now,ok?'done':'interrupted');
+  }
+ }else if(job&&workshopReady(w)){
   job.remaining=Math.max(0,job.remaining-1);
   if(!job.remaining&&!depotLeadBusy(r,now)){
    delete d.job;
@@ -124,7 +192,7 @@ export function tickDepot(w:Wallet,now:number){
 export function nextFleetArrival(r:Rail,id:number,now=r.lastTick){const day=Math.floor(now/1440);let best=Infinity;for(let i=0;i<=7;i++)for(const v of r.services)if(v.enabled&&v.fleetId===id&&v.days.includes((day+i)%7)){const at=(day+i)*1440+v.minute;if(at>=now)best=Math.min(best,at);}return best;}
 export function parkedFleet(r:Rail,id:number){return !((r.away[id]??0)>r.lastTick)&&!r.trips.some(t=>t.service.fleetId===id&&t.phase!=='waiting')&&r.depot?.job?.fleetId!==id&&!r.depot?.staged?.[id];}
 export function saleValue(u:Unit){return Math.floor(.6*(u.kind==='loco'?locoPrice[u.model]:carPrice[u.car]));}
-export function sellUnit(w:Wallet,id:number){const r=w.rail,u=ensureDepot(r).find(x=>x.id===id);if(!u||unitOwner(r,id)||!unitReady(r,id))return false;w.money+=saleValue(u);r.units=r.units!.filter(x=>x.id!==id);return true;}
+export function sellUnit(w:Wallet,id:number){const r=w.rail,u=ensureDepot(r).find(x=>x.id===id);if(!u||r.depot?.job?.coupling||unitOwner(r,id)||!unitReady(r,id))return false;w.money+=saleValue(u);r.units=r.units!.filter(x=>x.id!==id);return true;}
 type DepotPoint={x:number,y:number};
 export function depotConnector(row:number):DepotPoint[]{
  return [{x:depotEnd,y:row},{x:depotEnd+5,y:row-1},{x:depotSpine,y:row-5}];
@@ -163,6 +231,40 @@ function consistPose(path:readonly DepotPoint[],distance:number,width:number){
  if(!width)return pathPose(path,distance,0);
  const a=pathPoint(path,distance-width/2),b=pathPoint(path,distance+width/2);
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,angle:Math.atan2(b.y-a.y,b.x-a.x),span:Math.hypot(b.x-a.x,b.y-a.y)};
+}
+// Pull the rear section clear of the turnout and reverse onto the workshop
+// siding. The middle leg moves just the selected car to or from storage.
+export function couplingPoses(r:Rail,berth:Berth,minute:number){
+ const job=r.depot!.job!,op=job.coupling!;
+ const elapsed=job.total-job.remaining+clamp(minute-r.lastTick);
+ const delay=(job.total-8)/2;
+ const leg=clamp((elapsed-delay)/8);
+ const selected=op.kind==='detach'?leg:1-leg;
+ const poses=new Map<number,ReturnType<typeof pathPose>>();
+ const offset=(slot:number)=>locomotiveTiles+(slot-.5)*carTiles;
+ const turnout=(row:number,center:number,progress:number,index:number)=>{
+  const path=depotExit(row);
+  // The entire car clears the points before reversing. Both legs share
+  // the horizontal run-out, even when storage and parking are far apart.
+  const end=pathLength(path)-(depotWidth-depotSpine)+carTiles/2;
+  return consistPose(path,center+(end+index*carTiles-center)*progress,carTiles);
+ };
+ const transfer=(from:number,to:number,a:number,b:number,t:number,index=0)=>
+  t<.5?turnout(from,a,2*t,index):turnout(to,b,2-2*t,index);
+ poses.set(op.unit,transfer(berth.row,op.storage.row,offset(op.slot),op.storage.x-depotStart+carTiles/2,selected));
+ for(const [i,id] of berth.ids.entries()){
+  if(id===op.unit)continue;
+  if(i<op.slot){
+   poses.set(id,{x:depotStart+(i?offset(i):locomotiveTiles/2),y:berth.row,angle:0});
+   continue;
+  }
+  const j=job.ids.indexOf(id);
+  const bay=offset(Math.min(i,j)),index=Math.min(i,j)-op.slot;
+  poses.set(id,elapsed<delay?
+   transfer(berth.row,workshopRow,offset(i),bay,clamp(elapsed/delay),index):
+   transfer(workshopRow,berth.row,bay,offset(j),clamp((elapsed-delay-8)/delay),index));
+ }
+ return poses;
 }
 export function workshopUnitPosition(r:Rail,id:number,index:number){
  const job=r.depot?.job;

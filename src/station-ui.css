@@ -913,3 +913,12 @@
 .family-pass div { flex:1; }
 .family-pass small { display:block; margin-top:3px; }
 #app .family-pass img { height:50px; width:34px; object-fit:contain; }
+
+#app .rail-panel .coupler[open] { border-color:#d5a755; }
+.coupler .game-segments { margin:8px 0; }
+.coupler-form,.coupler-form label,.coupling-preview { display:grid; gap:6px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.coupler-form select { max-width:100%; width:100%; }
+.coupling-preview { text-align:center; font-size:.94em; }
+.coupling-preview .train-strip { max-width:100%; }
+.coupler .game-meter { width:100%; }
+.coupler[open]>button { margin:4px; }
