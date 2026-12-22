@@ -70,7 +70,7 @@ import {refreshOffers} from './regional.ts';
 import {awardStationGrants} from './station-grants.ts';
 import {stationIncomeLayer} from './station-income-ui.ts';
 import type {StationIncome} from './station-income.ts';
-import {eventSpeed,watchService,nextDepartureGoal,timeGoalResult,type TimeGoal} from './event-time';
+import {eventSpeed,operatorGoal,watchService,nextDepartureGoal,timeGoalResult,type TimeGoal} from './event-time';
 import {eventTimePanel} from './event-time-ui';
 import {openingMissionHud} from './opening-mission-ui';
 import {length,platformStart,type Car} from './railway';
@@ -130,6 +130,12 @@ function openStationTask(route:string){
   if(!closeWorkspaces())return;
   choose('ticketMachine');
   status(tr('Ketuk petak kosong di aula untuk memasang mesin tiket.','Tap a free tile in the hall to place the ticket machine.'));
+  return;
+ }
+ if(route==='time:operator'){
+  const goal=operatorGoal(state);
+  if(goal&&closeWorkspaces())startTimeGoal(goal);
+  else openStationTask('rail:traffic');
   return;
  }
  if(route.startsWith('watch:')){
@@ -199,7 +205,7 @@ function startTimeGoal(goal:TimeGoal){
   refreshEventClock();
   speed=eventSpeed;
   refreshSpeed();
-  status(goal.kind==='watch'?tr('Memantau layanan yang sama…','Following this service…'):goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
+  status(goal.kind==='operator'?tr('Menuju tugas operator…','Approaching the assignment…'):goal.kind==='watch'?tr('Memantau layanan yang sama…','Following this service…'):goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
 }
 function openEventTime(){
  const alreadyOpen=!!app.querySelector('#event-time-menu');
@@ -715,6 +721,10 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   if(!result)return;
   const goal=timeGoal;
   cancelTimeGoal();
+  if(result==='operator'){
+   this.time.delayedCall(0,()=>openStationTask('rail:traffic'));
+   return false;
+  }
   if(result==='watch'&&goal.kind==='watch'){
    this.time.delayedCall(0,()=>openOperations(goal.serviceId+':'+goal.scheduled));
    return false;

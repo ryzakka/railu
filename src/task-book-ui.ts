@@ -1,3 +1,6 @@
+import {jobNames,jobGoal,jobPin,type DispatchJob} from './dispatch';
+import {operatorGoal} from './event-time';
+import {clock} from './state';
 import {markIcon} from './interface-icons';
 import {assortment,availableProduct,purchaseNeeds} from './commercial';
 import {communityPages,occasionName,objective} from './community-ui';
@@ -191,9 +194,20 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   strip.append(portrait(key,happy),text);
   return strip;
  }
+ function dispatchText(job:DispatchJob){
+  const time=(minute:number)=>clock({...s,minute}).time;
+  if(job.status==='offer')return tr('Jawab sebelum ','Respond by ')+time(job.deadline);
+  if(job.status==='accepted')return time(job.at)+' · '+jobGoal(job,tr);
+  return job.status==='won'?tr('Berhasil · +','Completed · +')+job.reward:tr('Terlewat · tanpa denda','Missed · no penalty');
+ }
  function track(storyOnly=false):Focus|undefined{
   const id=storyOnly?undefined:book.pin;
   const event=book.community?.event;
+  const job=s.rail.traffic?.job;
+  if(job&&id===jobPin(job)&&job.status!=='declined'){
+   return {title:tr(...jobNames[job.kind]),objective:dispatchText(job),value:Number(job.status==='won'),target:1,
+    button:tr('Pos wesel','Signal box'),route:'rail:traffic'};
+  }
   if(id==='event'&&event?.plan&&event.plan!=='pass'&&!event.won){
    const early=s.minute<event.from;
    const title=occasionName(event,tr);
@@ -329,6 +343,17 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
  }
  function calendar(){
   const community=town();
+  const job=s.rail.traffic?.job;
+  if(job&&job.status!=='declined'){
+   const card=el('article',undefined,'festival-ticket');
+   card.append(el('h3',tr('Operator · ','Operator · ')+tr(...jobNames[job.kind])),el('strong',dispatchText(job)));
+   if(job.status==='offer'||job.status==='accepted'){
+    if(job.status==='offer')card.append(el('p',clock({...s,minute:job.at}).time+' · '+jobGoal(job,tr)));
+    card.append(el('small',tr('Imbalan otomatis +','Automatic reward +')+job.reward),link(tr('Pos wesel','Signal box'),'rail:traffic',true),pin(jobPin(job)));
+    if(operatorGoal(s))card.append(link(tr('Percepat ke tugas »','Skip to task »'),'time:operator'));
+   }
+   paper.append(card);
+  }
   const invitation=community.invitation(),recap=community.recap();
   if(invitation)paper.append(invitation);
   if(recap)paper.append(recap);
@@ -442,7 +467,9 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   lastLevel=s.progress.level;
   const event=book.community?.event;
   const invite=!!event&&!event.plan;
-  buttons.get('agenda')!.dataset.count=invite?'!':'';
+  const job=s.rail.traffic?.job;
+  if(book.pin?.startsWith('dispatch:')&&(!job||jobPin(job)!==book.pin||job.status==='declined'))delete book.pin;
+  buttons.get('agenda')!.dataset.count=invite||job?.status==='offer'?'!':'';
   const mail=unread();
   nextLetter=mail[0];
   for(const [key,badge] of badges){

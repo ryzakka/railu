@@ -138,3 +138,12 @@ export function releaseMeeting(r:Rail,trip:Trip){
  trip.meeting.until=r.lastTick;
  return true;
 }
+
+export function jobGoal(job:DispatchJob,tr:(id:string,en:string)=>string){
+ if(job.kind==='rush')return tr('Ada 4 penumpang tambahan. Berangkatkan minimal 4 penumpang.','Four extra riders. Depart with at least four passengers.');
+ if(job.kind==='repair')return tr('Sinyal masuk J1 bermasalah. Lewatkan kereta inspeksi di jalur lain.','Track 1 signal fault. Send the inspection train via another track.');
+ if(job.name)return tr('Lintasi jalur sebelah saat '+job.name+' berhenti di peron.','Pass on another track while '+job.name+' is stopped.');
+ return tr('Pastikan kereta berhasil melintas.','Clear the train through the station.');
+}
+
+export function jobPin(job:DispatchJob){return 'dispatch:'+job.at;}

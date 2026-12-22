@@ -1,4 +1,4 @@
-import {nextDepartureGoal,nextRenewalGoal,readyRenewal,type TimeGoal} from './event-time';
+import {operatorGoal,nextDepartureGoal,nextRenewalGoal,readyRenewal,type TimeGoal} from './event-time';
 import {stationPeriod} from './station-day';
 import {el} from './presentation-ui';
 import {clock,type State} from './state';
@@ -28,6 +28,13 @@ export function eventTimePanel(s:State,lang:string,start:(goal:TimeGoal)=>void,o
    start(current);
   };
   panel.append(button,el('p',tr(`Perkiraan Hari ${expected.day} · ${expected.time}`,`Expected Day ${expected.day} · ${expected.time}`)));
+ }
+ const assignment=operatorGoal(s);
+ if(assignment||s.rail.traffic?.job?.status==='offer'){
+  const show=el('button',assignment?tr('Menjelang tugas operator','Before operator assignment')+' · '+clock({...s,minute:assignment.at}).time:
+   tr('Lihat permintaan operator','View operator request'));
+  show.onclick=()=>open(assignment?'time:operator':'rail:traffic');
+  panel.append(show);
  }
  const renewal=readyRenewal(s);
  if(renewal){

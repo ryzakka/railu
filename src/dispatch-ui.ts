@@ -1,6 +1,6 @@
 import type {State} from './state';
 import {action,el} from './presentation-ui';
-import {decideJob,jobNames,releaseMeeting,priority} from './dispatch';
+import {decideJob,jobNames,jobGoal,releaseMeeting,priority} from './dispatch';
 import {patterns,trafficTracks,trackBlock,visibleTrips,windowFor,type Traffic} from './through-traffic';
 
 export function dispatchBoard(s:State,a:Traffic,lang:string,commit:()=>void,focus?:(station?:boolean)=>void){
@@ -72,10 +72,7 @@ export function dispatchBoard(s:State,a:Traffic,lang:string,commit:()=>void,focu
   const offer=job.status==='offer';
   letter.append(el('strong',(offer?tr('Permintaan','Request'):tr('Misi aktif','Active task'))+' · '+name));
   const target=job.slot?tr(...patterns[job.slot.kind].name):job.name;
-  const goal=job.kind==='rush'?tr('Ada 4 penumpang tambahan. Berangkatkan minimal 4 penumpang.','Four extra riders. Depart with at least four passengers.'):
-   job.kind==='repair'?tr('Sinyal masuk J1 bermasalah. Lewatkan kereta inspeksi di jalur lain.','Track 1 signal fault. Send the inspection train via another track.'):
-   job.name?tr('Lintasi jalur sebelah saat '+job.name+' berhenti di peron.','Pass on another track while '+job.name+' is stopped.'):
-   tr('Pastikan kereta berhasil melintas.','Clear the train through the station.');
+  const goal=jobGoal(job,tr);
   letter.append(el('span',clock(job.at)+' · '+target+' · '+goal),el('small',prize));
   if(job.paired&&job.status==='accepted'){
    const result=job.paired.met;

@@ -72,3 +72,23 @@ test('watch waits for this service and aggregates the exact causes reported at d
  s.rail.services[1].enabled=false;
  assert.equal(watchService(s,2),undefined);
 });
+
+import {operatorGoal} from '../src/event-time.ts';
+import {jobPin,type DispatchJob} from '../src/dispatch.ts';
+import {beginTasks} from '../src/task-book.ts';
+test('only pinned offers interrupt a jump and an accepted assignment stops before the train',()=>{
+ const s=fresh();
+ const job:DispatchJob={kind:'tour',status:'offer',at:500,deadline:470,announced:360,operator:'wisata_rail',reward:100};
+ s.rail.traffic={job} as typeof s.rail.traffic;
+ const goal={kind:'occasion',at:600,deadline:600} as const;
+ s.minute=460;
+ assert.equal(timeGoalResult(s,goal),undefined);
+ beginTasks(s).pin=jobPin(job);
+ assert.equal(timeGoalResult(s,goal),'operator');
+ assert.equal(operatorGoal(s),undefined);
+ job.status='accepted';
+ const before=operatorGoal(s)!;
+ s.minute=482;
+ assert.equal(timeGoalResult(s,before),'operator');
+ assert.equal(operatorGoal(s),undefined);
+});

@@ -1,3 +1,4 @@
+import {jobPin} from './dispatch.ts';
 import {nextArrival} from './game-flow.ts';
 import {findDeparture} from './departure-report.ts';
 import {movement,allowsPassengers} from './railway.ts';
@@ -6,6 +7,7 @@ import type {State} from './state.ts';
 export const eventSpeed=30;
 
 export type TimeGoal=
+ |{kind:'operator';at:number;deadline:number;jobAt:number}
  |{kind:'watch';at:number;deadline:number;serviceId:number;scheduled:number}
  |{kind:'occasion';at:number;deadline:number}
  |{kind:'departure';at:number;deadline:number;completed:number}
@@ -53,7 +55,20 @@ export function readyRenewal(s:State){
  return s.regional.contracts.find(c=>c.status==='active'&&c.renewalOffer?.status==='pending'&&c.renewalOffer.expiresAt>s.minute);
 }
 
+export function operatorGoal(s:State):TimeGoal|undefined{
+ const job=s.rail.traffic?.job;
+ if(!job||job.status!=='accepted'||job.at-18<=s.minute)return;
+ return {kind:'operator',at:job.at-18,deadline:job.at,jobAt:job.at};
+}
+
 export function timeGoalResult(s:State,goal:TimeGoal){
+ const job=s.rail.traffic?.job;
+ if(goal.kind==='operator'){
+  if(!job||job.at!==goal.jobAt||job.status!=='accepted')return 'timeout';
+  if(s.minute>=goal.at)return 'operator';
+ }
+ // Only interrupt unrelated jumps for a request explicitly pinned by the player.
+ if(job?.status==='offer'&&s.progress.book?.pin===jobPin(job)&&s.minute===job.deadline-10)return 'operator';
  if(goal.kind==='watch'){
   if(findDeparture(s.rail,goal.serviceId,goal.scheduled))return 'watch';
   if(!s.rail.services.some(v=>v.id===goal.serviceId&&v.enabled)&&!s.rail.trips.some(t=>t.service.id===goal.serviceId))return 'timeout';
