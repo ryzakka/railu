@@ -101,6 +101,37 @@ export function refinedRoof(g:Phaser.GameObjects.Graphics,x:number,y:number,w:nu
    box(u+5+d*13,v+5+dy,10,3,top);
   }
  }
+ // Two roof service bays echo the ribbed vents and enamel panels on the coaches.
+ if(w>=700&&h>=210)for(const sign of [-1,1]){
+  const u=cx+sign*(w/2-98)-42,v=ridge+7;
+  g.fillStyle(0x101729,.42).fillRect(u+4,v+3,86,17);
+  box(u,v,86,17,edge);box(u+1,v+1,84,13,rib);
+  box(u+1,v+1,84,2,top);box(u+3,v+13,80,2,front);
+  for(const d of [4,61]){
+   box(u+d,v+4,21,9,front);
+   for(let line=0;line<3;line++)box(u+d+1,v+5+line*3,19,1,edge);
+   box(u+d+1,v+12,19,1,highlight);
+  }
+  for(const d of [28,42,56])box(u+d,v+4,1,8,upper);
+  const pipe=sign<0?x+18:x+w-23;
+  box(pipe,ridge,6,y+h-ridge-9,edge);
+  box(pipe+1,ridge+2,3,y+h-ridge-12,rib);
+  for(let j=ridge+4;j<y+h-14;j+=30){
+   box(pipe-1,j,8,4,edge);box(pipe,j,6,2,highlight);
+  }
+  // Later stations have stepped metal flashing with a narrow glass lip.
+  if(level>=3){
+   const lx=sign<0?cx-171:cx+82;
+   box(lx+3,ridge-18,89,18,edge);
+   box(lx,ridge-21,89,18,front);
+   for(let j=0;j<6;j++){
+    const dx=lx+j*14+3;
+    box(dx,ridge-19,12,13,edge);box(dx+1,ridge-18,10,9,0x46879c);
+    box(dx+1,ridge-18,10,3,0xbce1da);box(dx+2,ridge-15,4,2,0x8acadb);
+   }
+   box(lx,ridge-22,89,2,highlight);
+  }
+ }
  // Recessed glass panels on both wings, leaving room for the clock.
  for(const u of [x+54,x+175,x+w-271,x+w-150]){
   const v=ridge+29;

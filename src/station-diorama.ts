@@ -120,6 +120,20 @@ function mosaic(g:Graphics,level:number){
   g.fillStyle(i%2?highlight:cream).fillTriangle(x+dx*r,y+dy*r,x+dy*6,y-dx*6,x-dy*6,y+dx*6);
  }
  diamond(g,x,y,8,front);diamond(g,x,y,5,highlight);
+ // Outbound turquoise and inbound terracotta inlays flank the compass.
+ for(const direction of [-1,1]){
+  const u=x-direction*12;
+  for(const mid of [12*T,18*T]){
+   for(const offset of [-4,3]){
+    const v=mid+offset;
+    const color=direction===1?0x236563:0xa75335;
+    for(let d=0;d<5;d++)for(const side of [-1,1]){
+     box(g,u+side*d-1,v-direction*d,3,2,color,.82);
+     box(g,u+side*d-1,v-direction*d+2,2,1,cream,.85);
+    }
+   }
+  }
+ }
  // The two wings have a matching inlaid border. Custom floor tiles paint over it.
  for(const [l,r] of [[19,39],[43,65]]){
   for(const dx of [-1,1])for(const dy of [-1,1]){
@@ -388,6 +402,13 @@ export class StationDiorama{
      box(g,x+6,y-13,4,2,0xfff2cb);
     }
     // Painted edging at the back of the platform. Keep the hall doors clear.
+    if(Math.abs(i-41)>4&&(i-start)%8===3&&i<end-2){
+     // Painted platform sectors, flush with the paving and clear of the tactile strip.
+     const number=Math.min(9,Math.floor((i-start)/8)+1);
+     box(g,x-2,y-31,20,14,accent,.76);box(g,x-1,y-30,18,12,cream,.95);
+     const glyph=['010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'][number-1];
+     for(let bit=0;bit<15;bit++)if(glyph[bit]==='1')box(g,x+5+(bit%3)*2,y-29+Math.floor(bit/3)*2,2,2,accent);
+    }
     if(i!==40&&i!==41)box(g,x,y-46,T,2,accent,.7);
    }
    for(const [slot,f] of platformDecor(lane,s.items).entries()){
