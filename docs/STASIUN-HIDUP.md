@@ -43,3 +43,37 @@ Aktifkan efek suara untuk mendengar suasana peron, hujan dan isyarat kereta. Rek
 Di **Kereta → Armada → Rangkaian**, pilih rangkaian yang sedang parkir, lalu buka **Parkir**. Pilih jalur P yang kosong dan ketuk **Terapkan pilihan**. Langsiran memerlukan 12 menit gim dan jalur akses bebas. Jadwal armada yang memerlukan akses dalam waktu dekat diprioritaskan. Jika gim sedang dijeda, pilih 1× untuk melihat rangkaian maju melewati wesel dan mundur ke jalur tujuan. Geser peta untuk melepaskan kamera.
 
 ![Rangkaian Kenanga berpindah jalur di depo](kota/langsir.png)
+
+## Bantu keluarga berangkat bersama
+
+Mulai level 2, sebagian penumpang datang berpasangan. Buka **Stasiun → Penumpang → Keluarga di stasiun**. Pilih orang tua atau anak. Ketuk nomor di samping potret untuk melihat anggota keluarga lainnya.
+
+Keduanya mengantre di loket yang sama dan membutuhkan dua tiket. Jika hanya tersisa satu kursi, keduanya tidak membayar. Mereka mencari tempat duduk bersebelahan jika sempat, melewati gerbang masing-masing, lalu menunggu satu sama lain sebelum naik. Periksa akses dari loket ke peron jika mereka sering tertinggal. Lihat juga surat **Berangkat bersama** dari Bayu.
+
+<img src="kota/keluarga.png" alt="Profil orang tua dengan tautan ke profil anak" width="320">
+
+## Kembangkan kawasan mulai level 2
+
+Pilih proyek pertama di **Tugas → Cerita → Warta Kota**, lalu buka **Kawasan**. Setiap tengah malam, tiap kawasan yang memenuhi target mendapat satu cap sampai cap untuk tahap berikutnya lengkap. Hari yang terlewat tidak menghapus cap. Riwayat menampilkan tujuh hari terakhir.
+
+| Kawasan | Target setiap hari | Manfaat per tahap |
+| --- | --- | --- |
+| Kampung Melati | Minimal 20 orang naik dengan tingkat keberhasilan minimal 75% | Permintaan pada 06.00–09.00 dan 16.00–19.00 naik 6% |
+| Pasar Sore | Jual minimal 10 produk | Hingga 2 kunjungan tambahan per hari jika toko buka, punya stok dan stasiun belum penuh |
+| Simpang Timur | Selesaikan minimal 3 perjalanan tepat waktu | Permintaan di luar jam sibuk naik 6% |
+
+Ketuk **Bangun** untuk memakai cap dan koin. Tahap pertama memerlukan 1 cap dan 450 koin, tahap kedua 2 cap dan 900 koin, tahap ketiga 3 cap dan 1.500 koin. Cek kapasitas kereta sebelum menambah permintaan. Pada tema Refined, gunakan **Lihat lokasi** atau ketuk bangunan kawasan di peta. Jika lahan sudah menjadi bagian stasiun, manfaat kawasan tetap berlaku melalui Warta Kota.
+
+![Kemajuan hari ini di Warta Kota](kota/kawasan.png)
+
+## Lepas dan sambung satu gerbong
+
+1. Buka **Kereta → Armada → Rangkaian** dan pilih kereta milikmu yang sudah parkir. Pastikan teknisi bengkel bertugas.
+2. Buka **Lepas / sambung gerbong**. Pilih **Lepas** dan nomor unit yang ingin disimpan, atau pilih **Sambung** dan gerbong bebas dari depo. Posisi 1 berada tepat di belakang lokomotif.
+3. Periksa kursi, panjang dalam petak, dan durasi sebelum menekan tombol perintah. Rangkaian harus tetap memiliki 1–5 gerbong. Sisakan lebih dari 84 menit antara akhir pekerjaan dan jadwal kedatangan berikutnya.
+4. Jalankan waktu dan pilih **Ikuti langsir** untuk melihat gerbong bergerak. Operasi di ujung memerlukan 8 menit gim. Jika ada gerbong di belakang posisi pilihan, teknisi memindahkan bagian belakang ke jalur bengkel dan mengembalikannya setelah selesai. Total waktunya 24 menit.
+5. Untuk memindahkan gerbong antarkereta, tunggu hingga gerbong selesai dilepas. Pilih kereta tujuan, lalu sambungkan unit dengan nomor yang sama. Jika kamu membatalkan pekerjaan atau teknisi berhenti bertugas, susunan awal tetap berlaku.
+
+![Gerbong terpisah di jalur bengkel dan jalur simpan](kota/gerbong.png)
+
+![Pratinjau penyambungan gerbong di depan gerbong lain](kota/sambung.png)
