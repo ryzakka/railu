@@ -77,3 +77,54 @@ Ketuk **Bangun** untuk memakai cap dan koin. Tahap pertama memerlukan 1 cap dan 
 ![Gerbong terpisah di jalur bengkel dan jalur simpan](kota/gerbong.png)
 
 ![Pratinjau penyambungan gerbong di depan gerbong lain](kota/sambung.png)
+
+## Ikuti satu keberangkatan
+
+Ketuk kereta atau kartu **Operasi stasiun**. Angka di samping tiap gerbong menunjukkan kursi yang terisi dan kapasitasnya. Angka di loket mencakup penumpang yang masih membutuhkan tiket. Peringatan **berisiko tertinggal** memperkirakan waktu minimum untuk sampai ke peron. Antrean panjang dan jalur memutar dapat membuat jumlah akhir lebih tinggi.
+
+![Operasi Lokal 101 menjelang kedatangan](kota/operasi.png)
+
+1. Ketuk **Sorot antrean** untuk memeriksa titik layanan tersibuk bagi perjalanan itu. Saat membangun, titik kuning menunjukkan lintasan penumpang yang melintasi lokasi pilihan. Buka **★ Favorit & terakhir dipilih** untuk menyematkan fasilitas yang sering dipakai di perangkat ini.
+2. Lihat posisi orang yang menunggu. Mulai level 2, teman sekolah atau wisatawan bisa saling menyapa. Dalam tema Refined, perhatikan penjemput di depan stasiun, koran di samping bangku, kegiatan pegawai dan tanda panggilan terakhir menjelang keberangkatan.
+3. Biarkan panel terbuka sampai kereta meninggalkan stasiun. Pilih **Lihat laporan** untuk memeriksa penyebab penumpang tertinggal dan membandingkannya dengan perjalanan sebelumnya.
+
+## Kenali penumpang dan atur hari kerja
+
+Mulai level 2, Arman, Ayu dan Bu Sri dapat menjadi pelanggan tetap pada kombinasi tujuan dan jam kedatangan yang sama. Mereka memakai kursi dan membeli tiket seperti penumpang lain. Buka **Tugas → Surat → Sahabat** untuk melihat kembali cerita mereka. Ada kabar baru setelah tiga dan enam kali naik.
+
+**Tugas → Agenda** menawarkan satu dari delapan tugas harian. Tangani sendiri, panggil bantuan 35 koin untuk mempercepat layanan tiket 25% selama tugas, atau lewati tanpa denda. Selesaikan sebelum tengah malam untuk mendapatkan 120 koin di **Hadiah**.
+
+Buka **Kabar stasiun** di Agenda untuk membandingkan hingga enam hari yang sudah selesai. Ketepatan waktu kereta dan jumlah orang yang berhasil naik diukur terpisah. Periksa keduanya sebelum menambah jadwal.
+
+| Surat pelanggan tetap | Kabar stasiun |
+| --- | --- |
+| ![Cerita Arman](kota/langganan.png) | ![Ringkasan hari sebelumnya](kota/kabar.png) |
+
+## Hubungkan kota dengan kereta
+
+Buka **Warta Kota → Kawasan → Angkot** setelah membangun Kampung Melati atau Simpang Timur. Angkot mengantar satu orang per tahap kawasan, satu jam sebelum jadwal kereta penumpang yang berhenti mulai pukul 06.00 hingga sebelum 21.00. Mode otomatis melayani kampung pada pukul 06.00–09.00 dan 16.00–19.00 serta simpang di luar jam itu. Rute yang belum dibangun belum membawa penumpang. Pilih satu rute sepanjang hari atau pilih **Libur** jika loket terlalu padat.
+
+Buka **Warta Kota → Proyek → Ciri stasiun**. Setiap proyek yang tuntas membuka ciri terkait. Dua proyek membuka Bersejarah, tiga proyek memungkinkan dua ciri sekaligus. Ketuk ciri aktif untuk melepasnya.
+
+| Ciri | Pengaruh |
+| --- | --- |
+| Komuter | Layanan tiket 15% lebih cepat pada jam sibuk |
+| Wisata | Permintaan akhir pekan naik 12% |
+| Barang | Pendapatan bongkar kargo kontrak naik 10% |
+| Antarkota | Biaya dasar perjalanan armada sendiri minimal 180 menit turun 10% |
+| Persimpangan | Satu penumpang tambahan per angkot |
+| Bersejarah | Biaya dasar kereta uap dan diesel klasik turun 15% |
+
+## Rawat lokomotif dan gerbong
+
+Buka **Kereta → Armada → Rangkaian**, pilih kereta lalu **Perawatan**. Riwayat perjalanan dan kondisi mengikuti nomor unit ketika gerbong dipindahkan. Kebersihan di bawah 40% menambah 2 koin per perjalanan per unit. Roda atau mesin di bawah 50% menambah 8 koin lagi.
+
+| Pekerjaan sesuai kondisi | Biaya | Waktu gim |
+| --- | ---: | ---: |
+| Cuci | 24 | 12 menit |
+| Servis | 85 | 30 menit |
+| Perbaikan berat | 180 | 60 menit |
+
+Sediakan teknisi, bengkel kosong dan jeda yang cukup sebelum kereta kembali bertugas. Biaya masuk pengeluaran kereta setelah pekerjaan selesai. Pembatalan selama pengerjaan tidak dikenai biaya. **Rawat otomatis** perlu diaktifkan untuk tiap rangkaian. Bengkel memeriksa kebutuhan setiap jam dan menyisakan sedikitnya 1.000 koin setelah pembayaran otomatis.
+
+![Hasil servis unit nomor 2 di rangkaian Kenanga](kota/perawatan.png)
