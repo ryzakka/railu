@@ -98,7 +98,9 @@ export function findPath(t:Topology,start:Cell,end:Cell):Cell[]|undefined {
  const origin=key(start),goal=key(end),prev=new Int16Array(84*38).fill(-1),queue=new Int16Array(84*38);let tail=1;queue[0]=origin;prev[origin]=origin;
  for(let i=0;i<tail;i++){const k=queue[i],x=k%84,y=Math.floor(k/84);for(const d of steps){const n={x:x+d.x,y:y+d.y};if(!onGrid(n))continue;const j=key(n);if(prev[j]!==-1||!t.walkable(n))continue;prev[j]=k;if(j===goal){const result:Cell[]=[];for(let q=goal;q!==origin;q=prev[q])result.push({x:q%84,y:Math.floor(q/84)});return result.reverse();}queue[tail++]=j;}}
 }
-function go(p:Passenger,g:Cell,t:Topology,now:number,occupancy:Map<number,number>){if(!same(p.goal,g)||p.routeVersion!==t.version||(!p.path.length&&!same(p.pos,g))){p.goal=g;p.path=findPath(t,p.pos,g)??[];p.routeVersion=t.version;}if(!p.path.length)return same(p.pos,g);const n=p.path[0],count=occupancy.get(key(n))??0;if(congestionDelay(count,now,p.id)||t.checkGate&&!t.checkGate(p,n))return false;occupancy.set(key(p.pos),Math.max(0,(occupancy.get(key(p.pos))??1)-1));occupancy.set(key(n),count+1);p.dir=n.x>p.pos.x?'east':n.x<p.pos.x?'west':n.y>p.pos.y?'south':'north';p.pos=n;p.path.shift();p.walked=true;return same(p.pos,g);}
+function go(p:Passenger,g:Cell,t:Topology,now:number,occupancy:Map<number,number>){if(!same(p.goal,g)||p.routeVersion!==t.version||(!p.path.length&&!same(p.pos,g))){p.goal=g;p.path=findPath(t,p.pos,g)??[];p.routeVersion=t.version;}if(!p.path.length)return same(p.pos,g);
+ if(p.appearance.startsWith('elder')&&p.phase!=='platform'&&(now+p.id)%6===0)return false;
+ const n=p.path[0],count=occupancy.get(key(n))??0;if(congestionDelay(count,now,p.id)||t.checkGate&&!t.checkGate(p,n))return false;occupancy.set(key(p.pos),Math.max(0,(occupancy.get(key(p.pos))??1)-1));occupancy.set(key(n),count+1);p.dir=n.x>p.pos.x?'east':n.x<p.pos.x?'west':n.y>p.pos.y?'south':'north';p.pos=n;p.path.shift();p.walked=true;return same(p.pos,g);}
 function takeWaitingSeat(p:Passenger,seats:readonly Cell[],now:number,until:number,t:Topology,occupancy:Map<number,number>,reserved:Set<number>){
  if(p.fatigue<25||!seats.length)return false;
  const local=isLocal(p);
