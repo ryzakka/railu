@@ -134,11 +134,30 @@ export class RefinedYard{
   board.fillStyle(ink).fillRect(x-32,y,64,10);
   for(let i=0;i<10;i++)board.fillStyle(i<work.segments?0x78efd6:0x515669).fillRect(x-29+i*6,y+2,4,6);
   if(!work.assembling||roof>=1)return;
+  const care=job?.care;
+  const slot=care?job.ids.indexOf(care.unit):1;
+  const center=(depotStart+(slot>0?8+(slot-.5)*12:4))*T;
+  const reach=slot===0?45:70;
+  const u=center+Math.sin(work.phase*2*Math.PI)*reach,v=workshopRow*T+40;
+  this.mechanic.setPosition(u,v);
+  if(care){
+   const fuel=care.refuel&&job.remaining<=4;
+   if(fuel){
+    bench.fillStyle(ink).fillRoundedRect(center+28,v-18,12,18,2);
+    bench.fillStyle(gold).fillRect(center+30,v-16,8,11);
+    bench.lineStyle(2,ink).lineBetween(center+32,v-10,center,v-21);
+   }else if(job.remaining>job.total*.45||care.kind==='wash'){
+    for(let j=0;j<18;j++){
+     const f=(work.phase+j/18)%1;
+     bench.fillStyle(j%2?0x8de8fa:cream,1-f*.8).fillCircle(u-4+Math.sin(j*76)*13*f,v-9-f*38,1+j%2);
+    }
+   }else bench.fillStyle(cream,.45).fillTriangle(u-3,v-14,u-28,v-5,u-31,v-18);
+  }
   const key=this.theme.actor('employee_workshop');
   const frame=key.startsWith('refined:')?'employee_workshop_duty_west_'+(work.phase<.5?1:2)
    :'employee_workshop_work_west_0';
   if(this.mechanic.texture.key!==key||this.mechanic.frame.name!==frame)this.mechanic.setTexture(key,frame).setScale(key.startsWith('refined:')?.5:1);
-  if(animate&&work.phase<.4)for(let j=0;j<9;j++){
+  if(animate&&work.phase<.4&&!care)for(let j=0;j<9;j++){
    const t=(work.phase*3+j*.31)%1;
    bench.fillStyle(j%2?gold:cream,1-t).fillRect(this.mechanic.x-7-t*(8+j),
     this.mechanic.y-12-15*t+26*t*t+j%4,2,2);

@@ -2,8 +2,8 @@ import {condition,careOffer,finishCare,type Care} from './unit-care.ts';
 import {carTiles,locomotiveTiles,maxPlatformLength} from './rail-dimensions.ts';
 import {movement,scheduleLocked,trackOrder,ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
 export type Coupling={kind:'attach'|'detach';unit:number;slot:number};
-type Operation=Coupling&{storage:{x:number;row:number}};
-export type DepotJob={care?:{kind:Care;unit:number;cost:number;auto:boolean};coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
+type Operation=Coupling&{shunter?:number;storage:{x:number;row:number}};
+export type DepotJob={care?:{refuel?:boolean;kind:Care;unit:number;cost:number;auto:boolean};coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;end:number};
 export type Depot={
  serviceCosts?:Record<number,number>;
@@ -118,7 +118,8 @@ export function planCoupling(w:Wallet,id:number,op:Coupling):{issue:AssemblyIssu
  else ids.splice(slot,1);
  const plan=yardPlan(w,f.name,ids,id);
  if('issue' in plan)return plan;
- const total=slot<Math.max(f.unitIds.length,ids.length)-1?24:8;
+ const shunter=r.units?.find(u=>u.kind==='loco'&&u.model==='diesel_shunter'&&!unitOwner(r,u.id)&&unitReady(r,u.id))?.id;
+ const total=(slot<Math.max(f.unitIds.length,ids.length)-1?3:1)*(shunter===undefined?8:6);
  if(bookingConflict(w,id,total))return {issue:{code:'schedule'}};
  if(depotLeadBusy(r,r.lastTick)||r.fleet.some(t=>nextFleetArrival(r,t.id)<=r.lastTick+total+movement+shuntMinutes)
   ||r.trips.some(t=>t.service.owner==='owned'&&t.phase==='waiting'))return {issue:{code:'lead'}};
@@ -128,7 +129,7 @@ export function planCoupling(w:Wallet,id:number,op:Coupling):{issue:AssemblyIssu
  const loose=kind==='detach'?plan.berths:layoutDepot(r).berths;
  const storage=loose.find(b=>b.fleetId===undefined&&b.ids[0]===unit);
  if(!storage)return {issue:{code:'storage'}};
- const coupling={kind,unit,slot,storage:{x:storage.x,row:storage.row}};
+ const coupling={kind,unit,slot,shunter,storage:{x:storage.x,row:storage.row}};
  return {consist:plan.consist,job:{name:f.name,ids,fleetId:id,total,remaining:total,coupling}};
 }
 export function startCoupling(w:Wallet,id:number,op:Coupling){
@@ -162,7 +163,7 @@ export function queueCare(w:Wallet,id:number,unit:number,auto=false){
  if(!offer||w.money<offer.cost+(auto?1000:0)||depotLeadBusy(r,r.lastTick)||
     bookingConflict(w,id,offer.minutes+shuntMinutes))return false;
  const {minutes:total,cost,kind}=offer;
- d.job={name:f.name,ids:[...f.unitIds],fleetId:id,remaining:total,total,care:{unit,kind,cost,auto}};
+ d.job={name:f.name,ids:[...f.unitIds],fleetId:id,remaining:total,total,care:{unit,kind,cost,auto,refuel:condition(u).fuel!==undefined}};
  return true;
 }
 export function tickDepot(w:Wallet,now:number){
@@ -178,7 +179,7 @@ export function tickDepot(w:Wallet,now:number){
   for(const f of r.fleet){
    if(!d.automatic[f.id])continue;
    const due=r.units?.find(u=>f.unitIds?.includes(u.id)&&
-    (condition(u).clean<=40||Math.min(condition(u).engine,condition(u).wheels)<=55));
+    (condition(u).clean<=40||(condition(u).fuel??100)<=25||Math.min(condition(u).engine,condition(u).wheels)<=55));
    if(due&&queueCare(w,f.id,due.id,true))break;
   }
  }
@@ -280,8 +281,9 @@ function consistPose(path:readonly DepotPoint[],distance:number,width:number){
 export function couplingPoses(r:Rail,berth:Berth,minute:number){
  const job=r.depot!.job!,op=job.coupling!;
  const elapsed=job.total-job.remaining+clamp(minute-r.lastTick);
- const delay=(job.total-8)/2;
- const leg=clamp((elapsed-delay)/8);
+ const duration=op.shunter===undefined?8:6;
+ const delay=(job.total-duration)/2;
+ const leg=clamp((elapsed-delay)/duration);
  const selected=op.kind==='detach'?leg:1-leg;
  const poses=new Map<number,ReturnType<typeof pathPose>>();
  const offset=(slot:number)=>locomotiveTiles+(slot-.5)*carTiles;
@@ -305,7 +307,7 @@ export function couplingPoses(r:Rail,berth:Berth,minute:number){
   const bay=offset(Math.min(i,j)),index=Math.min(i,j)-op.slot;
   poses.set(id,elapsed<delay?
    transfer(berth.row,workshopRow,offset(i),bay,clamp(elapsed/delay),index):
-   transfer(workshopRow,berth.row,bay,offset(j),clamp((elapsed-delay-8)/delay),index));
+   transfer(workshopRow,berth.row,bay,offset(j),clamp((elapsed-delay-duration)/delay),index));
  }
  return poses;
 }

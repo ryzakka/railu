@@ -1,8 +1,8 @@
-import {condition,careOffer} from './unit-care';
-import {queueCare,cancelAssembly,nextFleetArrival,shuntMinutes} from './depot';
+import {condition,careOffer,burnsFuel} from './unit-care';
+import {queueAssembly,queueAssemblyIssue,unitReady,queueCare,cancelAssembly,nextFleetArrival,shuntMinutes} from './depot';
 import type {Wallet,Fleet} from './railway';
 import {action,el,meter} from './presentation-ui';
-import {workshopReady,fleetEditable} from './railway';
+import {workshopReady,fleetEditable,unitOwner} from './railway';
 
 export function carePanel(w:Wallet,f:Fleet,lang:string,change:(ok:boolean)=>void,watch?:()=>void){
  const tr=(a:string,b:string)=>lang==='id'?a:b;
@@ -35,6 +35,20 @@ export function carePanel(w:Wallet,f:Fleet,lang:string,change:(ok:boolean)=>void
   root.append(el('h4','#'+u.id+' · '+(u.kind==='car'?u.car:u.model).replaceAll('_',' ')+' · '+c.runs+tr(' perjalanan',' trips')));
   for(const [name,n] of [[tr('Kebersihan','Cleanliness'),c.clean],[tr('Roda','Wheels'),c.wheels],...(u.kind==='loco'?[[tr('Mesin','Engine'),c.engine] as const]:[])] as const){
    root.append(el('small',name+' '+n+'%'),meter(n,100,name));
+  }
+  if(burnsFuel(u)){
+   const label=tr('Bahan bakar','Fuel');
+   root.append(el('small',label+' '+(c.fuel??100)+'%'),meter(c.fuel??100,100,label),
+    el('p',tr('Isi penuh termasuk perawatan. Isi darurat di perjalanan +12 koin.','Care includes a full tank. Emergency refuelling costs 12 coins.')));
+  }
+  if(u.kind==='loco'&&!job){
+   for(const spare of r.units??[]){
+    if(spare.kind!=='loco'||unitOwner(r,spare.id)||!unitReady(r,spare.id))continue;
+    const ids=[spare.id,...f.unitIds!.slice(1)];
+    const swap=action(tr('Ganti lok · ','Swap engine · ')+spare.model.replaceAll('_',' ')+' #'+spare.id+' · '+ids.length*8+' min',()=>change(queueAssembly(w,f.name,ids,f.id)));
+    updates.push(()=>{swap.disabled=!!queueAssemblyIssue(w,f.name,ids,f.id);});
+    root.append(swap);
+   }
   }
   if(c.last!==undefined)root.append(el('p',tr('Dirawat hari ','Serviced day ')+(Math.floor(c.last/1440)+1)));
   if(!offer||job)continue;

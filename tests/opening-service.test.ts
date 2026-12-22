@@ -64,6 +64,9 @@ test('boarding counts follow one departure through ticketing and boarding at bot
   assert.ok(counts().unticketed>0&&counts().ticketed>0);
   assert.equal(counts().boarded,0);
   until(slot.minute);
+  assert.equal(counts().boarded,0);
+  assert.ok(s.passengers.alighted>0);
+  until(slot.minute+1);
   assert.ok(counts().boarded>0&&counts().ticketed>0);
   assert.deepEqual(openingPassengers(s,service.id,slot.minute+1440),{unticketed:0,ticketed:0,boarded:0});
   assert.deepEqual(openingPassengers(s,service.id+1,slot.minute),{unticketed:0,ticketed:0,boarded:0});

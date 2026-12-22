@@ -88,6 +88,7 @@ export function couplingControls(w:Wallet,f:Fleet,lang:string,change:(ok:boolean
    const seats=tr('Kursi','Seats')+' '+capacity(f.cars)+' → '+capacity(after);
    const size=tr('Petak','Tiles')+' '+length(f.cars)+' → '+length(after);
    preview.append(trainStrip(fleetPictures(plan.consist),tr('Hasil langsir','Proposed consist')),el('strong',seats+' · '+size));
+   if(plan.job.coupling?.shunter)preview.append(el('small',tr('Lok langsir #','Yard diesel #')+plan.job.coupling.shunter));
    submit.textContent+=' · '+plan.job.total+' min';
   };
   cars.onchange=refresh;
