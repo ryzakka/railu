@@ -1,13 +1,28 @@
 import {nextArrival} from './game-flow.ts';
-import {movement} from './railway.ts';
+import {findDeparture} from './departure-report.ts';
+import {movement,allowsPassengers} from './railway.ts';
 import type {State} from './state.ts';
 
 export const eventSpeed=30;
 
 export type TimeGoal=
+ |{kind:'watch';at:number;deadline:number;serviceId:number;scheduled:number}
  |{kind:'occasion';at:number;deadline:number}
  |{kind:'departure';at:number;deadline:number;completed:number}
  |{kind:'renewal';at:number;deadline:number;contractId:number};
+
+// Target the exact occurrence, including a train already approaching at midnight.
+export function watchService(s:State,serviceId:number):TimeGoal|undefined{
+ const live=s.rail.trips.find(t=>t.service.id===serviceId);
+ const next=nextArrival(s.rail.services.filter(v=>v.id===serviceId),s.minute);
+ const service=live?.service??next?.service;
+ const scheduled=live?.scheduled??next?.at;
+ if(!service||scheduled===undefined||service.pass||!allowsPassengers(service))return;
+ const contract=s.regional.contracts.find(c=>c.id===service.contractId);
+ if(!live&&contract&&(contract.status!=='active'||scheduled>=(contract.endAt??contract.end)))return;
+ const at=scheduled+service.dwell;
+ return {kind:'watch',serviceId,scheduled,at,deadline:Math.max(s.minute,at)+180};
+}
 
 export function nextDepartureGoal(s:State):TimeGoal|undefined{
  const next=nextArrival(s.rail.services,s.minute);
@@ -39,6 +54,10 @@ export function readyRenewal(s:State){
 }
 
 export function timeGoalResult(s:State,goal:TimeGoal){
+ if(goal.kind==='watch'){
+  if(findDeparture(s.rail,goal.serviceId,goal.scheduled))return 'watch';
+  if(!s.rail.services.some(v=>v.id===goal.serviceId&&v.enabled)&&!s.rail.trips.some(t=>t.service.id===goal.serviceId))return 'timeout';
+ }
  if(goal.kind==='occasion'&&s.minute>=goal.at)return 'occasion';
  if(goal.kind==='departure'&&s.rail.completed>goal.completed)return 'departure';
  if(goal.kind==='renewal'&&s.regional.contracts.some(c=>c.id===goal.contractId&&c.renewalOffer?.status==='pending'))return 'renewal';

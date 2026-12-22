@@ -55,3 +55,20 @@ test('renovation estimate uses complete days and includes days without sales',()
  state.rail.routeDays=[{day:4,serviceId:2,name:'Lokal',from:'Kirana',to:'Wana',tickets:0,boarded:0,revenue:0,fees:3000,cost:0,completed:1}];
  assert.deepEqual(renovationBudget(state),{remaining:4000,cost:18_000,days:3,net:3000,estimate:4});
 });
+
+import {watchService} from '../src/event-time.ts';
+import {missCauses} from '../src/departure-report.ts';
+test('watch waits for this service and aggregates the exact causes reported at departure',()=>{
+ const s=fresh();
+ const goal=watchService(s,2)!;
+ assert.equal(goal.kind,'watch');
+ advance(s,240,30,world=>timeGoalResult(world,goal)?false:undefined);
+ assert.equal(timeGoalResult(s,goal),'watch');
+ assert.equal(s.rail.departures!.at(-1)?.serviceId,2);
+ for(const cause of missCauses){
+  const total=s.rail.departures!.reduce((n,r)=>n+(r.misses[cause]??0),0);
+  assert.equal(s.passengers.byReason[cause]??0,total);
+ }
+ s.rail.services[1].enabled=false;
+ assert.equal(watchService(s,2),undefined);
+});

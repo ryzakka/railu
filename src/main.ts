@@ -69,7 +69,7 @@ import {refreshOffers} from './regional.ts';
 import {awardStationGrants} from './station-grants.ts';
 import {stationIncomeLayer} from './station-income-ui.ts';
 import type {StationIncome} from './station-income.ts';
-import {eventSpeed,nextDepartureGoal,timeGoalResult,type TimeGoal} from './event-time';
+import {eventSpeed,watchService,nextDepartureGoal,timeGoalResult,type TimeGoal} from './event-time';
 import {eventTimePanel} from './event-time-ui';
 import {openingMissionHud} from './opening-mission-ui';
 import {length,platformStart,type Car} from './railway';
@@ -129,6 +129,12 @@ function openStationTask(route:string){
   if(!closeWorkspaces())return;
   choose('ticketMachine');
   status(tr('Ketuk petak kosong di aula untuk memasang mesin tiket.','Tap a free tile in the hall to place the ticket machine.'));
+  return;
+ }
+ if(route.startsWith('watch:')){
+  const goal=watchService(state,Number(route.slice(6)));
+  if(!goal){status(tr('Jadwal sudah berubah.','Schedule changed.'));return;}
+  if(closeWorkspaces())startTimeGoal(goal);
   return;
  }
  if(route.startsWith('departures:')){openOperations(route.slice('departures:'.length));return;}
@@ -192,7 +198,7 @@ function startTimeGoal(goal:TimeGoal){
   refreshEventClock();
   speed=eventSpeed;
   refreshSpeed();
-  status(goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
+  status(goal.kind==='watch'?tr('Memantau layanan yang sama…','Following this service…'):goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
 }
 function openEventTime(){
  const alreadyOpen=!!app.querySelector('#event-time-menu');
@@ -694,7 +700,12 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   if(!timeGoal||speed!==eventSpeed)return;
   const result=timeGoalResult(s,timeGoal);
   if(!result)return;
+  const goal=timeGoal;
   cancelTimeGoal();
+  if(result==='watch'&&goal.kind==='watch'){
+   this.time.delayedCall(0,()=>openOperations(goal.serviceId+':'+goal.scheduled));
+   return false;
+  }
   if(result==='occasion'){
    this.zoomAnchor=undefined;
    this.centerTarget=true;
@@ -1026,7 +1037,7 @@ missionHud=openingMissionHud(lang,openStationTask,()=>{
  if(mission?.step==='run')(game?.scene.getScene('station') as Station|undefined)?.focusOpeningPlatform(mission.lane);
 },lane=>(game?.scene.getScene('station') as Station|undefined)?.focusOpeningPlatform(lane));
 missionHud.update(state,speed,journal.update());
-operations=operationsHud(lang,platform=>openOperations(undefined,platform));
+operations=operationsHud(lang,(platform,key)=>openOperations(key,platform));
 operations.update(state);
 app.append(h,w,cameraControls,msg,f,tray,actions,missionHud.root,operations.root,journal.shortcuts,journal.dialog);const observer=new MutationObserver(()=>{const panels=Array.from(app.querySelectorAll<HTMLElement>('.rail-panel'));app.classList.toggle('panel-open',panels.length>0);const current=panels.at(-1)?.dataset.hub??(tray.classList.contains('open')||tool!=='select'?'build':'');app.dataset.workspace=current;for(const b of Array.from(app.querySelectorAll<HTMLButtonElement>('button[data-hub]'))){const active=b.dataset.hub===current;b.classList.toggle('active',active);b.setAttribute('aria-expanded',String(active));b.setAttribute('aria-pressed',String(active));}for(const p of panels){p.setAttribute('role','region');if(!p.hasAttribute('aria-label'))p.setAttribute('aria-label',p.querySelector('h2')?.textContent??'Management');}});observer.observe(app,{childList:true});observer.observe(tray,{attributes:true,attributeFilter:['class']});observer.observe(actions,{attributes:true,attributeFilter:['class']});const resizeHUD=new ResizeObserver(()=>{app.style.setProperty('--hud-height',h.getBoundingClientRect().height+'px');app.style.setProperty('--nav-height',(f.getBoundingClientRect().height+msg.getBoundingClientRect().height)+'px');});resizeHUD.observe(h);resizeHUD.observe(f);resizeHUD.observe(msg);hud();refreshSpeed();choose('select');lastSave=performance.now();
 const loading=document.createElement('dialog');

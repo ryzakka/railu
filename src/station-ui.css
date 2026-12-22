@@ -871,3 +871,8 @@
 .achievement-copy small { font-variant-numeric: tabular-nums; }
 .achievement-copy .game-meter { width: 100%; margin: 0; }
 .achievement-row button { white-space: nowrap; }
+.bayu-note {
+ display:flex; gap:10px; align-items:center; background:#f7e2bc; color:#473421;
+ border-left:4px solid #ad622d; padding:8px; margin:8px 0; line-height:1.4;
+}
+.bayu-note img { width:48px; height:58px; object-fit:contain; image-rendering:pixelated; }

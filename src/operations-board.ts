@@ -1,3 +1,6 @@
+import {watchService} from './event-time';
+import {boardingAdvice} from './station-dialogue';
+import {dialogueCast} from './dialogue-cast';
 import {catalog} from './catalog';
 import {missedCount,missCauses,occurrenceKey,recentDepartures,type DepartureReport,type MissCause} from './departure-report.ts';
 import {nextArrival} from './game-flow';
@@ -59,7 +62,7 @@ const causes:Record<MissCause,[string,string]>={
 
 type BoardActions={navigate:(route:string)=>void;focus:(platform:number,access?:boolean)=>void};
 
-export function operationsHud(lang:string,open:(platform?:number)=>void){
+export function operationsHud(lang:string,open:(platform?:number,key?:string)=>void){
  const tr=(id:string,en:string)=>lang==='id'?id:en;
  const root=el('button',undefined,'operations-hud');
  root.type='button';
@@ -68,11 +71,26 @@ export function operationsHud(lang:string,open:(platform?:number)=>void){
  const times=el('span',undefined,'operations-times');
  root.append(title,phase,times);
  let shownPlatform:number|undefined;
- root.onclick=()=>open(shownPlatform);
+ let highlight:string|undefined;
+ root.onclick=()=>highlight?open(undefined,highlight):open(shownPlatform);
  function update(s:State){
   const current=currentService(s.rail,s.minute);
   shownPlatform=current?.platform;
   root.hidden=!current&&!recentDepartures(s.rail,s.minute).length;
+  highlight=undefined;
+  const latest=s.rail.departures?.at(-1);
+  if(!current?.trip&&latest?.passengerService&&s.minute-latest.at<58){
+   const count=missedCount(latest);
+   const prior=previousRun(s,latest);
+   if(count||prior&&missedCount(prior)){
+    highlight=occurrenceKey(latest.serviceId,latest.scheduled);
+    title.textContent=latest.name;
+    phase.textContent=count?tr('Cek kendala','Review'):tr('Hasil','Results');
+    times.textContent=tr(`${latest.boarded} naik · ${count} tertinggal ›`,`${latest.boarded} boarded · ${count} missed ›`);
+    root.dataset.phase=count?'delayed':'stopped';
+    return;
+   }
+  }
   if(!current){
    title.textContent=tr('Operasi stasiun','Station operations');
    phase.textContent='';
@@ -90,6 +108,10 @@ export function operationsHud(lang:string,open:(platform?:number)=>void){
   root.dataset.phase=current.phase;
  }
  return {root,update};
+}
+
+function previousRun(s:State,report:DepartureReport){
+ return s.rail.departures?.filter(r=>r.serviceId===report.serviceId&&r.to===report.to&&r.passengerService&&r.scheduled<report.scheduled&&r.delay!==undefined).at(-1);
 }
 
 export function operationsPanel(s:State,lang:string,actions:BoardActions,selected?:string){
@@ -146,7 +168,18 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
    const value=report.misses[cause];
    if(value)detail.append(el('p',`${value} · ${causes[cause][lang==='id'?0:1]}`));
   }
-  const prior=departed&&(s.rail.departures??[]).filter(item=>item.serviceId===report.serviceId&&item.scheduled<report.scheduled&&item.delay!==undefined).at(-1);
+  const prior=departed?previousRun(s,report):undefined;
+  const cause=missCauses.filter(c=>report.misses[c]).sort((a,b)=>report.misses[b]!-report.misses[a]!)[0];
+  if(report.passengerService&&(cause||prior&&missedCount(prior)&&report.boarded)){
+   const advice=el('div',undefined,'bayu-note');
+   const portrait=el('img');
+   portrait.src=dialogueCast.bayu.url;
+   portrait.alt='Bayu';
+   advice.append(portrait,el('span',cause?tr(...boardingAdvice[cause]):
+     tr(`Semua ${report.boarded} penumpang naik! Sebelumnya ada ${missedCount(prior!)} yang tertinggal.`,
+        `All ${report.boarded} boarded! Last time ${missedCount(prior!)} missed this train.`)));
+   detail.append(advice);
+  }
   if(report.passengerService&&prior){
    const missed=missedCount(prior);
    detail.append(el('p',tr(`Perjalanan sebelumnya · ${prior.boarded} naik · ${missed} tertinggal`,
@@ -162,8 +195,14 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
   const platform=report.platform;
   if(platform)detail.append(action(tr('Sorot akses peron','Highlight platform access'),()=>focus(platform,true)));
   detail.append(action(tr('Buka jadwal','Open timetable'),()=>actions.navigate(scheduleRoute(s,report.serviceId))));
+  const goal=report.passengerService&&watchService(s,report.serviceId);
+  if(goal)detail.append(action(tr('Pantau berikutnya','Watch next run')+' · '+clock(goal.at,s.minute)+' »',()=>actions.navigate('watch:'+report.serviceId)));
   return detail;
  }
- for(const report of reports)panel.append(reportCard(report));
+ for(const report of reports){
+  const card=reportCard(report);
+  if(report===selectedReport)head.after(card);
+  else panel.append(card);
+ }
  return panel;
 }

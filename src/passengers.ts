@@ -255,7 +255,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
    cause=target&&findPath(t,p.pos,target)?'boarding_time':'platform_access';
   }
   recordMiss(w.rail,trip,svc??{id:p.serviceId,name:p.destination,to:p.destination},p.scheduled,now,cause,!p.ticket?counter?.id:undefined);
-  miss(ps,p,p.phase==='ticket'?'ticket_queue':p.phase==='platform'?(full?'capacity':'platform_access'):'capacity_or_access',now);
+  miss(ps,p,cause,now);
  }
  if(isLocal(p)&&p.localUntil!==undefined&&now>=p.localUntil){p.phase='exit';p.visit=undefined;p.shopId=undefined;p.toiletId=undefined;p.diningSeat=undefined;}
  if(p.phase==='exit'){if((go(p,entrance,t,now,occupancy)&&(p.missAt===undefined||now-p.missAt>=4))||(p.missAt!==undefined&&now-p.missAt>=120)||((p.kind==='arrival'||p.kind==='visitor')&&now-p.spawned>=180)){if(p.missReason)finish(w,p,now,'missed');else{finish(w,p,now,p.kind==='visitor'?'visited':'arrived');}}continue;}
