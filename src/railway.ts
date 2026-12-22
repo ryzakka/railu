@@ -1,3 +1,4 @@
+import {departed,type Journey} from './network.ts';
 import {identityCost} from './station-identity.ts';
 import {initialPlatformLength,maxCars,maxPlatformLength,trainLength} from './rail-dimensions.ts';
 import {occurrenceKey,saveDeparture,type DepartureReport,type MissSummary} from './departure-report.ts';
@@ -21,7 +22,7 @@ export type RouteDay={fleetId?:number,contractId?:number,day:number,serviceId:nu
 export type ContractRule={startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,usage?:ServiceUsage};
 export type Service={usage?:ServiceUsage,supply?:boolean,fares?:Partial<Record<TicketClass,number>>,contractId?:number,contractWindowId?:string,contractRule?:ContractRule,timeMode?:'arrival',id:number,name:string,owner:'external'|'owned',fleetId?:number,cars:Car[],livery:Livery,locoModel?:LocoModel,carLiveries?:Livery[],from:string,to:string,direction:'east'|'west',minute:number,days:number[],dwell:number,travel:number,preferred:number,trackPolicy?:'preferred'|'fixed',pass:boolean,fare:number,fee:number,enabled:boolean};
 export type Trip={coachLoad?:number[],meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
-export type Rail={traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
+export type Rail={enRoute?:Journey[],traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
 export const cities=['Arunika','Cakrawala','Nirmala','Savana','Pesisir','Lembah','Kirana','Wana','Hayuna','Adikara','Sentana','Samudra'];
 export const carPrice:Record<Car,number>={economy:900,business:1400,executive:2000,dining:1600,freight:1100,commuter:950,highspeed_middle:2400,sleeper:2200,baggage:850,airport_express:1700,double_deck:1800,heritage_wood:1000,metro_middle:1100,tram_middle:850,panorama_observation:2300,dome_lounge:2100,postal_express:1000,box_van:1100,container_flat:1300,open_hopper:1150,tank_wagon:1400};
 export const carCapacity:Record<Car,number>={economy:80,business:56,executive:40,dining:0,freight:0,commuter:96,highspeed_middle:64,sleeper:32,baggage:0,airport_express:64,double_deck:112,heritage_wood:64,metro_middle:96,tram_middle:48,panorama_observation:36,dome_lounge:0,postal_express:0,box_van:0,container_flat:0,open_hopper:0,tank_wagon:0};
@@ -290,6 +291,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
  const r=s.rail;
  for(let now=r.lastTick+1;now<=Math.floor(minute);now++){
   r.lastTick=now;
+  if(r.enRoute?.some(j=>j.until<=now))r.enRoute=r.enRoute.filter(j=>j.until>now);
   for(const [id,end] of Object.entries(r.away))if(end<=now){
    delete r.away[Number(id)];
    if(r.depot){
@@ -326,6 +328,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
     if(v.fleetId!==undefined)r.away[v.fleetId]=now+v.travel;
     const e=s.staff?.employees.find(e=>e.id===t.driverId);if(e){credit(e);e.drivingUntil=now+v.travel;}
    }
+   departed(r,v,now);
    r.completed++;routeDay(r,v,now).completed++;if(delay)r.delayed++;
    if(contract?.performance){contract.performance.completedTrips++;if(delay)contract.performance.delayedTrips++;else contract.performance.onTimeTrips++;}
    saveDeparture(r,t,t.since,s.passengers?.tripBoarded?.[occurrenceKey(v.id,t.scheduled)],servicePlatform(r,v,t.lane)?.id,delay,!v.pass&&allowsPassengers(v));

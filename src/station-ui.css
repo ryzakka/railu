@@ -953,3 +953,23 @@
 .studio-options button { flex:1; }
 .station-album a { color:#154942; flex:1 0 43%; margin:5px 0; }
 #app .station-studio .station-album img { width:100%; height:auto; border:4px solid #fffcf2; box-shadow:0 2px 4px #68422244; }
+
+#app .route-atlas {
+ position:relative; margin:10px 0; isolation:isolate; aspect-ratio:400/280;
+ background:radial-gradient(ellipse at 50% 52%,#f9edbf 10%,#c8d899 70%,#a0c287);
+ border:3px double #987345; border-radius:10px; overflow:hidden;
+}
+.route-atlas svg { position:absolute; inset:0; width:100%; height:100%; }
+#app .route-atlas button,.atlas-hub,.atlas-train {
+ position:absolute; transform:translate(-50%,-50%); margin:0;
+}
+#app .rail-panel .route-atlas button {
+ min-height:25px; padding:3px 5px; font-size:clamp(10px,2.65vw,13px);
+ background:#fffbdf; color:#3b4534; border:1px solid #ad996c; border-radius:5px;
+ box-shadow:0 2px #83613869; min-width:0; width:auto;
+}
+#app .route-atlas button.linked { color:white; background:#176a61; }
+#app .route-atlas button[aria-pressed=true] { color:#4e311d; background:#ffcd54; border-color:#9d510e; }
+#app .atlas-hub { margin:0; top:50%; left:50%; background:#593140; color:#ffdb70; padding:4px 8px; border-radius:50%; }
+.atlas-train { width:15px; height:9px; pointer-events:none; background:#fa6939; border:2px solid #482d33; border-radius:4px; box-shadow:0 0 0 2px #fff; }
+#app .route-runs button,#app .network-panel article button { margin:4px 4px 4px 0; }

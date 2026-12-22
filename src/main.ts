@@ -1,3 +1,4 @@
+import {networkPanel} from './network-ui';
 import {studioPanel,signText,colors} from './station-studio';
 import {collapsible} from './map-controls';
 import {roadRate,streetTransport,streetWeather} from './road-life';
@@ -122,6 +123,10 @@ function openOperations(selected?:string,platform?:number,tripId?:number){
  if(platform)scene?.highlightPlatform(platform);
 }
 function openStationTask(route:string){
+ if(route==='network'){
+  if(!closeWorkspaces())return;
+  mountWorkspace(networkPanel(state,tr,changed,openStationTask),'menu',route);return;
+ }
  if(route==='studio'){
   if(!closeWorkspaces()||!game)return;
   const panel=studioPanel(state,tr,changed,callback=>game!.renderer.snapshot(image=>callback(image as HTMLImageElement)));
@@ -1058,7 +1063,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   }
   this.throughNotice(state,tool==='select'&&!this.scenic?.active()&&!app.querySelector('.rail-panel,dialog[open]'));
   hud();missionHud.update(state,runningSpeed,journal.update());operations.update(state);
-  app.querySelector('.operations-panel')?.dispatchEvent(new Event('station-refresh'));
+  app.querySelector('.operations-panel,.network-panel')?.dispatchEvent(new Event('station-refresh'));
   updateStationDialogue();}if(performance.now()-lastSave>30000){lastSave=performance.now();void persist(true);}}
 }
 let passRefresh=0;
@@ -1125,7 +1130,8 @@ function openHub(hub:Hub){
  head.append(title,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));
  const tasks=document.createElement('div');
  tasks.className='task-list';
- tasks.append(iconButton(tr('Identitas & album','Identity & album'),'station',()=>openStationTask('studio')));
+ tasks.append(iconButton(tr('Jaringan antarkota','Rail network'),'map',()=>openStationTask('network')));
+ tasks.append(iconButton(tr('Identitas & album','Identity & album'),'upgrade',()=>openStationTask('studio')));
  for(const task of hubs.menu.tasks){
   tasks.append(iconButton(tr(task.idName,task.enName),task.icon,()=>void openDestination(task.id,hub)));
  }

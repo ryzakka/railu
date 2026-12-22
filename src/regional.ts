@@ -1,3 +1,4 @@
+import {benefit,type Outpost} from './network.ts';
 import {identityDemand} from './station-identity.ts';
 import {districtDemand} from './districts.ts';
 import {saveDeparture} from './departure-report.ts';
@@ -10,7 +11,7 @@ import {eventMultiplier, regionalEvent} from './balancing.ts';
 import {products, quote, warehouseUsed, stageFreight, recordProcurement, unitCost, type Commerce} from './commercial.ts';
 import {campaignContractTier,campaignStatus,type CampaignWorld} from './progression.ts';
 
-export type City={name:string,population:number,economy:number,industry:number,tourism:number,served:number};
+export type City={outpost?:Outpost,name:string,population:number,economy:number,industry:number,tourism:number,served:number};
 export type ContractKind='feeder'|'regional'|'commuter'|'intercity'|'express'|'night'|'tourism'|'postal'|'national'|'passenger'|'freight'|'container'|'bulk'|'industrial'|'highspeed';
 export type FreightManifestKind='parcel'|'container'|'bulk'|'mail'|'liquid'|'industrial';
 export type FreightTerms={manifest:FreightManifestKind,operation:'unload'|'load',sku?:string,unitsPerTrip:number,handlingFeePerUnit:number,handlingCostPerUnit:number,cargoCostPerUnit?:number,handlingMinutes:number};
@@ -133,7 +134,7 @@ export function migrateRegional(r:Regional,rail:Rail,minute:number,level=1,world
  else if(world&&campaignStatus(world).completedStages===2)refreshOffers({...world,regional:r},minute);
  r.lastTick=Math.min(r.lastTick??minute,Math.floor(minute));return r;
 }
-export function demand(w:RegionWorld,city:string){const c=w.regional?.cities.find(c=>c.name===city),day=Math.floor(w.minute/1440),weekend=day%7>=5,seasonal=day===0?1:1+(weekend?(c?.tourism??50)-50:((c?.industry??50)-50))/250+((day+cities.indexOf(city))%5-2)*.035;return c?Math.max(.5,Math.min(2.5,(1+.8*c.served/(350+c.served)+(c.economy-50)/250)*seasonal*eventMultiplier(day,city)*districtDemand(w.progress?.book?.city?.districts,w.minute)*identityDemand(w.progress?.book?.city,day))):1;}
+export function demand(w:RegionWorld,city:string){const c=w.regional?.cities.find(c=>c.name===city),day=Math.floor(w.minute/1440),weekend=day%7>=5,seasonal=day===0?1:1+(weekend?(c?.tourism??50)-50:((c?.industry??50)-50))/250+((day+cities.indexOf(city))%5-2)*.035;return c?Math.max(.5,Math.min(2.5,(1+.8*c.served/(350+c.served)+(c.economy-50)/250)*seasonal*eventMultiplier(day,city)*districtDemand(w.progress?.book?.city?.districts,w.minute)*identityDemand(w.progress?.book?.city,day)*(1+benefit(c,'visitors')*.05))):1;}
 function emptyFinance():ContractFinance{return {serviceIncome:0,qualityAdjustment:0,handlingIncome:0,handlingCost:0,cargoCost:0,penalties:0,settledTrips:0,handledUnits:0};}
 export function contractFinanceTotals(c:Pick<Contract,'finance'>):ContractFinanceTotals{const f=c.finance??emptyFinance(),income=f.serviceIncome+f.qualityAdjustment+f.handlingIncome,cost=f.handlingCost+(f.cargoCost??0)+f.penalties;return {income,cost,net:income-cost};}
 export function contractEconomics(o:Pick<ContractOffer,'fee'|'windows'|'durationDays'|'category'|'freight'>){
@@ -224,7 +225,7 @@ export function tickCargo(w:RegionWorld){
  for(const manifest of r.manifests){
   if(manifest.status!=='unloading'&&manifest.status!=='loading'||w.minute<manifest.completesAt)continue;
   const contract=r.contracts.find(x=>x.id===manifest.contractId),service=w.rail.services.find(x=>x.id===manifest.serviceId);if(!contract?.freight||!service){manifest.status='missed';continue;}
-  const income=Math.round(manifest.units*contract.freight.handlingFeePerUnit*(w.progress?.book?.city?.identities?.includes('freight')?1.1:1)),handlingCost=manifest.units*contract.freight.handlingCostPerUnit,goodsCost=manifest.cargoCost??0,cashCost=handlingCost;manifest.status='handled';
+  const income=Math.round(manifest.units*contract.freight.handlingFeePerUnit*(1+.05*benefit(r.cities.find(c=>c.name===service.from),'parcels'))*(w.progress?.book?.city?.identities?.includes('freight')?1.1:1)),handlingCost=manifest.units*contract.freight.handlingCostPerUnit,goodsCost=manifest.cargoCost??0,cashCost=handlingCost;manifest.status='handled';
   w.money+=income-cashCost;w.rail.fees+=income;w.rail.operating+=cashCost;r.cargoRevenue+=income;
   const row=routeDay(w.rail,service,w.minute);row.fees+=income;row.cost+=handlingCost+goodsCost;
   contract.performance??={completedTrips:0,onTimeTrips:0,delayedTrips:0,missedTrips:0};contract.performance.freightTrips=(contract.performance.freightTrips??0)+1;contract.performance.handledCargoUnits=(contract.performance.handledCargoUnits??0)+manifest.units;
