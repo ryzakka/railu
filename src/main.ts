@@ -1,3 +1,4 @@
+import {roadRate,streetTransport} from './road-life';
 import {platformCue} from './platform-sequence';
 import {riderDetails} from './rider-routine';
 import {ticketBoost} from './service-pressure';
@@ -367,11 +368,16 @@ class Station extends Phaser.Scene {
   if(levelChanged&&preferences.graphics==='refined'&&preferences.motion&&!reducedMotion.matches)this.cameras.main.fadeIn(450,230,218,182);
  }
  private motionSpeed=1;private boardingEvents=new Map<number,BoardingEvent>();private boardingSprites=new Map<number,Phaser.GameObjects.Sprite>();private zoomTarget=1;private zoomAnchor?:{x:number,y:number};private centerTarget=false;private roofAlpha=0;private streetTime=0;private trafficSprites:Phaser.GameObjects.Image[]=[];private streetPeople:Phaser.GameObjects.Sprite[]=[];private serviceIcons=new Map<number,Phaser.GameObjects.Image>();private serviceIconKeys=new Map<number,string>();
+ private roadClock=0;
+ private streetLayer!:Phaser.GameObjects.Graphics;
  private drawStreet(delta:number,runningSpeed:number){if(runningSpeed>0&&preferences.motion)this.streetTime+=Math.min(delta,100);const country=this.graphicsTheme.active('country')&&!!state.rail.depot;
  const w=(country?depotWidth:WIDTH)*TILE;
  const traffic=country?8:4;
+ this.streetLayer.clear();
+ if(runningSpeed>0&&preferences.motion&&!reducedMotion.matches)this.roadClock+=Math.min(delta,100)*roadRate(state);
+ if(this.refinedHall&&preferences.motion&&!reducedMotion.matches)streetTransport(this.streetLayer,this.roadClock,w,preferences.weather&&((state.minute%1440)<340||state.minute%1440>=1100)?1:0);
  for(let i=traffic;i<this.trafficSprites.length;i++)this.trafficSprites[i].setVisible(false);
- for(let i=0;i<traffic;i++){let car=this.trafficSprites[i];if(!car){car=this.add.image(0,0,`road_car_${i%3}`).setOrigin(.5,1);this.trafficSprites.push(car);}this.graphicsTheme.apply(car,`road_car_${i%3}`);const p=trafficPose(this.streetTime,i,w);car.setPosition(p.x,p.lane*TILE).setFlipX(!p.east).setDepth(p.lane*TILE).setVisible(preferences.motion&&(!country||!reducedMotion.matches));}for(let i=0;i<4;i++){const east=i%2===0,x=((this.streetTime*(east?.009:-.009)+i*293)%(w+40)+(w+40))%(w+40)-20;const key=`p_${['casual_man','casual_woman'][i%2]}_walk_${east?'east':'west'}_${Math.floor(this.streetTime/150+i)%4}`;let sprite=this.streetPeople[i];if(!sprite){sprite=this.actorSprite(0,0,this.actorTexture(key)?key:'p_casual_man_walk_east_0');this.streetPeople.push(sprite);}this.updateActor(sprite,this.actorTexture(key)?key:'p_casual_man_walk_east_0');sprite.setPosition(x,(i<2?3.8:7.8)*TILE).setDepth((i<2?3.8:7.8)*TILE).setVisible(preferences.motion&&(!country||!reducedMotion.matches));}}
+ for(let i=0;i<traffic;i++){let car=this.trafficSprites[i];if(!car){car=this.add.image(0,0,`road_car_${i%3}`).setOrigin(.5,1);this.trafficSprites.push(car);}this.graphicsTheme.apply(car,`road_car_${i%3}`);const p=trafficPose(this.roadClock,i,w);car.setPosition(p.x,p.lane*TILE).setFlipX(!p.east).setDepth(p.lane*TILE).setVisible(preferences.motion&&(!country||!reducedMotion.matches));}for(let i=0;i<4;i++){const east=i%2===0,x=((this.streetTime*(east?.009:-.009)+i*293)%(w+40)+(w+40))%(w+40)-20;const key=`p_${['casual_man','casual_woman'][i%2]}_walk_${east?'east':'west'}_${Math.floor(this.streetTime/150+i)%4}`;let sprite=this.streetPeople[i];if(!sprite){sprite=this.actorSprite(0,0,this.actorTexture(key)?key:'p_casual_man_walk_east_0');this.streetPeople.push(sprite);}this.updateActor(sprite,this.actorTexture(key)?key:'p_casual_man_walk_east_0');sprite.setPosition(x,(i<2?3.8:7.8)*TILE).setDepth((i<2?3.8:7.8)*TILE).setVisible(preferences.motion&&(!country||!reducedMotion.matches));}}
  private drawServiceDetails(){const seen=new Set<number>();for(const p of state.passengers.people){const o=this.people.get(p.id);if(!o||!preferences.motion)continue;const v=p.visit;const key=p.phase==='facility'&&v&&isLocker(v.kind)&&v.progress>0?'activity_bag':p.phase==='dining'&&p.seated?'activity_food':p.phase==='shop'&&(p.shopProgress??0)>0?'activity_shop':undefined;if(!key)continue;const texture=this.graphicsTheme.key(key);seen.add(p.id);let icon=this.serviceIcons.get(p.id);if(!icon){icon=this.add.image(0,0,key).setDisplaySize(10,10);this.serviceIcons.set(p.id,icon);}if(this.serviceIconKeys.get(p.id)!==texture){icon.setTexture(texture).setDisplaySize(10,10);this.serviceIconKeys.set(p.id,texture);}const bob=Math.sin(state.minute*3+p.id)*1.2;icon.setPosition(o.sprite.x+6,o.sprite.y-10+bob).setDepth(o.sprite.depth+.3).setAlpha(.9*o.sprite.alpha);}
  for(const [id,o] of this.serviceIcons)if(!seen.has(id)){o.destroy();this.serviceIcons.delete(id);this.serviceIconKeys.delete(id);}}
  
@@ -438,6 +444,7 @@ class Station extends Phaser.Scene {
   this.throughNotice=trafficNotice(world,tr,()=>void openDestination('rail:traffic','rail'));
   this.forecourt=new Forecourt(this,this.graphicsTheme);
   this.junction=new JunctionArt(this,this.graphicsTheme);
+  this.streetLayer=this.add.graphics().setDepth(101);
   this.hallProps=this.add.graphics().setDepth(1198);
   this.staffSignals=this.add.graphics().setDepth(1199);
   this.chatter=stationChatter(world,tr);

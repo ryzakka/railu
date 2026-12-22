@@ -121,6 +121,15 @@ export class Forecourt{
     }
    }
   }
+  if(day&&!s.progress.land.includes(0)){
+   const cycle=time%34000;
+   const east=cycle<17000,f=(cycle%17000)/17000;
+   const progress=east?f:1-f;
+   const x=(6+progress*11)*T;
+   const y=8*T+5;
+   this.actor(16,'casual_woman',x,y,east?'east':'west',true,time);
+   this.actor(17,'casual_man',x-15,y+1,east?'east':'west',true,time);
+  }
   // Friends arrive together at the kerb. Leave purchased lots clear.
   if(!s.progress.land.includes(4)&&!rain&&day){
    const school=m>=360&&m<510&&Math.floor(s.minute/1440)%7<5;
