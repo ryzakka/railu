@@ -39,6 +39,8 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
    if(p.phase==='facility'&&p.visit?.kind.startsWith('locker')&&p.visit.progress>0)
     return active('luggage',t%1200<650);
    if(p.phase==='wait'||p.phase==='platform'){
+    if(/office|commuter/.test(p.appearance)&&t%6300<1150)return active('clock',t%6300<740);
+    if(/student|university/.test(p.appearance)&&t%8100<1100)return active('wave',t%740<370);
     if(p.late&&t%3700<2100)return active('clock',t%1100<800);
     if(/tourist|photographer/.test(p.appearance)&&t%6200<2600)return active('photo',t%6200<1500);
     if(t%5100<1550)return active('watch',t%5100<980);
@@ -61,7 +63,7 @@ export function staffGesture(key:string,e:Pick<Employee,'id'|'activity'|'active'
  if(pose==='sit'&&e.activity==='rest'&&t%6700<2600)return frame('break',t%6700<1000);
  if(e.active&&!e.resting){
   const patrol=pose==='idle'&&e.activity==='patrol';
-  const standby=pose==='idle'&&e.activity==='idle'&&['driver','dispatcher','workshop'].includes(e.role);
+  const standby=pose==='idle'&&e.activity==='idle'&&['driver','dispatcher','workshop','platform','ticket','security','information','cashier'].includes(e.role);
   if(pose==='work'||((patrol||standby)&&t%6300<2400)){
    const period=e.activity==='clean'?900:1850+e.id%5*115;
    return frame('duty',t%period<period*.44);

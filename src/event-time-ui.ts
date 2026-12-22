@@ -1,4 +1,5 @@
 import {nextDepartureGoal,nextRenewalGoal,readyRenewal,type TimeGoal} from './event-time';
+import {stationPeriod} from './station-day';
 import {el} from './presentation-ui';
 import {clock,type State} from './state';
 
@@ -11,6 +12,8 @@ export function eventTimePanel(s:State,lang:string,start:(goal:TimeGoal)=>void,o
  close.onclick=()=>panel.remove();
  head.append(el('h2',tr('Percepat waktu','Fast-forward')),close);
  panel.append(head);
+ const [,id,en]=stationPeriod(s.minute);
+ head.querySelector('h2')!.textContent=tr(id,en)+' · '+clock(s).time;
  for(const goal of [nextDepartureGoal(s),nextRenewalGoal(s)]){
   if(!goal)continue;
   const label=goal.kind==='departure'?tr('Ke keberangkatan berikutnya','Until next departure'):tr('Ke penawaran perpanjangan','Until next renewal offer');

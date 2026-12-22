@@ -78,6 +78,22 @@ export class Forecourt{
     }
    }
   }
+  // Friends arrive together at the kerb. Leave purchased lots clear.
+  if(!s.progress.land.includes(4)&&!rain&&day){
+   const school=m>=360&&m<510&&Math.floor(s.minute/1440)%7<5;
+   const lunch=m>=720&&m<840;
+   const home=m>=960&&m<1140;
+   const cycle=time%18000;
+   if((school||lunch||home)&&cycle<13200){
+    const step=Math.min(1,cycle/9300),right=home?1-step:step;
+    const group=school?['student_boy','student_girl','student_boy']:lunch?['office_man','office_woman']:['commuter_man','commuter_woman'];
+    group.forEach((model,i)=>{
+     const x=(lunch?40-right*4:36+right*5)*T+(home||lunch?1:-1)*i*12;
+     this.actor(5+i,model,x,8.55*T-i%2*4,step===1?'north':home||lunch?'west':'east',step<1,time,lunch?'meal':'wave');
+     this.people[5+i].setAlpha(Math.min(1,cycle/600,(13200-cycle)/600));
+    });
+   }
+  }
   if(scenic&&s.rail.lanes[0].platform>=16){
    const x=46*T,y=23.6*T;
    if(!s.items.some(a=>Math.abs(a.x-46)<2&&a.y>=22)){
