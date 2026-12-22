@@ -51,3 +51,17 @@ test('families with no ticket counter miss together and leave once',()=>{
  assert.equal(s.passengers.history.filter(h=>h.family&&h.outcome==='missed').length,2);
  assert.equal(s.passengers.familiesBoarded??0,0);
 });
+
+test('an owned train collects two fares and reserves two class seats for one family',()=>{
+ const s=trip();
+ const service=s.rail.services[0];
+ service.owner='owned';
+ service.fare=10;
+ service.cars=['economy'];
+ advance(s,34,1);
+ const family=s.passengers.people.filter(p=>p.family);
+ assert.equal(family.length,2);
+ assert.ok(family.every(p=>p.ticket&&p.ticketClass==='economy'&&p.paid===10));
+ assert.equal(s.passengers.classTickets![service.id+':480:economy'],s.passengers.tickets);
+ assert.equal(s.passengers.ticketRevenue,s.passengers.people.reduce((n,p)=>n+(p.paid??0),0));
+});

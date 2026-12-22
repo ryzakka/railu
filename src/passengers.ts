@@ -189,7 +189,25 @@ function routeThroughGate(p:Passenger,gate:Facility|undefined,t:Topology,now:num
 }
 
 function make(ps:PassengerState,v:Service,scheduled:number,now:number,kind:Passenger['kind'],pos:Cell):Passenger {const id=ps.nextId++;const personality=personalities[id%personalities.length];return {id,appearance:travellerLook(id,scheduled,appearances[id%appearances.length]),kind,personality,origin:v.from,destination:v.to,serviceId:v.id,scheduled,phase:kind==='arrival'?'wait':'ticket',...(kind==='arrival'?{localUntil:now+55}:{}),events:[{at:now,reason:kind==='arrival'?'alighted':'entered'}],pos:{...pos},prev:{...pos},dir:'south',path:[],routeVersion:'',ticket:kind==='arrival',paid:0,serviceProgress:0,satisfaction:85,hunger:20+id%60,fatigue:20+id%65,thirst:25+(id*7)%65,budget:100+Math.max(0,v.fare)+(kind==='visitor'?id%5*10:0),emotion:kind==='arrival'?'alighting':'ticket_need',seated:false,walked:false,spawned:now};}
-function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav=topology(w)):Cell|undefined {const l=servicePlatform(w.rail,t.service,t.lane);if(!l||!platformFits(l,t.service.cars))return;const span=Math.max(2,Math.min(length(t.service.cars)-10,l.platform-2));for(let n=0;n<span;n++){const g={x:42-Math.floor(span/2)+(((p.family?(p.family.role==='child'?p.family.other:p.id)%(span-1)+Number(p.family.role==='child'):p.id)+n)%span),y:l.row-2};if(nav.walkable(g))return g;}}
+function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav=topology(w)):Cell|undefined {
+ const l=servicePlatform(w.rail,t.service,t.lane);
+ if(!l||!platformFits(l,t.service.cars))return;
+ const span=Math.max(2,Math.min(length(t.service.cars)-10,l.platform-2));
+ const left=42-Math.floor(span/2);
+ const cell=(index:number)=>({x:left+index,y:l.row-2});
+ if(p.family){
+  const child=p.family.role==='child';
+  const parent=child?p.family.other:p.id;
+  for(let n=0;n<span-1;n++){
+   const index=(parent+n)%(span-1);
+   if(nav.walkable(cell(index))&&nav.walkable(cell(index+1)))return cell(index+Number(child));
+  }
+ }
+ for(let n=0;n<span;n++){
+  const g=cell((p.id+n)%span);
+  if(nav.walkable(g))return g;
+ }
+}
 function queueSpots(a:Facility,t:Topology){const front=a.kind==='ticketMachine'?ticketMachineApproach(a):{x:a.x+1,y:a.y+2};if(a.kind==='ticketMachine'&&!t.walkable(front))return [];const spots:Cell[]=[];for(let dy=0;dy<8;dy++)for(const dx of [0,-1,1,-2,2,-3,3,-4,4]){const p={x:front.x+dx,y:front.y+dy};if(p.y<=19&&t.walkable(p))spots.push(p);}return spots;}
 function finish(w:PassengerWorld,p:Passenger,now:number,outcome:string){
  const ps=w.passengers,e=w.progress?.book?.community?.event;

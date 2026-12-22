@@ -361,7 +361,7 @@ export class StationDiorama{
    const key=plotDistrict(h.x);
    const color={homes:0x168578,market:0xd96532,junction:0x3865ac}[key];
    for(let j=0;j<(plan?.levels[key]??0);j++){
-    const u=x+18+j*10,v=base-24;
+    const u=x-20-j*11,v=base-30;
     box(g,u,v,2,20,0x624231);
     box(g,u-1,v-2,4,3,brass);
     box(g,u+2,v+1,8,9,0x513b40);

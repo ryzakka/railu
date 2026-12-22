@@ -21,17 +21,22 @@ export function districtOffer(plan:DistrictPlan,key:District){
  return {tier,price,required:tier+1,ready:tier<3&&plan.stamps[key]>=tier+1};
 }
 
+export function districtStats(s:State,day=Math.floor(s.minute/1440)+1){
+ const row=s.progress.performance?.find(r=>r.day===day);
+ const boarded=row?.boarded??0,missed=row?.missed??0;
+ const punctual=(row?.completed??0)-(row?.delayed??0);
+ const sales=s.commerce.ledger.find(r=>r.day===day)?.units??0;
+ const goals={homes:boarded>=20&&boarded>=3*missed,market:sales>=10,junction:punctual>=3};
+ return {boarded,missed,punctual,sales,goals};
+}
+
 // Performance and shop ledgers use one-based calendar days. Settle once,
 // even when a journal refresh and a simulation tick occur at the same time.
 export function settleDistricts(s:State,city:City){
  const plan=city.districts??=newDistrictPlan(s.minute);
  const day=Math.floor(s.minute/1440);
  if(day<plan.since||day<=(plan.history.at(-1)?.day??0))return;
- const row=s.progress.performance?.find(r=>r.day===day);
- const boarded=row?.boarded??0,missed=row?.missed??0;
- const punctual=(row?.completed??0)-(row?.delayed??0);
- const sales=s.commerce.ledger.find(r=>r.day===day)?.units??0;
- const goals={homes:boarded>=20&&boarded>=3*missed,market:sales>=10,junction:punctual>=3};
+ const {boarded,missed,punctual,sales,goals}=districtStats(s,day);
  const earned=districts.filter(key=>{
   const {tier,required}=districtOffer(plan,key);
   return goals[key]&&tier<3&&plan.stamps[key]<required;

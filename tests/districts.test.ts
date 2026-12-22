@@ -70,3 +70,16 @@ test('legacy town starts today without backdated stamps and settles on the next 
  advance(s,1,1);
  assert.equal(s.progress.book!.city!.districts!.history.at(-1)?.day,2);
 });
+
+test('the same district bonuses reach the weekly forecast and actual peak passenger demand',async()=>{
+ const {demandForecast}=await import('../src/finance.ts');
+ const s=town();
+ s.rail.services=[{...s.rail.services[0],minute:480,days:[0,1,2,3,4,5,6]}];
+ const grown=structuredClone(s);
+ grown.progress.book!.city!.districts!.levels.homes=3;
+ assert.ok(demandForecast(grown)[0].total>demandForecast(s)[0].total);
+ advance(grown,26,1);
+ advance(s,26,1);
+ const key=s.rail.services[0].id+':480';
+ assert.ok(grown.passengers.demandTargets![key]>s.passengers.demandTargets![key]);
+});

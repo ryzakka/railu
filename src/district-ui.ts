@@ -1,8 +1,7 @@
 import {preferences} from './experience';
 import {neighbourhood} from './diorama-layout';
-import {plotDistrict} from './districts';
 import {action,el} from './presentation-ui';
-import {developDistrict,districtOffer,districts,type District} from './districts';
+import {plotDistrict,districtStats,developDistrict,districtOffer,districts,type District} from './districts';
 import type {State} from './state';
 
 type Tr=(id:string,en:string)=>string;
@@ -14,6 +13,8 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
  const root=el('section',undefined,'district-page');
  const plan=s.progress.book?.city?.districts;
  if(!plan)return root;
+ const today=districtStats(s);
+ const success=today.boarded?Math.floor(100*today.boarded/(today.boarded+today.missed)):0;
  const yesterday=plan.history.at(-1);
  if(yesterday){
   const stats=el('div',undefined,'city-tally');
@@ -31,15 +32,18 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
   const title=el('div',undefined,'district-head');
   title.append(el('h3',districtName(key,tr)),el('strong','★ '+tier+'/3'));
   card.append(title);
-  const goal=key==='homes'?tr('20 naik dan minimal 75% berhasil naik','20 boardings with at least 75% boarding success'):
-   key==='market'?tr('Jual 10 produk','Sell 10 items'):tr('3 perjalanan tepat waktu','3 on-time services');
-  const effect=key==='market'?tr('Kunjungan tambahan per hari saat toko buka dan ada stok','Extra visits per day with open, stocked shops'):
-   key==='homes'?tr('Permintaan jam sibuk','Peak demand'):tr('Permintaan di luar jam sibuk','Off-peak demand');
+  const goal=key==='homes'?tr(`${today.boarded}/20 naik · ${success}% dari target 75%`,`${today.boarded}/20 boarded · ${success}% vs 75% target`):
+   key==='market'?tr(`${today.sales}/10 produk terjual`,`${today.sales}/10 items sold`):tr(`${today.punctual}/3 tepat waktu`,`${today.punctual}/3 on time`);
+  const effect=key==='market'?tr('Kunjungan harian saat toko buka dan ada stok','Daily visits with open, stocked shops'):
+   key==='homes'?tr('Permintaan 06–09 dan 16–19','Demand 06–09 and 16–19'):tr('Permintaan di luar jam sibuk','Off-peak demand');
   const amount=(n:number)=>key==='market'?'+'+2*n:'+'+6*n+'%';
   card.append(el('strong',effect+' '+amount(tier)+(tier<3?' → '+amount(tier+1):'')));
   if(tier<3){
    const stamps=el('div',undefined,'district-stamps');
-   stamps.append(el('span',goal),el('b','●'.repeat(plan.stamps[key])+'○'.repeat(required-plan.stamps[key])));
+   const progress=ready?tr('Siap dibangun','Ready to build'):(today.goals[key]?'✓ ':'')+tr('Hari ini · ','Today · ')+goal;
+   const marks=el('b','●'.repeat(plan.stamps[key])+'○'.repeat(required-plan.stamps[key]));
+   marks.setAttribute('aria-label',tr('Cap ','Stamps ')+plan.stamps[key]+'/'+required);
+   stamps.append(el('span',progress),marks);
    const buy=action(tr('Bangun · ','Build · ')+price,()=>{
     if(developDistrict(s,key,tier))refresh();
    },'journal-primary');
