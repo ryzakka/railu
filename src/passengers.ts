@@ -1,3 +1,4 @@
+import {shiftHelp} from './shift-stories.ts';
 import {feederRoute} from './feeder.ts';
 import {seatCoach} from './coach-load.ts';
 import {formParty,meetFriend,type Companion} from './companions.ts';
@@ -337,7 +338,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  if(p.phase==='ticket'){const a=counters.find(a=>a.id===p.counter),q=queues.get(p.counter??-1)??[],idx=q.indexOf(p);if(!a||idx<0){p.emotion='ticket_need';go(p,{x:38+p.id%5,y:13+p.id%3},t,now,occupancy);continue;}const spots=queueSpots(a,publicNav),g=spots[Math.min(idx,spots.length-1)];if(!g)continue;const at=go(p,g,t,now,occupancy);
  const machine=a.kind==='ticketMachine';
  if(idx===0&&at&&(machine||!w.staff||presentWorker(w,'ticket',now,a.id))){
-  p.serviceProgress+=machine?machineTicketRate:productivity(w,'ticket',now,a.id)*(w.progress?.research.includes('ticket')?1.25:1);
+  p.serviceProgress+=(machine?machineTicketRate:productivity(w,'ticket',now,a.id)*(w.progress?.research.includes('ticket')?1.25:1))*(shiftHelp(w,now)?1.25:1);
   if(p.serviceProgress>=(partner?6:3)){
    if(partner&&svc){
     if(distance(p.pos,partner.pos)>2)continue;

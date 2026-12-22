@@ -40,3 +40,21 @@ test('auto care preserves cash and never schedules an unattended job',()=>{
  w.staff={employees:[]} as unknown as Wallet['staff'];
  tickRail(w,540);assert.equal(d.job,undefined);assert.equal(w.money,2000);
 });
+import {fresh,advance} from '../src/state.ts';
+import {beginTasks,checkLetters} from '../src/task-book.ts';
+import {shiftChoice,shiftHelp} from '../src/shift-stories.ts';
+test('optional shift work charges once, expires, and never pays twice',()=>{
+ const s=fresh();s.progress.level=2;
+ const book=beginTasks(s);checkLetters(s);
+ const cash=s.money;
+ assert.ok(shiftChoice(s,0,'help'));
+ assert.ok(shiftHelp(s,s.minute));
+ assert.equal(shiftChoice(s,0,'solo'),false);
+ assert.equal(cash-s.money,35);
+ s.passengers.tickets+=12;advance(s,1,1);
+ const bank=book.bank;
+ checkLetters(s);assert.equal(book.bank,bank);
+ assert.equal(bank,120);
+ assert.equal(shiftHelp(s,s.minute),false);
+ s.minute=1440;checkLetters(s);assert.equal(shiftChoice(s,0,'help'),false);
+});

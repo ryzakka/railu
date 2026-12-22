@@ -1,3 +1,4 @@
+import {shiftTick,type ShiftStory} from './shift-stories.ts';
 import {updateCity,type City} from './city-projects.ts';
 import {befriend,tickCommunity,type Community,type Neighbour} from './community.ts';
 import {allowsPassengers} from './railway.ts';
@@ -93,6 +94,7 @@ const goals:Record<Metric,{title:TextPair;route:string;target:number}>={
 type Challenge={metric:Metric;start:number;target:number;paid:boolean};
 type Period={index:number;tasks:Challenge[]};
 export type TaskBook={
+  shift?:ShiftStory;
   city?:City;
   community?:Community;
   reopening?:{lastDay:number;onTime:number;days:number;bonus:number};
@@ -144,6 +146,7 @@ export function beginTasks(s:State,minute=s.minute){
 export function checkLetters(s:State){
   const book=s.progress.book;
   if(!book)return;
+  shiftTick(s);
   if(book.city)updateCity(s,book.city);
   tickCommunity(s);
   const opening=book.reopening;

@@ -1,3 +1,4 @@
+import {incidents,shiftChoice} from './shift-stories';
 import {districtPage,districtName} from './district-ui';
 import {districtOffer,districts,type District} from './districts';
 import {projects,projectKeys,startProject,cityRank} from './city-projects';
@@ -420,6 +421,25 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    }
    paper.append(card);
   }
+  const shift=book.shift;
+  if(shift&&shift.status!=='skip'){
+   const [id,en,task,goal,target,route]=incidents[shift.kind];
+   const card=el('article',undefined,'festival-ticket');
+   card.append(el('h3',tr(id,en)),progress(tr(task,goal),shift.value,target));
+   if(shift.status==='done')card.append(el('strong',tr('✓ 120 koin di Hadiah','✓ 120 coins in Gifts')));
+   else{
+    card.append(el('p',tr('Sampai tengah malam · 120 koin. Bantuan mempercepat layanan tiket 25% selama tugas.',
+     'Until midnight · 120 coins. Help speeds up ticket service by 25% during this job.')));
+    if(shift.status==='open')for(const choice of ['solo','help','skip'] as const){
+     const label=choice==='solo'?tr('Tangani sendiri','Take it on'):choice==='help'?tr('Panggil bantuan · 35','Call for help · 35'):tr('Lewati','Skip');
+     const b=action(label,()=>{if(shiftChoice(s,shift.day,choice)){changed();render('agenda',true);}});
+     b.disabled=choice==='help'&&s.money<35;
+     card.append(b);
+    }
+    else card.append(link(tr('Ke lokasi','Go to task'),route,true));
+   }
+   paper.append(card);
+  }
   const invitation=community.invitation(),recap=community.recap();
   if(invitation)paper.append(invitation);
   if(recap)paper.append(recap);
@@ -545,7 +565,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   const invite=!!event&&!event.plan;
   const job=s.rail.traffic?.job;
   if(book.pin?.startsWith('dispatch:')&&(!job||jobPin(job)!==book.pin||job.status==='declined'))delete book.pin;
-  buttons.get('agenda')!.dataset.count=invite||job?.status==='offer'?'!':'';
+  buttons.get('agenda')!.dataset.count=invite||job?.status==='offer'||book.shift?.status==='open'?'!':'';
   const mail=unread();
   nextLetter=mail[0];
   for(const [key,badge] of badges){
