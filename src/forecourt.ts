@@ -1,3 +1,4 @@
+import {approachingBus} from './feeder';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {TILE as T,type State} from './state';
@@ -82,7 +83,25 @@ export class Forecourt{
    const distance=rain?0:Math.max(0,Math.abs(phase-.5)-.12)*110;
    this.actor(1,'tourist_woman',x+27+distance,y+4,phase<.62?'west':'east',distance>0,time,'purchase');
   }
-  if(!s.progress.land.includes(5)&&(day||visit)){
+  const bus=approachingBus(city?.districts,s.rail.services,s.minute);
+  if(bus&&!s.progress.land.includes(5)){
+   const {t,route}=bus,sign=route==='homes'?1:-1;
+   const travel=t< -6?-Math.pow((t+6)/6,2):t>0?Math.pow(t/5,2):0;
+   const color=sign>0?0x187f69:0x315797;
+   const x=(49+travel*sign*37)*T,y=7.15*T;
+   box(x-26,y-7,52,20,ink);box(x-25,y-6,50,16,color);
+   box(x-24,y-5,48,6,cream);box(x-24,y+8,48,2,0xffac39);
+   for(let i=0;i<6;i++){box(x-23+8*i,y+1,7,6,ink);box(x-22+8*i,y+1,5,4,0x84c1dc);}
+   box(x+sign*23-1,y+4,2,3,cream);
+   if(t>=-6&&t<0){
+    const level=city!.districts!.levels[route];
+    for(let i=0;i<level;i++){
+     const f=Math.min(1,Math.max(0,(t+6-i*.55)/4.8));
+     this.actor(11+i,i%2?'office_man':'commuter_woman',(48-7.5*f)*T,(8.4+i*.15)*T,'west',true,time);
+     this.people[11+i].setAlpha(Math.min(1,(1-f)*9));
+    }
+   }
+  }else if(!s.progress.land.includes(5)&&(day||visit)){
    const rush=m<540||m>=960&&m<1140;
    const loop=rush?17000:27000,phase=time%loop;
    if(phase<13500){

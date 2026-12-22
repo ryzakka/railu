@@ -49,6 +49,7 @@ export function passengerPanel(s:State,lang:string,onClose:()=>void,focus?:(p:Ce
   identity.append(name,activity);
   hero.append(avatar,identity);
   body.append(hero);
+  if(p.feeder)line(tr('Naik angkot dari','Minibus from'),p.feeder==='homes'?tr('Kampung Melati','Jasmine Village'):tr('Simpang Timur','East Junction'));
   const friend=p.companion;
   if(friend){
    const name=friend.group==='school'?tr('Teman sekolah','School friends'):tr('Rombongan wisata','Tour group');

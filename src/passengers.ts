@@ -1,3 +1,4 @@
+import {feederRoute} from './feeder.ts';
 import {seatCoach} from './coach-load.ts';
 import {formParty,meetFriend,type Companion} from './companions.ts';
 import {marketVisit} from './districts.ts';
@@ -25,7 +26,7 @@ export type Cell={x:number,y:number};
 export type Dir='north'|'south'|'east'|'west';
 export type Phase='ticket'|'wait'|'platform'|'exit'|'shop'|'toilet'|'dining'|'facility';
 export const appearances=["casual_man", "casual_woman", "commuter_man", "commuter_woman", "elder_man", "elder_woman", "office_man", "office_woman", "student_boy", "student_girl", "tourist_man", "tourist_woman", "traveler_man", "traveler_woman", "child_boy", "child_girl", "artist_man", "artist_woman", "backpacker_man", "backpacker_woman", "business_executive_man", "business_executive_woman", "parent_man", "parent_woman", "photographer_man", "photographer_woman", "teen_headphone_woman", "teen_hoodie_man", "university_man", "university_woman", "weekend_runner_man", "weekend_runner_woman", "winter_traveler_man", "winter_traveler_woman", "young_child_cap", "young_child_curly"] as const;
-export type Passenger={companion?:Companion,family?:Relative,sprintVia?:Cell,platformAdvice?:{serviceId:number;scheduled:number;platform:number;boardId:number},gatePass?:string,visit?:Visit,lockerId?:number,facilityDone?:Partial<Record<ServiceKind,boolean>>,ticketClass?:TicketClass,id:number,appearance:typeof appearances[number],kind:'departure'|'arrival'|'transit'|'visitor',personality:Personality,events?:ExperienceEvent[],lastRouteChoice?:number,lastQueueChoice?:number,queueSince?:number,localUntil?:number,experienceFlags?:Record<string,boolean>,ticketSource?:'counter'|'connection'|'machine',origin?:string,destination:string,serviceId:number,scheduled:number,phase:Phase,pos:Cell,prev:Cell,dir:Dir,path:Cell[],goal?:Cell,routeVersion:string,counter?:number,ticket:boolean,paid:number,serviceProgress:number,satisfaction:number,hunger:number,fatigue:number,budget:number,emotion:'waiting'|'ticket_need'|'boarding'|'alighting'|'angry'|'seat_need'|'delighted'|'hunger'|'thirst'|'sold_out',seated:boolean,walked:boolean,spawned:number,missAt?:number,missReason?:string,thirst?:number,shopId?:number,shopSince?:number,sku?:string,shopProgress?:number,shopCooldown?:number,toiletNeed?:number,toiletId?:number,toiletProgress?:number,diningUntil?:number,diningSeat?:Cell,diningTableId?:number};
+export type Passenger={feeder?:'homes'|'junction',companion?:Companion,family?:Relative,sprintVia?:Cell,platformAdvice?:{serviceId:number;scheduled:number;platform:number;boardId:number},gatePass?:string,visit?:Visit,lockerId?:number,facilityDone?:Partial<Record<ServiceKind,boolean>>,ticketClass?:TicketClass,id:number,appearance:typeof appearances[number],kind:'departure'|'arrival'|'transit'|'visitor',personality:Personality,events?:ExperienceEvent[],lastRouteChoice?:number,lastQueueChoice?:number,queueSince?:number,localUntil?:number,experienceFlags?:Record<string,boolean>,ticketSource?:'counter'|'connection'|'machine',origin?:string,destination:string,serviceId:number,scheduled:number,phase:Phase,pos:Cell,prev:Cell,dir:Dir,path:Cell[],goal?:Cell,routeVersion:string,counter?:number,ticket:boolean,paid:number,serviceProgress:number,satisfaction:number,hunger:number,fatigue:number,budget:number,emotion:'waiting'|'ticket_need'|'boarding'|'alighting'|'angry'|'seat_need'|'delighted'|'hunger'|'thirst'|'sold_out',seated:boolean,walked:boolean,spawned:number,missAt?:number,missReason?:string,thirst?:number,shopId?:number,shopSince?:number,sku?:string,shopProgress?:number,shopCooldown?:number,toiletNeed?:number,toiletId?:number,toiletProgress?:number,diningUntil?:number,diningSeat?:Cell,diningTableId?:number};
 export type PassengerState={familyHeld?:Record<string,number>,familiesBoarded?:number,familiesMissed?:number,reputationDays?:ReputationDay[],demandTargets?:Record<string,number>,blockedSpawns?:number,classTickets?:Record<string,number>,people:Passenger[],nextId:number,lastTick:number,boarded:number,alighted:number,missed:number,tickets:number,ticketRevenue:number,externalTickets:number,completed:number,satisfactionSum:number,byReason:Record<string,number>,tripBoarded:Record<string,number>,arrivalDone:Record<string,boolean>,history:{family?:Relative,id:number,destination:string,outcome:string,at:number,satisfaction:number}[]};
 type Facility={id:number,kind:string,x:number,y:number};
 export type PassengerWorld={name?:string,money:number,rail:Rail,items:Facility[],passengers:PassengerState,commerce?:Commerce,minute?:number,staff?:Staff,regional?:Regional,progress?:Progress};
@@ -276,6 +277,20 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  for(let i=0;i<count;i++){
   if(ps.people.length<180)ps.people.push(make(ps,v,scheduled,now,'departure',entrance));
   else ps.blockedSpawns=(ps.blockedSpawns??0)+1;
+ }
+ if(lead===60){
+  const plan=w.progress?.book?.city?.districts;
+  const route=feederRoute(plan,scheduled);
+  if(plan&&route){
+   const today=Math.floor(now/1440)+1;
+   if(plan.riders?.day!==today)plan.riders={day:today,homes:0,junction:0};
+   for(let i=0;i<plan.levels[route]&&ps.people.length<180;i++){
+    const rider=make(ps,v,scheduled,now,'departure',entrance);
+    rider.feeder=route;
+    ps.people.push(rider);
+    plan.riders[route]++;
+   }
+  }
  }
  if(batch.pair&&ps.people.length>=start+2)linkFamily(ps.people[start],ps.people[start+1]);
  if((w.progress?.level??1)>=2)for(let i=start;i<ps.people.length;i++)formParty(ps,ps.people[i]);

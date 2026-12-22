@@ -5,6 +5,8 @@ export const districts=['homes','market','junction'] as const;
 export type District=typeof districts[number];
 type RecordDay={day:number;boarded:number;missed:number;sales:number;punctual:number;earned:District[]};
 export type DistrictPlan={
+ feeder?:import('./feeder.ts').Feeder;
+ riders?:{day:number;homes:number;junction:number};
  since:number;
  levels:Record<District,number>;
  stamps:Record<District,number>;

@@ -30,3 +30,18 @@ test('coaches respect travel direction, class and freight capacity',()=>{
  assert.equal(seatCoach(trip,15),0);
  assert.deepEqual(trip.coachLoad,[1,0,1,1]);
 });
+import {beginTasks} from '../src/task-book.ts';
+import {startProject} from '../src/city-projects.ts';
+import {approachingBus} from '../src/feeder.ts';
+test('minibus previews a real scheduled group and does not double-count the existing wave',()=>{
+ const s=fresh();s.progress.level=2;beginTasks(s);startProject(s,'commuter');
+ s.rail.services=[{...s.rail.services[0],minute:480}];
+ const plan=s.progress.book!.city!.districts!;
+ plan.levels.homes=2;
+ assert.equal(approachingBus(plan,s.rail.services,415)?.route,'homes');
+ const off=structuredClone(s);off.progress.book!.city!.districts!.feeder='off';
+ advance(off,30,1);advance(s,30,1);
+ assert.equal(s.passengers.people.length-off.passengers.people.length,2);
+ assert.equal(plan.riders?.homes,2);
+ assert.equal(s.passengers.people.filter(p=>p.feeder==='homes').length,2);
+});

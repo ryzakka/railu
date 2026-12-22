@@ -15,6 +15,24 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
  if(!plan)return root;
  const today=districtStats(s);
  const success=today.boarded?Math.floor(100*today.boarded/(today.boarded+today.missed)):0;
+ if(plan.levels.homes||plan.levels.junction){
+  const service=el('details',undefined,'task-detail');
+  const day=Math.floor(s.minute/1440)+1;
+  const riders=plan.riders?.day===day?plan.riders.homes+plan.riders.junction:0;
+  service.append(el('summary',tr('Angkot · ','Minibus · ')+riders+tr(' tiba hari ini',' delivered today')),
+   el('p',tr('Satu penumpang tambahan per tahap, satu jam sebelum kereta pukul 06–21. Otomatis melayani kampung saat sibuk dan simpang di luar jam sibuk.','One extra passenger per stage, one hour before trains from 06–21. Auto serves the village at peak times and the junction off-peak.')));
+  for(const route of ['auto','homes','junction','off'] as const){
+   const b=action(route==='auto'?tr('Otomatis','Auto'):route==='off'?tr('Libur','Off'):districtName(route,tr),()=>{
+    plan.feeder=route;
+    for(const pick of Array.from(service.querySelectorAll('button')))pick.setAttribute('aria-pressed',String(pick===b));
+    refresh();
+   });
+   b.setAttribute('aria-pressed',String((plan.feeder??'auto')===route));
+   b.disabled=(route==='homes'||route==='junction')&&!plan.levels[route];
+   service.append(b);
+  }
+  root.append(service);
+ }
  const yesterday=plan.history.at(-1);
  if(yesterday){
   const stats=el('div',undefined,'city-tally');
