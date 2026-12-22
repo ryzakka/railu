@@ -51,8 +51,8 @@ export function passengerPanel(s:State,lang:string,onClose:()=>void,focus?:(p:Ce
   identity.append(name,activity);
   hero.append(avatar,identity);
   body.append(hero);
-  const activity=routine(p,s.minute);
-  if(activity)line(tr('Kegiatan','Activity'),tr(activity[0],activity[1]));
+  const pastime=routine(p,s.minute);
+  if(pastime)line(tr('Kegiatan','Activity'),tr(pastime[0],pastime[1]));
   if(p.regular!==undefined)line(tr('Pelanggan tetap','Regular'),regulars[p.regular].name);
   if(p.feeder)line(tr('Naik angkot dari','Minibus from'),p.feeder==='homes'?tr('Kampung Melati','Jasmine Village'):tr('Simpang Timur','East Junction'));
   const friend=p.companion;

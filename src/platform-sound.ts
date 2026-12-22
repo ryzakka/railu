@@ -36,7 +36,7 @@ export class PlatformSound{
  signal(slot:string,pan:number){
   const ctx=effectsContext();
   if(!ctx||ctx.state!=='running'||this.notes.size>=6)return;
-  const tones=slot==='coupler'?[128,78]:slot==='lastCall'?[784,988,784]:slot==='trainArrival'?[659,494]:slot==='doorOpen'?[880,1109]:[392,523,659];
+  const tones=slot==='coupler'?[128,78]:slot==='whistle'?[1530,1620]:slot==='lastCall'?[784,988,784]:slot==='trainArrival'?[659,494]:slot==='doorOpen'?[880,1109]:[392,523,659];
   const stereo=ctx.createStereoPanner();
   stereo.pan.value=Math.max(-.85,Math.min(.85,pan));
   stereo.connect(ctx.destination);

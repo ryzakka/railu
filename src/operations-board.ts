@@ -104,7 +104,8 @@ export function operationsHud(lang:string,open:(platform?:number,key?:string)=>v
   const {service,times:board,platform}=current;
   const live=allowsPassengers(service)&&!service.pass&&current.phase!=='leaving'?
    liveCounts(s,service,current.at,current.lane,board.departure):undefined;
-  const copy=live?.risk?tr(live.risk+' berisiko',live.risk+' at risk'):phases[current.phase][lang==='id'?0:1];
+   const announcement=current.trip&&platformCue(current.trip,s.minute,s.name);
+  const copy=live?.risk?tr(live.risk+' berisiko',live.risk+' at risk'):announcement&&current.phase!=='delayed'?tr(announcement[0],announcement[1]):phases[current.phase][lang==='id'?0:1];
   const platformText=platform?tr(`Peron ${platform}`,`Platform ${platform}`):tr('Peron belum ditetapkan','Platform pending');
   const timing=`${timeRange(board,s.minute,tr)} · ${platformText}`;
   if(title.textContent!==service.name)title.textContent=service.name;
@@ -200,9 +201,9 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
     const lane=active.lane||current.lane;
     updateTimes(times,lane?servicePlatform(s.rail,active.service,lane)?.id:undefined);
     const phase=active.phase==='waiting'&&s.minute>active.scheduled?'delayed':active.phase;
-    const lastCall=phase==='stopped'&&times.departure!==undefined&&times.departure-s.minute<=4;
+    const cue=platformCue(active,s.minute,s.name);
     status.dataset.phase=phase;
-    status.textContent=lastCall?tr('Panggilan terakhir','Last call'):phases[phase][lang==='id'?0:1];
+    status.textContent=cue?tr(cue[0],cue[1]):phases[phase][lang==='id'?0:1];
     manage.onclick=tracks.onclick=()=>actions.navigate('rail:trip-'+active.id);
     follow.onclick=()=>actions.follow?.(active.id);
    }else if(report){
