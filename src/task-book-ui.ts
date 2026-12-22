@@ -1,3 +1,4 @@
+import {identityChoices} from './identity-ui';
 import {chapter as regularChapter} from './regulars';
 import {regularLetter} from './regulars-ui';
 import {incidents,shiftChoice} from './shift-stories';
@@ -291,6 +292,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   title.append(el('small',tr('Pilih satu fokus. Kemajuan tersimpan saat berganti. Setiap proyek memberi 450 koin di Hadiah.',
    'Choose one focus. Switching keeps progress. Each project awards 450 coins in Gifts.')));
   paper.append(title);
+  if(city)paper.append(identityChoices(s,tr,changed));
   for(const key of projectKeys){
    const project=projects[key],value=city?.progress[key]??0;
    const card=el('article');

@@ -1,3 +1,4 @@
+import {identityCost} from './station-identity.ts';
 import {initialPlatformLength,maxCars,maxPlatformLength,trainLength} from './rail-dimensions.ts';
 import {occurrenceKey,saveDeparture,type DepartureReport,type MissSummary} from './departure-report.ts';
 import type {IncomeListener} from './station-income.ts';
@@ -321,7 +322,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
     if(payout>0)onIncome?.({kind:'contract',lane:t.lane,amount:payout});
     if(contract?.finance){contract.finance.serviceIncome+=v.fee;contract.finance.qualityAdjustment+=payout-v.fee;contract.finance.settledTrips++;}
    }else{
-    const cost=journeyCost(v,!!s.progress?.research.includes("rail"))+(v.fleetId===undefined?0:wear(r,v.fleetId,v.travel));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;
+    const cost=identityCost(s.progress?.book?.city,v,journeyCost(v,!!s.progress?.research.includes("rail")))+(v.fleetId===undefined?0:wear(r,v.fleetId,v.travel));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;
     if(v.fleetId!==undefined)r.away[v.fleetId]=now+v.travel;
     const e=s.staff?.employees.find(e=>e.id===t.driverId);if(e){credit(e);e.drivingUntil=now+v.travel;}
    }

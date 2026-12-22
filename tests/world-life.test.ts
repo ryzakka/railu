@@ -73,3 +73,22 @@ test('a regular returns on the next day with the same profile and a new story af
  assert.equal(riders[0].rides,3);
  assert.equal(chapter(riders[0]),2);
 });
+import {startProject} from '../src/city-projects.ts';
+import {chooseIdentity,identityCost,identityDemand,identityTicket} from '../src/station-identity.ts';
+test('specialisations depend on completed projects, support two slots, and stack once',()=>{
+ const s=fresh();s.progress.level=2;
+ const book=beginTasks(s);startProject(s,'express');
+ const city=book.city!;
+ assert.equal(chooseIdentity(s,'express'),false);
+ city.progress={express:10,tourism:90};
+ assert.ok(chooseIdentity(s,'express'));
+ assert.equal(chooseIdentity(s,'tourism'),false);
+ city.progress.commuter=80;
+ assert.ok(chooseIdentity(s,'heritage'));
+ const trip={...s.rail.services[0],locoModel:'steam_heritage' as const,travel:220};
+ assert.equal(identityCost(city,trip,100),75);
+ assert.ok(chooseIdentity(s,'heritage'));
+ assert.ok(chooseIdentity(s,'tourism'));
+ assert.equal(identityDemand(city,5),1.12);
+ assert.equal(identityTicket(city,480),1);
+});

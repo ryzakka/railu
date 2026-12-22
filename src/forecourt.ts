@@ -1,3 +1,4 @@
+import {identities} from './station-identity.ts';
 import {approachingBus} from './feeder';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
@@ -46,7 +47,7 @@ export class Forecourt{
     box(u,-22,4,25,ink);box(u+1,-22,1,23,cream);
    }
    this.shadows.fillStyle(ink,.26).fillEllipse(x,y,58,8);
-   box(-29,-32,60,13,ink);box(-27,-30,56,9,projects[city.active].color);
+   box(-29,-32,60,13,ink);box(-27,-30,56,9,city.identities?.length?identities[city.identities[0]][4]:projects[city.active].color);
    box(-27,-30,56,2,cream);box(-25,-25,52,2,0xffffff);
    box(-19,-6,40,5,ink);box(-18,-6,38,2,0xf6a353);
    for(let j=0;j<rank;j++){
@@ -94,7 +95,7 @@ export class Forecourt{
    for(let i=0;i<6;i++){box(x-23+8*i,y+1,7,6,ink);box(x-22+8*i,y+1,5,4,0x84c1dc);}
    box(x+sign*23-1,y+4,2,3,cream);
    if(t>=-6&&t<0){
-    const level=city!.districts!.levels[route];
+    const level=city!.districts!.levels[route]+Number(!!city!.identities?.includes('hub'));
     for(let i=0;i<level;i++){
      const f=Math.min(1,Math.max(0,(t+6-i*.55)/4.8));
      this.actor(11+i,i%2?'office_man':'commuter_woman',(48-7.5*f)*T,(8.4+i*.15)*T,'west',true,time);

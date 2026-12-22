@@ -1,3 +1,4 @@
+import {identityTicket} from './station-identity.ts';
 import {introduce,recordRegular} from './regulars.ts';
 import {shiftHelp} from './shift-stories.ts';
 import {feederRoute} from './feeder.ts';
@@ -287,7 +288,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
   if(plan&&route){
    const today=Math.floor(now/1440)+1;
    if(plan.riders?.day!==today)plan.riders={day:today,homes:0,junction:0};
-   for(let i=0;i<plan.levels[route]&&ps.people.length<180;i++){
+   for(let i=0;i<plan.levels[route]+Number(!!w.progress?.book?.city?.identities?.includes('hub'))&&ps.people.length<180;i++){
     const rider=make(ps,v,scheduled,now,'departure',entrance);
     rider.feeder=route;
     ps.people.push(rider);
@@ -343,7 +344,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  if(p.phase==='ticket'){const a=counters.find(a=>a.id===p.counter),q=queues.get(p.counter??-1)??[],idx=q.indexOf(p);if(!a||idx<0){p.emotion='ticket_need';go(p,{x:38+p.id%5,y:13+p.id%3},t,now,occupancy);continue;}const spots=queueSpots(a,publicNav),g=spots[Math.min(idx,spots.length-1)];if(!g)continue;const at=go(p,g,t,now,occupancy);
  const machine=a.kind==='ticketMachine';
  if(idx===0&&at&&(machine||!w.staff||presentWorker(w,'ticket',now,a.id))){
-  p.serviceProgress+=(machine?machineTicketRate:productivity(w,'ticket',now,a.id)*(w.progress?.research.includes('ticket')?1.25:1))*(shiftHelp(w,now)?1.25:1);
+  p.serviceProgress+=(machine?machineTicketRate:productivity(w,'ticket',now,a.id)*(w.progress?.research.includes('ticket')?1.25:1))*(shiftHelp(w,now)?1.25:1)*identityTicket(w.progress?.book?.city,now);
   if(p.serviceProgress>=(partner?6:3)){
    if(partner&&svc){
     if(distance(p.pos,partner.pos)>2)continue;

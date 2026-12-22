@@ -12,6 +12,7 @@ export const projects={
 export type Project=keyof typeof projects;
 export const projectKeys=Object.keys(projects) as Project[];
 export type City={
+ identities?:import('./station-identity.ts').Identity[];
  districts?:DistrictPlan;
  active:Project;
  progress:Partial<Record<Project,number>>;
