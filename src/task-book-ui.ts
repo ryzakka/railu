@@ -1,3 +1,4 @@
+import {helpDesk} from './help-desk-ui';
 import {dailyPaper} from './day-paper-ui';
 import {identityChoices} from './identity-ui';
 import {chapter as regularChapter} from './regulars';
@@ -437,6 +438,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    }
    paper.append(card);
   }
+  if(s.progress.level>=2)paper.append(helpDesk(s,tr,lang,()=>{changed();render('agenda',true);},go));
   const shift=book.shift;
   if(shift&&shift.status!=='skip'){
    const [id,en,task,goal,target,route]=incidents[shift.kind];
@@ -587,7 +589,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   const invite=!!event&&!event.plan;
   const job=s.rail.traffic?.job;
   if(book.pin?.startsWith('dispatch:')&&(!job||jobPin(job)!==book.pin||job.status==='declined'))delete book.pin;
-  buttons.get('agenda')!.dataset.count=invite||job?.status==='offer'||book.shift?.status==='open'?'!':'';
+  buttons.get('agenda')!.dataset.count=invite||job?.status==='offer'||book.call?.mode==='open'||book.shift?.status==='open'?'!':'';
   const mail=unread();
   nextLetter=mail[0];
   for(const [key,badge] of badges){

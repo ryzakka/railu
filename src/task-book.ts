@@ -1,3 +1,4 @@
+import {deskTick,type DeskCall} from './help-desk.ts';
 import {shiftTick,type ShiftStory} from './shift-stories.ts';
 import {updateCity,type City} from './city-projects.ts';
 import {befriend,tickCommunity,type Community,type Neighbour} from './community.ts';
@@ -94,6 +95,7 @@ const goals:Record<Metric,{title:TextPair;route:string;target:number}>={
 type Challenge={metric:Metric;start:number;target:number;paid:boolean};
 type Period={index:number;tasks:Challenge[]};
 export type TaskBook={
+  call?:DeskCall;autoDesk?:boolean;lastCallReward?:number;
   regulars?:import('./regulars.ts').Regular[];
   shift?:ShiftStory;
   city?:City;
@@ -148,6 +150,7 @@ export function checkLetters(s:State){
   const book=s.progress.book;
   if(!book)return;
   shiftTick(s);
+  deskTick(s);
   if(book.city)updateCity(s,book.city);
   tickCommunity(s);
   const opening=book.reopening;

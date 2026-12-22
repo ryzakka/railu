@@ -121,6 +121,7 @@ function openOperations(selected?:string,platform?:number,tripId?:number){
  if(platform)scene?.highlightPlatform(platform);
 }
 function openStationTask(route:string){
+ if(route.startsWith('rider:')){openPassengers(Number(route.slice(6)));return;}
  if(route.startsWith('district:')){
   const plot=neighbourhood(state.progress.level,state.progress.land).find(h=>route==='district:'+plotDistrict(h.x));
   if(plot&&closeWorkspaces()){
