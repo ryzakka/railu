@@ -261,3 +261,10 @@
  #app.playing .hud-metrics { min-width:max-content; }
  #app.playing .time-controls { min-width:max-content; }
 }
+#app .journal .city-gazette {
+ border-block:4px double #68543c; border-radius:0; background:#fff1d2; text-align:center;
+ padding:12px; color:#493321;
+}
+#app .journal .city-gazette h3 {
+ font:700 21px Georgia,serif; border-bottom:1px solid #997e53; padding-bottom:6px;
+}

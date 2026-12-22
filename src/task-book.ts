@@ -1,3 +1,4 @@
+import {updateCity,type City} from './city-projects.ts';
 import {befriend,tickCommunity,type Community,type Neighbour} from './community.ts';
 import {allowsPassengers} from './railway.ts';
 import {regionalEvent} from './balancing.ts';
@@ -83,6 +84,7 @@ const goals:Record<Metric,{title:TextPair;route:string;target:number}>={
 type Challenge={metric:Metric;start:number;target:number;paid:boolean};
 type Period={index:number;tasks:Challenge[]};
 export type TaskBook={
+  city?:City;
   community?:Community;
   reopening?:{lastDay:number;onTime:number;days:number;bonus:number};
   daily:Period;weekly:Period;bank:number;pin?:string;nextMailAt?:number;
@@ -133,6 +135,7 @@ export function beginTasks(s:State,minute=s.minute){
 export function checkLetters(s:State){
   const book=s.progress.book;
   if(!book)return;
+  if(book.city)updateCity(s,book.city);
   tickCommunity(s);
   const opening=book.reopening;
   if(opening&&opening.days<3){
@@ -169,6 +172,7 @@ export function acceptLetter(s:State,id:string,accept:boolean){
 export function availableRewards(s:State,book:TaskBook){
   const rewards=new Map<string,number>();
   if(firstContractTripCompleted(s)&&!s.progress.claimed.includes('firstDeparture'))rewards.set('firstDeparture',500);
+  if(book.city?.bonus)rewards.set('cityBonus',book.city.bonus);
   if(book.community?.bonus)rewards.set('eventBonus',book.community.bonus);
   if(book.reopening?.bonus)rewards.set('reopening',book.reopening.bonus);
   if(book.bank>0)rewards.set('bank',book.bank);
@@ -182,6 +186,7 @@ export function collectReward(s:State,id:string){
   const reward=availableRewards(s,book).get(id);
   if(!reward)return 0;
   if(id==='firstDeparture')s.progress.claimed.push(id);
+  else if(id==='cityBonus')book.city!.bonus=0;
   else if(id==='bank')book.bank=0;
   else if(id==='eventBonus')book.community!.bonus=0;
   else if(id==='reopening')book.reopening!.bonus=0;

@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {TILE as T,type State} from './state';
 import {preferences} from './experience';
+import {cityRank,projects,projectKeys} from './city-projects';
 import {lightingAt} from './atmosphere';
 
 const ink=0x342c43,cream=0xffe6b9;
@@ -34,6 +35,28 @@ export class Forecourt{
   this.shadows.clear();
   for(const p of this.people)if(p)p.setVisible(false);
   this.taxi.setVisible(false);
+  const city=s.progress.book?.city;
+  if(city&&this.theme.active('verge')&&!s.progress.land.includes(5)){
+   // The municipal shelter gains one enamel pennant per completed project.
+   const rank=cityRank(city);
+   const x=54*T,y=8*T;
+   const box=(u:number,v:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(x+u,y+v,w,h);
+   for(const u of [-24,22]){
+    box(u,-22,4,25,ink);box(u+1,-22,1,23,cream);
+   }
+   this.shadows.fillStyle(ink,.26).fillEllipse(x,y,58,8);
+   box(-29,-32,60,13,ink);box(-27,-30,56,9,projects[city.active].color);
+   box(-27,-30,56,2,cream);box(-25,-25,52,2,0xffffff);
+   box(-19,-6,40,5,ink);box(-18,-6,38,2,0xf6a353);
+   for(let j=0;j<rank;j++){
+    const key=projectKeys.filter(k=>(city.progress[k]??0)>=projects[k].target)[j];
+    box(-19+8*j,-19,7,9,ink);box(-18+8*j,-19,5,7,projects[key].color);
+   }
+   if(active&&s.minute%1440>=350&&s.minute%1440<1240){
+    this.actor(8,city.active==='tourism'?'tourist_man':'office_woman',x+33,y,'west',false,time,'clock');
+    if(rank>=2)this.actor(9,'elder_woman',x-33,y,'east',false,time,'watch');
+   }
+  }
   if(!active)return;
   const m=s.minute%1440,day=m>=345&&m<1240;
   const rain=preferences.weather&&s.progress.weather==='rain';

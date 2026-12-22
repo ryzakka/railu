@@ -1,3 +1,4 @@
+import {projects,projectKeys,startProject,cityRank} from './city-projects';
 import {jobNames,jobGoal,jobPin,type DispatchJob} from './dispatch';
 import {operatorGoal} from './event-time';
 import {clock} from './state';
@@ -135,6 +136,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   return action(label,()=>go(route),primary?'journal-primary':'');
  }
  function rewardName(id:string){
+  if(id==='cityBonus')return tr('Dana proyek kota','City grant');
   if(id==='eventBonus')return tr('Hadiah acara','Event prizes');
   if(id==='reopening')return tr('Bantuan gaji renovasi','Reopening wage grant');
   if(id==='bank')return tr('Hadiah periode lalu','Saved rewards');
@@ -202,6 +204,12 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
  }
  function track(storyOnly=false):Focus|undefined{
   const id=storyOnly?undefined:book.pin;
+  if(id==='city'&&book.city){
+   const {active,progress}=book.city;
+   const project=projects[active];
+   return {title:tr(project.name[0],project.name[1]),objective:tr(project.goal[0],project.goal[1]),value:progress[active]??0,target:project.target,
+    button:tr('Kelola','Manage'),route:project.route};
+  }
   const event=book.community?.event;
   const job=s.rail.traffic?.job;
   if(job&&id===jobPin(job)&&job.status!=='declined'){
@@ -239,7 +247,37 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   if(task.id.startsWith('level-'))button=tr('Lihat renovasi','View renovation');
   return {title:tr(chapter.titleId,chapter.titleEn),objective:tr(goal.labelId,goal.labelEn),value:goal.value,target:goal.target,button,route};
  }
+ function newspaper(){
+  const city=book.city;
+  const title=el('article',undefined,'city-gazette');
+  title.append(el('h3',tr('Warta Kota','Town Gazette')+' · '+tr('Hari ','Day ')+clock(s).day),
+   el('strong',s.name+' · '+cityRank(city)+' / 5 '+tr('proyek selesai','projects complete')));
+  const news=city?.news;
+  if(news)title.append(el('p',tr('Hari ','Day ')+news.day+' · '+tr(projects[news.project].name[0],projects[news.project].name[1])+tr(' meraih penghargaan kota!',' wins a city award!')));
+  const yesterday=s.progress.performance?.find(row=>row.day===clock(s).day-1);
+  if(yesterday)title.append(el('p',tr(`Kemarin ada ${yesterday.boarded} penumpang naik dan ${yesterday.completed} perjalanan selesai.`,
+    `Yesterday ${yesterday.boarded} boarded and ${yesterday.completed} trips finished.`)));
+  title.append(el('small',tr('Pilih satu fokus. Kemajuan tersimpan saat berganti. Setiap proyek memberi 450 koin di Hadiah.',
+   'Choose one focus. Switching keeps progress. Each project awards 450 coins in Gifts.')));
+  paper.append(title);
+  for(const key of projectKeys){
+   const project=projects[key],value=city?.progress[key]??0;
+   const card=el('article');
+   card.style.borderLeft='5px solid #'+project.color.toString(16);
+   card.append(el('h4',tr(project.name[0],project.name[1])),progress(tr(project.goal[0],project.goal[1]),value,project.target));
+   if(value>=project.target)card.append(el('strong',tr('✓ Tuntas','✓ Complete')));
+   else if(city?.active===key)card.append(el('small',tr('Sedang berjalan','In progress')),pin('city'),link(tr('Kelola','Manage'),project.route,true));
+   else card.append(action(tr('Pilih fokus','Choose focus'),()=>{
+    if(startProject(s,key)){changed();render('story',true);}
+   }));
+   paper.append(card);
+  }
+ }
  function story(){
+  if(s.progress.level>=2){
+   switcher(tr('Kampanye','Campaign'),tr('Warta Kota','Town Gazette'));
+   if(subpage){newspaper();return;}
+  }
   const {current,completedStages,metrics}=campaignStatus(s);
   const route=el('div',undefined,'chapter-line');
   for(const [i,chapter] of campaignChapters.entries()){
@@ -438,6 +476,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   views[page]();
   paper.scrollTop=scroll;
  }
+ let cityAwards=cityRank(book.city);
  let lastLevel=s.progress.level;
  let lastWins=book.community?.wins??0;
  const news=el('div',undefined,'town-news');
@@ -460,6 +499,9 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   lastMinute=minute;
   book=beginTasks(s);
   ready=availableRewards(s,book);
+  const rank=cityRank(book.city);
+  if(rank>cityAwards)announce(tr('Proyek kota selesai! Ambil 450 koin.','Project complete! Collect 450 coins.'));
+  cityAwards=rank;
   const wins=book.community?.wins??0;
   if(wins>lastWins)announce(tr('Acara sukses! Hadiah siap diambil.','Event complete! Collect your reward.'));
   if(s.progress.level>lastLevel)announce(tr('Renovasi selesai! Tingkat ','Renovation complete! Level ')+s.progress.level);

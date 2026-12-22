@@ -1,3 +1,4 @@
+import {cityRank} from './city-projects';
 import {townFacade,solarAngle} from './miniature-layout';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
@@ -271,9 +272,10 @@ export class StationDiorama{
    this.neighbours();
    this.platforms(s);
   }
+  const rank=cityRank(s.progress.book?.city);
   const sun=solarAngle(s.minute);
   if(district)for(const [i,h] of this.houses.entries()){
-   const lot=townFacade(level,(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);
+   const lot=townFacade(Math.min(6,level+(i<rank?1:0)),(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);
    const w=modern?lot.size:h.size*T,height=modern?w:w*360/384;
    const x=h.x*T,y=h.y*T;
    const key=modern?'town_'+lot.model:'district_house'+h.model;
@@ -404,9 +406,9 @@ export class StationDiorama{
     // Painted edging at the back of the platform. Keep the hall doors clear.
     if(Math.abs(i-41)>4&&(i-start)%8===3&&i<end-2){
      // Painted platform sectors, flush with the paving and clear of the tactile strip.
-     const number=Math.min(9,Math.floor((i-start)/8)+1);
+     const sector=Math.floor((i-start)/8);
      box(g,x-2,y-31,20,14,accent,.76);box(g,x-1,y-30,18,12,cream,.95);
-     const glyph=['010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'][number-1];
+     const glyph=['010101111101101','110101110101110','111100100100111','110101101101110','111100110100111','111100110100100','111100101101111','101101111101101'][sector%8];
      for(let bit=0;bit<15;bit++)if(glyph[bit]==='1')box(g,x+5+(bit%3)*2,y-29+Math.floor(bit/3)*2,2,2,accent);
     }
     if(i!==40&&i!==41)box(g,x,y-46,T,2,accent,.7);
