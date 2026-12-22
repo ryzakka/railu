@@ -66,7 +66,7 @@ export function couplingControls(w:Wallet,f:Fleet,lang:string,change:(ok:boolean
   if(slot){
    for(let n=1;n<=ids.length;n++)slot.add(new Option(n===ids.length?n+tr(' · Paling belakang',' · Tail'):String(n),String(n)));
    slot.value=String(ids.length);
-  }else cars.value=String(ids.at(-1));
+  }else cars.value=choices.some(u=>String(u.id)===root.dataset.unit)?root.dataset.unit!:String(ids.at(-1));
   const preview=el('div',undefined,'coupling-preview');
   const operation=():Coupling=>({kind,unit:Number(cars.value),slot:slot?Number(slot.value):ids.indexOf(Number(cars.value))});
   const submit=action(verb(kind),()=>change(startCoupling(w,f.id,operation())),'coupling-submit');

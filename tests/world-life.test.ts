@@ -20,12 +20,14 @@ test('maintenance follows the actual unit, cancels without charge and completes 
  assert.ok(queueCare(w,f.id,u.id));
  assert.ok(cancelAssembly(w.rail));
  assert.equal(w.money,cash);
+ assert.equal(d.lastCare?.cancelled,true);
  assert.ok(queueCare(w,f.id,u.id));
  tickRail(w,372);
  assert.ok(d.job?.care);
  const save=JSON.parse(JSON.stringify(w));
  tickRail(save,420);
  assert.equal(save.money,cash-85);
+ assert.equal(save.rail.depot.lastCare.cost,85);
  assert.equal(condition(save.rail.units[0]).engine,100);
  assert.equal(condition(save.rail.units[1]).clean,36);
  assert.equal(condition(save.rail.units[0]).runs,16);
@@ -107,4 +109,30 @@ test('yesterday uses closed one-based traffic days and zero-based satisfaction, 
  assert.equal(news.satisfaction,78);
  assert.equal(news.net,-24);
  assert.equal(edition(s,2),undefined);
+});
+
+test('the sixth boarding completes the regular story and a saved profile is not duplicated',()=>{
+ const s=fresh();s.progress.level=2;
+ s.rail.services=[{...s.rail.services[0],minute:480}];
+ beginTasks(s);
+ advance(s,85,1);
+ const save=structuredClone(s);
+ for(let day=1;day<=5;day++)advance(save,720,1);
+ const list=save.progress.book!.regulars!;
+ assert.equal(list.length,1);
+ assert.equal(list[0].rides,6);
+ assert.equal(chapter(list[0]),3);
+});
+
+test('a skipped shift changes neither the balance nor ticket speed and expires at midnight',()=>{
+ const s=fresh();s.progress.level=2;
+ const book=beginTasks(s);checkLetters(s);
+ const cash=s.money;
+ assert.equal(shiftChoice(s,0,'skip'),true);
+ assert.equal(shiftChoice(s,0,'help'),false);
+ assert.equal(shiftHelp(s,s.minute),false);
+ assert.equal(cash,s.money);
+ s.minute=1440;checkLetters(s);
+ assert.equal(book.shift?.day,1);
+ assert.equal(book.shift?.status,'open');
 });

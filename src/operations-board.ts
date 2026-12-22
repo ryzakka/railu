@@ -1,5 +1,5 @@
 import {liveCounts} from './live-service';
-import {allowsPassengers} from './railway';
+import {allowsPassengers,carCapacity} from './railway';
 import {watchService} from './event-time';
 import {boardingAdvice} from './station-dialogue';
 import {dialogueCast} from './dialogue-cast';
@@ -138,12 +138,24 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
  }
  const current=currentService(s.rail,s.minute,tripId);
  if(current){
-  const {service,platform,trip,times}=current;
+  const {service,platform,times}=current;
   const card=el('article',undefined,'game-profile operations-current');
   const status=el('span',phases[current.phase][lang==='id'?0:1],'operations-phase');
   status.dataset.phase=current.phase;
-  card.append(el('strong',`${service.name} · ${service.to}`),status,
-   el('p',`${timeRange(times,s.minute,tr)}${platform?` · ${tr('Peron','Platform')} ${platform}`:''}`));
+  const schedule=el('p');
+  const target=action(tr('Sorot peron','Highlight platform'),()=>{});
+  function updateTimes(board:typeof times,number?:number){
+   schedule.textContent=timeRange(board,s.minute,tr)+(number?' · '+tr('Peron ','Platform ')+number:'');
+   target.hidden=!number;
+   if(number)target.onclick=()=>focus(number);
+  }
+  updateTimes(times,platform);
+  card.append(el('strong',`${service.name} · ${service.to}`),status,schedule);
+  const manage=action(tr('Atur perjalanan','Manage trip'),()=>{});
+  const follow=action(tr('Ikuti kereta','Follow train'),()=>{});
+  const tracks=action(tr('Periksa jalur','Check tracks'),()=>{});
+  const results=action(tr('Lihat laporan','View report'),()=>actions.navigate('departures:'+occurrenceKey(service.id,current.at)));
+  let printCounts:(active:Trip|undefined,times:ReturnType<typeof liveBoardTimes>,report?:DepartureReport)=>void=()=>{};
   if(!service.pass&&allowsPassengers(service)){
    const info=el('section',undefined,'live-service');
    const counts=el('strong'),line=el('span'),risk=el('b');
@@ -152,21 +164,18 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
    const locate=action(tr('Sorot antrean','Find queue'),()=>{});
    info.append(counts,meter,line,coaches,risk,locate);
    card.append(info);
-   const refresh=()=>{
-    const active=s.rail.trips.find(t=>t.service.id===service.id&&t.scheduled===current.at);
-    const report=s.rail.departures?.find(r=>r.serviceId===service.id&&r.scheduled===current.at);
-    if(report||active?.phase==='leaving'){
-     status.textContent=tr('Berangkat','Departed');
+   printCounts=(active,times,report)=>{
+    if((!active&&report)||active?.phase==='leaving'){
      counts.textContent=tr('Perjalanan selesai','Run complete');
      meter.hidden=line.hidden=risk.hidden=locate.hidden=true;
      if(report)counts.textContent=tr(report.boarded+' naik · '+missedCount(report)+' tertinggal',report.boarded+' boarded · '+missedCount(report)+' missed');
      return;
     }
-    const times=active?liveBoardTimes(active,s.minute):current.times;
     const n=liveCounts(s,service,current.at,active?.lane||current.lane,times.departure);
-    const lastCall=active?.phase==='stopped'&&times.departure!==undefined&&times.departure-s.minute<=4;
-    if(active)status.textContent=lastCall?tr('Panggilan terakhir','Last call'):phases[active.phase][lang==='id'?0:1];
-    coaches.textContent=active?.coachLoad?tr('Gerbong ','Coaches ')+active.coachLoad.map((n,i)=>`${i+1} · ${n}`).join('  /  '):'';
+    coaches.textContent=active?.coachLoad?.flatMap((n,i)=>{
+     const seats=carCapacity[active.service.cars[i]];
+     return seats?[tr('Gerbong ','Coach ')+(i+1)+' · '+n+'/'+seats]:[];
+    }).join('    |    ')??'';
     counts.textContent=tr('Sudah naik ','Boarded ')+n.boarded+' / '+n.total;
     meter.max=Math.max(1,n.total);meter.value=n.boarded;
     meter.setAttribute('aria-label',counts.textContent);
@@ -177,15 +186,33 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
     locate.hidden=counter===undefined;
     locate.onclick=()=>actions.navigate('queue:'+counter);
    };
-   refresh();
-   panel.addEventListener('station-refresh',refresh);
   }
-  if(trip)card.append(action(tr('Atur perjalanan','Manage trip'),()=>actions.navigate('rail:trip-'+trip.id)));
-  if(actions.follow&&trip&&trip.phase!=='waiting'&&s.minute>=trip.since){
-   card.append(action(tr('Ikuti kereta','Follow train'),()=>actions.follow!(trip.id)));
-  }
-  if(platform)card.append(action(tr('Sorot peron','Highlight platform'),()=>focus(platform)));
-  if(trip?.phase==='waiting')card.append(action(tr('Periksa jalur','Check tracks'),()=>actions.navigate(`rail:trip-${trip.id}`)));
+  const refresh=()=>{
+   const active=s.rail.trips.find(t=>t.service.id===service.id&&t.scheduled===current.at);
+   const report=s.rail.departures?.find(r=>r.serviceId===service.id&&r.scheduled===current.at);
+   const times=active?liveBoardTimes(active,s.minute):current.times;
+   manage.hidden=!active;
+   follow.hidden=!actions.follow||!active||active.phase==='waiting'||s.minute<active.since;
+   tracks.hidden=active?.phase!=='waiting';
+   results.hidden=!!active||!report;
+   if(active){
+    const lane=active.lane||current.lane;
+    updateTimes(times,lane?servicePlatform(s.rail,active.service,lane)?.id:undefined);
+    const phase=active.phase==='waiting'&&s.minute>active.scheduled?'delayed':active.phase;
+    const lastCall=phase==='stopped'&&times.departure!==undefined&&times.departure-s.minute<=4;
+    status.dataset.phase=phase;
+    status.textContent=lastCall?tr('Panggilan terakhir','Last call'):phases[phase][lang==='id'?0:1];
+    manage.onclick=tracks.onclick=()=>actions.navigate('rail:trip-'+active.id);
+    follow.onclick=()=>actions.follow?.(active.id);
+   }else if(report){
+    status.dataset.phase='leaving';
+    status.textContent=report.misses.cancelled?tr('Dibatalkan','Cancelled'):tr('Berangkat','Departed');
+   }
+   printCounts(active,times,report);
+  };
+  refresh();
+  panel.addEventListener('station-refresh',refresh);
+  card.append(results,manage,follow,target,tracks);
   card.append(action(tr('Buka jadwal','Open timetable'),()=>actions.navigate(scheduleRoute(s,service.id))));
   panel.append(card);
  }

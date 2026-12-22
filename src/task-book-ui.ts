@@ -383,7 +383,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
   const riders=book.regulars??[];
   for(const [index,r] of riders.entries()){
    if(!subpage&&(r.read??0)>=regularChapter(r))continue;
-   paper.append(regularLetter(r,index,tr,()=>{
+   paper.append(regularLetter(r,index,tr,talk,()=>{
     r.read=regularChapter(r);changed();render('letters',true);
    }));
   }

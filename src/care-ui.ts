@@ -13,19 +13,23 @@ export function carePanel(w:Wallet,f:Fleet,lang:string,change:(ok:boolean)=>void
  const low=Math.min(...units.map(u=>Math.min(condition(u).engine,condition(u).wheels,condition(u).clean)));
  const title=el('summary');
  root.append(title);
- const auto=action(tr('Rawat otomatis','Auto care'),()=>{
+ const enabled=!!d.automatic?.[f.id];
+ const auto=action(enabled?tr('Matikan otomatis','Turn off auto care'):tr('Rawat otomatis','Auto care'),()=>{
   (d.automatic??={})[f.id]=!d.automatic?.[f.id];
   change(true);
  });
- auto.setAttribute('aria-pressed',String(!!d.automatic?.[f.id]));
- root.append(el('p',tr('Kotor di bawah 40% menambah biaya 2 koin per perjalanan. Roda atau mesin di bawah 50% menambah 8. Otomatis menyisakan 1.000 koin.',
+ auto.setAttribute('aria-pressed',String(enabled));
+ root.append(el('p',tr('Kebersihan di bawah 40% menambah biaya 2 koin per perjalanan. Roda atau mesin di bawah 50% menambah 8. Otomatis menyisakan 1.000 koin.',
  'Below 40% cleanliness costs 2 extra per run. Wheels or engine below 50% cost 8 extra. Auto keeps 1,000 coins in reserve.')),auto);
+ const updates:(()=>void)[]=[];
  if(job){
   root.open=true;
+  const bar=meter(job.total-job.remaining,job.total,tr('Perawatan','Maintenance'));
+  updates.push(()=>{bar.value=job.total-job.remaining;});
+  root.append(bar,el('p',tr('Biaya saat selesai · ','Charge on completion · ')+job.care!.cost+' ◉'));
   root.append(action(tr('Batalkan perawatan','Cancel care'),()=>change(cancelAssembly(r))));
   if(watch)root.append(action(tr('Lihat depo','View depot'),watch));
  }
- const updates:(()=>void)[]=[];
  for(const u of units){
   const c=condition(u),offer=careOffer(u);
   root.append(el('h4','#'+u.id+' · '+(u.kind==='car'?u.car:u.model).replaceAll('_',' ')+' · '+c.runs+tr(' perjalanan',' trips')));
@@ -48,6 +52,13 @@ export function carePanel(w:Wallet,f:Fleet,lang:string,change:(ok:boolean)=>void
  }
  const update=()=>{
   title.textContent=tr('Perawatan · ','Maintenance · ')+(job?'#'+job.care!.unit+' · '+job.remaining+' min':tr('Terendah ','Lowest ')+low+'%');
+  const last=d.lastCare;
+  if(!job&&last&&f.unitIds?.includes(last.unit)&&r.lastTick-last.at<180){
+   const result=last.ok?tr('selesai','done')+(last.cost?' −'+last.cost+' ◉':''):last.cancelled?tr('dibatalkan','cancelled'):
+    tr('terhenti, cek teknisi, dana dan jadwal','interrupted, check crew, cash and schedules');
+   title.textContent+=' · #'+last.unit+' '+result;
+  }
+  if(enabled)title.textContent+=tr(' · Otomatis',' · Auto');
   for(const fn of updates)fn();
  };
  update();

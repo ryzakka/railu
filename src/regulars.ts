@@ -1,11 +1,14 @@
 import type {Passenger,PassengerWorld} from './passengers.ts';
 
 export const regulars=[
- {name:'Pak Damar',look:'office_man',intro:['Setiap pagi saya buka bengkel sepeda di dekat pasar.','I open the bicycle shop by the market each morning.'],
-  thanks:['Anak saya ikut hari ini. Kami mau mencari sepeda pertamanya!','My child came along today to pick out a first bicycle!']},
- {name:'Ayu',look:'university_woman',intro:['Saya sedang menggambar stasiun untuk tugas kuliah.','I’m sketching the station for a class project.'],
+ {key:'arman',name:'Arman',look:'office_man',intro:['Setiap pagi saya buka bengkel sepeda di dekat pasar.','I open the bicycle shop by the market each morning.'],
+  middle:['Saya sudah hafal suara peluit di sini. Anak saya juga ingin ikut naik kereta.','I know that whistle by heart. My child wants to take the train too.'],
+  thanks:['Akhir pekan ini saya mau mengajak anak saya mencari sepeda pertamanya!','This weekend I’m taking my child to pick out a first bicycle!']},
+ {key:'ayu',name:'Ayu',look:'university_woman',intro:['Saya sedang menggambar stasiun untuk tugas kuliah.','I’m sketching the station for a class project.'],
+  middle:['Saya sudah menggambar loket dan jam besar. Tinggal peron saat kereta datang.','I’ve drawn the ticket desk and the big clock. Next is the platform as the train arrives.'],
   thanks:['Sketsa peron kita terpilih untuk pameran kampus!','My platform sketch made the campus exhibition!']},
- {name:'Bu Sari',look:'elder_woman',intro:['Cucu saya suka menghitung gerbong dari jendela.','My grandchild loves counting coaches from the window.'],
+ {key:'sri',name:'Bu Sri',look:'elder_woman',intro:['Cucu saya suka menghitung gerbong dari jendela.','My grandchild loves counting coaches from the window.'],
+  middle:['Cucu saya mulai mencatat nama kereta di buku kecilnya.','My grandchild has started writing train names in a little notebook.'],
   thanks:['Cucu saya hafal semua nama kereta di sini sekarang.','My grandchild knows all the trains here by name now.']},
 ] as const;
 export type Regular={to:string;minute:number;lastDay:number;rides:number;missed:number;lastResult?:string;read?:number};

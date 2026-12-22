@@ -19,7 +19,7 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
   const service=el('details',undefined,'task-detail');
   const day=Math.floor(s.minute/1440)+1;
   const riders=plan.riders?.day===day?plan.riders.homes+plan.riders.junction:0;
-  service.append(el('summary',tr('Angkot · ','Minibus · ')+riders+tr(' tiba hari ini',' delivered today')),
+  service.append(el('summary',tr('Angkot · ','Minibus · ')+riders+tr(' penumpang hari ini',' riders today')),
    el('p',tr('Satu penumpang tambahan per tahap, satu jam sebelum kereta pukul 06–21. Otomatis melayani kampung saat sibuk dan simpang di luar jam sibuk.','One extra passenger per stage, one hour before trains from 06–21. Auto serves the village at peak times and the junction off-peak.')));
   for(const route of ['auto','homes','junction','off'] as const){
    const b=action(route==='auto'?tr('Otomatis','Auto'):route==='off'?tr('Libur','Off'):districtName(route,tr),()=>{

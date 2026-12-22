@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import {TILE as T,catalog,type State} from './state';
+import {isFloor} from './catalog';
 import {isShop,isOpen} from './commercial';
 import {onShift} from './employees';
 type Actors=ReadonlyMap<number,{image:Phaser.GameObjects.Sprite}>;
@@ -10,7 +11,7 @@ export function waitingCorners(g:Phaser.GameObjects.Graphics,s:State){
  for(const seat of seats){
   const w=catalog[seat.kind].w;
   const dx=seat.x+w,y=seat.y;
-  if(y<9||y>18||dx>63||dx===40||dx===41||s.items.some(i=>i!==seat&&i.kind!=='floor'&&
+  if(y<9||y>18||dx>63||dx===40||dx===41||s.items.some(i=>i!==seat&&!isFloor(i.kind)&&
    i.x<dx+1&&i.x+catalog[i.kind].w>dx&&i.y<y+1&&i.y+catalog[i.kind].h>y))continue;
   const u=dx*T,v=y*T;
   g.fillStyle(0x31283c,.3).fillEllipse(u+7,v+12,15,6);

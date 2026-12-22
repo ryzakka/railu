@@ -8,6 +8,7 @@ import {TILE as T,catalog,type State} from './state';
 import {platformStart,platformUsage} from './railway';
 import {bridgeX} from './passengers';
 import {preferences} from './experience';
+import {isFloor} from './catalog';
 import {isShop} from './commercial';
 import {hallPalette,hands} from './refined-architecture';
 import {boardingMarks,neighbourhood,platformDecor} from './diorama-layout';
@@ -264,7 +265,7 @@ export class StationDiorama{
   if(!hall&&!platform&&!district)return;
   const plan=s.progress.book?.city?.districts;
   const sig=[level,...Object.values(plan?.levels??{}),s.progress.land.join(','),...s.rail.lanes.map(l=>[l.id,l.row,l.platform,l.offset,l.usage].join(',')),
-   ...s.items.filter(i=>i.y>=22||['bench','premiumBench','waitingSeatRow'].includes(i.kind)||isShop(i.kind)||i.kind==='ticket'||i.kind==='infoDesk').map(i=>i.kind+','+i.x+','+i.y)].join('|');
+   ...s.items.filter(i=>i.y>=22||!isFloor(i.kind)).map(i=>i.kind+','+i.x+','+i.y)].join('|');
   if(this.signature!==sig){
    this.signature=sig;
    mosaic(this.floor.clear(),level);

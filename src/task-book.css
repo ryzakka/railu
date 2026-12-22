@@ -301,3 +301,14 @@
 .paper-stats div { display:grid; text-align:center; padding:5px; background:#e9d7ad90; overflow-wrap:anywhere; }
 .paper-stats b { color:#185955; font-size:1.18em; }
 @media(max-width:480px){ .paper-stats {grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+.journal-paper .task-detail {
+ background:#fff8e5;
+ color:#1a423b;
+ border:1px solid #b99558;
+ border-radius:8px;
+ box-shadow:0 2px #d7bb88;
+}
+.journal-paper .task-detail > summary { color:#125952; min-height:34px; }
+.journal-paper .task-detail > p { margin:6px 0 10px; }
+.journal-paper .task-detail > article { margin-top:10px; }

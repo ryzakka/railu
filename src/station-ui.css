@@ -927,4 +927,4 @@
 }
 .live-service progress { width:100%; accent-color:#187866; }
 .live-service b { color:#9f3917; }
-#app .live-service [hidden] { display:none; }
+#app .operations-current [hidden] { display:none; }

@@ -8,7 +8,7 @@ export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;e
 export type Depot={
  serviceCosts?:Record<number,number>;
  automatic?:Record<number,boolean>;
- lastCare?:{at:number;unit:number;ok:boolean};
+ lastCare?:{at:number;unit:number;ok:boolean;cost?:number;cancelled?:boolean};
  lastCoupling?:Coupling&{fleetId:number;at:number;result:'done'|'cancelled'|'interrupted'};
  transfer?:ParkingTransfer;assigned?:Record<number,number>;storage:number,parking:number,preferred:Record<number,number>,delivery:Record<number,number>,returning:Record<number,number>,staged?:Record<number,boolean>,workshopReturn?:Record<number,boolean>,job?:DepotJob};
 export const depotTrackLength=maxPlatformLength;
@@ -74,6 +74,7 @@ function couplingResult(d:Depot,job:DepotJob,at:number,result:'done'|'cancelled'
 export function cancelAssembly(r:Rail){
  const d=r.depot;
  if(!d?.job)return false;
+ if(d.job.care)d.lastCare={at:r.lastTick,unit:d.job.care.unit,ok:false,cancelled:true};
  if(d.job.coupling)couplingResult(d,d.job,r.lastTick,'cancelled');
  delete d.job;
  return true;
@@ -196,7 +197,7 @@ export function tickDepot(w:Wallet,now:number){
    const day=Math.floor(now/1440)+1;
    const costs=d.serviceCosts??={};
    costs[day]=(costs[day]??0)+cost;
-   d.lastCare={unit,at:now,ok:true};
+   d.lastCare={unit,at:now,ok:true,cost};
    d.returning[id]=now;
    (d.workshopReturn??={})[id]=true;
    delete d.job;
