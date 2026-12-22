@@ -570,6 +570,17 @@ class Station extends Phaser.Scene {
   this.centerTarget=false;
   const camera=this.cameras.main;
   const left=depotStart-12,top=preferences.graphics==='refined'&&state.rail.lanes.length>=3?10:24;
+  const yard=state.rail.depot;
+  const move=yard?.transfer;
+  if(move&&yard){
+   const berth=layoutDepot(state.rail).berths.find(b=>b.fleetId===move.fleetId);
+   this.trackedUnit=berth?.ids.at(-1);
+   const home=depotTrackRow(yard.storage+move.from-1);
+   this.zoomTarget=Phaser.Math.Clamp(Math.min(camera.width/580,camera.height/820),.6,1);
+   camera.setZoom(this.zoomTarget);
+   camera.centerOn((depotStart+(berth?.length??0))*TILE,(home+1)*TILE);
+   return;
+  }
   const bottom=Math.min(depotHeight(state.rail),depotTrackRow(5)+6);
   const fit=Math.min(camera.width/((depotWidth-left)*TILE),camera.height/((bottom-top)*TILE));
   this.zoomTarget=Phaser.Math.Clamp(fit,.5,1.2);
@@ -584,6 +595,7 @@ class Station extends Phaser.Scene {
   this.cameras.main.centerOn(42*TILE,(state.rail.lanes.find(l=>l.id===id)?.row??25)*TILE);
   status(tr('Rute ditampilkan. Ketuk lahan kosong untuk menutup.','Route shown. Tap empty ground to clear.'));
  }
+ private trackedUnit?:number;
  private drawDepot(){
   const r=state.rail,d=r.depot;
   if(!d)return;
@@ -596,7 +608,7 @@ class Station extends Phaser.Scene {
   }
   if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme,d.job,this.streetTime,preferences.motion&&!reducedMotion.matches,state.progress.weather==='rain');
   const visible=new Set<number>(),job=d.job;
-  const drawUnit=(id:number,pose:{x:number;y:number;angle:number})=>{
+  const drawUnit=(id:number,pose:{x:number;y:number;angle:number;span?:number})=>{
    const unit=r.units?.find(u=>u.id===id);
    if(!unit)return;
    const classic=rollingTexture(unit.kind==='loco'?'loco':unit.car,unit.livery,unit.kind==='loco'?unit.model:undefined,false,0,assets);
@@ -604,8 +616,9 @@ class Station extends Phaser.Scene {
    let image=this.depotSprites.get(id);
    if(!image){image=this.add.image(0,0,texture).setOrigin(.5,1);this.depotSprites.set(id,image);}
    if(image.texture.key!==texture)image.setTexture(texture);
-   const y=(pose.y+2)*TILE;
-   image.setDisplaySize(unitLength(unit)*TILE,image.height*this.graphicsTheme.scale(texture)).setPosition(pose.x*TILE,y).setRotation(pose.angle).setDepth(y);
+   const y=(pose.y+1+Math.cos(pose.angle))*TILE;
+   const x=(pose.x-Math.sin(pose.angle))*TILE;
+   image.setDisplaySize((pose.span??unitLength(unit))*TILE,image.height*this.graphicsTheme.scale(texture)).setPosition(x,y).setRotation(pose.angle).setDepth(y);
    visible.add(id);
   };
   for(const berth of layoutDepot(r).berths){
@@ -626,6 +639,16 @@ class Station extends Phaser.Scene {
    if(pose)drawUnit(id,pose);
   }
   for(const [id,img] of this.depotSprites)if(!visible.has(id)){img.destroy();this.depotSprites.delete(id);}
+  if(this.trackedUnit!==undefined){
+   const image=this.depotSprites.get(this.trackedUnit);
+   const cam=this.cameras.main;
+   if(!image||this.dragging||this.centerTarget||this.zoomAnchor||!preferences.motion||reducedMotion.matches||
+    app.querySelector('.rail-panel,dialog[open]')||tool!=='select'||this.scenic?.active())this.trackedUnit=undefined;
+   else{
+    cam.centerOn(image.x,image.y-TILE);
+    if(!d.transfer)this.trackedUnit=undefined;
+   }
+  }
   this.routeLayer??=this.add.graphics().setDepth(1800);
   this.routeLayer.clear();
   const choice=this.routeChoice,lane=r.lanes.find(l=>l.id===choice?.id);
@@ -1040,6 +1063,7 @@ async function openDestination(route:string,hub:Hub){
   });
  }else if(kind==='rail'){
   railUI=railwayPanel(state,lang,changed,tab,openStationTask,{
+   follow:preferences.graphics==='refined'&&preferences.motion&&!reducedMotion.matches?id=>scene?.followTrain(id):undefined,
    focusDepot:()=>scene?.focusDepot(),
    focusCrossing:station=>scene?.focusCrossing(station),
    route:(id,direction,mode)=>scene?.showRailRoute(id,direction,mode),

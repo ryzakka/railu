@@ -49,3 +49,26 @@ test('manual parking transfer holds the lead, follows the spine and survives a s
  assert.equal(depotLeadBusy(save.rail,start+12),false);
  assert.equal(layoutDepot(save.rail).berths.find(x=>x.fleetId===a.id)?.track,3);
 });
+
+test('adjacent cars stay coupled on both legs and a scheduled approach takes priority',()=>{
+ const w=world(),r=w.rail;
+ activateDepot(r);
+ assert.ok(buyFleet(w,'Kelana',['economy','business'],'green_gold'));
+ advance(w,12);
+ const id=r.fleet[0].id;
+ r.services[0].owner='owned';r.services[0].fleetId=id;
+ assert.equal(shuntParking(r,id,2),false);
+ r.services=[];
+ assert.ok(shuntParking(r,id,2));
+ const berth=layoutDepot(r).berths.find(b=>b.fleetId===id)!;
+ for(let i=0;i<=120;i++){
+  const at=r.lastTick+i/10;
+  const end=(offset:number,width:number,side:number)=>{
+   const p=berthPosition(r,berth,at,offset,width);
+   const half=('span' in p?Number(p.span):width)/2;
+   return {x:p.x+side*half*Math.cos(p.angle),y:p.y+side*half*Math.sin(p.angle)};
+  };
+  const a=end(4,8,1),b=end(14,12,-1);
+  assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-6);
+ }
+});

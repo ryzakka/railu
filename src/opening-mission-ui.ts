@@ -69,7 +69,8 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
   shortcut.onclick=()=>open(!jumping&&invite?'book:agenda':!jumping&&upcoming?'time:occasion':'time:next');
   if(focus){
    flow.hidden=true;
-   if(root.dataset.step!=='task'){
+   if(root.dataset.step!=='task'||root.dataset.pin!==(s.progress.book?.pin??'')){
+    root.dataset.pin=s.progress.book?.pin??'';
     collapse(false);
     foldAt=s.minute+30;
    }

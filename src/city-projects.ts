@@ -30,7 +30,7 @@ function metric(s:State,key:Project){
 export function startProject(s:State,key:Project){
  const book=s.progress.book;
  if(!book||s.progress.level<2||!projectKeys.includes(key)||book.city?.active===key)return false;
- const city=book.city??={active:key,baseline:0,progress:{},bonus:0};
+ const city:City=book.city??={active:key,baseline:0,progress:{},bonus:0};
  if((city.progress[key]??0)>=projects[key].target)return false;
  city.active=key;
  city.baseline=metric(s,key);

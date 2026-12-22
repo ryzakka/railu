@@ -52,8 +52,11 @@ export class PlatformSound{
    note.start(start);note.stop(start+.55);
   }
  }
- stop(){
+ stopBed(){
   this.bed?.source.stop();this.bed=undefined;
+ }
+ stop(){
+  this.stopBed();
   for(const note of this.notes)note.stop();
   this.notes.clear();
  }

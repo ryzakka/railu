@@ -1,6 +1,6 @@
 import type {Passenger} from './passengers.ts';
 
-// Half-hour shoulders link the lunch and return waves without changing a timetable.
+// Periods are presentation cues. The timetable remains authoritative.
 export const periods=[
  [0,'Perawatan malam','Overnight maintenance'],
  [300,'Persiapan pagi','Opening shift'],
@@ -14,7 +14,8 @@ export const periods=[
 ] as const;
 export function stationPeriod(at:number){
  const m=Math.floor(at)%1440;
- return [...periods].reverse().find(([start])=>m>=start)!;
+ for(let i=periods.length-1;i>0;i--)if(m>=periods[i][0])return periods[i];
+ return periods[0];
 }
 
 type Look=Passenger['appearance'];

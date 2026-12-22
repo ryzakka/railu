@@ -18,7 +18,7 @@ import {pagePicker} from './navigation';
 import {assetIcon,vehiclePreview,portraitCard} from './asset-ui';
 import type {State} from './state.ts';
 import {addLane,setBypass,setPlatform,shortenPlatform,shiftPlatform,holdLane,laneSignal,buyFleet,buyUnit,ensureDepot,unitOwner,assembleFleet,dismantleFleet,repaintUnit,fleetEditable,locoPrice,addService,editSchedule,scheduleLocked,contractLocked,trackFits,trackOrder,scheduleConflicts,waitingReason,workshopReady,isCargoCar,setFares,classFare,ticketClasses,assign,available,capacity,price,length,cities,carPrice,laneCost,platformTileCost,type Car,type Livery,type LocoModel,type Unit,type Service} from './railway';
-export function railwayPanel(s:State,lang:string,onChange:()=>void,initialTab='control',openTask?:(route:string)=>void,world?:{focusCrossing?:(station?:boolean)=>void,focusDepot:()=>void,route:(id:number,direction:'east'|'west',mode:'entry'|'exit')=>void,staff:(id:number)=>void,crew:(id:number)=>void}){const tr=(a:string,b:string)=>lang==='id'?a:b;const panel=document.createElement('section');panel.className='rail-panel fleet-skin';panel.setAttribute('aria-label',tr('Pengelolaan kereta','Railway management'));const el=<K extends keyof HTMLElementTagNameMap>(tag:K,t?:string)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;};const button=(t:string,fn:()=>void)=>{const b=el('button',t);b.onclick=fn;return b;};const select=(options:[string,string][])=>{const x=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;x.append(o);}return x;};const field=(p:HTMLElement,t:string,input:HTMLElement)=>{const l=el('label',t);l.append(input);p.append(l);};const input=(v:string,type='text')=>{const x=el('input');x.type=type;x.value=v;return x;};const money=(n:number)=>n.toLocaleString(lang==='id'?'id-ID':'en-US');const time=(n:number)=>`${String(Math.floor(n%1440/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+export function railwayPanel(s:State,lang:string,onChange:()=>void,initialTab='control',openTask?:(route:string)=>void,world?:{follow?:(id:number)=>void,focusCrossing?:(station?:boolean)=>void,focusDepot:()=>void,route:(id:number,direction:'east'|'west',mode:'entry'|'exit')=>void,staff:(id:number)=>void,crew:(id:number)=>void}){const tr=(a:string,b:string)=>lang==='id'?a:b;const panel=document.createElement('section');panel.className='rail-panel fleet-skin';panel.setAttribute('aria-label',tr('Pengelolaan kereta','Railway management'));const el=<K extends keyof HTMLElementTagNameMap>(tag:K,t?:string)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;};const button=(t:string,fn:()=>void)=>{const b=el('button',t);b.onclick=fn;return b;};const select=(options:[string,string][])=>{const x=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;x.append(o);}return x;};const field=(p:HTMLElement,t:string,input:HTMLElement)=>{const l=el('label',t);l.append(input);p.append(l);};const input=(v:string,type='text')=>{const x=el('input');x.type=type;x.value=v;return x;};const money=(n:number)=>n.toLocaleString(lang==='id'?'id-ID':'en-US');const time=(n:number)=>`${String(Math.floor(n%1440/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
 let platformId=initialTab.startsWith("platform-")?Number(initialTab.slice(9)):undefined,tripId=initialTab.startsWith("trip-")?Number(initialTab.slice(5)):undefined;let fleetDetail=initialTab.startsWith('fleet-')?Number(initialTab.slice(6)):undefined;
 let invCategory="all";
 let refreshTraffic:()=>void=()=>{};
@@ -66,7 +66,7 @@ function fleet(){
   const active=r.trips.find(t=>t.service.fleetId===id&&t.phase!=='waiting');
   if(active)return active.shuntFrom!==undefined&&r.lastTick<active.since?tr('Langsir keluar','Shunting out'):phase(active.phase);
   const transfer=r.depot?.transfer;
-  if(transfer?.fleetId===id)return tr('Langsir ','Shunt ')+`D${transfer.from} → D${transfer.to} · ${transfer.end-r.lastTick} min`;
+  if(transfer?.fleetId===id)return tr('Langsir ','Shunt ')+`P${transfer.from} → P${transfer.to} · ${transfer.end-r.lastTick} min`;
   if(r.away[id])return tr('Dalam perjalanan','Away');
   if(r.depot?.staged?.[id])return tr('Siaga di luar peta','Staged off-map');
   if(r.depot?.job?.fleetId===id)return tr('Di bengkel','In workshop');
@@ -111,14 +111,14 @@ function fleet(){
   const berth=berths.find(b=>b.fleetId===f.id);
   const parking=el('details');
   parking.className='task-detail';
-  parking.append(el('summary',`${tr('Parkir','Parking')} · ${berth?`D${berth.track}`:tr('Otomatis','Automatic')}`));
+  parking.append(el('summary',`${tr('Parkir','Parking')} · ${berth?`P${berth.track}`:tr('Otomatis','Automatic')}`));
   const places=el('div');
   places.className='game-segments';
   places.setAttribute('role','group');
   places.setAttribute('aria-label',tr('Jalur parkir','Parking track'));
   let desired=depot.preferred[f.id]??0;
   for(let i=0;i<=depot.parking;i++){
-   const pick=button(i===0?tr('Otomatis','Automatic'):`D${i}`,()=>{
+   const pick=button(i===0?tr('Otomatis','Automatic'):`P${i}`,()=>{
     desired=i;
     places.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===pick)));
    });
@@ -127,6 +127,7 @@ function fleet(){
    places.append(pick);
   }
   const save=button(tr('Terapkan pilihan','Apply choice'),()=>{
+   if(r.depot?.transfer)return;
    const ok=shuntParking(r,f.id,desired);
    change(ok);
    if(!ok)note.textContent=tr('Periksa jalur kosong, akses depo dan keberangkatan dalam 42 menit ke depan.',
@@ -134,6 +135,7 @@ function fleet(){
    if(ok&&r.depot?.transfer)world?.focusDepot();
   });
   save.disabled=!fleetEditable(r,f.id)||!!depot.job||!!depot.transfer;
+  if(depot.transfer?.fleetId===f.id)parking.open=true;
   parking.append(places,el('p',tr(`Pilih jalur kosong untuk melangsir selama ${shuntMinutes} menit. Otomatis mempertahankan posisi saat ini.`,
     `Choose a free siding for a ${shuntMinutes}-minute shunt. Auto keeps the current position.`)),save);
   if(depot.transfer&&world)parking.append(button(tr('Lihat langsiran','View shunt'),world.focusDepot));
@@ -573,7 +575,7 @@ function render(){
   content.append(button(tr('‹ Operasi','‹ Operations'),()=>goto('control')));
   guide();
  }else if(tab==='control')control();
- else if(tab==='traffic')refreshTraffic=trafficPanel(content,s,lang,onChange,world?.focusCrossing);
+ else if(tab==='traffic')refreshTraffic=trafficPanel(content,s,lang,onChange,world?.focusCrossing,world?.follow);
  else if(tab==='infra')infra();
  else if(tab==='fleet')fleet();
  else if(fleetPages.includes(tab))depot();

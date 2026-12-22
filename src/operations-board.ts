@@ -178,9 +178,14 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
    const portrait=el('img');
    portrait.src=dialogueCast.bayu.url;
    portrait.alt='Bayu';
-   advice.append(portrait,el('span',cause?tr(...boardingAdvice[cause]):
+   const hasMachine=s.items.some(item=>item.kind==='ticketMachine');
+   const message=cause==='ticket_queue'&&hasMachine?
+    tr('Saat berangkat masih ada antrean. Pantau layanan berikutnya untuk menilai mesin tiket dan waktu berhenti.',
+       'There was a queue at departure. Watch the next run to check ticket machines and dwell time.'):
+    cause?tr(...boardingAdvice[cause]):
      tr(`Semua ${report.boarded} penumpang naik! Sebelumnya ada ${missedCount(prior!)} yang tertinggal.`,
-        `All ${report.boarded} boarded! Last time ${missedCount(prior!)} missed this train.`)));
+        `All ${report.boarded} boarded! Last time ${missedCount(prior!)} missed this train.`);
+   advice.append(portrait,el('span',message));
    detail.append(advice);
   }
   if(report.passengerService&&prior){
@@ -199,7 +204,11 @@ export function operationsPanel(s:State,lang:string,actions:BoardActions,selecte
   if(platform)detail.append(action(tr('Sorot akses peron','Highlight platform access'),()=>focus(platform,true)));
   detail.append(action(tr('Buka jadwal','Open timetable'),()=>actions.navigate(scheduleRoute(s,report.serviceId))));
   const goal=report.passengerService&&watchService(s,report.serviceId);
-  if(goal)detail.append(action(tr('Pantau berikutnya','Watch next run')+' · '+clock(goal.at,s.minute)+' »',()=>actions.navigate('watch:'+report.serviceId)));
+  if(goal){
+   const day=Math.floor(goal.at/1440)-Math.floor(s.minute/1440);
+   const when=day===1?tr('besok ','tomorrow '):day?tr('hari ','day ')+(Math.floor(goal.at/1440)+1)+' · ':'';
+   detail.append(action(tr('Pantau lagi','Watch next run')+' · '+when+clock(goal.at,goal.at)+' »',()=>actions.navigate('watch:'+report.serviceId)));
+  }
   return detail;
  }
  for(const report of reports){

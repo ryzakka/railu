@@ -1,6 +1,6 @@
 import {PlatformSound} from './platform-sound.ts';
 import {PassingAudio} from './traffic-life.ts';
-// Optional user-supplied ambience/SFX. Empty slots are intentionally silent.
+// Optional local recordings take precedence over synthesized station sounds.
 import {audioTransition} from './atmosphere.ts';
 import type {State} from './state.ts';
 import {preferences} from './experience.ts';
@@ -19,7 +19,7 @@ export class WorldAudio{
  update(s:State,speed:number,pan=0){this.passing.update(s,speed);const active=preferences.effects&&preferences.volume>0&&!document.hidden&&speed>0&&speed<=5;const next=new Map(s.rail.trips.map(t=>[t.id,t.phase]));if(!active){this.stop();this.previous=next;this.initialized=false;return;}
   if(!ready){this.previous=next;this.initialized=false;return;}const wanted=s.progress.weather==='rain'&&localAudioPath(manifest.rainLoop)?'rainLoop':'stationLoop';if(wanted!==this.current){this.loop?.pause();this.loop=undefined;this.current=wanted;this.loop=this.play(wanted,true);}
   if(!localAudioPath(manifest[wanted]))this.fallback.mix(s,s.progress.weather==='rain');
-  else this.fallback.stop();
+  else this.fallback.stopBed();
   if(this.loop)this.loop.volume=preferences.volume/100*.25;
   if(this.initialized)for(const [id,phase] of next){const slot=audioTransition(this.previous.get(id)??'waiting',phase);if(slot&&this.shots.size<4){
     if(localAudioPath(manifest[slot]))this.play(slot);

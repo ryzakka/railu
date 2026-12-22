@@ -51,6 +51,7 @@ export function shuntParking(r:Rail,id:number,track:number){
  if(berths.some(b=>b.track===track))return false;
  const end=now+shuntMinutes;
  if(Object.values(d.delivery).some(ready=>ready>now&&ready-deliveryMinutes<end))return false;
+ if(r.trips.some(t=>t.service.owner==='owned'&&t.phase==='waiting'))return false;
  if(r.fleet.some(f=>nextFleetArrival(r,f.id,now)<end+movement+shuntMinutes))return false;
  // Keep every other consist in place while the new preference is allocated.
  d.assigned=Object.fromEntries(berths.map(b=>[b.fleetId!,b.track]));
@@ -156,6 +157,13 @@ function pathPose(path:readonly DepotPoint[],distance:number,width:number){
  const dx=b.x-a.x,dy=b.y-a.y;
  return {...point,angle:Math.atan2(dx<0?-dy:dy,Math.abs(dx))};
 }
+// All cars sample the same pair of couplers at a shared distance. The draw
+// layer rotates around the rail centre rather than the bottom of the sprite.
+function consistPose(path:readonly DepotPoint[],distance:number,width:number){
+ if(!width)return pathPose(path,distance,0);
+ const a=pathPoint(path,distance-width/2),b=pathPoint(path,distance+width/2);
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,angle:Math.atan2(b.y-a.y,b.x-a.x),span:Math.hypot(b.x-a.x,b.y-a.y)};
+}
 export function workshopUnitPosition(r:Rail,id:number,index:number){
  const job=r.depot?.job;
  if(!job)return;
@@ -192,7 +200,7 @@ export function berthPosition(r:Rail,b:Berth,minute:number,offset=0,width=0){
   const distance=pathLength(path)-(depotWidth-depotSpine)-(common-depotLeadRow);
   const leg=Math.min(1,Math.min(phase,1-phase)*2.12);
   const eased=leg*leg*(3-2*leg);
-  return pathPose(path,distance*eased+offset,width);
+  return consistPose(path,distance*eased+offset,width);
  }
  if(start!==undefined&&b.fleetId!==undefined&&d.workshopReturn?.[b.fleetId]){
   const path=depotTransfer({x:depotStart+offset,y:workshopRow},{x,y:b.row});
@@ -204,5 +212,5 @@ export function berthPosition(r:Rail,b:Berth,minute:number,offset=0,width=0){
  const path=depotExit(b.row);
  const parked=b.x-depotStart;
  const away=pathLength(path)+1;
- return pathPose(path,parked+(away-parked)*progress+offset,width);
+ return consistPose(path,parked+(away-parked)*progress+offset,width);
 }

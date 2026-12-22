@@ -645,6 +645,7 @@
   box-shadow: none;
 }
 
+#app .operations-panel :is(.operations-current,.operations-report) button { margin:3px 4px 3px 0; }
 #app .rail-panel .train-card-full {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;

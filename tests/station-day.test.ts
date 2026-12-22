@@ -10,3 +10,15 @@ test('rush, weekend and overnight visitors follow the scheduled day',()=>{
  assert.match(travellerLook(1,455+5*1440,'elder_man'),/photo|tourist|backpack/);
  assert.equal(travellerLook(3,455,'elder_man'),'elder_man');
 });
+
+import {showerStrength} from '../src/atmosphere.ts';
+test('rain intensity is bounded and stable at the same minute on reload',()=>{
+ const values=new Set<number>();
+ for(let minute=0;minute<1440;minute+=5){
+  const intensity=showerStrength(minute);
+  assert.equal(intensity,showerStrength(minute));
+  assert.ok(intensity>=.42&&intensity<=1);
+  values.add(intensity);
+ }
+ assert.ok(values.size>100);
+});

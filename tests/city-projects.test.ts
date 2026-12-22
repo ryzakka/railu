@@ -28,3 +28,24 @@ test('project progress survives switching and saves, with no retroactive or repe
  save.rail.completed++;checkLetters(save);
  assert.equal(cityRank(save.progress.book?.city),2);
 });
+
+test('shop, cargo, and interchange projects count only their own activity and bank rewards',()=>{
+ const s=fresh(),book=beginTasks(s);
+ s.progress.level=2;
+ assert.ok(startProject(s,'tourism'));
+ s.commerce.sold.water=(s.commerce.sold.water??0)+90;
+ checkLetters(s);
+ assert.ok(startProject(s,'freight'));
+ s.regional.completedCargo+=3;
+ checkLetters(s);
+ assert.ok(startProject(s,'hub'));
+ s.rail.completed+=12;
+ checkLetters(s);
+ assert.equal(book.city?.progress.hub,undefined);
+ s.commerce.ledger.push({day:1,sales:20,units:1,missed:0,procurement:0,upgrade:0});
+ s.rail.completed+=12;
+ checkLetters(s);
+ assert.equal(cityRank(book.city),3);
+ assert.equal(collectReward(s,'cityBonus'),1350);
+ assert.equal(collectReward(s,'cityBonus'),0);
+});
