@@ -1,4 +1,4 @@
-import {roadRate,streetTransport} from './road-life';
+import {roadRate,streetTransport,streetWeather} from './road-life';
 import {platformCue} from './platform-sequence';
 import {riderDetails} from './rider-routine';
 import {ticketBoost} from './service-pressure';
@@ -1009,6 +1009,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.clocks.update(state.minute,this.refinedHall&&!this.customWalls,this.gableKey,this.buildingRoofAlpha);
   this.drawRail();this.drawTrains();this.followMotion(delta);this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps,this.openShops,{opacity:this.buildingRoofAlpha,gable:!!this.gableKey,cars:this.trafficSprites,walkers:this.streetPeople});
   this.hallProps.clear();
+  if(preferences.weather&&this.refinedHall)streetWeather(this.hallProps,state,this.roadClock,this.streetPeople,this.trafficSprites);
   if(this.refinedHall&&!this.exterior&&tool==='select')riderDetails(this.hallProps,state,this.people,preferences.motion&&!reducedMotion.matches?this.streetTime:0);
   if(this.refinedHall&&!this.exterior&&tool==='select')hallLife(this.hallProps,state,this.staffSprites,this.streetTime,preferences.motion&&!reducedMotion.matches);
   const showChatter=!this.scenic?.active()&&runningSpeed>0&&preferences.motion&&tool==='select'&&!this.exterior&&this.passengerOverlay==='normal';

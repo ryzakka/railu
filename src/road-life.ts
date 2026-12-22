@@ -36,3 +36,27 @@ export function streetTransport(g:Phaser.GameObjects.Graphics,time:number,width:
   }
  }
 }
+
+export function streetWeather(g:Phaser.GameObjects.Graphics,s:State,time:number,walkers:readonly Phaser.GameObjects.Sprite[],cars:readonly Phaser.GameObjects.Image[]){
+ const m=s.minute%1440,rain=s.progress.weather==='rain',dark=m<340||m>1120;
+ if(!rain&&m>=280&&m<=402){
+  const opacity=.1*Math.sin(Math.PI*(m-280)/122);
+  for(let i=0;i<11;i++)g.fillStyle(0xddeedd,opacity).fillEllipse(i*145+Math.cos(time/7100+i)*53,85+(i%3)*16,285,36);
+ }
+ if(rain)for(const [i,p] of walkers.entries()){
+  if(!p.visible)continue;
+  const x=p.x,y=p.y-21;
+  g.fillStyle(0x22233a,.85).fillEllipse(x,y+2,22,12);
+  g.fillStyle([0xda5246,0x217887,0xd29439,0x715697][i%4]).fillEllipse(x,y,21,12);
+  g.fillStyle(0xffeab9,.8).fillEllipse(x-3,y-3,6,2).fillCircle(x,y,1);
+ }
+ if(rain||dark)for(const car of cars){
+  if(!car.visible)continue;
+  const x=car.x+car.displayWidth*(car.flipX?-.43:.43),y=car.y-3;
+  g.fillStyle(0xffe5a4,.95).fillRect(x-1,y-2,3,2);
+  if(rain)for(let j=0;j<4;j++){
+   const u=x+Math.sin(j+time*.006)*2;
+   g.fillStyle(0xffdf85,.43-j*.08).fillRect(u-4,y+4+j*2,9-j,1);
+  }
+ }
+}

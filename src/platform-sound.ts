@@ -29,8 +29,10 @@ export class PlatformSound{
   }
   const {gain,filter}=this.bed;
   const crowd=Math.min(1,s.passengers.people.length/36);
-  const volume=rain?.075*showerStrength(s.minute):.03*crowd;
-  filter.frequency.setTargetAtTime(rain?2200:430,ctx.currentTime,.24);
+  const m=s.minute%1440;
+  const night=m<300||m>=1320,peak=m>=360&&m<540||m>=960&&m<1140;
+  const volume=rain?.075*showerStrength(s.minute):(.004+.03*crowd)*(night?.4:peak?1.2:1);
+  filter.frequency.setTargetAtTime(rain?2200:night?230:peak?580:430,ctx.currentTime,.24);
   gain.gain.setTargetAtTime(volume*preferences.volume/100,ctx.currentTime,.28);
  }
  signal(slot:string,pan:number){
