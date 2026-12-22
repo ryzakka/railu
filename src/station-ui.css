@@ -928,3 +928,17 @@
 .live-service progress { width:100%; accent-color:#187866; }
 .live-service b { color:#9f3917; }
 #app .operations-current [hidden] { display:none; }
+
+#app .rail-panel .rail-head .fold-panel { order:1; margin-inline-start:auto; }
+#app .rail-panel .rail-head:has(.fold-panel) > button:not(.fold-panel) { order:2; }
+#app .rail-panel.folded {
+ height:auto; min-height:0; max-height:none; width:min(370px,95vw);
+ padding-bottom:0; overflow:hidden;
+}
+#app .rail-panel.folded > :not(.rail-head) { display:none !important; }
+#app .rail-panel.folded .rail-head { margin-bottom:0; }
+#app .rail-panel.folded .rail-head h2 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (prefers-reduced-motion:no-preference) {
+ #app.animate-panels .rail-panel { animation:slide-station .16s ease-out; }
+ @keyframes slide-station { from { opacity:.45; translate:0 9px; } }
+}

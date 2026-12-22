@@ -1,3 +1,4 @@
+import {collapsible} from './map-controls';
 import {roadRate,streetTransport,streetWeather} from './road-life';
 import {platformCue} from './platform-sequence';
 import {riderDetails} from './rider-routine';
@@ -444,6 +445,7 @@ class Station extends Phaser.Scene {
   this.throughNotice=trafficNotice(world,tr,()=>void openDestination('rail:traffic','rail'));
   this.forecourt=new Forecourt(this,this.graphicsTheme);
   this.junction=new JunctionArt(this,this.graphicsTheme);
+  app.classList.toggle('animate-panels',preferences.motion);
   this.streetLayer=this.add.graphics().setDepth(101);
   this.hallProps=this.add.graphics().setDepth(1198);
   this.staffSignals=this.add.graphics().setDepth(1199);
@@ -503,6 +505,18 @@ class Station extends Phaser.Scene {
  this.passengerLayer=this.add.graphics().setDepth(1190);this.litterLayer=this.add.graphics().setDepth(2);this.taskLayer=this.add.graphics().setDepth(1150);
  this.warehouseLayer=this.add.graphics().setDepth(164);this.warehouseSign=this.add.image(63*TILE,10*TILE,'warehouse_sign').setOrigin(.5,1).setDepth(165);this.warehouseLabel=this.add.text(63*TILE,8.4*TILE,'',{fontSize:'9px',color:'#f5e1b6',backgroundColor:'#364c3e'}).setOrigin(.5).setDepth(166);this.placed=this.add.group();this.buildGrid=this.add.graphics().setDepth(1.5).setVisible(false);this.buildGrid.lineStyle(1,0xf6e6b6,.18);for(let x=0;x<=WIDTH;x++)this.buildGrid.lineBetween(x*TILE,7*TILE,x*TILE,25*TILE);for(let y=7;y<=25;y++)this.buildGrid.lineBetween(0,y*TILE,WIDTH*TILE,y*TILE);this.buildGrid.lineStyle(.5,0xf6e6b6,.07);for(let x=.5;x<WIDTH;x++)this.buildGrid.lineBetween(x*TILE,7*TILE,x*TILE,25*TILE);for(let y=7.5;y<25;y++)this.buildGrid.lineBetween(0,y*TILE,WIDTH*TILE,y*TILE);this.preview=this.add.graphics().setDepth(10000);this.redraw();
  this.input.addPointer(1);this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{this.cameras.main.panEffect.reset();this.zoomAnchor=undefined;this.zoomTarget=cam.zoom;this.centerTarget=false;if(this.input.pointer1.isDown&&this.input.pointer2.isDown){this.dragging=true;this.pinch=Phaser.Math.Distance.Between(this.input.pointer1.x,this.input.pointer1.y,this.input.pointer2.x,this.input.pointer2.y);this.pinchZoom=cam.zoom;return;}this.drag={x:p.x,y:p.y,sx:cam.scrollX,sy:cam.scrollY};this.dragging=false;});
+ const tip=this.add.text(0,0,'',{fontSize:'13px',fontStyle:'bold',backgroundColor:'#154942',color:'#fff3cc',padding:{x:8,y:5}}).setDepth(12000).setOrigin(.5,1).setVisible(false);
+ this.input.on('gameout',()=>tip.setVisible(false));
+ this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{
+  tip.setVisible(false);
+  if(p.isDown||p.wasTouch||tool!=='select'||this.scenic?.active()||this.exterior||app.querySelector('.rail-panel:not(.folded),dialog[open]'))return;
+  const pos=this.point(p);
+  const site=state.items.find(i=>!isFloor(i.kind)&&pos.x>=i.x&&pos.y>=i.y&&pos.x<i.x+catalog[i.kind].w&&pos.y<i.y+catalog[i.kind].h);
+  if(!site)return;
+  const n=state.passengers.people.filter(q=>q.counter===site.id||q.shopId===site.id).length;
+  tip.setText(facilityName(site.kind)+(n?' · '+n+tr(' mengantre',' waiting'):'')).setScale(1/cam.zoom).setPosition(pos.x*TILE,pos.y*TILE-16/cam.zoom).setVisible(true);
+ });
+ this.input.on('pointerdown',()=>tip.setVisible(false));
  this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.input.pointer1.isDown&&this.input.pointer2.isDown&&this.pinch>0){this.aimZoom(this.pinchZoom*Phaser.Math.Distance.Between(this.input.pointer1.x,this.input.pointer1.y,this.input.pointer2.x,this.input.pointer2.y)/this.pinch,(this.input.pointer1.x+this.input.pointer2.x)/2,(this.input.pointer1.y+this.input.pointer2.y)/2);return;}if(p.isDown&&this.drag&&!this.pinch){const dx=p.x-this.drag.x,dy=p.y-this.drag.y;if(Math.hypot(dx,dy)>5)this.dragging=true;if(this.dragging)cam.setScroll(this.drag.sx-dx/cam.zoom,this.drag.sy-dy/cam.zoom);}this.drawPreview(p);});
  this.input.on('pointerup',(p:Phaser.Input.Pointer)=>{if(this.pinch){if(!this.input.pointer1.isDown&&!this.input.pointer2.isDown)this.pinch=0;this.drag=undefined;return;}if(this.drag&&!this.dragging)this.tap(p);this.drag=undefined;});this.input.on('wheel',(_p:Phaser.Input.Pointer,_o:unknown,_dx:number,dy:number)=>this.aimZoom(this.zoomTarget*Math.exp(-dy*.001),_p.x,_p.y));
  this.input.keyboard?.on('keydown-SPACE',(e:KeyboardEvent)=>{if(leaving||scheduleEditing()||editing()||!preferences.keyboard||app.querySelector('.experience-dialog,.journal[open]'))return;e.preventDefault();openingFastForward=false;if(!speed&&tool!=='select')choose('select');speed=speed?0:1;refreshSpeed();});this.input.keyboard?.on('keydown-ESC',()=>{if(!leaving&&!editing()&&preferences.keyboard&&!app.querySelector('.experience-dialog,.journal[open]')){if(closeWorkspaces())choose('select');}});
@@ -926,7 +940,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   refreshQueue();
   const timer=this.time.addEvent({delay:500,loop:true,callback:()=>panel.isConnected?refreshQueue():timer.remove()});
   action('Lihat keberangkatan','View departures','schedule',()=>openOperations());
- }else if(item.kind==='staffRest'){metrics.textContent=tr('Dua tempat istirahat per modul.','Two rest places per module.');}if(metrics.textContent)panel.append(metrics);const roles=facilityRoles(state,fid);if(roles.length){const info=document.createElement('div');info.className='workforce-unit';const heading=document.createElement('strong');heading.textContent=tr('Staff ditugaskan','Assigned staff');info.append(heading);for(const r of roles){const es=state.staff.employees.filter(e=>e.role===r&&(e.facility===fid||effectiveFacility(e)===fid));const row=document.createElement('small');row.textContent=`${roleLabel(r,lang)} · ${es.filter(e=>onShift(e,state.minute)&&!e.resting&&e.ready).length}/${jobSlots(state,fid,r)} ${tr('siap','ready')}`;info.append(row);for(const e of es){const b=document.createElement('button');b.textContent=staffName(e)+' · '+(e.resting?tr('Istirahat','Resting'):e.ready?tr('Bekerja','Working'):tr('Siaga / di luar shift','Available / off shift'));b.onclick=()=>this.openWorkforce(fid,e.id);info.append(b);}}const assign=document.createElement('button');assign.textContent=tr('Kelola staff unit','Manage unit staff');assign.onclick=()=>this.openWorkforce(fid);info.append(assign);panel.append(info);}panel.append(tasks);app.append(panel);}
+ }else if(item.kind==='staffRest'){metrics.textContent=tr('Dua tempat istirahat per modul.','Two rest places per module.');}if(metrics.textContent)panel.append(metrics);const roles=facilityRoles(state,fid);if(roles.length){const info=document.createElement('div');info.className='workforce-unit';const heading=document.createElement('strong');heading.textContent=tr('Staff ditugaskan','Assigned staff');info.append(heading);for(const r of roles){const es=state.staff.employees.filter(e=>e.role===r&&(e.facility===fid||effectiveFacility(e)===fid));const row=document.createElement('small');row.textContent=`${roleLabel(r,lang)} · ${es.filter(e=>onShift(e,state.minute)&&!e.resting&&e.ready).length}/${jobSlots(state,fid,r)} ${tr('siap','ready')}`;info.append(row);for(const e of es){const b=document.createElement('button');b.textContent=staffName(e)+' · '+(e.resting?tr('Istirahat','Resting'):e.ready?tr('Bekerja','Working'):tr('Siaga / di luar shift','Available / off shift'));b.onclick=()=>this.openWorkforce(fid,e.id);info.append(b);}}const assign=document.createElement('button');assign.textContent=tr('Kelola staff unit','Manage unit staff');assign.onclick=()=>this.openWorkforce(fid);info.append(assign);panel.append(info);}panel.append(tasks);collapsible(panel,tr);app.append(panel);}
  openWorkforce(facility?:number,employee?:number,page:'list'|'recruit'|'assign'|'shifts'='list',back?:()=>void,train?:number){if(!closeWorkspaces())return;const panel=document.createElement('section');panel.className='rail-panel management-skin';const head=document.createElement('div');head.className='rail-head';const h=document.createElement('h2');h.textContent=tr('Kepegawaian','Workforce');head.append(h,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));const body=document.createElement('div');panel.append(head,body);workforceView(state,lang,body,changed,{facility,employee,page,back,train,focus:e=>{panel.remove();this.cameras.main.centerOn((e.pos.x+.5)*TILE,(e.pos.y+.5)*TILE);},manage:facility===warehouseFacility?()=>openCommerce(undefined,'stock'):facility&&state.items.some(i=>i.id===facility)?()=>this.inspectItem(facility):undefined});mountWorkspace(panel,'station','staff:0');}
 
  private constructionFeedback(point:{x:number,y:number},ok:boolean,cost:number){
@@ -1070,6 +1084,7 @@ function mountWorkspace(panel:HTMLElement,hub:Hub,route:string){
    head.after(nav);
   }
  }
+ collapsible(panel,tr);
  app.append(panel);
 }
 
