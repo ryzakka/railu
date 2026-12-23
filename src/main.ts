@@ -11,7 +11,7 @@ import {routine,riderDetails} from './rider-routine';
 import {ticketBoost} from './service-pressure';
 import {neighbourhood} from './diorama-layout';
 import {plotDistrict} from './districts';
-import {hallLife} from './hall-life';
+import {counterLife,hallLife} from './hall-life';
 import {Forecourt} from './forecourt';
 import {JunctionArt} from './junction-art';
 import {crossingX,junctionPose} from './junction';
@@ -786,7 +786,7 @@ class Station extends Phaser.Scene {
   if(style)this.stationName.setBackgroundColor(colors[style.color]);
   const rows=platformNotices(state.rail,state.minute);
   const runs=visibleTrips(state.rail);
-  const next=rows[0];
+  const next=rows[preferences.motion&&!reducedMotion.matches?Math.floor(state.minute/5)%Math.min(3,rows.length||1):0];
   const summary=next?`${platformNoticeTime(next.arrival,state.minute)}  ${next.destination.slice(0,10)}
 ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA','TRAIN TIMES');
   for(const text of this.hallBoardTexts)if(text.text!==summary)text.setText(summary);
@@ -1183,6 +1183,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.hallProps.clear();
   if(preferences.weather&&this.refinedHall)streetWeather(this.hallProps,state,this.roadClock,this.streetPeople,this.trafficSprites);
   if(this.refinedHall&&!this.exterior&&tool==='select')riderDetails(this.hallProps,state,this.people,preferences.motion&&!reducedMotion.matches?this.streetTime:0);
+  if(this.refinedHall&&!this.exterior&&tool==='select')counterLife(this.hallProps,state,preferences.motion&&!reducedMotion.matches?this.streetTime:0);
   if(this.refinedHall&&!this.exterior&&tool==='select')hallLife(this.hallProps,state,this.staffSprites,this.streetTime,preferences.motion&&!reducedMotion.matches);
   const showChatter=!this.scenic?.active()&&runningSpeed>0&&preferences.motion&&tool==='select'&&!this.exterior&&this.passengerOverlay==='normal';
   journal.placeMarker(this.cameras.main,tool==='select'&&!this.exterior&&this.passengerOverlay==='normal',this.people,this.staffSprites);

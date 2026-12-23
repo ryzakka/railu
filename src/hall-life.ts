@@ -88,3 +88,37 @@ export function hallLife(g:Phaser.GameObjects.Graphics,s:State,staff:Actors,elap
   }
  }
 }
+
+// Rotating destination boards and service counters share the game clock.
+export function counterLife(g:Phaser.GameObjects.Graphics,s:State,t:number){
+ for(const i of s.items){
+  const k=i.kind;
+  if(k!=='ticket'&&k!=='atm'&&k!=='ticketMachine'&&k!=='vendingDecor'&&k!=='infoDesk'&&k!=='diningTable')continue;
+  const x=(i.x+catalog[k].w/2)*T,y=(i.y+catalog[k].h)*T;
+  const working=s.passengers.people.some(p=>p.counter===i.id&&p.phase==='ticket'&&p.serviceProgress>0||
+    p.shopId===i.id&&p.shopProgress||p.visit?.id===i.id&&p.visit.progress||p.diningTableId===i.id&&p.seated);
+  const ink=0x28263d;
+  if(k==='ticket'||k==='infoDesk'){
+   const u=x-12;
+   g.fillStyle(ink).fillRect(u,y-13,11,8).fillRect(u+4,y-6,3,4);
+   g.fillStyle(working?0x91e8c9:0x6383a6).fillRect(u+1,y-12,9,5);
+   g.fillStyle(ink).fillRect(u+2,y-11,6,1).fillRect(u+2,y-9,3,1);
+   g.fillStyle(0xeab757).fillRect(x+8,y-9,7,6);
+   for(let j=0;j<3;j++)g.fillStyle([0x179c9b,0xffeee1,0xdb5546][j]).fillRect(x+8+j*2,y-11+j%2,2,5);
+  }else if(k==='diningTable'){
+   if(working){
+    g.fillStyle(0xffedcb).fillEllipse(x-4,y-8,10,6).fillRect(x+4,y-13,4,7);
+    g.fillStyle(0xc87536).fillEllipse(x-4,y-8,6,4);
+    g.fillStyle(0xffda83).fillRect(x+5,y-12,2,4);
+   }
+   continue;
+  }else{
+   g.fillStyle(working?0x88ff9a:0xffcc63).fillRect(x+3,y-10,2,2);
+  }
+  if(working){
+   const drop=Math.floor(t%1100/220);
+   g.fillStyle(ink).fillRect(x-4,y-6,8,3);
+   g.fillStyle(k==='atm'?0x94e4a4:k==='vendingDecor'?0xe06736:0xfff5d9).fillRect(x-3,y-5,6,2+drop);
+  }
+ }
+}

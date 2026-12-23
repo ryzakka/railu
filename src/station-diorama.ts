@@ -156,6 +156,23 @@ function mosaic(g:Graphics,level:number){
 function serviceMats(g:Graphics,s:State){
  for(const i of s.items){
   const k=i.kind;
+  if(k==='bench'||k==='premiumBench'||k==='waitingSeatRow'){
+   const w=catalog[k].w*T,x=i.x*T,y=i.y*T;
+   if(i.y>=10&&i.y<=18){
+    const family=k==='waitingSeatRow';
+    box(g,x-3,y+5,w+6,T+6,ink,.4);
+    box(g,x-2,y+5,w+4,T+4,family?0x297476:0x964f3e,.88);
+    for(let n=0;n<2;n++)box(g,x-1,y+6+n*(T+1),w+2,1,brass);
+    for(let n=8;n<w;n+=T)diamond(g,x+n,y+T+2,3,cream);
+   }
+  }
+  if(k==='ticket'){
+   for(let n=0;n<4;n++){
+    const v=(i.y+2+n)*T;
+    if(v>19*T)break;
+    for(const d of [-1,1])box(g,(i.x+1.5)*T+d*10,v,2,9,0x367672,.65);
+   }
+  }
   if(!isShop(k)&&k!=='ticket'&&k!=='infoDesk')continue;
   const {w,h}=catalog[k],x=(i.x+w/2)*T,y=(i.y+h)*T;
   const color=k==='ticket'||k==='infoDesk'?0x286766:k==='cafe'||k==='restaurant'?0x9a4936:0x485574;
