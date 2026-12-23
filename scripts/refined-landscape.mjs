@@ -4,7 +4,7 @@ import {roadsidePlant} from './refined-streets.mjs';
 export function buildLandscape({save,flip,tile}){
  const put=(key,art)=>save('landscape',key,art,true);
  for(let i=0;i<3;i++)put('tree'+i,roadsidePlant(tile,160,216,i));
- for(let i=0;i<3;i++)put('road_car_'+i,roadVehicle(tile,i));
+ for(let i=0;i<3;i++)put('road_car_'+i,roadVehicle(i));
  const plants={
   small:roadsidePlant(tile,64,64,3),
   medium:roadsidePlant(tile,64,96,4),

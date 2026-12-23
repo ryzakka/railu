@@ -1,3 +1,4 @@
+import {sheet} from './refined-sheet.mjs';
 import {brush,hipRoof,ink,cream,gold,stone,pine,rust,slate} from './refined-streets.mjs';
 
 // Use the original items on the shelves, set into the same counter as the
@@ -57,41 +58,9 @@ export function counter(tile,kind,source){
 
 // The top plane spans the back window, roof and hood. Keep the original
 // traffic anchors, with lamps at the right-hand end before mirroring.
-export function roadVehicle(tile,i){
- const a=tile(136,68),{box,panel}=brush(a),bus=i===2;
- const p=[rust,[0x774627,0xd58630,0xf6b64e,0xffdf88],slate][i];
- const l=bus?1:4,r=bus?33:28;
- box(1,1,32,14,ink);box(0,2,34,12,ink);
- box(1,2,32,11,p[2]);box(2,1.5,30,1,cream);
- panel(l,1,r-l,8,0x375282);
- box(l+1,2, r-l-2,1,0x98c6ec);
- if(bus){
-  panel(1,.5,32,9,cream);
-  box(2,1.5,30,1,0xfff8ea);box(2,8,30,.5,stone);
-  for(const x of [5,21]){
-   panel(x,2,7,5,slate[2]);box(x+1,3,5,.5,cream);
-   for(let n=0;n<3;n++)box(x+1+n*1.5,4,1,2,slate[0]);
-  }
- }else{
-  for(let k=0;k<4;k++){
-   box(l+1+k,3+k,1.5,1,0x6897cb);
-   box(r-2-k,3+k,1.5,1,0x6897cb);
-  }
-  panel(8,1,15,8,p[3]);box(9,2,13,1,cream);
-  box(9,7,13,.5,p[1]);box(29,3,3,1,p[3]);box(29,7,3,1,p[1]);
-  if(i===1){panel(12,3,7,4,cream);box(14,4,3,1,gold);}
- }
- box(l,9,r-l,4,ink);
- for(let x=l+1;x<r-1;x+=6){
-  const span=Math.min(5,r-x-1);
-  box(x,9,span,3,0x46618c);box(x,9,span,.75,0x9bc4ef);
- }
- box(1,12,32,1,cream);box(1,13,32,1,p[1]);
- box(1,10,2,2,0xdf5a40);box(31,10,2,2,0xffe6a1);
- for(const x of [4,24]){
-  box(x,13,6,3,ink);box(x+1,16,4,1,ink);box(x+1,14,4,1,stone);
- }
- return a;
+const urban=sheet('kota');
+export function roadVehicle(i){
+ return urban([418*i,930,418,324],136,68,{stretch:true,grid:1});
 }
 
 export function timberBench(tile,width){

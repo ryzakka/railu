@@ -72,8 +72,23 @@ export function createLandscape(scene:Phaser.Scene,theme:GraphicsTheme){
 export function drawRoad(g:Phaser.GameObjects.Graphics,start:number,width:number){
  const rect=(x:number,y:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(x,y,w,h);
  const road=4*TILE;
- rect(start,road-6,width,3*TILE+12,0x464152);
- rect(start,road,width,3*TILE,0x626775);
+ rect(start,road-6,width,3*TILE+12,0x353747);
+ rect(start,road,width,3*TILE,0x535d6c);
+ for(const dy of [5,26]){
+  rect(start,road+dy,width,18,0x656d79);
+  rect(start,road+dy+2,width,3,0x606976);
+  rect(start,road+dy+13,width,3,0x606976);
+ }
+ for(let x=start;x<start+width;x+=47){
+  const y=road+6+Math.floor(terrainHash(x,17)*32);
+  rect(x,y,14,2,0x596673);
+  rect(x+5,y+2,8,1,0x77828b);
+  if(x%4===0){
+   g.fillStyle(0x3e4954).fillEllipse(x+10,y,10,6);
+   g.fillStyle(0x88919a).fillEllipse(x+10,y-1,8,4);
+   rect(x+8,y-2,4,2,0x434c58);
+  }
+ }
  for(const y of [road-5,road+3*TILE+1]){
   for(let x=start;x<start+width;x+=16)rect(x,y,15,4,0xd9bb99);
  }

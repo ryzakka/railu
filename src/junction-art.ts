@@ -56,6 +56,8 @@ export class JunctionArt{
  private ground:G;
  private lamps:G;
  private machine:G;
+ private huts:Phaser.GameObjects.Image[]=[];
+ private detailed=false;
  private vehicles:Phaser.GameObjects.Image[]=[];
  private positions=[12,9,6];
  private lastMinute=-1;
@@ -98,7 +100,27 @@ export class JunctionArt{
    }
    box(g,cx-23,y-6,46,3,cream);
   }
-  for(const [x,y] of [[cx-67,23*T+2],[8*T,23*T+2]])cabin(g,x,y);
+  this.detailed=this.theme.active('town');
+  for(const hut of this.huts)hut.setVisible(this.detailed);
+  for(const x of [cx-67,8*T]){
+   if(!this.detailed){cabin(g,x,23*T+2);continue;}
+   box(g,x-22,23*T-3,47,8,ink,.28);
+   if(this.huts.length<2)this.huts.push(g.scene.add.image(x,23*T+2,this.theme.key('town_16'))
+    .setOrigin(.5,1).setDisplaySize(48,45).setDepth(.35));
+  }
+  if(this.detailed){
+   for(const d of [-1,1]){
+    for(let y=8*T;y<bottom-24;y+=18){
+     box(g,cx+d*24,y,1,17,0xe7b469);
+     box(g,cx+d*29,y,3,1,ink,.6);
+    }
+    for(let i=0;i<5;i++)box(g,cx+d*20-2,22*T+i*6,5,4,i%2?ink:gold);
+    box(g,cx+d*30-3,bottom-7,6,10,ink,.6);
+   }
+   g.fillStyle(0xa2a768).fillCircle(cx,bottom,8);
+   g.fillStyle(0x295849).fillCircle(cx,bottom-3,7);
+   g.fillStyle(0x82a34e).fillCircle(cx-1,bottom-5,5);
+  }
   for(let i=0;i<10;i++){
    const x=cx-165+i*11;
    box(g,x,24*T,11,4,0x776856);box(g,x,24*T,10,1,cream);
@@ -110,7 +132,7 @@ export class JunctionArt{
   }
  }
  update(s:State,motion:boolean){
-  if(this.lanes!==s.rail.lanes.length)this.rebuild(s);
+  if(this.lanes!==s.rail.lanes.length||this.detailed!==this.theme.active('town'))this.rebuild(s);
   const initial=this.lastMinute<0;
   const dt=initial?0:Math.max(0,Math.min(1,s.minute-this.lastMinute));
   this.lastMinute=s.minute;
