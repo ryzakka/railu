@@ -13,7 +13,7 @@ export function seasonCard(s:State,tr:Translate,save:()=>void){
   n++;
   const today=day===first;
   const label=(today?tr('Hari ini','Today'):tr('Hari ','Day ')+(day+1))+' · '+tr(e.id,e.en);
-  const hours=clock(e.start)+'–'+clock(e.end);
+  const hours=clock({...s,minute:e.start}).time+'–'+clock({...s,minute:e.end}).time;
   const effect=e.extra?tr('Permintaan +','Demand +')+e.extra+'%':tr('Layanan tiket −30%','Ticket speed −30%');
   const paid=s.progress.book?.seasonDay===day;
   card.append(el(today?'strong':'p',label+' · '+hours+(!paid||e.extra?' · '+effect:'')));
