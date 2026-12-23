@@ -44,6 +44,8 @@ import {trainMotion,orderedCars,carIndex,doorFrame} from './train-motion';
 import {terrainHash,gardenBeds,wallFixtures,windowColumns,staffPose,actorFade} from './scene-detail';
 import type {Cell,Passenger} from './passengers';
 import {WorldVisuals} from './world-visuals';
+import {tripBell} from './lane-bells';
+import {bellPanel} from './bell-ui';
 import {WorldAudio} from './world-audio';
 import {isFloor,isStructure,isSubgrid} from './catalog';
 import {progressionPanel} from './progression-ui';
@@ -93,7 +95,7 @@ import {passengerDensity} from './passenger-life.ts';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 applyPreferences();
-app.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))clickSound();if(preferences.music)syncAudio();});
+app.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button')&&!e.composedPath().some(n=>n instanceof Element&&n.classList.contains('bell-panel')))clickSound();if(preferences.music)syncAudio();});
 document.addEventListener('visibilitychange',syncAudio);
 let game:Phaser.Game|undefined, state:State, slot=1, speed=1, tool:'select'|'move'|'remove'|'duplicate'|'rotate'|'extend'|Kind='select', selected=0, lang=localStorage.getItem('rail-u-language')==='en'?'en':'id', lastSave=0;
 let progressUI:ReturnType<typeof progressionPanel>|undefined, progressRefresh=0;
@@ -123,6 +125,10 @@ function openOperations(selected?:string,platform?:number,tripId?:number){
  if(platform)scene?.highlightPlatform(platform);
 }
 function openStationTask(route:string){
+ if(route.startsWith('bells:')){
+  if(!closeWorkspaces())return;
+  mountWorkspace(bellPanel(state,tr,changed,Number(route.slice(6))),'menu',route);return;
+ }
  if(route==='network'){
   if(!closeWorkspaces())return;
   mountWorkspace(networkPanel(state,tr,changed,openStationTask),'menu',route);return;
@@ -820,7 +826,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    let cursor=center-length(v.cars)/2;
    if(!this.departureSeen&&t.phase==='leaving'&&v.contractId!==undefined&&state.regional.contracts.some(c=>c.id===v.contractId&&c.category!=='freight')&&!v.pass&&!firstContractTripCompleted(state)){
     this.departureSeen=true;
-    stationCue('departure');
+    if(!tripBell(state.rail,t,'trainDeparture'))stationCue('departure');
     const cam=this.cameras.main;
     if(preferences.motion&&tool==='select'&&!this.exterior&&!this.input.activePointer.isDown&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&
        cam.worldView.contains(center*TILE,lane.row*TILE)&&!app.querySelector('.rail-panel,dialog[open]')){
@@ -1131,6 +1137,7 @@ function openHub(hub:Hub){
  const tasks=document.createElement('div');
  tasks.className='task-list';
  tasks.append(iconButton(tr('Jaringan antarkota','Rail network'),'map',()=>openStationTask('network')));
+ tasks.append(iconButton(tr('Bel peron','Platform bells'),'bell',()=>openStationTask('bells:1')));
  tasks.append(iconButton(tr('Identitas & album','Identity & album'),'upgrade',()=>openStationTask('studio')));
  for(const task of hubs.menu.tasks){
   tasks.append(iconButton(tr(task.idName,task.enName),task.icon,()=>void openDestination(task.id,hub)));

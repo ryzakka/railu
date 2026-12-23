@@ -13,7 +13,7 @@ export type Livery='green_gold'|'blue_cream'|'red_cream';
 export type LocoModel='heritage_diesel'|'diesel_hood'|'electric'|'commuter_cab'|'highspeed_cab'|'airport_cab'|'intercity_cab'|'metro_cab'|'steam_heritage'|'diesel_shunter';
 export type Unit={condition?:Condition,id:number,livery:Livery}&({kind:'loco',model:LocoModel}|{kind:'car',car:Car});
 export type Fleet={id:number,name:string,cars:Car[],livery:Livery,unitIds?:number[],locoModel?:LocoModel,carLiveries?:Livery[]};
-export type Lane={bypass?:boolean,id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
+export type Lane={bells?:import('./lane-bells.ts').LaneBells,bypass?:boolean,id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
 export type PlatformUsage='passenger'|'mixed'|'cargo';
 export type ServiceUsage='passenger'|'cargo'|'both';
 export type TicketClass='economy'|'business'|'executive';

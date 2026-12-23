@@ -181,3 +181,16 @@ Mulai level 2, pilih kota yang sudah terhubung untuk membuka stasiun mitra denga
 | Kargo, tambahan pendapatan penanganan kontrak dari kota ini | 5% | 10% | 15% |
 
 Untuk mencoba **Transit**, siapkan dua layanan dengan jeda 90 menit. Buka mitra di kota tujuan layanan kedua dan pilih **Transit**. Jeda itu sekarang memenuhi syarat sambungan.
+
+## Bel peron
+
+Buka **☰ → Bel peron** atau **Kereta → Peron → Bel peron** di baris jalur yang ingin diatur. Jika efek suara mati, ketuk **Aktifkan efek suara**. Pengaturan suara utama mengikuti perangkat, sedangkan melodi ikut tersimpan bersama stasiun.
+
+1. Pilih jalur dan waktu bel berbunyi. **Kereta masuk**, **Panggilan akhir**, **Berangkat** dan **Melintas langsung** punya pengaturan masing-masing. Jalur khusus lintas hanya memakai bel **Melintas langsung**.
+2. Pilih **Embun**, **Senja**, **Melati** atau **Kilat**. Ketuk **Ubah susunan nada** untuk menyunting melodi itu. Pilih **Racik sendiri** dari **Bawaan** untuk memulai dengan baris kosong.
+3. Ketuk tuts Do sampai Do′ atau **Jeda** untuk mengisi hingga delapan ketukan. Ketuk satu nada di baris gelap lalu ketuk tuts pengganti untuk mengubahnya. Coba Do, Mi, Sol, Jeda, Mi, Do.
+4. Atur tempo dan volume, lalu ketuk **Dengarkan**. Pratinjau juga bisa diputar saat gim dijeda. Ketuk **Terapkan** untuk menyimpan semua perubahan sebelum menutup panel.
+
+Kereta mengikuti pengaturan jalur yang benar-benar dilaluinya. Jika jalur memakai **Bawaan** dan kereta berhenti di peron sebelah, bel khusus peron itu berlaku bila tersedia. Pilih **Hening** untuk membisukan satu jenis bel. Suara pintu, peluit dan pengumuman keselamatan tetap mengikuti pengaturan efek suara.
+
+![Meracik delapan ketukan bel kereta masuk di jalur 2](kota/bel-peron.png)
