@@ -1,3 +1,4 @@
+import {activeEvent} from './season';
 import {visibleTrips} from './through-traffic';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
@@ -41,6 +42,21 @@ export class RefinedLife {
   const time=motion?elapsed:0,night=preferences.weather?darkness:0;
   const rain=preferences.weather&&s.progress.weather==='rain';
   this.gardens(s,time,night,motion);
+  const event=activeEvent(s.progress,s.minute);
+  if(event?.extra){
+   const festival=event.day%14===13;
+   const g=this.street;
+   for(let i=-6;i<=6;i++){
+    const x=(40.5+i*.65)*TILE,y=8*TILE-9-i*i*.29;
+    const col=i%2?0xf06342:festival?0xffc450:0x30a8ae;
+    g.lineStyle(1,0x423442).lineBetween(x-10,y-.3*i,x+11,y-.3*i);
+    if(festival){
+     g.fillStyle(col).fillRoundedRect(x-5,y,10,12,4);
+     g.fillStyle(milk).fillRect(x-2,y+2,3,8);
+     this.glow('lantern'+i,x,y+6,35,35,gold,.65*night);
+    }else g.fillStyle(col).fillTriangle(x-5,y,x+5,y,x+Math.sin(time*.005+i)*3,y+9);
+   }
+  }
   this.streetLife(cars,walkers,night,rain);
   this.compartments(s,trains,night,time,motion);
   if(night>.04)this.concourse(s,open,night,roof,original,gable);
@@ -70,10 +86,21 @@ export class RefinedLife {
    }
   }
   if(!calm||row>=35)return;
-  const x=40.5*TILE,y=(row+2)*TILE+24;
+  const arrival=s.rail.trips.find(t=>t.phase==='entering');
+  const lift=motion&&arrival?Math.min(1,(s.minute-arrival.since+1)/movement):0;
+  const y=(row+2)*TILE+24;
+  if(night<.5)for(let i=0;i<5;i++){
+   const u=(44+i*.6)*TILE+lift*110,v=y-5+i%3*4-lift*(55+i*12);
+   this.street.fillStyle(0x332e45,.25*(1-lift)).fillEllipse(u,y+4,9,3);
+   this.street.fillStyle(0x424059).fillEllipse(u,v,9,5).fillCircle(u+4,v-3,2);
+   const wing=lift?Math.sin(time*.023+i)*7:-2;
+   this.street.fillStyle(0xbeb6bc).fillTriangle(u-4,v,u-6,v+wing,u+2,v);
+   this.street.fillStyle(gold).fillRect(u+6,v-3,2,1);
+  }
+  const x=40.5*TILE+Math.sin(time*.00034)*64;
   const frame=[0,1,2,3,4,5,0,0,0,0,0,0][Math.floor(time/180)%12];
   this.draw('catShadow','fx_shadow_plant',x,y,-1.4,.8,27,7);
-  this.draw('cat',this.theme.key('life_cat'+frame),x,y-10,-1.3,1,28,20);
+  this.draw('cat',this.theme.key('life_cat'+frame),x,y-10,-1.3,1,28,20).setFlipX(Math.cos(time*.00034)<0);
  }
  private streetLife(cars:Image[],walkers:Phaser.GameObjects.Sprite[],night:number,rain:boolean){
   if(night>.12)for(const [i,car] of cars.entries()){
@@ -82,6 +109,9 @@ export class RefinedLife {
    this.glow('car'+i,x+dir*11,y+1,52,16,milk,.5*night);
    this.lights.fillStyle(milk,night).fillRect(x-1,y,3,2);
    this.lights.fillStyle(0xff5032,night).fillRect(x-dir*30-1,y,3,2);
+   if(rain&&preferences.motion&&!this.reducedMotion.matches){
+    for(const wheel of [-9,9])this.street.fillStyle(0xc2e2f2,.55).fillTriangle(x+wheel,y+6,x+wheel-dir*10,y+3,x+wheel-dir*4,y+8);
+   }
    if(rain)for(let j=0;j<3;j++)this.lights.fillStyle(gold,(.45-j*.12)*night).fillRect(x+j,y+6+j*2,6-j,1);
   }
   if(!rain)return;
