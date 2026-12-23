@@ -1,7 +1,7 @@
 import {preferences} from './experience';
 import {neighbourhood} from './diorama-layout';
 import {action,el} from './presentation-ui';
-import {plotDistrict,districtStats,developDistrict,districtOffer,districts,type District} from './districts';
+import {settlement,plotDistrict,districtStats,developDistrict,districtOffer,districts,type District} from './districts';
 import type {State} from './state';
 
 type Tr=(id:string,en:string)=>string;
@@ -13,6 +13,17 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
  const root=el('section',undefined,'district-page');
  const plan=s.progress.book?.city?.districts;
  if(!plan)return root;
+ const {tier:stage,count,capacity,next}=settlement(plan);
+ const title=tr(['Desa kecil','Perkampungan','Kota kecamatan','Kota besar','Metropolitan'][stage],
+  ['Hamlet','Village','Town','City','Metropolis'][stage]);
+ const census=el('div',undefined,'city-tally');
+ const delta=plan.migration??0;
+ census.append(el('strong',title+' · '+count+' / '+capacity+tr(' warga',' residents')),
+  el('span',(delta>0?'+':'')+delta+tr(' kemarin · Permintaan +',' yesterday · Demand +')+stage*3+'%'),
+  el('span',next&&next>capacity?tr('Kembangkan Kampung Melati agar lebih banyak warga bisa pindah.','Expand Jasmine Village to house more residents.'):
+  next?tr('Tahap berikut pada '+next+' warga','Next stage at '+next+' residents'):tr('Tahap tertinggi','Highest stage')),
+  el('small',tr('Penjualan dan perjalanan tepat waktu menarik warga. Penumpang tertinggal mendorong warga pindah.','Sales and punctual trips attract residents. Missed trains drive them away.')));
+ root.append(census);
  const today=districtStats(s);
  const success=today.boarded?Math.floor(100*today.boarded/(today.boarded+today.missed)):0;
  if(plan.levels.homes||plan.levels.junction){

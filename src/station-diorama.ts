@@ -1,5 +1,5 @@
 import {waitingCorners} from './hall-life';
-import {plotDistrict,type DistrictPlan} from './districts';
+import {settlement,plotDistrict,type DistrictPlan} from './districts';
 import {cityRank} from './city-projects';
 import {townFacade,solarAngle} from './miniature-layout';
 import type Phaser from 'phaser';
@@ -280,7 +280,7 @@ export class StationDiorama{
    this.neighbours(plan);
    this.platforms(s);
   }
-  const rank=cityRank(s.progress.book?.city);
+  const rank=cityRank(s.progress.book?.city)+settlement(plan).tier;
   const sun=solarAngle(s.minute);
   if(district)for(const [i,h] of this.houses.entries()){
    const lot=townFacade(Math.min(6,level+(i<rank?1:0)+(plan?.levels[plotDistrict(h.x)]??0)),(h.x>42?2:0)+(h.y===18?1:0),h.size*T,(h.y-8)*T);

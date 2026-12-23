@@ -5,6 +5,7 @@ export const districts=['homes','market','junction'] as const;
 export type District=typeof districts[number];
 type RecordDay={day:number;boarded:number;missed:number;sales:number;punctual:number;earned:District[]};
 export type DistrictPlan={
+ residents?:number; migration?:number;
  works?:{district:District;until:number};
  feeder?:import('./feeder.ts').Feeder;
  riders?:{day:number;homes:number;junction:number};
@@ -16,6 +17,14 @@ export type DistrictPlan={
 
 export function newDistrictPlan(minute:number):DistrictPlan{
  return {since:Math.floor(minute/1440)+1,levels:{homes:0,market:0,junction:0},stamps:{homes:0,market:0,junction:0},history:[]};
+}
+
+export const populationSteps=[0,1500,3000,6000,10000];
+export function settlement(plan?:DistrictPlan){
+ const count=plan?.residents??1000;
+ const tier=populationSteps.filter(n=>count>=n).length-1;
+ const capacity=1600+3000*(plan?.levels.homes??0);
+ return {count,tier,capacity,next:populationSteps[tier+1]};
 }
 
 export function districtOffer(plan:DistrictPlan,key:District){
@@ -44,6 +53,12 @@ export function settleDistricts(s:State,city:City){
   const {tier,required}=districtOffer(plan,key);
   return goals[key]&&tier<3&&plan.stamps[key]<required;
  });
+ const {count,capacity}=settlement(plan);
+ // Housing limits arrivals. Retail and reliable rail access attract more households.
+ const arrivals=Math.min(180,Math.floor(boarded/2))+Math.min(70,sales)*(1+plan.levels.market)
+  +Math.min(8,Math.max(0,punctual))*(5+plan.levels.junction*3);
+ plan.residents=Math.max(750,Math.min(capacity,count+arrivals-Math.min(180,2*missed)));
+ plan.migration=plan.residents-count;
  for(const key of earned)plan.stamps[key]++;
  plan.history.push({day,boarded,missed,sales,punctual,earned});
  if(plan.history.length>7)plan.history.shift();
