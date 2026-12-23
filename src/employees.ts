@@ -4,9 +4,9 @@ import {footprint} from './catalog.ts';
 import type {Cell,Navigation} from './commercial.ts';
 export const roles=['ticket','cashier','cook','porter','cleaner','security','dispatcher','platform','information','driver','workshop','firstAid','gardener'] as const;
 export type Role=typeof roles[number];
-export type Employee={mentor?:number,mentoredDay?:number,appearance?:string,name?:string,level?:number,bonus?:number,assignment?:'fixed'|'relief'|'auto',cover?:number,driverFleet?:number,drivingUntil?:number,completed?:number,id:number,role:Role,skill:number,xp:number,energy:number,wage:number,start:number,end:number,facility:number,zone:'hall'|'platform'|'all',pos:Cell,active:boolean,resting:boolean,ready?:boolean,activity?:"travel"|"service"|"patrol"|"clean"|"rest"|"carry"|"idle"|"off"};
+export type Employee={briefing?:number;mentor?:number,mentoredDay?:number,appearance?:string,name?:string,level?:number,bonus?:number,assignment?:'fixed'|'relief'|'auto',cover?:number,driverFleet?:number,drivingUntil?:number,completed?:number,id:number,role:Role,skill:number,xp:number,energy:number,wage:number,start:number,end:number,facility:number,zone:'hall'|'platform'|'all',pos:Cell,active:boolean,resting:boolean,ready?:boolean,activity?:"travel"|"service"|"patrol"|"clean"|"rest"|"carry"|"idle"|"off"};
 export type Candidate={id:string,name:string,role:Role,skill:number,level:number,appearance?:string,cost:number};
-export type Staff={candidates?:Candidate[],candidateCycle?:number,bonusesPaid?:number,facilityFees?:Record<number,number>,facilityDays?:Record<number,number>,facilityRevenue?:number,facilityUses?:Record<string,number>,gardenCare?:Record<number,number>,gardensTended?:number,toiletDays?:Record<number,number>,employees:Employee[],nextId:number,auto:boolean,lastTick:number,litter:Cell[],cleaned:number,incidents:number,wages:number,utilities:number,toiletRevenue:number,toiletFees:Record<number,number>,charges:{day:number,wages:number,utilities:number,byFacility?:Record<number,{wages:number,utilities:number}>}[],bins?:Record<number,number>,emptied?:number,assisted?:number,prevented?:number,};
+export type Staff={washrooms?:Record<number,number>;briefed?:number;candidates?:Candidate[],candidateCycle?:number,bonusesPaid?:number,facilityFees?:Record<number,number>,facilityDays?:Record<number,number>,facilityRevenue?:number,facilityUses?:Record<string,number>,gardenCare?:Record<number,number>,gardensTended?:number,toiletDays?:Record<number,number>,employees:Employee[],nextId:number,auto:boolean,lastTick:number,litter:Cell[],cleaned:number,incidents:number,wages:number,utilities:number,toiletRevenue:number,toiletFees:Record<number,number>,charges:{day:number,wages:number,utilities:number,byFacility?:Record<number,{wages:number,utilities:number}>}[],bins?:Record<number,number>,emptied?:number,assisted?:number,prevented?:number,};
 export type StaffWorld={progress?:import("./progression.ts").Progress,money:number,items:{id:number,kind:string,x:number,y:number,parent?:number}[],staff?:Staff,rail?:{lanes:{id:number,row:number,platform:number}[],fleet:{id:number,name:string}[]},commerce?:{capacity:number}};
 export const jobKinds:Partial<Record<Role,string[]>>={ticket:['ticket'],cashier:['cafe','market','restaurant','bakery','flower','souvenir','news'],cook:['cafe','restaurant','bakery'],information:['infoDesk'],firstAid:['clinic'],gardener:['planter'],security:['securityPost'],dispatcher:['dispatchDesk'],workshop:['workshopDesk']};
 export const baseWage=35;
@@ -65,7 +65,7 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
  function restSpot(e:Employee,nav:Navigation){for(const kind of ['staffRest','bench']){const sites=w.items.filter(a=>a.kind===kind).sort((a,b)=>dist(a,e.pos)-dist(b,e.pos));for(const a of sites){for(const g of [staffSpot(a,nav,'ticket'),{x:Math.floor(a.x)+1,y:Math.floor(a.y)+1}]){if(!g)continue;const key=`${g.x}:${g.y}`;if(!restClaims.has(key)&&nav.walkable(g)&&nav.path(e.pos,g)!==undefined){restClaims.add(key);return {g,rate:kind==='staffRest'?1.4:.6};}}}}const g=[{x:40,y:11},{x:40,y:12},{x:41,y:12}].find(p=>nav.walkable(p)&&nav.path(e.pos,p)!==undefined);return {g,rate:.25};}
 
  for(const e of s.employees){const nav=roleNav?.(e.role)??baseNav;e.active=onShift(e,now);e.ready=false;
- let goal:Cell|undefined;let binId:number|undefined;let a=w.items.find(a=>a.id===effectiveFacility(e));
+ let goal:Cell|undefined;let wash:number|undefined;let binId:number|undefined;let a=w.items.find(a=>a.id===effectiveFacility(e));
  if((e.drivingUntil??0)>now){e.activity='travel';continue;}
  const exit={x:40,y:8};
  if(!e.active&&e.energy>=95&&nav.walkable(exit)&&nav.path(e.pos,exit)!==undefined){
@@ -78,17 +78,28 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
   e.activity='patrol';
  }
  else if(a){const first=staffSpot(a,nav,e.role);const x=Math.floor(a.x),y=Math.floor(a.y),f=footprint(a.kind),modules=w.items.filter(m=>m.parent===a!.id&&m.kind==='shopModule');const choices=[first,...Array.from({length:f.w+modules.length},(_,i)=>({x:x+i,y:y+f.h})),{x:x+f.w+modules.length,y:y+1},{x:x,y:y-1}];goal=choices.find(p=>p&&nav.walkable(p)&&!serviceClaims.has(`${p.x}:${p.y}`)&&nav.path(e.pos,p)!==undefined);if(goal)serviceClaims.add(`${goal.x}:${goal.y}`);e.activity='service';}
+ else if(e.role==='cleaner'&&w.items.some(i=>i.kind==='toilet'&&(s.washrooms?.[i.id]??0)>=4&&inZone(e,i)&&nav.walkable({x:i.x,y:i.y+2}))){
+  for(const item of w.items){
+   if(item.kind!=='toilet'||!inZone(e,item)||(s.washrooms?.[item.id]??0)<4)continue;
+   const g={x:item.x,y:item.y+2};
+   if(nav.walkable(g)&&nav.path(e.pos,g)){goal=g;wash=item.id;e.activity='clean';break;}
+  }
+ }
  else if(e.role==='cleaner'){const litter=s.litter.filter(p=>inZone(e,p)).sort((a,b)=>dist(a,e.pos)-dist(b,e.pos));goal=litter[0];if(!goal){const full=bins.filter(b=>(s.bins![b.id]??0)>=binCapacity(b.kind)&&inZone(e,b)).map(b=>({b,g:staffSpot(b,nav,e.role)})).filter(x=>x.g&&nav.path(e.pos,x.g)!==undefined).sort((a,b)=>dist(a.g!,e.pos)-dist(b.g!,e.pos))[0];if(full){goal=full.g;binId=full.b.id;}}e.activity=goal?'clean':'idle';}
  else if(e.role==='security'||e.role==='platform'||e.role==='information'){const lane=w.rail?.lanes.find(l=>platformFacility(l.id)===effectiveFacility(e));const y=lane?lane.row-2:e.zone==='platform'||e.role==='platform'&&e.zone!=='hall'?23:15;goal={x:25+(Math.floor(now/20)+e.id*7)%30,y};if(!nav.walkable(goal))goal=[{x:40,y},{x:41,y},{x:42,y}].find(nav.walkable);e.activity='patrol';}
  else {goal={x:40+(e.id%4),y:12};e.activity='idle';}
  if(goal&&nav.walkable(goal)&&!same(e.pos,goal)){const path=nav.path(e.pos,goal);if(path?.length)e.pos=path[0];if(e.activity==='service')e.activity='travel';}
  if(e.active&&!e.resting&&goal&&same(e.pos,goal)&&a&&(e.activity==='service'||e.activity==='travel')){e.ready=true;e.activity='service';}
  // A seated ticket clerk can recover between waves. Busy desks still need relief.
+ if(e.active&&e.ready&&now%1440>=e.start*60&&now%1440<e.start*60+45&&e.briefing!==Math.floor(now/1440)
+    &&w.items.some(i=>i.kind==='staffRest')&&s.employees.some(other=>other!==e&&other.ready&&other.active&&!other.resting)){
+   e.briefing=Math.floor(now/1440);s.briefed=(s.briefed??0)+1;e.energy=Math.min(100,e.energy+3);
+ }
  if(e.ready&&e.role==='ticket'&&e.energy<90&&!people.some(p=>p.phase==='ticket')){
   e.energy=Math.min(90,e.energy+.12);
  }
  if(e.active&&e.role==='gardener'&&a&&e.ready&&now-(s.gardenCare?.[a.id]??-10000)>=30){(s.gardenCare??={})[a.id]=now;s.gardensTended=(s.gardensTended??0)+1;credit(e);}
- if(e.active&&e.role==='cleaner'&&!e.resting&&goal&&same(e.pos,goal)){if(s.litter.some(p=>same(p,goal!))){s.litter=s.litter.filter(p=>!same(p,goal!));s.cleaned++;credit(e);}else if(binId!==undefined){s.bins[binId]=0;s.emptied++;credit(e);}}
+ if(e.active&&e.role==='cleaner'&&!e.resting&&goal&&same(e.pos,goal)){if(wash!==undefined&&(s.washrooms?.[wash]??0)>=4){s.washrooms![wash]=0;s.cleaned++;credit(e);}else if(s.litter.some(p=>same(p,goal!))){s.litter=s.litter.filter(p=>!same(p,goal!));s.cleaned++;credit(e);}else if(binId!==undefined){s.bins[binId]=0;s.emptied++;credit(e);}}
  }
  if(now%15===0){
   for(const junior of s.employees){

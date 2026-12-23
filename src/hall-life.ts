@@ -50,7 +50,15 @@ export function hallLife(g:Phaser.GameObjects.Graphics,s:State,staff:Actors,elap
    g.fillStyle(0xffc642).fillCircle(x,y-19,4);
    g.fillStyle(cream).fillRect(x-2,y-19,5,1).fillRect(x,y-21,1,5);
   }
-  if(e.resting){
+  if(e.briefing===Math.floor(s.minute/1440)&&s.minute%1440-e.start*60<45){
+   g.fillStyle(0x3e485d).fillRect(x-1,y-4,7,10);
+   g.fillStyle(cream).fillRect(x,y-3,5,7);
+   g.fillStyle(0x308072).fillRect(x+1,y,3,1);
+  }else if(e.ready&&e.role==='cook'){
+   g.fillStyle(ink).fillEllipse(x,y,10,5);
+   g.fillStyle(0xe49b41).fillEllipse(x,y-1,8,3);
+   g.fillStyle(cream,.75).fillCircle(x+Math.sin(t/180)*2,y-2-t%950/130,1.5);
+  }else if(e.resting){
    g.fillStyle(cream).fillRect(x,y,5,4).fillRect(x+5,y+1,2,2);
    if(animate)g.fillStyle(cream,1-t/3600).fillCircle(x+2,y-2-t/400,1);
   }else if(e.activity==='clean'){

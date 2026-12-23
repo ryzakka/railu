@@ -39,7 +39,7 @@ export function managementPanel(s:State,lang:string,kind:'staff'|'region',change
  const summaryFor=(item:State['items'][number])=>{
    const capacity=binCapacity(item.kind);
    if(capacity)return `${s.staff.bins?.[item.id]??0}/${capacity}`;
-   if(item.kind==='toilet')return tr(`Tarif ${s.staff.toiletFees[item.id]??0}`,`Fee ${s.staff.toiletFees[item.id]??0}`);
+   if(item.kind==='toilet')return tr('Bersih ','Clean ')+(100-10*(s.staff.washrooms?.[item.id]??0))+'% · '+tr(`Tarif ${s.staff.toiletFees[item.id]??0}`,`Fee ${s.staff.toiletFees[item.id]??0}`);
    return isStationService(item.kind)?`${serviceOccupancy(s.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity}`:'';
   };
  function renderServices(){
