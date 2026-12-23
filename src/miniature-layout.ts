@@ -1,6 +1,6 @@
 // Window centres, measured up from the pavement as a fraction of the
 // square sprite. Low houses and stalls only have a ground floor.
-const upstairs:Record<number,number>={2:.33,3:.34,4:.29,5:.36,6:.39,7:.42};
+const upstairs:Record<number,number>={2:.38,3:.34,4:.38,5:.405,6:.35,7:.365};
 const streets=[
   // Four lots around the hall, followed by four lots along the river.
   [0,1,9,10, 11,10,0,9],

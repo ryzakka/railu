@@ -3,6 +3,12 @@
 import {shed,shops} from './refined-depot.mjs';
 import {execFileSync} from 'node:child_process';
 
+import {sheet} from './refined-sheet.mjs';
+const home=sheet('kampung'),city=sheet('kota');
+// The urban sheet devotes extra height to the third storey.
+const urban=i=>[418*(i%3),i<3?0:537,418,i<3?537:390];
+const homes=new Map([[0,0],[9,1],[10,2],[2,6],[5,8],[6,7]]);
+const towers=new Map([[3,0],[4,2],[7,1]]);
 const sheets={
  village:[0,1,8,9,15,16,13,14,12],
  town:[2,3,4,5,6,7,10,11,17],
@@ -14,6 +20,8 @@ for(const [name,ids] of Object.entries(sheets)){
 }
 
 export function overheadSprite(id,w,h){
+ if(homes.has(id))return home(homes.get(id),w,h,{tone:76});
+ if(towers.has(id))return city(urban(towers.get(id)),w,h,{tone:80});
  if(shops.includes(id))return shed(shops.indexOf(id),w,h);
  const {name,x,y}=cells.get(id);
  const source='art-source/refined/'+name+'.png';
