@@ -1,3 +1,4 @@
+import {plantPaddy} from './refined-fields';
 import {residentPose,townFacade} from './miniature-layout';
 import {terrainHash} from './scene-detail';
 import type Phaser from 'phaser';
@@ -101,6 +102,10 @@ export class RefinedCountry{
    const infill=level>=4&&model===1&&y<38;
    const town=theme.active('town')&&(infill||[0,2,4].includes(model));
    const width=town?w*T:Math.min(w*T,clearance*448/332);
+   if(!infill&&model===1&&theme.active("town")){
+    plantPaddy(scene,group,theme,banks,x*T,base,width,clearance);
+    continue;
+   }
    if(theme.active('town')&&(model===3||model===5)){
     // A grove is several independent crowns. Never stretch one plant to fill a plot.
     const size=Math.min(87,width*.66,clearance*.83);

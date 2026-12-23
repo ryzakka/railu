@@ -37,3 +37,12 @@ export function boatPose(elapsed:number){
  const x=40-35*Math.cos(phase);
  return {x,y:riverLine(x)+.65*Math.sin(phase),east:phase<Math.PI};
 }
+
+// All dimensions here are world pixels. Crops follow the size of the plot,
+// while the hut, stream and rows keep the same scale across renovations.
+export function ricePlot(width:number,room:number){
+ const w=Math.floor(width*.86),h=Math.floor(Math.min(room-4,w*.68));
+ const shed=42;
+ const split=Math.floor(w*.44);
+ return {w,h,shed,split,inlet:split+4};
+}
