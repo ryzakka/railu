@@ -705,6 +705,10 @@ class Station extends Phaser.Scene {
    const y=(pose.y+1+Math.cos(pose.angle))*TILE;
    const x=(pose.x-Math.sin(pose.angle))*TILE;
    image.setDisplaySize((pose.span??unitLength(unit))*TILE,image.height*this.graphicsTheme.scale(texture)).setPosition(x,y).setRotation(pose.angle).setDepth(y);
+   if(this.refinedHall){
+    const dirt=100-(unit.condition?.clean??100);
+    image.setTint(dirt>=60?0xc7b29b:dirt>=30?0xe5d8c7:0xffffff);
+   }else if(image.isTinted)image.clearTint();
    visible.add(id);
   };
   for(const berth of layoutDepot(r).berths){
@@ -1186,6 +1190,18 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.clocks.update(state.minute,this.refinedHall&&!this.customWalls,this.gableKey,this.buildingRoofAlpha);
   this.drawRail();this.drawTrains();this.followMotion(delta);this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps,this.openShops,{opacity:this.buildingRoofAlpha,gable:!!this.gableKey,cars:this.trafficSprites,walkers:this.streetPeople});
   this.hallProps.clear();
+  const coupling=state.rail.depot?.job?.coupling;
+  if(this.refinedHall&&coupling){
+   const car=this.depotSprites.get(coupling.unit);
+   if(car){
+    const x=car.x,y=car.y-car.displayHeight-8;
+    this.hallProps.fillStyle(0x302335).fillRoundedRect(x-12,y-7,24,14,4);
+    for(const d of [-1,1]){
+     this.hallProps.fillStyle(0xffc65e).fillRect(x+d*5-3,y-4,6,8);
+     this.hallProps.fillStyle(0xfff6cb).fillRect(x-2,y-1,4,2);
+    }
+   }
+  }
   if(preferences.weather&&this.refinedHall)streetWeather(this.hallProps,state,this.roadClock,this.streetPeople,this.trafficSprites);
   if(this.refinedHall&&!this.exterior&&tool==='select')riderDetails(this.hallProps,state,this.people,preferences.motion&&!reducedMotion.matches?this.streetTime:0);
   if(this.refinedHall&&!this.exterior&&tool==='select')counterLife(this.hallProps,state,preferences.motion&&!reducedMotion.matches?this.streetTime:0);

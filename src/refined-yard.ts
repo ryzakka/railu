@@ -125,7 +125,7 @@ export class RefinedYard{
     lights.fillStyle(cream,.83*night).fillRect(u-1,y-12,3,4);
    }
   }
-  const work=workshopLights(job,elapsed,animate);
+  const work=workshopLights(job?.coupling?undefined:job,elapsed,animate);
   this.mechanic.setVisible(!!work?.assembling&&roof<1).setAlpha(1-roof);
   if(!work)return;
   const x=(depotStart+11)*T,y=(workshopRow-3)*T;
@@ -139,13 +139,26 @@ export class RefinedYard{
   const center=(depotStart+(slot>0?8+(slot-.5)*12:4))*T;
   const reach=slot===0?45:70;
   const u=center+Math.sin(work.phase*2*Math.PI)*reach,v=workshopRow*T+40;
-  this.mechanic.setPosition(u,v);
+  this.mechanic.setPosition(u,v).setFlipX(Math.cos(work.phase*2*Math.PI)>0);
+  const cart=u+18;
+  bench.fillStyle(ink).fillRoundedRect(cart-2,v-14,21,13,2);
+  bench.fillStyle(0xc64d35).fillRect(cart,v-12,17,9);
+  for(const dy of [6,10])bench.fillStyle(cream).fillRect(cart+4,v-dy,8,1);
+  for(const dx of [2,15])bench.fillStyle(ink).fillCircle(cart+dx,v,3);
+  bench.fillStyle(gold).fillRect(cart+2,v-18,3,5);
+  if(care&&care.kind!=='wash'){
+   const t=job.remaining/job.total;
+   bench.fillStyle(ink).fillRect(center-23,v+8,46,5);
+   bench.fillStyle(0x80e8bf).fillRect(center-22,v+9,44*(1-t),3);
+   bench.fillStyle(cream,.24).fillTriangle(u,v-6,u-18,v-30,u+14,v-30);
+  }
   if(care){
    const fuel=care.refuel&&job.remaining<=4;
    if(fuel){
     bench.fillStyle(ink).fillRoundedRect(center+28,v-18,12,18,2);
     bench.fillStyle(gold).fillRect(center+30,v-16,8,11);
-    bench.lineStyle(2,ink).lineBetween(center+32,v-10,center,v-21);
+    bench.lineStyle(3,ink).lineBetween(center+32,v-10,center+18,v+2).lineBetween(center+18,v+2,center,v-21);
+    bench.fillStyle(0x80e8bf).fillRect(center+31,v-6,6,-9*(1-job.remaining/4));
    }else if(job.remaining>job.total*.45||care.kind==='wash'){
     for(let j=0;j<18;j++){
      const f=(work.phase+j/18)%1;
