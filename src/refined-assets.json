@@ -4480,6 +4480,36 @@
       "path": "./assets/refined/town_news.png",
       "w": 288,
       "h": 288
+    },
+    "town_banana": {
+      "path": "./assets/refined/town_banana.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_shelter": {
+      "path": "./assets/refined/town_shelter.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_hibiscus": {
+      "path": "./assets/refined/town_hibiscus.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_rice": {
+      "path": "./assets/refined/town_rice.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_shoots": {
+      "path": "./assets/refined/town_shoots.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_reeds": {
+      "path": "./assets/refined/town_reeds.png",
+      "w": 288,
+      "h": 288
     }
   },
   "fitting_atm": {

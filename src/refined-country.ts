@@ -101,6 +101,21 @@ export class RefinedCountry{
    const infill=level>=4&&model===1&&y<38;
    const town=theme.active('town')&&(infill||[0,2,4].includes(model));
    const width=town?w*T:Math.min(w*T,clearance*448/332);
+   if(theme.active('town')&&(model===3||model===5)){
+    // A grove is several independent crowns. Never stretch one plant to fill a plot.
+    const size=Math.min(87,width*.66,clearance*.83);
+    for(const [ox,oy,scale,key] of [
+     [-.16,-.14,1,model===3?'13':'14'],[.21,-.05,.77,model===3?'banana':'13'],
+     [-.31,0,.43,'12'],[.08,0,.38,'hibiscus']
+    ] as const){
+     const u=x*T+width*ox,v=base+size*oy,r=size*scale;
+     banks.fillStyle(0x234239,.31).fillEllipse(u+r*.08,v-2,r*.85,r*.22);
+     const tree=scene.add.image(u,v,theme.key('town_'+key)).setOrigin(.5,1)
+      .setDisplaySize(r,r).setDepth(-.89+oy*.01).setFlipX(x%2===0);
+     group.add(tree);this.grove.push(tree);
+    }
+    continue;
+   }
    const plot=x>=84?(Math.floor((x-84)/12)+Number(y>upper))%8
     :y<38?(model===0?4:model===2?5:6):(x<25?7:x<41?6:x<60?4:5);
    const lot=townFacade(level,infill?(x<84?3:0):plot,width,clearance);
@@ -194,7 +209,7 @@ export class RefinedCountry{
    }
   }
   for(const [x,y,w] of [[85,43,6],[86,52,5],[71,57,4],[11,56,4],[28,55,3],[58,58,4]]){
-   const key=theme.key('country_5');
+   const key=theme.key(theme.active('town')?'town_banana':'country_5');
    group.add(scene.add.image(x*T,y*T,key).setOrigin(.5,1).setDisplaySize(w*T,w*T*.74).setDepth(-.88));
   }
   // A narrow village footpath leads to a wooden footbridge.
