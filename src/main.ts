@@ -1,3 +1,4 @@
+import {drawTruck} from './road-freight';
 import {reactionFrame} from './refined-poses';
 import {studyWalk} from './walk-study';
 import {reviewsPanel} from './review-ui';
@@ -1190,6 +1191,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.clocks.update(state.minute,this.refinedHall&&!this.customWalls,this.gableKey,this.buildingRoofAlpha);
   this.drawRail();this.drawTrains();this.followMotion(delta);this.drawDepot();if(railUI?.panel.isConnected&&performance.now()-railRefresh>800){railRefresh=performance.now();railUI.refresh();}this.drawPeople();this.drawPassengerOverlay();this.drawBoarding();this.drawTicketGate();this.drawCommerce();this.drawStaff();this.drawStreet(delta,runningSpeed);this.drawServiceDetails();this.visuals.update(state,delta,runningSpeed,this.people,this.staffSprites,this.trainSprites,this.roofs,this.standingLamps,this.openShops,{opacity:this.buildingRoofAlpha,gable:!!this.gableKey,cars:this.trafficSprites,walkers:this.streetPeople});
   this.hallProps.clear();
+  if(this.refinedHall&&tool==='select')drawTruck(this.hallProps,state,preferences.motion&&!reducedMotion.matches);
   const coupling=state.rail.depot?.job?.coupling;
   if(this.refinedHall&&coupling){
    const car=this.depotSprites.get(coupling.unit);

@@ -11,7 +11,7 @@ import {pagePicker} from './navigation';
 import {assetIcon,portraitCard,assetPreview} from './asset-ui';
 import {operatingReport,shopReport,cashOverview,demandForecast,businessAdvice,contractReport} from './finance.ts';
 import {staffedShop} from './employees.ts';
-import {products,assortment,suppliers,quote,warehouseUsed,order,expandWarehouse,shopAccepts,shopUsed,distribute,setPrice,setHours,queueProduction,cookingMinutes,supplierRemaining,availableProduct,isOpen,shopNeeds,shopOutOfStock,stockTargets,purchaseNeeds,orderBasket,sum,productCost,recommendedPrice,type Shop} from './commercial.ts';
+import {truckLimit,truckMinutes,truckFee,products,assortment,suppliers,quote,warehouseUsed,order,expandWarehouse,shopAccepts,shopUsed,distribute,setPrice,setHours,queueProduction,cookingMinutes,supplierRemaining,availableProduct,isOpen,shopNeeds,shopOutOfStock,stockTargets,purchaseNeeds,orderBasket,sum,productCost,recommendedPrice,type Shop} from './commercial.ts';
 import {cargoOrder,cancelCargo} from './regional.ts';
 import {isCargoCar} from './railway.ts';
 import type {State} from './state.ts';
@@ -126,17 +126,21 @@ export function commercialPanel(s:State,lang:string,onChange:()=>void,onClose:()
  }else if(tab==='order'){
   const needed=needs();
   const cities=[...new Set(s.rail.services.filter(v=>v.enabled&&v.owner==='owned'&&!v.pass&&allowsCargo(v)).map(v=>v.from))];
-  if(transport!=='regular'&&!cities.includes(transport))transport='regular';
+  const road=transport==='truck';
+  if(!road&&transport!=='regular'&&!cities.includes(transport))transport='regular';
+  const retail=road||transport==='regular';
   label(tr('Pengiriman','Delivery'),select([
    ['regular',tr('Reguler · 06:00','Regular · 06:00')],
+   ['truck',tr(`Truk · ${truckMinutes} mnt · +◉ ${truckFee}/unit`,`Truck · ${truckMinutes} min · +◉ ${truckFee}/unit`)],
    ...cities.map(city=>[city,tr('Kereta pribadi · ','Owned freight · ')+city] as [string,string]),
   ],transport,v=>{transport=v;render();}));
-  if(transport==='regular')label(tr('Pemasok','Supplier'),select(suppliers.map(x=>[x.id,x.name]),supplier,v=>{supplier=v;render();}));
+  if(retail)label(tr('Pemasok','Supplier'),select(suppliers.map(x=>[x.id,x.name]),supplier,v=>{supplier=v;render();}));
   else text(tr('Barang akan dibawa oleh kereta pribadi dari kota pilihan.','An owned freight train from the selected city will carry the order.'));
 
-  const price=(key:string)=>transport==='regular'?quote(supplier,key,s.minute):Math.max(1,Math.round(quote('sentana',key,s.minute)*.85));
-  const maxQty=()=>Math.max(0,Math.min(c.capacity-warehouseUsed(c),transport==='regular'?supplierRemaining(c,supplier):Number.MAX_SAFE_INTEGER));
-  const maximum=transport==='regular'?c.capacity:120;
+  const price=(key:string)=>retail?quote(supplier,key,s.minute)+(road?truckFee:0):Math.max(1,Math.round(quote('sentana',key,s.minute)*.85));
+  const maxQty=()=>Math.max(0,Math.min(c.capacity-warehouseUsed(c),road?truckLimit:Infinity,retail?supplierRemaining(c,supplier):Number.MAX_SAFE_INTEGER));
+  const maximum=road?truckLimit:retail?c.capacity:120;
+  if(road)text(tr('Maksimal 30 unit per truk. Ongkir sudah termasuk. Sopir langsung membongkar di gudang.','30 units per truck. Price includes freight and unloading at the warehouse.'));
   const quick=document.createElement('details');
   quick.className='task-detail';
   const quickTitle=document.createElement('summary');
@@ -168,7 +172,7 @@ export function commercialPanel(s:State,lang:string,onChange:()=>void,onClose:()
    const lines=Object.entries(basket).filter(([,qty])=>qty>0).map(([sku,qty])=>({supplier,sku,qty}));
    if(!lines.length)return;
    let ok=false;
-   if(transport==='regular')ok=orderBasket(s,lines);
+   if(retail)ok=orderBasket(s,lines,road);
    else{
     const copy=structuredClone(s);
     ok=lines.every(l=>cargoOrder(copy,transport,l.sku,l.qty));
@@ -211,8 +215,8 @@ export function commercialPanel(s:State,lang:string,onChange:()=>void,onClose:()
   for(const o of c.orders){
   const moving=o.trip!==undefined;
   shipment(`${pn(o.sku)} ×${o.qty}`,[
-   {label:suppliers.find(x=>x.id===o.supplier)?.name??tr('Pemasok','Supplier'),icon:'bag',detail:moving?tr('Kereta menuju stasiun','Train approaching'):tr('Menunggu angkutan','Awaiting transport')},
-   {label:tr('Gudang','Warehouse'),icon:'shop',detail:moving?tr('Akan dibongkar','To be unloaded'):`${tr('Hari','Day')} ${Math.floor(o.due/1440)+1} · 06:00`},
+   {label:suppliers.find(x=>x.id===o.supplier)?.name??tr('Pemasok','Supplier'),icon:'bag',detail:o.road?tr('Truk dalam perjalanan','Truck en route'):moving?tr('Kereta menuju stasiun','Train approaching'):tr('Menunggu angkutan','Awaiting transport')},
+   {label:tr('Gudang','Warehouse'),icon:'shop',detail:moving?tr('Akan dibongkar','To be unloaded'):`${tr('Hari','Day')} ${Math.floor(o.due/1440)+1} · ${[Math.floor(o.due/60)%24,o.due%60].map(n=>String(n).padStart(2,'0')).join(':')}`},
   ],0);
  }
  for(const o of s.regional.cargoOrders)shipment(`${pn(o.sku)} ×${o.qty}`,[

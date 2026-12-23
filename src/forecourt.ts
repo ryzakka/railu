@@ -123,7 +123,7 @@ export class Forecourt{
   if(!s.progress.land.includes(5)&&(drop||age<10)){
    const car=drop?.vehicle==='car';
    const d=drop?s.minute-drop.spawned:age;
-   const shift=drop?Math.max(0,d-1)**2*14:d<2?140*(1-d/2)**2:-Math.max(0,d-6)**2*12;
+   const shift=drop?Math.max(0,d-1)**2*14:d<2?140*(1-d/2)**2:-(Math.max(0,d-6)**2)*12;
    this.theme.apply(this.taxi,car?'road_car_2':'road_car_1');
    this.taxi.setPosition(44*T+shift,7.64*T).setDisplaySize(37,16).setFlipX(!drop).setAlpha(Math.min(1,drop?5-d:10-d)).setVisible(true);
   }else if(!bus&&!s.progress.land.includes(5)&&(day||visit)){
