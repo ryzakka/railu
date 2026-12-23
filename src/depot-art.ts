@@ -24,6 +24,7 @@ export type DepotArt={
  group:Phaser.GameObjects.Group;
  yard?:RefinedYard;
  country?:RefinedCountry;
+ interior:Phaser.GameObjects.Image;
  roof:Phaser.GameObjects.Image;
  lamps:{sprite:Phaser.GameObjects.Image;glow:Phaser.GameObjects.Image}[];
 };
@@ -162,17 +163,18 @@ export function drawDepotArt(
   if(index>=0&&index<8)addLamp(depotEnd-2,row-1);
  }
  const workshopX=depotStart-.4,workshopY=workshopRow-3.72;
- image('workshop',workshopX,workshopY,-.35);
+ const interior=image('workshop',workshopX,workshopY,-.35);
  image('cart',depotStart+9.5,workshopRow-1.5,-.12);
  image('cart',depotStart+17.6,workshopRow+1.95,-.12);
  image('crates',depotStart+23.6,workshopRow-1.4,-.14);
  const roof=image('workshop_roof',workshopX,workshopY,800);
  const yard=graphics.active('yard')?new RefinedYard(scene,graphics,group,r.lanes.length):undefined;
  const country=graphics.active('country')?new RefinedCountry(scene,graphics,group,r.lanes.length,state.progress.level):undefined;
- return {group,roof,lamps,yard,country};
+ return {group,interior,roof,lamps,yard,country};
 }
 
 export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean,rain:boolean){
+ if(depot.yard)depot.interior.setAlpha(1-roof);
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
  depot.country?.update(elapsed,animate,dark,atmosphere&&rain);

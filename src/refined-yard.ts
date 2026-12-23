@@ -78,8 +78,7 @@ export class RefinedYard{
     group.add(scene.add.image(mid,base-4,tree).setScale(theme.scale(tree)).setOrigin(.5,1).setDepth(-.85));
    }
    const sprite=yardSprites[b.model];
-   const fallbackLight=b.model===5 ? .71 : b.model===1 ? .60 : .31;
-   const lightY=base-w*(overhead?sprite.light:fallbackLight);
+   const lightY=base-w*sprite.light;
    // The two towers have a continuous band of glass on their top floor.
    if(b.model===1||b.model===5){
     this.windows.push(glow(x,lightY,w*.9,overhead?w*.26:w*.45,b.model===5));

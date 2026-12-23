@@ -3,11 +3,11 @@ import type {DepotJob} from './depot.ts';
 // Water tank, signal box, engine shed, warehouse, boiler, control tower.
 // Positions are local to the bottom-centred sprites in the town sheet.
 export const yardSprites=[
- {model:18,light:0},{model:16,light:.37},{model:8,light:.13},
- {model:19,light:.18},{model:17,light:.16},{model:20,light:.27},
+ {model:18,light:0},{model:16,light:.27},{model:8,light:.34},
+ {model:19,light:.34},{model:17,light:.16},{model:20,light:.48},
 ];
 export function chimneyMouth(overhead:boolean,side:number){
- return overhead ? {x:.275+side*.085,y:.94} : {x:side*.16,y:.89};
+ return {x:.02+side*.115,y:overhead?.958:.966};
 }
 
 // The three main lines run across the full yard, including its lawn.

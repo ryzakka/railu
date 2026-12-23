@@ -1,5 +1,6 @@
 // Source cells are ordered for painting. Preserve the runtime IDs used by
 // the lot layouts, regardless of which sheet contains each sprite.
+import {shed,shops} from './refined-depot.mjs';
 import {execFileSync} from 'node:child_process';
 
 const sheets={
@@ -13,6 +14,7 @@ for(const [name,ids] of Object.entries(sheets)){
 }
 
 export function overheadSprite(id,w,h){
+ if(shops.includes(id))return shed(shops.indexOf(id),w,h);
  const {name,x,y}=cells.get(id);
  const source='art-source/refined/'+name+'.png';
  // Snap to a half-size grid before expanding to the release resolution.
