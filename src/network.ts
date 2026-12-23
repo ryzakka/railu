@@ -3,10 +3,10 @@ import type {City} from './regional.ts';
 import type {Rail,Service} from './railway.ts';
 export type Programme='visitors'|'connection'|'parcels';
 export type Outpost={level:number;programme:Programme;opened:number};
-export type Journey={name:string;to:string;sent:number;until:number;operator?:number;service:number};
+export type Journey={name:string;to:string;sent:number;until:number;service:number};
 export function departed(r:Rail,v:Service,now:number){
  const runs=r.enRoute??=[];
- runs.push({name:v.name,to:v.to,sent:now,until:now+Math.max(1,v.travel),operator:v.contractId,service:v.id});
+ runs.push({name:v.name,to:v.to,sent:now,until:now+Math.max(1,v.travel),service:v.id});
 }
 export function travelPosition(j:Journey,now:number){
  return Math.max(0,Math.min(1,(now-j.sent)/(j.until-j.sent)));

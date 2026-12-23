@@ -6,7 +6,7 @@ import {trafficPose} from './living-motion.ts';
 export function roadRate(s:State){
  const m=s.minute%1440;
  const crowd=Math.min(1,s.passengers.people.length/60);
- return (m>=360&&m<540||m>=960&&m<1140?.74:1)*(1-.27*crowd);
+ return (m>=360&&m<540||m>=960&&m<1140 ? .74 : 1)*(1-.27*crowd);
 }
 export function streetTransport(g:Phaser.GameObjects.Graphics,time:number,width:number,night:number){
  const ink=0x29273f,cream=0xffeed5;

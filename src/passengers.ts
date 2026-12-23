@@ -375,7 +375,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
   // A party waits in one place until both tickets are ready. Each rider
   // still walks through a real gate lane and occupies a separate cell.
   if(!partner.ticket)continue;
-  if((!trip||trip.phase==='waiting')&&p.scheduled-now>40){
+  if((!trip||trip.phase==='waiting')&&p.scheduled-now>(plannedLane(w.rail,svc,trip)>1?75:40)){
    const child=p.family?.role==='child';
    const parent=child?partner:p;
    const seats=w.items.filter(i=>i.kind==='bench'||i.kind==='premiumBench'||i.kind==='waitingSeatRow')
@@ -405,8 +405,10 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  let reached=go(p,g,t,now,occupancy);
  // A final dash on the platform still checks each occupied cell. Keep
  // the intermediate step so the renderer follows the actual path.
- if(!reached&&trip.phase==='stopped'&&p.walked&&p.pos.y===g.y&&p.path[0]?.y===g.y
-   &&Math.max(trip.since+trip.service.dwell,trip.meeting?.until??0)-now<7&&p.fatigue<80){
+ const remaining=Math.max(trip.scheduled+trip.service.dwell,trip.since+trip.service.dwell,trip.meeting?.until??0)-now;
+ const dash=trip.phase==='stopped'&&p.pos.y===g.y&&p.path[0]?.y===g.y&&remaining<7;
+ const distant=g.y>23&&p.pos.y>=21&&p.path.length+6>=remaining&&!p.appearance.startsWith('elder');
+ if(!reached&&p.walked&&(dash||distant)&&p.fatigue<80){
   const via=p.pos;
   reached=go(p,g,t,now,occupancy);
   if(p.pos!==via)p.sprintVia=via;
@@ -437,7 +439,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  // In rain, wait under cover for a little longer when the first
  // platform is close. Keep the full lead time for the island platforms.
  const shelter=w.progress?.weather==='rain'&&lead>33&&p.pos.y<=20&&plannedLane(w.rail,svc,trip)===1;
- const showPlatform=!!partner||!shelter&&(lead<=38||!!currentPlatformAdvice(p)&&lead<=46);
+ const showPlatform=!!partner||plannedLane(w.rail,svc,trip)>1&&lead<=75||!shelter&&(lead<=38||!!currentPlatformAdvice(p)&&lead<=46);
  if(showPlatform){
   const lane=w.rail.lanes.find(l=>l.id===plannedLane(w.rail,svc,trip));
   const target=lane&&svc?platform(w,{lane:lane.id,service:svc},p,boardingNav):undefined;

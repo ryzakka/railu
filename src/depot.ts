@@ -129,7 +129,7 @@ export function planCoupling(w:Wallet,id:number,op:Coupling):{issue:AssemblyIssu
  const loose=kind==='detach'?plan.berths:layoutDepot(r).berths;
  const storage=loose.find(b=>b.fleetId===undefined&&b.ids[0]===unit);
  if(!storage)return {issue:{code:'storage'}};
- const coupling={kind,unit,slot,shunter,storage:{x:storage.x,row:storage.row}};
+ const coupling={kind,unit,slot,...(shunter!==undefined?{shunter}:{}),storage:{x:storage.x,row:storage.row}};
  return {consist:plan.consist,job:{name:f.name,ids,fleetId:id,total,remaining:total,coupling}};
 }
 export function startCoupling(w:Wallet,id:number,op:Coupling){

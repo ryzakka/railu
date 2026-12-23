@@ -5,7 +5,7 @@ import {demand} from './regional';
 import {clock} from './state';
 import type {State} from './state';
 
-const points=[[65,52],[188,39],[319,55],[347,135],[321,213],[208,243],[72,220],[52,136],[126,100],[265,97],[261,182],[129,185]];
+const points=[[65,52],[188,39],[319,55],[339,135],[321,213],[208,243],[72,220],[56,136],[126,100],[265,97],[261,182],[129,185]];
 export function networkPanel(s:State,tr:Translate,save:()=>void,go:(route:string)=>void){
  const panel=windowPanel(tr('Jaringan antarkota','Rail network'),tr);
  const cities=s.regional.cities;

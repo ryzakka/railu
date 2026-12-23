@@ -6,8 +6,8 @@ export function collapsible(panel:HTMLElement,tr:Tr){
  if(!head||head.querySelector('.fold-panel'))return;
  let top=0;
  const toggle=action('−',()=>{
+  if(!panel.classList.contains('folded'))top=panel.scrollTop;
   const folded=panel.classList.toggle('folded');
-  if(folded)top=panel.scrollTop;
   panel.scrollTop=folded?0:top;
   label();
  },'fold-panel');

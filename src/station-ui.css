@@ -964,7 +964,7 @@
  position:absolute; transform:translate(-50%,-50%); margin:0;
 }
 #app .rail-panel .route-atlas button {
- min-height:25px; padding:3px 5px; font-size:clamp(10px,2.65vw,13px);
+ white-space:nowrap; min-height:25px; padding:3px 5px; font-size:clamp(10px,2.65vw,13px);
  background:#fffbdf; color:#3b4534; border:1px solid #ad996c; border-radius:5px;
  box-shadow:0 2px #83613869; min-width:0; width:auto;
 }
