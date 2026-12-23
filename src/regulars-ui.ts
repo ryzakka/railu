@@ -2,7 +2,7 @@ import {acceptFavour,favourReward,biographies,regulars,chapter,type Regular} fro
 import {el,action} from './presentation-ui';
 
 export function regularLetter(r:Regular,index:number,tr:(id:string,en:string)=>string,
- talk:(key:typeof regulars[number]['key'],copy:string,happy?:boolean)=>HTMLElement,read:()=>void,now:number,refresh:()=>void){
+ talk:(key:typeof regulars[number]['key'],copy:string,happy?:boolean)=>HTMLElement,read:()=>void,now:()=>number,refresh:()=>void){
  const profile=regulars[index];
  const article=el('article',undefined,'request-letter');
  const when=[Math.floor(r.minute/60),r.minute%60].map(n=>String(n).padStart(2,'0')).join(':');
@@ -25,11 +25,11 @@ export function regularLetter(r:Regular,index:number,tr:(id:string,en:string)=>s
   ][index];
   article.append(el('p',request));
   if(f?.done)article.append(el('strong',tr('Terima kasih! Hadiah masuk ke jurnal.','Thanks! Reward added to your journal.')));
-  else if(f&&f.until>now){
+  else if(f&&f.until>now()){
    const due=[Math.floor(f.until/60)%24,f.until%60].map(n=>String(n).padStart(2,'0')).join(':');
    article.append(el('strong',f.count+'/'+(index===0?2:1)+tr(' · Sebelum hari ',' · Before day ')+(1+Math.floor(f.until/1440))+' · '+due));
   }else article.append(action((f?tr('Coba lagi','Retry'):tr('Bantu','Help'))+' · 7 '+tr('hari','days')+' · ◉ '+favourReward,()=>{
-   acceptFavour(r,now);refresh();
+   acceptFavour(r,now());refresh();
   }));
  }
  return article;

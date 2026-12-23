@@ -91,12 +91,18 @@ export function hallLife(g:Phaser.GameObjects.Graphics,s:State,staff:Actors,elap
 
 // Rotating destination boards and service counters share the game clock.
 export function counterLife(g:Phaser.GameObjects.Graphics,s:State,t:number){
+ const busy=new Set<number>();
+ for(const p of s.passengers.people){
+  if(p.counter!==undefined&&p.phase==='ticket'&&p.serviceProgress>0)busy.add(p.counter);
+  if(p.shopId!==undefined&&p.shopProgress)busy.add(p.shopId);
+  if(p.visit?.progress)busy.add(p.visit.id);
+  if(p.diningTableId!==undefined&&p.seated)busy.add(p.diningTableId);
+ }
  for(const i of s.items){
   const k=i.kind;
   if(k!=='ticket'&&k!=='atm'&&k!=='ticketMachine'&&k!=='vendingDecor'&&k!=='infoDesk'&&k!=='diningTable')continue;
   const x=(i.x+catalog[k].w/2)*T,y=(i.y+catalog[k].h)*T;
-  const working=s.passengers.people.some(p=>p.counter===i.id&&p.phase==='ticket'&&p.serviceProgress>0||
-    p.shopId===i.id&&p.shopProgress||p.visit?.id===i.id&&p.visit.progress||p.diningTableId===i.id&&p.seated);
+  const working=busy.has(i.id);
   const ink=0x28263d;
   if(k==='ticket'||k==='infoDesk'){
    const u=x-12;

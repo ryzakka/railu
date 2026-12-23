@@ -2,7 +2,7 @@ import {standings,networkDemand} from './league.ts';
 import {activeEvent} from './season.ts';
 import {benefit,type Outpost} from './network.ts';
 import {identityDemand} from './station-identity.ts';
-import {settlement,districtDemand} from './districts.ts';
+import {settlement,localDemand} from './districts.ts';
 import {saveDeparture} from './departure-report.ts';
 import {
   allowsCargo, allowsPassengers, addService, cities, isCargoCar, length,
@@ -151,7 +151,7 @@ export function migrateRegional(r:Regional,rail:Rail,minute:number,level=1,world
  else if(world&&campaignStatus(world).completedStages===2)refreshOffers({...world,regional:r},minute);
  r.lastTick=Math.min(r.lastTick??minute,Math.floor(minute));return r;
 }
-export function demand(w:RegionWorld,city:string){const c=w.regional?.cities.find(c=>c.name===city),day=Math.floor(w.minute/1440),weekend=day%7>=5,seasonal=day===0?1:1+(weekend?(c?.tourism??50)-50:((c?.industry??50)-50))/250+((day+cities.indexOf(city))%5-2)*.035;return c?Math.max(.5,Math.min(2.5,(1+.8*c.served/(350+c.served)+(c.economy-50)/250)*seasonal*networkDemand(w,city)*(1+(activeEvent(w.progress,w.minute)?.extra??0)/100)*eventMultiplier(day,city)*(districtDemand(w.progress?.book?.city?.districts,w.minute)+.03*settlement(w.progress?.book?.city?.districts).tier)*identityDemand(w.progress?.book?.city,day)*(1+benefit(c,'visitors')*.05))):1;}
+export function demand(w:RegionWorld,city:string){const c=w.regional?.cities.find(c=>c.name===city),day=Math.floor(w.minute/1440),weekend=day%7>=5,seasonal=day===0?1:1+(weekend?(c?.tourism??50)-50:((c?.industry??50)-50))/250+((day+cities.indexOf(city))%5-2)*.035;return c?Math.max(.5,Math.min(2.5,(1+.8*c.served/(350+c.served)+(c.economy-50)/250)*seasonal*networkDemand(w,city)*(1+(activeEvent(w.progress,w.minute)?.extra??0)/100)*eventMultiplier(day,city)*(localDemand(w.progress?.book?.city?.districts,w.minute)+.03*settlement(w.progress?.book?.city?.districts).tier)*identityDemand(w.progress?.book?.city,day)*(1+benefit(c,'visitors')*.05))):1;}
 function emptyFinance():ContractFinance{return {serviceIncome:0,qualityAdjustment:0,handlingIncome:0,handlingCost:0,cargoCost:0,penalties:0,settledTrips:0,handledUnits:0};}
 export function contractFinanceTotals(c:Pick<Contract,'finance'>):ContractFinanceTotals{const f=c.finance??emptyFinance(),income=f.serviceIncome+f.qualityAdjustment+f.handlingIncome,cost=f.handlingCost+(f.cargoCost??0)+f.penalties;return {income,cost,net:income-cost};}
 export function contractEconomics(o:Pick<ContractOffer,'fee'|'windows'|'durationDays'|'category'|'freight'>){

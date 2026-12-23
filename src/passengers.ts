@@ -199,6 +199,9 @@ function routeThroughGate(p:Passenger,gate:Facility|undefined,t:Topology,now:num
 }
 
 function make(ps:PassengerState,v:Service,scheduled:number,now:number,kind:Passenger['kind'],pos:Cell):Passenger {const id=ps.nextId++;const personality=personalities[id%personalities.length];return {id,appearance:travellerLook(id,scheduled,appearances[id%appearances.length]),kind,personality,origin:v.from,destination:v.to,serviceId:v.id,scheduled,phase:kind==='arrival'?'wait':'ticket',...(kind==='arrival'?{localUntil:now+55}:{}),events:[{at:now,reason:kind==='arrival'?'alighted':'entered'}],pos:{...pos},prev:{...pos},dir:'south',path:[],routeVersion:'',ticket:kind==='arrival',paid:0,serviceProgress:0,satisfaction:85,hunger:20+id%60,fatigue:20+id%65,thirst:25+(id*7)%65,budget:100+Math.max(0,v.fare)+(kind==='visitor'?id%5*10:0),emotion:kind==='arrival'?'alighting':'ticket_need',seated:false,walked:false,spawned:now};}
+// Routes share a door layout. Check mutable consists and platform changes
+// without retaining discarded saves or creating a mock trip per traveller.
+const layouts=new WeakMap<Service,{key:string;doors:Cell[]}>();
 function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav=topology(w)):Cell|undefined {
  const l=servicePlatform(w.rail,t.service,t.lane);
  if(!l||!platformFits(l,t.service.cars))return;
@@ -221,8 +224,14 @@ function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav
  // In larger stations spread solo travellers along either side of a
  // door, leaving the centre clear for alighting. Keep families together.
  if(w.progress?.book&&(w.progress.level??1)>=2){
-  const doors=doorTargets({...t,phase:'stopped',id:0,scheduled:p.scheduled,since:0},l)
-   .filter(d=>d.x>=platformStart(l)&&d.x<platformStart(l)+l.platform);
+  const key=[l.row,platformStart(l),l.platform,t.service.direction,t.service.pass,...t.service.cars].join('/');
+  let layout=layouts.get(t.service);
+  if(layout?.key!==key){
+   const doors=doorTargets({...t,phase:'stopped',id:0,scheduled:p.scheduled,since:0},l)
+    .filter(d=>d.x>=platformStart(l)&&d.x<platformStart(l)+l.platform);
+   layouts.set(t.service,layout={key,doors});
+  }
+  const {doors}=layout;
   if(doors.length){
    const j=Math.floor(p.id/doors.length),d=doors[p.id%doors.length];
    const x=Math.round(d.x)+(j%2?1:-1)*(1+Math.floor(j/2)%2);

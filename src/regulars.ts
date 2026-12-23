@@ -45,7 +45,7 @@ export function introduce(w:PassengerWorld,start:number){
 }
 export function acceptFavour(r:Regular,now:number){
  if(r.rides<1||r.favour?.done||(r.favour?.until??-1)>now)return false;
- r.favour={until:now+7*1440,count:0};
+ r.favour={until:Math.floor(now)+7*1440,count:0};
  return true;
 }
 export function recordRegular(w:PassengerWorld,p:Passenger,result:string,now=w.minute??w.passengers.lastTick){

@@ -1,3 +1,4 @@
+import {challengeAvailable} from './through-traffic';
 import {standings,choosePact,activePact} from './league';
 import {action,el} from './presentation-ui';
 import {regulars} from './regulars';
@@ -51,12 +52,11 @@ export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void,change
   if(pact)deal.append(el('p',pact.kind==='partner'?partner:challenge+' · '+Math.min(3,pact.days.length)+'/3'));
   else{
    const choose=(kind:'partner'|'challenge')=>{
-    if(choosePact(s,kind,week))changed();
+    if((kind!=='challenge'||challengeAvailable(s))&&choosePact(s,kind,week))changed();
     go('voices');
    };
    deal.append(action(partner,()=>choose('partner')));
-   const days=7-Math.floor(s.minute/1440)%7;
-   if(days>=3)deal.append(action(challenge,()=>choose('challenge')));
+   if(challengeAvailable(s))deal.append(action(challenge,()=>choose('challenge')));
    else deal.append(el('small',tr('Tantangan dibuka lagi pekan depan.','Challenges reopen next week.')));
   }
   panel.append(deal);

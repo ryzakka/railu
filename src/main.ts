@@ -913,7 +913,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   }
   this.time.delayedCall(0,()=>status(result==='departure'
    ?tr('Kereta telah berangkat. Waktu dijeda.','The train departed. Time is paused.')
-   :result==='wave'?tr('Gelombang penumpang dimulai. Waktu dijeda.','Riders are arriving. Time paused.')
+   :result==='wave'?tr('Menjelang arus penumpang. Waktu dijeda.','Passenger arrival window. Time paused.')
    :result==='occasion'?tr('Acara dimulai. Waktu dijeda.','The event has started. Time is paused.')
    :result==='renewal'
     ?tr('Perpanjangan siap ditinjau. Ketuk jam untuk membukanya.','A renewal offer is ready. Tap the clock to open it.')

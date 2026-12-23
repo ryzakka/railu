@@ -63,10 +63,20 @@ export function windowFor(slot:Slot){
  return {start:slot.at-lead,lead,duration:west+east,deadline:slot.at-lead+30};
 }
 // Tag one available path, preserving the timetable and the player's signals.
+function availableSlot(row:Slot,minute:number){
+ return !row.used&&!row.result&&!row.special&&windowFor(row).start>=minute;
+}
+export function challengeAvailable(s:State){
+ const day=Math.floor(s.minute/1440),t=s.rail.traffic;
+ if(day%7!==4)return day%7<4;
+ // On Friday the last three visits require an unused slot today.
+ const slots=t?.day===day?t.slots:trafficPlan(day,s.progress.level,t?.frequency??'normal');
+ return slots.some(row=>availableSlot(row,s.minute));
+}
 function nominate(s:State,t:Traffic){
  const pact=activePact(s);
  if(!pact||t.slots.some(slot=>slot.operator)||pact.days.includes(t.day))return;
- const slot=t.slots.find(row=>!row.used&&!row.result&&!row.special&&windowFor(row).start>=s.minute);
+ const slot=t.slots.find(row=>availableSlot(row,s.minute));
  if(slot)slot.operator=pact.city;
 }
 export function prepareTraffic(s:State,frequency?:Frequency){

@@ -90,14 +90,21 @@ export function districtDemand(plan:DistrictPlan|undefined,minute:number){
  if(!plan)return 1;
  const m=minute%1440;
  const peak=m>=360&&m<540||m>=960&&m<1140;
- const bonus=peak?plan.tenants?.homes:plan.tenants?.junction;
- return 1+.06*(peak?plan.levels.homes:plan.levels.junction)+(bonus?.03:0);
+ return 1+.06*(peak?plan.levels.homes:plan.levels.junction);
+}
+
+// A local business adds half a growth step, up to the existing district cap.
+export function localDemand(plan:DistrictPlan|undefined,minute:number){
+ const base=districtDemand(plan,minute);
+ const m=minute%1440;
+ const district=m>=360&&m<540||m>=960&&m<1140?'homes':'junction';
+ return plan?.tenants?.[district]?Math.min(1.18,base+.03):base;
 }
 
 // Separate the extra visitors from the existing 40-minute visitor cadence.
 export function marketVisit(plan:DistrictPlan|undefined,minute:number){
  const m=minute%1440;
- if(plan?.tenants?.market&&(m===730||m===1090))return true;
+ if(plan?.tenants?.market&&plan.levels.market<3&&(m===730||m===1090))return true;
  return !!plan&&m>=500&&m<500+240*plan.levels.market&&(m-500)%120===0;
 }
 

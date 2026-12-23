@@ -1048,3 +1048,8 @@
 #app .commerce-panel[data-view=finance] .game-workspace{background:repeating-linear-gradient(transparent 0 23px,#577d8517 23px 24px);border-left:3px double #ae492f66;padding-left:9px}
 #app .rail-panel.voices .voice-list .post-note{border:4px solid transparent;border-image:none;background:linear-gradient(#fff9e6,#fff8de) padding-box,repeating-linear-gradient(135deg,#b95033 0 7px,#fff5da 7px 14px,#317e86 14px 21px,#fff5da 21px 28px) border-box;padding:11px}
 #app .journal .medal-grid .medal[data-state=paid]{background:radial-gradient(ellipse at top,#ffefad,#eabc6c);border:3px double #805026;box-shadow:0 4px #935431}
+
+.rail-panel .schedule-editor:not([data-opening]){grid-template-columns:minmax(0,1fr)}
+.rail-panel .schedule-editor>*{min-width:0}
+.rail-panel .schedule-editor>label>select,
+.rail-panel .schedule-editor>label>input:not([type=checkbox]){min-width:0;width:100%;max-width:100%}

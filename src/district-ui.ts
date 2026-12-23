@@ -19,7 +19,7 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
  const census=el('div',undefined,'city-tally');
  const trade=el('details');
  trade.append(el('summary',tr('Usaha warga di sekitar stasiun','Local businesses')),
-  el('small',tr('Dua hari berturut-turut mencapai sasaran kawasan membuka usaha. Dua hari gagal menutupnya sementara.','Meeting district goals twice in a row opens a business. Two consecutive misses temporarily close it.')));
+  el('small',tr('Dua hari berturut-turut mencapai sasaran kawasan membuka usaha. Dua hari gagal menutupnya sementara. Batas tiap kawasan tetap +18% atau 6 kunjungan sehari.','Meeting district goals twice in a row opens a business. Two consecutive misses temporarily close it. Capped at +18% or 6 visits per district daily.')));
  for(const k of districts){
   const label=k==='homes'?tr('Bengkel sepeda · +3% saat sibuk','Bike shop · +3% at peak'):
    k==='junction'?tr('Penginapan · +3% di luar jam sibuk','Inn · +3% off peak'):tr('Kios buah · kunjungan 12.10 dan 18.10','Fruit stand · visits at 12:10 and 18:10');

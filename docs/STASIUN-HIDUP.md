@@ -224,3 +224,32 @@ Mulai satu proyek di **Tugas → Cerita → Warta Kota** pada level 2. Buka **Ka
 Di **Suara warga**, nilai tujuh hari terakhir berasal dari kepuasan (50%), ketepatan waktu (25%) dan keberhasilan naik (25%). Angka di samping setiap indikator menunjukkan ukuran sampelnya. Kartu komentar menampilkan hingga enam contoh berbeda dari 40 kunjungan terakhir. Simpanan lama mulai mengumpulkan komentar pada kunjungan baru.
 
 Liga terbuka mulai level 2 setelah ada 20 penilaian, tiga perjalanan dan sepuluh calon penumpang dalam tujuh hari. Skor pesaing mengikuti kegiatan ekonomi, industri, wisata dan layanan ke kota masing-masing. Saat memimpin, sisakan satu slot kontrak dan peron yang cocok. Periksa penawaran **Lintas Juara** setelah pembaruan pukul 06.00. Undangan berlaku hingga akhir pekan gim, paling banyak satu per pekan. Imbalan sudah termasuk bonus 25%.
+
+## Dari halaman ke pintu gerbong
+
+| Halaman dan peron | Papan kedatangan | Pesanan truk |
+|---|---|---|
+| ![Arus penumpang saat hujan](kota/arus-penumpang.png) | ![Pilih kereta dari papan kedatangan](kota/papan-kedatangan.png) | ![Air mineral dalam perjalanan](kota/pasokan-truk.png) |
+
+### Coba satu perjalanan
+
+1. Ketuk jam dan pilih **Ke awal arus penumpang**. Waktu dijeda 84 menit gim sebelum kedatangan berikutnya yang memenuhi syarat. Penumpang datang bertahap. Kalau arus sudah dimulai, tombol mengarah ke kesempatan berikutnya.
+2. Ketuk loket atau mesin tiket. Bandingkan jarak masuk dan perjalanan ke peron penumpang pertama. Saat memindahkan loket, titik kuning menunjukkan jalur masuk dan titik hijau menunjukkan jalan ke peron. Merah menandai petak yang ditempati sedikitnya dua orang. Angka dalam kurung adalah selisih waktu jalan kaki, di luar antrean dan pelayanan. Di layar sentuh, ketuk lokasi yang sama lagi untuk memindahkan.
+3. Ketuk **Kereta** lalu pilih baris kedatangan. Periksa hari layanan sebelum mengubah jadwal. Jadwal terkunci selama perjalanan atau penumpangnya masih aktif.
+4. Ketuk kereta penumpang yang sedang berhenti untuk menunda keberangkatan tiga menit, maksimal sekali per perjalanan. Perhitungkan risiko terlambat dan waktu pemakaian jalur. Jadwal rutin tetap sama.
+5. Ketuk saldo untuk melihat **Buku kas**, hati untuk membaca **Suara warga**, atau nama stasiun untuk membuka identitas dan album.
+
+Di jam sepi, warga bisa duduk menunggu jemputan tanpa menambah penjualan tiket maupun ulasan. Mulai level 2, sebagian penumpang yang tiba lebih awal berjalan dari kendaraan menuju pintu masuk. Di peron, keluarga tetap bersama sementara penumpang lain menyebar di sisi pintu gerbong.
+
+Dalam tema **Refined**, perhatikan gerak penumpang yang melirik jam, pegawai yang memandu atau berbincang saat istirahat, aktivitas meja layanan, dan burung yang terbang saat kereta datang. Acara kota membawa umbul-umbul atau lampion. Denah depo membantu mencari rangkaian. Warna kusam pada unit parkir menunjukkan perlunya pencucian. Troli perkakas, lampu inspeksi dan selang mengiringi pekerjaan di bengkel.
+
+### Pilihan pengelola
+
+- **Bisnis → Pasokan → Pemasok** menyediakan truk untuk pesanan mendesak. Muatan maksimal 30 unit per keranjang. Ongkir 2 koin per unit sudah termasuk dalam harga. Ruang gudang langsung dicadangkan. Setelah 90 menit gim, sopir membongkar di gudang dan petugas dapat mendistribusikan barang ke toko.
+- **Tugas → Cerita → Kawasan** menampilkan usaha warga. Capai sasaran kawasan dua hari berturut-turut agar usaha buka kembali. Dua hari berturut-turut di bawah sasaran membuatnya tutup sementara. Bengkel sepeda menambah permintaan jam sibuk dan penginapan menambah permintaan di luar jam sibuk, masing-masing hingga 3 poin persentase. Batas bonus kawasan tetap 18%. Kios buah menarik calon pembeli pukul 12.10 dan 18.10 selama pasar belum mencapai enam kunjungan tambahan per hari. Toko harus buka dan memiliki stok.
+- **Tugas → Surat → Sahabat** menawarkan bantuan setelah perjalanan pertama pelanggan tetap. Arman ingin naik dua kali, Ayu ingin naik dengan kepuasan minimal 80, dan Bu Sri perlu duduk sebelum naik. Beri waktu tujuh hari sejak menekan **Bantu**. Permintaan kedaluwarsa bisa dicoba lagi. Setiap tokoh memberi 75 koin sekali melalui **Hadiah terkumpul**.
+- **Suara warga → Mitra lintas** menawarkan dua pilihan mulai level 2. Kerja sama meningkatkan permintaan ke kota mitra sebesar 8%. Tantangan memberi 180 koin setelah tiga kereta mitra selesai melintas pada hari berbeda dalam satu pekan. Pilihannya berlaku sampai akhir pekan. Satu slot lintas yang tersedia per hari diberi nama mitra dan rangkaian merah krem. Dalam mode manual, izin lintas tetap diperlukan.
+
+### Mengukur jam sepi
+
+Jalankan `node --experimental-strip-types scripts/playthrough.mjs --quiet-hours` untuk menghitung menit tanpa penumpang, pengunjung, atau kereta aktif pada hari kedua pukul 06.00–22.00. Dalam skenario dua kontrak rekomendasi, angka ini turun dari 217 menit pada revisi `29b4316` menjadi 85 menit. Jadwal kedua kereta tetap sama. Indikator ini mengukur aktivitas yang terlihat. Waktu antarkeberangkatan dapat lebih panjang.

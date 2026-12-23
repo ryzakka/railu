@@ -29,7 +29,13 @@ export function watchService(s:State,serviceId:number):TimeGoal|undefined{
 
 // Riders start arriving 84 game minutes before their service.
 export function nextWaveGoal(s:State):TimeGoal|undefined{
- const next=nextArrival(s.rail.services.filter(v=>allowsPassengers(v)&&!v.pass),s.minute+85);
+ const next=nextArrival(s.rail.services.filter(v=>{
+  if(!allowsPassengers(v)||v.pass)return false;
+  const contract=s.regional.contracts.find(c=>c.id===v.contractId);
+  if(!contract)return true;
+  const at=nextArrival([v],Math.floor(s.minute)+85)?.at;
+  return contract.status==='active'&&at!==undefined&&at<(contract.endAt??contract.end);
+ }),Math.floor(s.minute)+85);
  if(!next)return;
  const at=next.at-84;
  return {kind:'wave',at,deadline:at+1};
