@@ -94,6 +94,23 @@ function fleet(){
  };
  if(!f){
   content.append(el('h3',tr('Rangkaian milikmu','Your train sets')));
+  if(r.depot){
+   const map=el('details');map.className='yard-chart';map.open=r.fleet.length>0;
+   map.append(el('summary',tr('Denah parkir depo','Depot parking map')));
+   const {berths}=layoutDepot(r);
+   for(let n=1;n<=r.depot.parking;n++){
+    const slot=berths.find(b=>b.fleetId!==undefined&&b.track===n);
+    const fleet=r.fleet.find(f=>f.id===slot?.fleetId);
+    const line=button('P'+n+'  ·  '+(fleet?fleet.name+'  ·  '+currentStatus(fleet.id):tr('Kosong','Free')),()=>{
+     if(fleet){fleetDetail=fleet.id;render();panel.scrollTop=0;}
+     else world?.focusDepot();
+    });
+    if(fleet&&parkedFleet(r,fleet.id))line.append(trainStrip(fleetPictures(fleet)));
+    line.disabled=!fleet&&!world;
+    map.append(line);
+   }
+   content.append(map);
+  }
   for(const train of r.fleet){
    const item=trainCard(train.name,`${currentStatus(train.id)} · ${capacity(train.cars)} ${tr('kursi','seats')}`,
     fleetPictures(train),()=>{fleetDetail=train.id;render();panel.scrollTop=0;});
@@ -388,6 +405,18 @@ function schedule(){
    tile(tr('Kedatangan berikutnya','Next arrival'),current?time(current.at):'—',current?(Math.floor(current.at/1440)>Math.floor(s.minute/1440)?tr('Hari ','Day ')+(Math.floor(current.at/1440)+1)+' · ':'')+current.service.name:undefined));
   if(refined&&current)overview.append(trainStrip(fleetPictures(current.service)));
   content.append(overview);
+  const board=el('div');board.className='split-board';
+  const arrivals=r.services.filter(v=>v.enabled).map(v=>nextArrival([v],r.lastTick))
+   .filter(v=>v!==undefined).sort((a,b)=>a.at-b.at).slice(0,3);
+  for(const arrival of arrivals){
+   const {at,service}=arrival;
+   const row=button('',()=>{editingSchedule=service.id;newSchedule=false;render();panel.scrollTop=0;});
+   const day=Math.floor(at/1440)-Math.floor(s.minute/1440);
+   row.append(el('strong',time(at)),el('span',service.to+' · '+service.name),
+    el('small',day===0?tr('Hari ini','Today'):day===1?tr('Besok','Tomorrow'):'+'+day+tr(' hari',' days')));
+   board.append(row);
+  }
+  content.append(board);
  }
  if(r.fleet.length){const add=button(tr('+ Buat jadwal armada pribadi','+ Create owned-train timetable'),()=>{newSchedule=true;editingSchedule=undefined;render();});add.className='game-primary';content.append(add);}
  if(empty){

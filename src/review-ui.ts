@@ -49,6 +49,7 @@ export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void){
   const note=el('article',undefined,'game-profile');
   const {day,time}=clock({...s,minute:r.at});
   const name=r.regular===undefined?tr('Pengunjung #','Visitor #')+r.person:regulars[r.regular]?.name;
+  note.classList.add('post-note');
   note.append(el('strong','★ '+Math.max(1,Math.round(r.score/20))+' / 5 · '+name),
    el('p','“'+tr(remarks[r.key][0],remarks[r.key][1])+'”'),el('small',tr('Hari ','Day ')+day+' · '+time));
   if(r.key.startsWith('ticket_')||r.key==='long_queue')

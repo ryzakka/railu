@@ -1030,3 +1030,21 @@
 #app header [role=button]:is(:hover,:focus-visible){outline:2px solid #ffcf73;outline-offset:-2px;border-radius:7px}
 #app:has(.map-actions) :is(.operations-hud,.task-shortcuts){visibility:hidden}
 #app .walk-study{background:#133e40;color:#ffecb3;border-radius:7px;padding:9px;font-size:14px}
+
+/* Enamel station boards, stamped letters and crew passes. */
+#app .rail-panel .split-board{margin:.5rem 0;border:3px solid #214843;padding:3px;background:#102e33;border-radius:7px;box-shadow:0 2px #c49243}
+#app .rail-panel .split-board button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;background:linear-gradient(#214546 49%,#142e33 50%,#183c40 54%);color:#fff9dc;padding:8px;border:0;border-radius:2px;text-align:left;box-shadow:0 1px #0a2224}
+#app .rail-panel .split-board button:hover{outline:2px solid #efbb54}
+#app .rail-panel .split-board strong{font:700 16px monospace;color:#ffce6c}
+#app .rail-panel .split-board span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rail-panel .split-board small{color:#b0e9d3}
+#app .rail-panel .yard-chart{background:#163a44 repeating-linear-gradient(90deg,transparent 0 15px,#ffffff09 15px 16px);color:#fff4d0;padding:10px;border-radius:9px}
+#app .rail-panel .yard-chart summary{color:#faeabd;cursor:pointer}
+#app .rail-panel .yard-chart button{display:block;width:100%;margin-top:6px;text-align:left;overflow:hidden;white-space:normal}
+#app .operator-seal{display:block;margin:3px 3px 10px auto;width:fit-content;max-width:95%;overflow-wrap:anywhere;font:700 13px monospace;border:3px double currentColor;padding:5px 8px;color:#a9442d;border-radius:5px;transform:rotate(-2deg);text-transform:uppercase}
+#app .rail-panel .crew-pass{position:relative;padding:29px 10px 10px;border:1px solid #b29b6a;border-radius:8px;background:linear-gradient(#195957 23px,#fff3cc 23px);flex-wrap:wrap}
+#app .crew-pass:before{content:attr(data-badge);position:absolute;top:4px;left:10px;color:#ffeaab;font:bold 13px monospace;letter-spacing:2px}
+#app .rail-panel .crew-pass img{background:#b6dbcb;border:2px solid white;border-radius:6px}
+#app .commerce-panel[data-view=finance] .game-workspace{background:repeating-linear-gradient(transparent 0 23px,#577d8517 23px 24px);border-left:3px double #ae492f66;padding-left:9px}
+#app .rail-panel.voices .voice-list .post-note{border:4px solid transparent;border-image:none;background:linear-gradient(#fff9e6,#fff8de) padding-box,repeating-linear-gradient(135deg,#b95033 0 7px,#fff5da 7px 14px,#317e86 14px 21px,#fff5da 21px 28px) border-box;padding:11px}
+#app .journal .medal-grid .medal[data-state=paid]{background:radial-gradient(ellipse at top,#ffefad,#eabc6c);border:3px double #805026;box-shadow:0 4px #935431}

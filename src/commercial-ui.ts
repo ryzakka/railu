@@ -55,7 +55,7 @@ export function commercialPanel(s:State,lang:string,onChange:()=>void,onClose:()
  function render(){refreshShops=undefined;const c=s.commerce,scroll=panel.scrollTop;panel.dataset.view=tab;body.replaceChildren();const supply=['order','stock','cargo'].includes(tab);
   tabs.hidden=!supply;
   if(supply)pagePicker(tabs,[['order',tr('Pemasok','Suppliers')],['stock',tr('Gudang','Warehouse')],['cargo',tr('Pengiriman','Deliveries')]],tab,k=>{tab=k;msg.textContent='';panel.scrollTop=0;render();},lang);
-  title.textContent=tab==='finance'?tr('Keuangan','Finance'):supply?tr('Pasokan','Supplies'):tr('Toko','Shops');
+  title.textContent=tab==='finance'?tr('Buku kas','Cashbook'):supply?tr('Pasokan','Supplies'):tr('Toko','Shops');
   summary.textContent=['order','stock','cargo'].includes(tab)
  ?`${tr('Dana','Funds')} ${fmt(s.money)} · ${tr('Gudang','Warehouse')} ${warehouseUsed(c)}/${c.capacity}`
  :'';
