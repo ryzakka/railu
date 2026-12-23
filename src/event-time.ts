@@ -7,6 +7,7 @@ import type {State} from './state.ts';
 export const eventSpeed=30;
 
 export type TimeGoal=
+ |{kind:'wave';at:number;deadline:number}
  |{kind:'operator';at:number;deadline:number;jobAt:number}
  |{kind:'watch';at:number;deadline:number;serviceId:number;scheduled:number}
  |{kind:'occasion';at:number;deadline:number}
@@ -24,6 +25,14 @@ export function watchService(s:State,serviceId:number):TimeGoal|undefined{
  if(!live&&contract&&(contract.status!=='active'||scheduled>=(contract.endAt??contract.end)))return;
  const at=scheduled+service.dwell;
  return {kind:'watch',serviceId,scheduled,at,deadline:Math.max(s.minute,at)+180};
+}
+
+// Riders start arriving 84 game minutes before their service.
+export function nextWaveGoal(s:State):TimeGoal|undefined{
+ const next=nextArrival(s.rail.services.filter(v=>allowsPassengers(v)&&!v.pass),s.minute+85);
+ if(!next)return;
+ const at=next.at-84;
+ return {kind:'wave',at,deadline:at+1};
 }
 
 export function nextDepartureGoal(s:State):TimeGoal|undefined{
@@ -69,6 +78,7 @@ export function timeGoalResult(s:State,goal:TimeGoal){
  }
  // Only interrupt unrelated jumps for a request explicitly pinned by the player.
  if(job?.status==='offer'&&s.progress.book?.pin===jobPin(job)&&s.minute===job.deadline-10)return 'operator';
+ if(goal.kind==='wave'&&s.minute>=goal.at)return 'wave';
  if(goal.kind==='watch'){
   if(findDeparture(s.rail,goal.serviceId,goal.scheduled))return 'watch';
   if(!s.rail.services.some(v=>v.id===goal.serviceId&&v.enabled)&&!s.rail.trips.some(t=>t.service.id===goal.serviceId))return 'timeout';

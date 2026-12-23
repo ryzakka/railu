@@ -245,7 +245,7 @@ function startTimeGoal(goal:TimeGoal){
   refreshEventClock();
   speed=eventSpeed;
   refreshSpeed();
-  status(goal.kind==='operator'?tr('Menuju tugas operator…','Approaching the assignment…'):goal.kind==='watch'?tr('Memantau layanan yang sama…','Following this service…'):goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
+  status(goal.kind==='wave'?tr('Menjelang kedatangan penumpang…','Approaching the next wave…'):goal.kind==='operator'?tr('Menuju tugas operator…','Approaching the assignment…'):goal.kind==='watch'?tr('Memantau layanan yang sama…','Following this service…'):goal.kind==='occasion'?tr('Menuju awal acara…','Fast-forwarding to the event…'):goal.kind==='departure'?tr('Menuju keberangkatan berikutnya…','Fast-forwarding to the next departure…'):tr('Menuju penawaran perpanjangan…','Fast-forwarding to the renewal offer…'));
 }
 function openEventTime(){
  const alreadyOpen=!!app.querySelector('#event-time-menu');
@@ -893,6 +893,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   }
   this.time.delayedCall(0,()=>status(result==='departure'
    ?tr('Kereta telah berangkat. Waktu dijeda.','The train departed. Time is paused.')
+   :result==='wave'?tr('Gelombang penumpang dimulai. Waktu dijeda.','Riders are arriving. Time paused.')
    :result==='occasion'?tr('Acara dimulai. Waktu dijeda.','The event has started. Time is paused.')
    :result==='renewal'
     ?tr('Perpanjangan siap ditinjau. Ketuk jam untuk membukanya.','A renewal offer is ready. Tap the clock to open it.')

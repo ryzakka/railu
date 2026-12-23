@@ -15,6 +15,7 @@ export function pastime(p:Passenger){
  if(!p.seated&&/photographer|tourist/.test(p.appearance))return 'photo';
 }
 export function routine(p:Passenger,minute:number){
+ if(p.neighbour)return p.phase==='exit'?['Pulang','Going home']:['Menunggu jemputan','Waiting for a lift'];
  if(p.visit?.kind==='prayerRoom')return ['Ke musala','Visiting the prayer room'];
  if(p.visit?.kind==='atm')return ['Menarik uang','Withdrawing cash'];
  if(p.visit?.kind==='clinic')return ['Berobat','Receiving care'];
