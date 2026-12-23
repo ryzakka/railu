@@ -4510,6 +4510,51 @@
       "path": "./assets/refined/town_reeds.png",
       "w": 288,
       "h": 288
+    },
+    "town_containers": {
+      "path": "./assets/refined/town_containers.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_tank": {
+      "path": "./assets/refined/town_tank.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_sleepers": {
+      "path": "./assets/refined/town_sleepers.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_pickup": {
+      "path": "./assets/refined/town_pickup.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_stop": {
+      "path": "./assets/refined/town_stop.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_cart": {
+      "path": "./assets/refined/town_cart.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_pier": {
+      "path": "./assets/refined/town_pier.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_canoe": {
+      "path": "./assets/refined/town_canoe.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_gazebo": {
+      "path": "./assets/refined/town_gazebo.png",
+      "w": 288,
+      "h": 288
     }
   },
   "fitting_atm": {

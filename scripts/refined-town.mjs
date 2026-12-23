@@ -22,6 +22,12 @@ export function overheadSprite(id,w,h){
 }
 
 export function buildTown(save){
+ const props=sheet('perkakas');
+ for(const [i,name] of ['containers','tank','sleepers','pickup','stop','cart','pier','canoe','gazebo'].entries()){
+  // The tip of the bow reaches into the first cell of the last row.
+  const cell=i===6?[0,836,385,418]:i===7?[385,836,451,418]:i;
+  save('town','town_'+name,props(cell,288,288,{tone:79}),true);
+ }
  save('town','town_coffee',home(5,288,288,{tone:81}),true);
  for(const [i,name] of ['bakery','flowers','news'].entries())
   save('town','town_'+name,city(urban(3+i),288,288,{tone:80}),true);

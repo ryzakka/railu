@@ -26,7 +26,23 @@ export class RefinedYard{
   const stores=scene.add.graphics().setDepth(-.80);
   group.add(stores);
   const y=(workshopRow-2)*T;
-  for(let i=0;i<5;i++){
+  if(theme.active('town')){
+   // Leave a service lane between the loading bays and the workshop track.
+   for(const [offset,name,w] of [
+    [28,'sleepers',57],[32,'sleepers',50],[39,'pickup',47],
+    [47,'tank',76],[57,'containers',66],[62,'containers',62]
+   ] as const){
+    const x=(depotStart+offset)*T;
+    stores.fillStyle(0x594f51,.36).fillRect(x-w/2-4,y-20,w+8,28);
+    stores.fillStyle(0x30283a,.3).fillEllipse(x+4,y-2,w+7,15);
+    stores.fillStyle(ink).fillRect(x-w/2,y+3,w,5);
+    for(let i=3;i<w-4;i+=9){
+     for(let j=0;j<5;j++)stores.fillStyle(gold).fillRect(x-w/2+i-j+2,y+3+j,4,1);
+    }
+    group.add(scene.add.image(x,y,theme.key('town_'+name)).setOrigin(.5,1)
+     .setDisplaySize(w,w).setDepth(-.78));
+   }
+  }else for(let i=0;i<5;i++){
    const x=(depotStart+[26,33,42,51,59][i])*T;
    if(i===2){
     for(let j=0;j<3;j++){
