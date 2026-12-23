@@ -124,6 +124,14 @@ export class RefinedCountry{
    const shopfront=shop?(y>=55?'bakery':x>84?(y>upper?'news':'flowers'):lot.model):lot.model;
    const key=theme.key(town?'town_'+shopfront:'country_'+model);
    const footprint=town?lot.size:width;
+   if(town){
+    // A broken ochre verge and worn centre strip tie the door to its street.
+    for(let k=0;k<24;k++){
+     const u=x*T+(terrainHash(k,x)-.5)*footprint*1.15;
+     const v=base-12+terrainHash(y,k)*16;
+     banks.fillStyle(k%2?0x7d703e:0xcfad67,.33).fillEllipse(u,v,9+k%6,4);
+    }
+   }
    for(let i=0;i<7;i++){
     const u=x*T+footprint*(i-3)*.13;
     banks.fillStyle(i%2?0x8f804c:0x6d8248,.27).fillEllipse(u,base-5-i%3*4,footprint*.46,18+i%4*6);

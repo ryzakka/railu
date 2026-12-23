@@ -4,7 +4,7 @@ export function buildGround({tile,save}){
  let seed=4087;
  const random=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n);
  const size=512,lawn=tile(size,size);
- const turf=[0x769965,0x7d9f69,0x83a56d,0x89ab71,0x8fb077,0x94b47a,0x9bb67b];
+ const turf=[0x668c5c,0x759865,0x82a468,0x8fad6d,0x98b675,0xa5be7b,0xb0c47f];
  function field(step){
   const n=size/step,values=Array.from({length:n*n},()=>random(256)/255);
   const sample=(x,y)=>values[x%n+y%n*n];
@@ -14,15 +14,15 @@ export function buildGround({tile,save}){
    return mix(mix(sample(u,v),sample(u+1,v),f),mix(sample(u,v+1),sample(u+1,v+1),f),y/step-v);
   };
  }
- const wide=field(64),clumps=field(16),moss=field(8);
+ const wide=field(128),clumps=field(32),moss=field(8);
  for(let y=0;y<size;y+=2)for(let x=0;x<size;x+=2){
-  const tone=wide(x,y)*.55+clumps(x,y)*.30+moss(x,y)*.15;
+  const tone=wide(x,y)*.58+clumps(x,y)*.33+moss(x,y)*.09;
   lawn.box(x,y,2,2,turf[Math.min(6,Math.floor(tone*7))]);
  }
  function stroke(x,y,w,h,c){
   for(let j=0;j<h;j++)for(let i=0;i<w;i++)lawn.box((x+i+size)%size,(y+j+size)%size,1,1,c);
  }
- for(let i=0;i<1300;i++){
+ for(let i=0;i<700;i++){
   const x=random(size),y=random(size);
   stroke(x,y,2+random(5),1+random(2),turf[1+random(5)]);
  }
@@ -43,6 +43,17 @@ export function buildGround({tile,save}){
      stroke(u+2,v-3,1,1,0xce8441);
     }
    }
+  }
+ }
+ // Short, broken strips of grazing grass follow the soil instead of tile edges.
+ for(let i=0;i<44;i++){
+  const x=random(size),y=random(size);
+  for(let n=0;n<13;n++){
+   const u=x+random(50),v=y+random(16);
+   stroke(u,v,6,2,0x739552);
+   stroke(u+1,v-2,2,3,0x819e4d);
+   stroke(u+3,v-1,2,2,0xb7c675);
+   if(n===3)stroke(u+1,v-3,2,2,0xf6dc95);
   }
  }
  save('landscape','meadow',lawn,true);
