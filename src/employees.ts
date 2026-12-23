@@ -4,7 +4,8 @@ import {footprint} from './catalog.ts';
 import type {Cell,Navigation} from './commercial.ts';
 export const roles=['ticket','cashier','cook','porter','cleaner','security','dispatcher','platform','information','driver','workshop','firstAid','gardener'] as const;
 export type Role=typeof roles[number];
-export type Employee={briefing?:number;mentor?:number,mentoredDay?:number,appearance?:string,name?:string,level?:number,bonus?:number,assignment?:'fixed'|'relief'|'auto',cover?:number,driverFleet?:number,drivingUntil?:number,completed?:number,id:number,role:Role,skill:number,xp:number,energy:number,wage:number,start:number,end:number,facility:number,zone:'hall'|'platform'|'all',pos:Cell,active:boolean,resting:boolean,ready?:boolean,activity?:"travel"|"service"|"patrol"|"clean"|"rest"|"carry"|"idle"|"off"};
+export type Exchange={kind:'break'|'train'|'guide';until:number;partner:number};
+export type Employee={exchange?:Exchange;briefing?:number;mentor?:number,mentoredDay?:number,appearance?:string,name?:string,level?:number,bonus?:number,assignment?:'fixed'|'relief'|'auto',cover?:number,driverFleet?:number,drivingUntil?:number,completed?:number,id:number,role:Role,skill:number,xp:number,energy:number,wage:number,start:number,end:number,facility:number,zone:'hall'|'platform'|'all',pos:Cell,active:boolean,resting:boolean,ready?:boolean,activity?:"travel"|"service"|"patrol"|"clean"|"rest"|"carry"|"idle"|"off"};
 export type Candidate={id:string,name:string,role:Role,skill:number,level:number,appearance?:string,cost:number};
 export type Staff={washrooms?:Record<number,number>;briefed?:number;candidates?:Candidate[],candidateCycle?:number,bonusesPaid?:number,facilityFees?:Record<number,number>,facilityDays?:Record<number,number>,facilityRevenue?:number,facilityUses?:Record<string,number>,gardenCare?:Record<number,number>,gardensTended?:number,toiletDays?:Record<number,number>,employees:Employee[],nextId:number,auto:boolean,lastTick:number,litter:Cell[],cleaned:number,incidents:number,wages:number,utilities:number,toiletRevenue:number,toiletFees:Record<number,number>,charges:{day:number,wages:number,utilities:number,byFacility?:Record<number,{wages:number,utilities:number}>}[],bins?:Record<number,number>,emptied?:number,assisted?:number,prevented?:number,};
 export type StaffWorld={progress?:import("./progression.ts").Progress,money:number,items:{id:number,kind:string,x:number,y:number,parent?:number}[],staff?:Staff,rail?:{lanes:{id:number,row:number,platform:number}[],fleet:{id:number,name:string}[]},commerce?:{capacity:number}};
@@ -101,19 +102,33 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
  if(e.active&&e.role==='gardener'&&a&&e.ready&&now-(s.gardenCare?.[a.id]??-10000)>=30){(s.gardenCare??={})[a.id]=now;s.gardensTended=(s.gardensTended??0)+1;credit(e);}
  if(e.active&&e.role==='cleaner'&&!e.resting&&goal&&same(e.pos,goal)){if(wash!==undefined&&(s.washrooms?.[wash]??0)>=4){s.washrooms![wash]=0;s.cleaned++;credit(e);}else if(s.litter.some(p=>same(p,goal!))){s.litter=s.litter.filter(p=>!same(p,goal!));s.cleaned++;credit(e);}else if(binId!==undefined){s.bins[binId]=0;s.emptied++;credit(e);}}
  }
+ // Catch up only when both employees are already on break. No duty is dropped.
+ for(const e of s.employees)if(e.exchange&&now>=e.exchange.until)delete e.exchange;
+ if(now%10===0){
+  const resting=s.employees.filter(e=>e.active&&e.resting&&!e.exchange&&e.activity==='rest');
+  for(const e of resting){
+   const friend=resting.find(o=>o!==e&&!o.exchange&&dist(o.pos,e.pos)<=2);
+   if(e.exchange||!friend)continue;
+   for(const [a,b] of [[e,friend],[friend,e]]){
+    a.exchange={kind:'break',partner:b.id,until:now+4};
+    a.energy=Math.min(100,a.energy+1);
+   }
+  }
+ }
  if(now%15===0){
   for(const junior of s.employees){
    const day=Math.floor(now/1440);
    if(junior.mentoredDay===day||!junior.active||!junior.ready)continue;
    const senior=s.employees.find(e=>e.role===junior.role&&e.ready&&e.active&&staffLevel(e)>staffLevel(junior)&&dist(e.pos,junior.pos)<=6);
    if(!senior)continue;
+   junior.exchange={kind:'train',partner:senior.id,until:now+5};
    junior.mentor=senior.id;junior.mentoredDay=day;credit(junior);
   }
  }
  if(now%13===0&&people.length){const p=people[now%people.length];const b=bins.filter(a=>dist(a,p.pos)<=4&&(s.bins![a.id]??0)<binCapacity(a.kind)).sort((a,b)=>dist(a,p.pos)-dist(b,p.pos))[0];if(b)s.bins[b.id]=(s.bins[b.id]??0)+1;else if(s.litter.length<80&&nav.walkable(p.pos)&&!s.litter.some(x=>same(x,p.pos)))s.litter.push({...p.pos});}
  if(now%30===0){const plants=w.items.filter(a=>a.kind==='planter'&&(s.gardenCare?.[a.id]??-1000)>=now-90);for(const p of people)if(plants.some(a=>dist(a,p.pos)<=3))p.satisfaction=Math.min(100,p.satisfaction+1);}
  if(now%20===0)for(const p of people)if(s.litter.some(x=>dist(x,p.pos)<=2))p.satisfaction=Math.max(0,p.satisfaction-1);
- if(now%30===0){for(const e of s.employees.filter(e=>e.role==='information'||e.role==='platform')){if(!onShift(e,now)||e.resting||e.energy<=10)continue;if(e.role==='information'&&e.facility&&!e.ready)continue;const p=people.find(p=>inZone(e,p.pos)&&dist(e.pos,p.pos)<=3&&p.satisfaction<95&&(e.role==='platform'?p.phase==='platform':p.phase==='ticket'||p.phase==='wait'));if(p){p.satisfaction=Math.min(100,p.satisfaction+1);s.assisted++;credit(e);}}}
+ if(now%30===0){for(const e of s.employees.filter(e=>e.role==='information'||e.role==='platform')){if(!onShift(e,now)||e.resting||e.energy<=10)continue;if(e.role==='information'&&e.facility&&!e.ready)continue;const p=people.find(p=>inZone(e,p.pos)&&dist(e.pos,p.pos)<=3&&p.satisfaction<95&&(e.role==='platform'?p.phase==='platform':p.phase==='ticket'||p.phase==='wait'));if(p){e.exchange={kind:'guide',partner:p.id,until:now+4};p.satisfaction=Math.min(100,p.satisfaction+1);s.assisted++;credit(e);}}}
  if(now%90===0&&people.length>12){const p=people[now%people.length];const guard=s.employees.find(e=>e.role==='security'&&onShift(e,now)&&!e.resting&&e.energy>=20&&inZone(e,p.pos)&&dist(e.pos,p.pos)<=8);if(guard){s.prevented++;credit(guard);}else{s.incidents++;for(const q of people.filter(q=>dist(q.pos,p.pos)<=4).slice(0,3))q.satisfaction=Math.max(0,q.satisfaction-3);}}
  if(now%1440===0){const wages=s.employees.reduce((n,e)=>n+e.wage,0),utilities=w.items.filter(a=>!isFloor(a.kind)&&!isStructure(a.kind)).length*2;w.money-=wages+utilities;s.wages+=wages;s.utilities+=utilities;const byFacility:Record<number,{wages:number,utilities:number}>={};const bucket=(id:number)=>byFacility[id]??={wages:0,utilities:0};for(const e of s.employees)if(e.facility>0)bucket(e.facility).wages+=e.wage;for(const a of w.items)if(!isFloor(a.kind)&&!isStructure(a.kind))bucket(a.parent??a.id).utilities+=2;s.charges.push({day:Math.floor(now/1440),wages,utilities,byFacility});}}
 export function setToiletFee(w:StaffWorld,id:number,fee:number){if(!w.staff||!w.items.some(a=>a.id===id&&a.kind==='toilet')||!Number.isInteger(fee)||fee<0||fee>100)return false;w.staff.toiletFees[id]=fee;return true;}

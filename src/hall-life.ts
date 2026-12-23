@@ -46,6 +46,15 @@ export function hallLife(g:Phaser.GameObjects.Graphics,s:State,staff:Actors,elap
    g.fillStyle(cream).fillRect(x-6,y-3,2,2);
   }
   const t=animate?(elapsed+e.id*543)%3600:0;
+  if(e.exchange&&e.exchange.until>s.minute){
+   const guide=e.exchange.kind==='guide',breaktime=e.exchange.kind==='break';
+   const u=sprite.x+(breaktime?-7:7),v=sprite.y-28;
+   g.fillStyle(ink).fillRoundedRect(u-7,v-5,14,10,3);
+   g.fillStyle(guide?0x8de4dc:cream).fillRoundedRect(u-6,v-4,12,8,2).fillRect(u-3,v+3,2,3);
+   if(guide){
+    g.lineStyle(1,ink).lineBetween(u-4,v,u+3,v).lineBetween(u+3,v,u+1,v-2).lineBetween(u+3,v,u+1,v+2);
+   }else for(let j=0;j<3;j++)g.fillStyle(ink).fillRect(u-4+3*j,v-(t%1200>j*300?1:0),2,2);
+  }
   if(e.mentoredDay===Math.floor(s.minute/1440)&&e.ready&&e.mentor&&s.minute%30<3){
    g.fillStyle(0xffc642).fillCircle(x,y-19,4);
    g.fillStyle(cream).fillRect(x-2,y-19,5,1).fillRect(x,y-21,1,5);
