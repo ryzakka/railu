@@ -194,3 +194,33 @@ Buka **☰ → Bel peron** atau **Kereta → Peron → Bel peron** di baris jalu
 Kereta mengikuti pengaturan jalur yang benar-benar dilaluinya. Jika jalur memakai **Bawaan** dan kereta berhenti di peron sebelah, bel khusus peron itu berlaku bila tersedia. Pilih **Hening** untuk membisukan satu jenis bel. Suara pintu, peluit dan pengumuman keselamatan tetap mengikuti pengaturan efek suara.
 
 ![Meracik delapan ketukan bel kereta masuk di jalur 2](kota/bel-peron.png)
+
+## Dari keluhan ke perbaikan
+
+Ketuk kereta di peta dan pilih **Operasi**. Ketuk pegawai untuk mengatur penugasan atau sif. Ketuk penumpang untuk membaca perjalanan mereka. Di tema Refined, **Ikuti** menggerakkan kamera bersama tokoh jika animasi aktif dan perangkat mengizinkan gerakan. Ketuk peta atau tekan Esc untuk kembali.
+
+Buka **☰ → Suara warga** setelah kereta berangkat. Dua orang yang tertinggal bisa punya masalah berbeda. Jika tiket belum terbit, periksa petugas atau pasang mesin tiket. Jika tiket sudah di tangan, periksa berapa lama mereka harus berjalan dan berapa lama kereta berhenti. Ketuk pintasan di bawah ulasan untuk mengambil tindakan. Bandingkan keberangkatan berikutnya lewat laporan perjalanan.
+
+| Aksi langsung di peta | Ulasan pengunjung |
+| --- | --- |
+| ![Pilihan untuk Lokal 101](kota/aksi-kereta.png) | ![Ulasan setelah keberangkatan](kota/suara-warga.png) |
+
+### Satu hari di stasiun
+
+- **Sebelum jam sibuk**, periksa **Tugas → Agenda** mulai level 2. Kalender menampilkan tiga kejadian terdekat dalam siklus 14 hari. Saat mudik atau pertandingan, petugas tambahan meningkatkan kecepatan loket 40% selama acara. Saat genangan atau gangguan jaringan, pemulihan menghapus perlambatan layanan tiket 30%. Biaya hanya berlaku sekali pada hari itu.
+- **Di aula**, petugas loket memulihkan energi di sela antrean. Ruang staf mendukung pengarahan awal sif. Pembersih mendatangi toilet setelah empat pemakaian. Toilet menerima hingga tiga orang termasuk pengguna di dalam. Penumpang bisa menarik 50 koin di ATM atau mampir ke musala jika cukup waktu. Tarif awal ATM dua koin dan bisa diubah. Musala gratis.
+- **Di peron**, penumpang bisa bergegas jika waktu tempuhnya mepet. Gerbang dan kepadatan tetap berpengaruh. Pelanggan tetap yang pernah tertinggal atau mendapat pengalaman buruk akan mencoba berangkat ke peron lebih awal.
+- **Di depo**, lok langsir yang tersedia ikut bergerak saat gerbong dipindahkan. Lok lama bergerak menuju penyimpanan saat diganti. Dengan **Rawat otomatis**, pemeriksaan pukul 03.00 juga mempertimbangkan unit dengan kebersihan sampai 80%. Sistem tetap menyisakan cadangan 1.000 koin.
+- **Saat mesin aus**, rangkaian milik stasiun dengan kondisi mesin di bawah 35% bisa tertahan 18 menit sebelum mendapat jalur. Jika teknisi siap, pilih **Kirim teknisi** di panel operasi untuk memangkas sisa pemeriksaan menjadi empat menit seharga 45 koin. Perawatan mesin tetap dilakukan terpisah.
+
+### Pertumbuhan dan liga
+
+Mulai satu proyek di **Tugas → Cerita → Warta Kota** pada level 2. Buka **Kawasan** untuk melihat populasi dan daya tampung. Saat berganti hari, jumlah penumpang yang naik, penjualan dan perjalanan tepat waktu menarik penduduk. Banyaknya penumpang tertinggal bisa membuat populasi turun. Kembangkan Kampung Melati untuk menambah daya tampung. Tiap kenaikan tahap kota memberi tambahan tiga poin persentase pada bonus permintaan kawasan.
+
+| Kalender kegiatan | Populasi dan kapasitas |
+| --- | --- |
+| ![Genangan di loket dan opsi pemulihan](kota/kalender-stasiun.png) | ![Informasi kawasan](kota/populasi.png) |
+
+Di **Suara warga**, nilai tujuh hari terakhir berasal dari kepuasan (50%), ketepatan waktu (25%) dan keberhasilan naik (25%). Angka di samping setiap indikator menunjukkan ukuran sampelnya. Kartu komentar menampilkan hingga enam contoh berbeda dari 40 kunjungan terakhir. Simpanan lama mulai mengumpulkan komentar pada kunjungan baru.
+
+Liga terbuka mulai level 2 setelah ada 20 penilaian, tiga perjalanan dan sepuluh calon penumpang dalam tujuh hari. Skor pesaing mengikuti kegiatan ekonomi, industri, wisata dan layanan ke kota masing-masing. Saat memimpin, sisakan satu slot kontrak dan peron yang cocok. Periksa penawaran **Lintas Juara** setelah pembaruan pukul 06.00. Undangan berlaku hingga akhir pekan gim, paling banyak satu per pekan. Imbalan sudah termasuk bonus 25%.
