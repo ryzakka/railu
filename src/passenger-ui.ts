@@ -1,4 +1,4 @@
-import {routine} from './rider-routine';
+import {arrivalMode,routine} from './rider-routine';
 import {regulars} from './regulars';
 import {relative} from './family';
 import {preferences} from './experience';
@@ -51,6 +51,8 @@ export function passengerPanel(s:State,lang:string,onClose:()=>void,focus?:(p:Ce
   identity.append(name,activity);
   hero.append(avatar,identity);
   body.append(hero);
+  const mode=arrivalMode(p);
+  line(tr('Datang dengan','Transport'),tr(mode[0],mode[1]));
   const pastime=routine(p,s.minute);
   if(pastime)line(tr('Kegiatan','Activity'),tr(pastime[0],pastime[1]));
   if(p.regular!==undefined)line(tr('Pelanggan tetap','Regular'),regulars[p.regular].name);

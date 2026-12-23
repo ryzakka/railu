@@ -84,6 +84,11 @@ export class Forecourt{
    const distance=rain?0:Math.max(0,Math.abs(phase-.5)-.12)*110;
    this.actor(1,'tourist_woman',x+27+distance,y+4,phase<.62?'west':'east',distance>0,time,'purchase');
   }
+  const goodbye=s.passengers.people.find(p=>p.family?.role==='parent'&&p.kind==='departure'&&s.minute-p.spawned<9);
+  if(goodbye){
+   const t=s.minute-goodbye.spawned;
+   this.actor(21,'casual_woman',(42+Math.max(0,t-4)*.72)*T,8.45*T,t<4?'south':'east',t>=4,time,'wave');
+  }
   const bus=approachingBus(city?.districts,s.rail.services,s.minute);
   if(bus&&!s.progress.land.includes(5)){
    const {t,route}=bus,sign=route==='homes'?1:-1;

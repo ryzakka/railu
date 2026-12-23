@@ -11,7 +11,12 @@ export const regulars=[
   middle:['Cucu saya mulai mencatat nama kereta di buku kecilnya.','My grandchild has started writing train names in a little notebook.'],
   thanks:['Cucu saya hafal semua nama kereta di sini sekarang.','My grandchild knows all the trains here by name now.']},
 ] as const;
-export type Regular={to:string;minute:number;lastDay:number;rides:number;missed:number;lastResult?:string;read?:number};
+export const biographies=[
+ ['Montir sepeda · Kampung Melati','Bicycle mechanic · Jasmine Village'],
+ ['Mahasiswi arsitektur · Simpang Timur','Architecture student · East Junction'],
+ ['Pensiunan guru · Pasar Sore','Retired teacher · Evening Market']
+];
+export type Regular={lastScore?:number;to:string;minute:number;lastDay:number;rides:number;missed:number;lastResult?:string;read?:number};
 export function introduce(w:PassengerWorld,start:number){
  const book=w.progress?.book;
  if(!book||!w.progress||w.progress.level<2)return;
@@ -30,13 +35,17 @@ export function introduce(w:PassengerWorld,start:number){
  if(r.lastDay>=day||people.some(q=>q.regular===index))return;
  r.lastDay=day;
  p.regular=index;
+ if(r.lastResult==='missed'||(r.lastScore??100)<55){
+  p.personality='punctual';
+  p.experienceFlags={...p.experienceFlags,preferEarly:true};
+ }
  p.appearance=regulars[index].look;
 }
 export function recordRegular(w:PassengerWorld,p:Passenger,result:string){
  if(p.regular===undefined)return;
  const person=w.progress?.book?.regulars?.[p.regular];
  if(!person)return;
- person.lastResult=result;
+ person.lastResult=result;person.lastScore=p.satisfaction;
  if(result==='boarded')person.rides++;
  if(result==='missed')person.missed++;
 }
