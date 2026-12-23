@@ -151,6 +151,22 @@ export class RefinedLife {
    const count=s.passengers.tripBoarded[occurrenceKey(id,trip.scheduled)]??0;
    const open=doorFrame(trip,s.minute);
 
+   if(trip.phase==='stopped'&&!trip.service.pass){
+    const left=Math.max(trip.since+trip.service.dwell,trip.meeting?.until??0)-s.minute;
+    const cab=parts[direction==='east'?parts.length-1:0];
+    if(cab&&left<=7&&left>0){
+     const sign=direction==='east'?1:-1;
+     const x=cab.x+sign*cab.displayWidth*.32,y=cab.y-14;
+     this.glass.fillStyle(0x202737).fillRect(x-4,y-4,8,9);
+     this.lights.fillStyle(left<=1?0x74fa94:0xffce57,.98).fillCircle(x,y,2.6);
+     if(left<=1&&motion)this.lights.fillStyle(0xfffbbb,.25).fillCircle(x,y,6+Math.sin(time*.012));
+    }
+    if(trip.meeting&&left>0){
+     const tail=parts[direction==='east'?0:parts.length-1];
+     this.glass.fillStyle(0x352a32).fillRect(tail.x-8,tail.y-8,16,6);
+     for(const d of [-4,4])this.lights.fillStyle(0xff9743,motion?.6+.35*Math.sin(time*.006):1).fillCircle(tail.x+d,tail.y-5,2);
+    }
+   }
    const load=trip.coachLoad;
    const occupied=load&&load.reduce((n,v)=>n+v,0)===count?
     cars.map((c,i)=>occupiedPanes([c],load[i])[0]):occupiedPanes(cars,count);

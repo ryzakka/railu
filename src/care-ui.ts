@@ -36,6 +36,7 @@ export function carePanel(w:Wallet,f:Fleet,lang:string,change:(ok:boolean)=>void
   for(const [name,n] of [[tr('Kebersihan','Cleanliness'),c.clean],[tr('Roda','Wheels'),c.wheels],...(u.kind==='loco'?[[tr('Mesin','Engine'),c.engine] as const]:[])] as const){
    root.append(el('small',name+' '+n+'%'),meter(n,100,name));
   }
+  if(u.kind==='loco'&&c.engine<35)root.append(el('p',tr('Pemeriksaan tambahan 18 menit. Servis atau ganti lok sebelum bertugas.','Extra 18-minute check. Service or swap this engine before dispatch.')));
   if(burnsFuel(u)){
    const label=tr('Bahan bakar','Fuel');
    root.append(el('small',label+' '+(c.fuel??100)+'%'),meter(c.fuel??100,100,label),

@@ -21,7 +21,7 @@ export const ticketClasses:TicketClass[]=['economy','business','executive'];
 export type RouteDay={fleetId?:number,contractId?:number,day:number,serviceId:number,name:string,from:string,to:string,tickets:number,boarded:number,revenue:number,fees:number,cost:number,completed:number};
 export type ContractRule={startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,usage?:ServiceUsage};
 export type Service={usage?:ServiceUsage,supply?:boolean,fares?:Partial<Record<TicketClass,number>>,contractId?:number,contractWindowId?:string,contractRule?:ContractRule,timeMode?:'arrival',id:number,name:string,owner:'external'|'owned',fleetId?:number,cars:Car[],livery:Livery,locoModel?:LocoModel,carLiveries?:Livery[],from:string,to:string,direction:'east'|'west',minute:number,days:number[],dwell:number,travel:number,preferred:number,trackPolicy?:'preferred'|'fixed',pass:boolean,fare:number,fee:number,enabled:boolean};
-export type Trip={coachLoad?:number[],meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
+export type Trip={inspection?:{until:number;expedited?:boolean};coachLoad?:number[],meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
 export type Rail={enRoute?:Journey[],traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
 export const cities=['Arunika','Cakrawala','Nirmala','Savana','Pesisir','Lembah','Kirana','Wana','Hayuna','Adikara','Sentana','Samudra'];
 export const carPrice:Record<Car,number>={economy:900,business:1400,executive:2000,dining:1600,freight:1100,commuter:950,highspeed_middle:2400,sleeper:2200,baggage:850,airport_express:1700,double_deck:1800,heritage_wood:1000,metro_middle:1100,tram_middle:850,panorama_observation:2300,dome_lounge:2100,postal_express:1000,box_van:1100,container_flat:1300,open_hopper:1150,tank_wagon:1400};
@@ -257,8 +257,22 @@ function fromDepot(r:Rail,t:Trip){
 }
 function fleetBusy(r:Rail,t:Trip,now:number){const id=t.service.fleetId;return t.service.owner==='owned'&&id!==undefined&&(depotFleetBusy(r,id)||(r.away[id]??0)>now||r.trips.some(a=>a.id!==t.id&&a.service.fleetId===id&&a.phase!=='waiting'));}
 export function availableDriver(s:Wallet,t:Trip,now:number){return s.staff?.employees.filter(e=>e.role==='driver'&&onShift(e,now)&&!e.resting&&e.energy>=20&&(!e.driverFleet||e.driverFleet===t.service.fleetId)&&(e.drivingUntil??0)<=now&&!s.rail.trips.some(x=>x.phase!=='waiting'&&x.driverId===e.id)).sort((a,b)=>Number(b.driverFleet===t.service.fleetId)-Number(a.driverFleet===t.service.fleetId)||b.skill-a.skill||a.id-b.id)[0];}
+// Engine checks hold the train outside the station. No platform is reserved.
+export function expediteCheck(s:Wallet,id:number){
+ const r=s.rail,t=r.trips.find(q=>q.id===id&&q.phase==='waiting');
+ const check=t?.inspection;
+ if(!check||check.expedited||check.until<=r.lastTick+4||!workshopReady(s)||s.money<45)return false;
+ s.money-=45;r.operating+=45;
+ if(r.depot){
+  const day=Math.floor(r.lastTick/1440)+1,costs=r.depot.serviceCosts??={};
+  costs[day]=(costs[day]??0)+45;
+ }
+ check.expedited=true;check.until=r.lastTick+4;
+ return true;
+}
 export function waitingReason(s:Wallet,t:Trip){
  const r=s.rail;
+ if((t.inspection?.until??0)>r.lastTick)return 'inspection';
  if(t.service.owner==='owned'&&s.staff&&!availableDriver(s,t,r.lastTick))return 'driver';
  if(fleetBusy(r,t,r.lastTick))return 'fleet';
  if(!trackOrder(r,t.service).length)return 'platform';
@@ -270,7 +284,7 @@ export function waitingReason(s:Wallet,t:Trip){
 }
 export function assign(s:Wallet,trip:number,lane:number){
  const r=s.rail,t=r.trips.find(a=>a.id===trip);
- if(!t||t.phase!=='waiting'||fleetBusy(r,t,r.lastTick)||!available(s,t,lane))return false;
+ if(!t||t.phase!=='waiting'||(t.inspection?.until??0)>r.lastTick||fleetBusy(r,t,r.lastTick)||!available(s,t,lane))return false;
  const shunt=fromDepot(r,t);
  if(shunt&&depotLeadBusy(r,r.lastTick))return false;
  if(t.service.owner==='owned'&&s.staff){
@@ -310,6 +324,11 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
    }
   }
  for(const t of [...r.trips]){
+  if(t.phase==='waiting'&&!t.inspection&&t.service.owner==='owned'&&!fleetBusy(r,t,now)){
+   const engine=r.fleet.find(f=>f.id===t.service.fleetId)?.unitIds?.[0];
+   const health=r.units?.find(u=>u.id===engine)?.condition?.engine??100;
+   if(health<35)t.inspection={until:now+18};
+  }
   const driving=s.staff?.employees.find(e=>e.id===t.driverId);
   if(driving&&t.phase!=='waiting')driving.drivingUntil=Math.max(driving.drivingUntil??0,now+1);
   if(t.phase==='entering'&&now-t.since>=movement){
