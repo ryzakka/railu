@@ -3,7 +3,8 @@ import {studioPanel,signText,colors} from './station-studio';
 import {collapsible} from './map-controls';
 import {roadRate,streetTransport,streetWeather} from './road-life';
 import {platformCue} from './platform-sequence';
-import {riderDetails} from './rider-routine';
+import {mapActions,type MapChoice} from './map-actions';
+import {routine,riderDetails} from './rider-routine';
 import {ticketBoost} from './service-pressure';
 import {neighbourhood} from './diorama-layout';
 import {plotDistrict} from './districts';
@@ -793,7 +794,22 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   this.tracking=id;
   this.scenic?.enter();
  }
+ private actorTarget?:{staff:boolean;id:number};
+ private followActor(staff:boolean,id:number){
+  this.tracking=undefined;this.centerTarget=false;this.zoomAnchor=undefined;
+  this.actorTarget={staff,id};this.scenic?.enter();
+ }
  private followMotion(delta:number){
+  if(this.actorTarget){
+   const {staff,id}=this.actorTarget;
+   const image=staff?this.staffSprites.get(id)?.image:this.people.get(id)?.sprite;
+   if(!image?.visible||!this.scenic?.active()||!preferences.motion||this.dragging||reducedMotion.matches){
+    this.actorTarget=undefined;this.scenic?.exit();return;
+   }
+   const cam=this.cameras.main;
+   cam.centerOn(damp(cam.midPoint.x,image.x,delta,160),damp(cam.midPoint.y,image.y-18,delta,160));
+   return;
+  }
   if(this.tracking===undefined)return;
   const parts=this.trainSprites.get(this.tracking);
   const run=visibleTrips(state.rail).find(t=>t.id===this.tracking);
@@ -994,7 +1010,7 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    onComplete:()=>marker.destroy(),
   });
  }
- private tap(p:Phaser.Input.Pointer){if(leaving)return;if(this.scenic?.active()){this.scenic.exit();return;}const point=this.point(p),{x,y}=this.tile(p);const item=[...state.items].reverse().sort((a,b)=>Number(isFloor(a.kind))-Number(isFloor(b.kind))).find(i=>{const a=catalog[i.kind];return point.x>=i.x&&point.y>=i.y&&point.x<i.x+a.w&&point.y<i.y+a.h;});if(tool==='select'){
+ private tap(p:Phaser.Input.Pointer){app.querySelector('.map-actions')?.remove();if(leaving)return;if(this.scenic?.active()){this.scenic.exit();return;}const point=this.point(p),{x,y}=this.tile(p);const item=[...state.items].reverse().sort((a,b)=>Number(isFloor(a.kind))-Number(isFloor(b.kind))).find(i=>{const a=catalog[i.kind];return point.x>=i.x&&point.y>=i.y&&point.x<i.x+a.w&&point.y<i.y+a.h;});if(tool==='select'){
   if(!item&&state.progress.level>=2&&state.progress.book?.city&&preferences.graphics==='refined'){
    const plot=neighbourhood(state.progress.level,state.progress.land).find(h=>
     Math.abs(point.x-h.x)<h.size*.45&&point.y<=h.y&&point.y>Math.max(8,h.y-h.size));
@@ -1021,7 +1037,31 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    });
    return;
   }
-  if(this.exterior&&this.buildingRoofAlpha>.005){this.exterior=false;status(tr('Tampilan interior. Ketuk fasilitas untuk mengelola.','Interior view. Tap a facility to manage.'));return;}const who=state.passengers.people.find(q=>q.pos.x===x&&(q.pos.y===y||q.pos.y===y+1));if([...this.shopSigns.values()].some(o=>o.bubble.visible&&Math.abs(point.x*TILE-o.bubble.x)<9&&Math.abs(point.y*TILE-o.bubble.y)<9)){void openDestination(Object.keys(purchaseNeeds(state.commerce,state.regional.cargoOrders)).length?'commerce:needs':'commerce:stock','business');return;}if(customWarehouse(state.progress)?[warehousePoint(state.progress),...warehouseCells(state.progress,state.commerce.capacity)].some(q=>q.x===x&&q.y===y):point.x>=61&&point.x<65&&point.y>=8&&point.y<10){openCommerce(undefined,'stock');return;}const employee=state.staff.employees.find(e=>(e.drivingUntil??0)<=state.minute&&e.pos.x===x&&(e.pos.y===y||e.pos.y===y+1));if(item&&!isFloor(item.kind)){this.inspectItem(item.id);return;}if(employee){this.openWorkforce(undefined,employee.id);return;}if(who){openPassengers(who.id);return;}if(item){this.inspectItem(item.id);return;}const train=state.rail.trips.find(t=>t.phase!=='waiting'&&this.trainSprites.get(t.id)?.some(img=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight));if(train){openOperations(undefined,undefined,train.id);return;}const lane=state.rail.lanes.find(l=>l.platform&&y===l.row-2&&x>=platformStart(l)&&x<platformStart(l)+l.platform);if(lane){void openDestination("rail:platform-"+lane.id,"rail");return;}this.routeChoice=undefined;closeWorkspaces();return;}
+  if(this.exterior&&this.buildingRoofAlpha>.005){this.exterior=false;status(tr('Tampilan interior. Ketuk fasilitas untuk mengelola.','Interior view. Tap a facility to manage.'));return;}const who=state.passengers.people.find(q=>q.pos.x===x&&(q.pos.y===y||q.pos.y===y+1));if([...this.shopSigns.values()].some(o=>o.bubble.visible&&Math.abs(point.x*TILE-o.bubble.x)<9&&Math.abs(point.y*TILE-o.bubble.y)<9)){void openDestination(Object.keys(purchaseNeeds(state.commerce,state.regional.cargoOrders)).length?'commerce:needs':'commerce:stock','business');return;}if(customWarehouse(state.progress)?[warehousePoint(state.progress),...warehouseCells(state.progress,state.commerce.capacity)].some(q=>q.x===x&&q.y===y):point.x>=61&&point.x<65&&point.y>=8&&point.y<10){openCommerce(undefined,'stock');return;}const employee=state.staff.employees.find(e=>(e.drivingUntil??0)<=state.minute&&e.pos.x===x&&(e.pos.y===y||e.pos.y===y+1));if(item&&!isFloor(item.kind)){this.inspectItem(item.id);return;}const popup=(title:string,detail:string,choices:MapChoice[],follow?:()=>void)=>{
+  if(!closeWorkspaces())return;
+  if(follow&&this.refinedHall&&preferences.motion&&!reducedMotion.matches)choices.push([tr('Ikuti','Follow'),follow]);
+  const rect=this.game.canvas.getBoundingClientRect();
+  mapActions(app,rect.left+p.x*rect.width/this.scale.width,rect.top+p.y*rect.height/this.scale.height,title,detail,choices,tr('Tutup','Close'));
+ };
+ if(employee&&employee.activity!=='off'){
+  popup(staffName(employee),roleLabel(employee.role,lang)+' · '+Math.round(employee.energy)+'%',
+   [[tr('Tugaskan','Assign'),()=>this.openWorkforce(undefined,employee.id)],[tr('Sif','Shifts'),()=>this.openWorkforce(undefined,undefined,'shifts')]],
+   ()=>this.followActor(true,employee.id));return;
+ }
+ if(who){
+  const job=routine(who,state.minute);
+  popup(tr('Penumpang','Passenger')+' #'+who.id+' → '+who.destination,(job?tr(job[0],job[1])+' · ':'')+'♥ '+Math.round(who.satisfaction)+'%',
+   [[tr('Perjalanan','Journey'),()=>openPassengers(who.id)]],()=>this.followActor(false,who.id));return;
+ }if(item){this.inspectItem(item.id);return;}const train=visibleTrips(state.rail).find(t=>t.phase!=='waiting'&&this.trainSprites.get(t.id)?.some(img=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight));if(train){
+  const cue=platformCue(train,state.minute,state.name);
+  popup(train.service.name,tr('Jalur ','Track ')+train.lane+' · '+(cue?tr(cue[0],cue[1]):train.service.to),
+   [[tr('Operasi','Operations'),()=>train.through?openStationTask('rail:traffic'):openOperations(undefined,undefined,train.id)]],
+   ()=>this.followTrain(train.id));return;
+ }const lane=state.rail.lanes.find(l=>l.platform&&y===l.row-2&&x>=platformStart(l)&&x<platformStart(l)+l.platform);if(lane){
+  popup(tr('Peron ','Platform ')+lane.id+' '+(state.studio?.lanes[lane.id]??''),tr('Panjang ','Length ')+lane.platform+tr(' petak',' tiles'),
+   [[tr('Kelola','Manage'),()=>openStationTask('rail:platform-'+lane.id)],[tr('Bel','Bells'),()=>openStationTask('bells:'+lane.id)],
+   [tr('Petugas','Staff'),()=>this.openWorkforce(platformFacility(lane.id),undefined,'assign')]]);return;
+ }this.routeChoice=undefined;closeWorkspaces();return;}
  if(tool==='duplicate'){if(item&&item.kind!=='shopModule')choose(item.kind);return;}
  const before=structuredClone(state);let ok=false;
  if(tool==='remove'){if(!item||!confirm(tr('Hancurkan fasilitas ini tanpa pengembalian uang?','Demolish this facility without refund?')))return;ok=remove(state,item.id);if(ok){constructionUndo=undefined;this.redraw();changed();return;}}
@@ -1077,6 +1117,7 @@ let contractList:ContractListPosition={view:'catalog',filter:'all',scroll:0};
 let architectureWorkspace:ReturnType<typeof architectureEditor>|undefined;
 
 function closeWorkspaces(){
+ app.querySelector('.map-actions')?.remove();
  if(architectureWorkspace?.panel.isConnected&&!architectureWorkspace.canClose())return false;
  architectureWorkspace=undefined;
  (game?.scene.getScene('station') as Station|undefined)?.setPassengerOverlay('normal');
