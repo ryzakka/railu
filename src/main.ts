@@ -20,7 +20,7 @@ import {scenicView} from './scenic-view';
 import {drawDepotArt,preloadDepotArt,updateDepotArt,type DepotArt} from './depot-art';
 import {drawGrass,createLandscape} from './terrain-art';
 import {operationsHud,operationsPanel} from './operations-board';
-import {serviceOccupancy,serviceFee,serviceSpecs} from './station-services.ts';
+import {isStationService,serviceOccupancy,serviceFee,serviceSpecs} from './station-services.ts';
 import {platformNotices,platformNoticeTime} from './platform-information.ts';
 import {drawPlatformNotices} from './platform-information-ui.ts';
 import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
@@ -467,6 +467,16 @@ class Station extends Phaser.Scene {
   this.graphicsTheme=new GraphicsTheme(this);
   this.graphicsTheme.sync(preferences.graphics,state.progress.level);
   configureEventClock();
+  for(const [selector,label,route] of [
+   ['.hud-money',tr('Buku kas','Cashbook'),'commerce:finance'],
+   ['.hud-reputation',tr('Suara warga','Passenger voices'),'voices'],
+   ['.station-identity',tr('Identitas & album','Identity & album'),'studio']
+  ]){
+   const stat=app.querySelector<HTMLElement>(selector)!;
+   stat.setAttribute('role','button');stat.tabIndex=0;stat.title=label;
+   stat.onclick=()=>openStationTask(route);
+   stat.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stat.click();}};
+  }
   const world=app.querySelector<HTMLElement>('#world')!;
   this.throughNotice=trafficNotice(world,tr,()=>void openDestination('rail:traffic','rail'));
   this.forecourt=new Forecourt(this,this.graphicsTheme);
@@ -1012,6 +1022,23 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  private inspectItem(id:number){const item=state.items.find(i=>i.id===id);if(!item||!closeWorkspaces())return;const panel=document.createElement('section');panel.className='rail-panel task-hub facility-inspector';panel.dataset.hub='station';const head=document.createElement('div');head.className='rail-head';const title=document.createElement('h2');title.textContent=facilityName(item.kind);head.append(title,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));const preview=document.createElement('div');preview.className='facility-preview';const img=document.createElement('img');assetPreview(img,themeKey(variantKey(item.kind,item.variant)));img.alt='';const meta=document.createElement('span');meta.textContent=`#${item.id} · ${catalog[item.kind].w} × ${catalog[item.kind].h}`;preview.append(img,meta);const tasks=document.createElement('div');tasks.className='task-list';const action=(idLabel:string,enLabel:string,icon:string,fn:()=>void)=>{const b=iconButton(tr(idLabel,enLabel),icon,fn);const arrow=document.createElement('span');arrow.className='task-arrow';arrow.textContent='›';b.append(arrow);tasks.append(b);};const apply=(fn:()=>boolean,undo=true)=>{speed=0;refreshSpeed();const before=structuredClone(state);if(!fn()){status(tr('Tindakan tidak tersedia; periksa akses, kapasitas dan dana.','Action unavailable; check access, capacity and funds.'));return;}this.redraw();if(undo)rememberConstruction(before);else{constructionUndo=undefined;changed();}panel.remove();status(tr('Perubahan diterapkan.','Change applied.'));};if(isShop(item.kind)||item.kind==='shopModule'){action('Kelola toko','Manage shop','shop',()=>openCommerce(item.parent??item.id));if(item.kind!=='vendingDecor')action('Perpanjang toko · 150','Extend shop · 150','plus',()=>apply(()=>extendShop(state,item.parent??item.id)));}else if(['atm','prayerRoom','lockerDecor','clinic','lounge','toilet','bin','recyclingDecor','infoDesk','securityPost','dispatchDesk','workshopDesk','staffRest','planter'].includes(item.kind))action('Kelola pelayanan','Manage services','staff',()=>openStationTask(`staff:2:${item.id}`));else if(item.kind==='ticket'||item.kind==='ticketMachine')action('Tambah mesin tiket · 450','Add ticket machine · 450','plus',()=>{panel.remove();choose('ticketMachine');});
  if(item.kind==='ticket')action('Kelola petugas loket','Manage ticket staff','staff',()=>this.openWorkforce(item.id));if(variants[item.kind])action('Ganti tampilan','Change appearance','layers',()=>this.chooseAppearance(id,()=>{assetPreview(img,themeKey(variantKey(item.kind,item.variant)));}));if(item.kind!=='shopModule'&&item.kind!=='ticketGate'){action('Pindahkan','Move','wrench',()=>{panel.remove();choose('move');selected=id;status(tr('Pilih lokasi tujuan.','Select destination.'));});action('Bangun lagi','Build another','build',()=>{panel.remove();choose(item.kind);});}if(['partitionH','partitionV','glassH','glassV','wallH','wallV'].includes(item.kind))action('Putar arah','Rotate','undo',()=>apply(()=>rotate(state,id)));action('Hancurkan','Demolish','demolish',()=>{if(confirm(tr('Hancurkan fasilitas ini tanpa pengembalian uang?','Demolish this facility without refund?')))apply(()=>remove(state,id),false);});panel.append(head);
  if(item.kind!=='platformBoard')panel.append(preview);
+ if(item.kind==='bench'||item.kind==='premiumBench'||isWaitingSeat(item.kind)){
+  const seated=state.passengers.people.filter(p=>p.seated&&p.pos.y===Math.ceil(item.y+1)&&p.pos.x>=Math.floor(item.x)&&p.pos.x<Math.floor(item.x)+catalog[item.kind].w);
+  meta.textContent=tr('Terisi ','Occupied ')+seated.length+'/'+catalog[item.kind].w;
+  for(const p of seated)action('Penumpang #'+p.id+' · '+p.destination,'Rider #'+p.id+' · '+p.destination,'ticket',()=>openPassengers(p.id));
+ }
+ if(isStationService(item.kind)||item.kind==='toilet'){
+  const wait=state.passengers.people.filter(p=>p.visit?.id===id||p.toiletId===id);
+  const fee=item.kind==='toilet'?state.staff.toiletFees[id]??0:serviceFee(state,id,item.kind);
+  const dirty=item.kind==='toilet'&&(state.staff.washrooms?.[id]??0)>=4;
+  meta.textContent=tr('Pengguna ','Visitors ')+wait.length+' · '+(fee?fee+' ◉':tr('Gratis','Free'))+(dirty?tr(' · Perlu dibersihkan',' · Needs cleaning'):'');
+ }
+ const shop=state.commerce.shops[item.parent??id];
+ if(shop){
+  const queue=state.passengers.people.filter(p=>p.shopId===shop.id).length;
+  meta.textContent=tr('Antrean ','Queue ')+queue+' · '+tr('Stok ','Stock ')+Object.values(shop.stock).reduce((a,b)=>a+b,0)+'/'+shop.capacity;
+  action('Pasok barang','Restock','shop',()=>openCommerce(undefined,'stock'));
+ }
  if(item.kind==='platformBoard'||item.kind==='informationKiosk'){
   const board=document.createElement('div');board.className='platform-info-records';
   drawPlatformNotices(board,platformNotices(state.rail,state.minute),state.minute,lang);panel.append(board);

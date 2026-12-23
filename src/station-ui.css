@@ -1025,3 +1025,8 @@
 #app .voices .voice-list article{margin:0;overflow-wrap:anywhere}
 #app .voices .voice-list p{margin:6px 0}
 #app .voices .voice-list button{display:block;margin-top:8px}
+
+#app header [role=button]{cursor:pointer;touch-action:manipulation}
+#app header [role=button]:is(:hover,:focus-visible){outline:2px solid #ffcf73;outline-offset:-2px;border-radius:7px}
+#app:has(.map-actions) :is(.operations-hud,.task-shortcuts){visibility:hidden}
+#app .walk-study{background:#133e40;color:#ffecb3;border-radius:7px;padding:9px;font-size:14px}

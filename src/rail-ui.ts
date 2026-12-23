@@ -385,7 +385,7 @@ function schedule(){
   const overview=el('div');
   overview.className='game-kpis departure-board';
   overview.append(tile(tr('Jadwal aktif','Active services'),String(r.services.filter(v=>v.enabled).length)),
-   tile(tr('Kedatangan berikutnya','Next arrival'),current?time(current.at):'—',current?.service.name));
+   tile(tr('Kedatangan berikutnya','Next arrival'),current?time(current.at):'—',current?(Math.floor(current.at/1440)>Math.floor(s.minute/1440)?tr('Hari ','Day ')+(Math.floor(current.at/1440)+1)+' · ':'')+current.service.name:undefined));
   if(refined&&current)overview.append(trainStrip(fleetPictures(current.service)));
   content.append(overview);
  }
