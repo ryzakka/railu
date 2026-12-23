@@ -3,7 +3,7 @@ import {carTiles,locomotiveTiles,maxPlatformLength} from './rail-dimensions.ts';
 import {movement,scheduleLocked,trackOrder,ensureDepot,unitOwner,workshopReady,workshopAssemblyIssue,assembleFleet,fleetAssemblyPlan,fleetEditable,length,locoPrice,carPrice,type AssemblyIssue,type Rail,type Wallet,type Unit,type Fleet} from './railway.ts';
 export type Coupling={kind:'attach'|'detach';unit:number;slot:number};
 type Operation=Coupling&{shunter?:number;storage:{x:number;row:number}};
-export type DepotJob={care?:{refuel?:boolean;kind:Care;unit:number;cost:number;auto:boolean};coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
+export type DepotJob={exchange?:{id:number;from:DepotPoint;to:DepotPoint};care?:{refuel?:boolean;kind:Care;unit:number;cost:number;auto:boolean};coupling?:Operation;name:string,ids:number[],fleetId?:number,remaining:number,total:number};
 export type ParkingTransfer={fleetId:number;from:number;to:number;start:number;end:number};
 export type Depot={
  serviceCosts?:Record<number,number>;
@@ -38,7 +38,7 @@ export function markDelivery(r:Rail,ids:number[]){
  const end=Math.max(r.lastTick,d.transfer?.end??0,...Object.values(d.delivery),...booked,...returns)+deliveryMinutes;
  for(const id of ids)d.delivery[id]=end;
 }
-export function unitReady(r:Rail,id:number){return !r.depot||((r.depot.delivery[id]??0)<=r.lastTick&&!r.depot.job?.ids.includes(id)&&r.depot.job?.coupling?.unit!==id);}
+export function unitReady(r:Rail,id:number){return !r.depot||((r.depot.delivery[id]??0)<=r.lastTick&&!r.depot.job?.ids.includes(id)&&r.depot.job?.coupling?.unit!==id&&r.depot.job?.coupling?.shunter!==id);}
 export function depotFleetBusy(r:Rail,id:number){const d=r.depot,f=r.fleet.find(f=>f.id===id);return !!d&&(d.transfer?.fleetId===id||d.job?.fleetId===id||(d.returning[id]??-100)+shuntMinutes>r.lastTick||!!f?.unitIds?.some(id=>!unitReady(r,id)));}
 export function setParking(r:Rail,id:number,track:number){const d=r.depot;if(!d||d.transfer||d.job||!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||!Number.isInteger(track)||track<0||track>d.parking)return false;if(track&&layoutDepot(r).berths.some(b=>b.fleetId!==undefined&&b.fleetId!==id&&b.track===track))return false;if(track)d.preferred[id]=track;else delete d.preferred[id];
  if(d.assigned)delete d.assigned[id];
@@ -139,11 +139,17 @@ export function startCoupling(w:Wallet,id:number,op:Coupling){
  return true;
 }
 export function queueAssembly(w:Wallet,name:string,ids:number[],fleetId?:number){
- if(queueAssemblyIssue(w,name,ids,fleetId))return false;
+ const plan=yardPlan(w,name,ids,fleetId);if('issue' in plan)return false;
  const d=w.rail.depot;
  if(!d)return assembleFleet(w,name,ids,fleetId);
  const total=ids.length*8;
  d.job={name,ids:[...ids],fleetId,remaining:total,total};
+ const prior=w.rail.fleet.find(f=>f.id===fleetId)?.unitIds?.[0];
+ if(prior!==undefined&&prior!==ids[0]){
+  const from=layoutDepot(w.rail).berths.find(b=>b.fleetId===fleetId);
+  const to=plan.berths.find(b=>b.ids.includes(prior));
+  if(from&&to)d.job.exchange={id:prior,from:{x:from.x+4,y:from.row},to:{x:to.x+4,y:to.row}};
+ }
  return true;
 }
 export function assemblyJobIssue(w:Wallet):AssemblyIssue|undefined{
@@ -175,11 +181,12 @@ export function tickDepot(w:Wallet,now:number){
   delete d.returning[Number(id)];
   if(d.workshopReturn)delete d.workshopReturn[Number(id)];
  }
+ // Overnight turnaround checks run before the first passenger wave.
  if(!d.job&&now%60===0&&d.automatic){
   for(const f of r.fleet){
    if(!d.automatic[f.id])continue;
    const due=r.units?.find(u=>f.unitIds?.includes(u.id)&&
-    (condition(u).clean<=40||(condition(u).fuel??100)<=25||Math.min(condition(u).engine,condition(u).wheels)<=55));
+    (condition(u).clean<=(now%1440===180?80:40)||(condition(u).fuel??100)<=25||Math.min(condition(u).engine,condition(u).wheels)<=55));
    if(due&&queueCare(w,f.id,due.id,true))break;
   }
  }
@@ -283,7 +290,8 @@ export function couplingPoses(r:Rail,berth:Berth,minute:number){
  const elapsed=job.total-job.remaining+clamp(minute-r.lastTick);
  const duration=op.shunter===undefined?8:6;
  const delay=(job.total-duration)/2;
- const leg=clamp((elapsed-delay)/duration);
+ const progress=clamp((elapsed-delay)/duration);
+ const leg=op.shunter===undefined?progress:clamp((progress-.18)/.64);
  const selected=op.kind==='detach'?leg:1-leg;
  const poses=new Map<number,ReturnType<typeof pathPose>>();
  const offset=(slot:number)=>locomotiveTiles+(slot-.5)*carTiles;
@@ -297,6 +305,21 @@ export function couplingPoses(r:Rail,berth:Berth,minute:number){
  const transfer=(from:number,to:number,a:number,b:number,t:number,index=0)=>
   t<.5?turnout(from,a,2*t,index):turnout(to,b,2-2*t,index);
  poses.set(op.unit,transfer(berth.row,op.storage.row,offset(op.slot),op.storage.x-depotStart+carTiles/2,selected));
+ if(op.shunter!==undefined){
+  const home=layoutDepot(r).berths.find(b=>b.ids.includes(op.shunter!));
+  if(home){
+   const row=selected<.5?berth.row:op.storage.row;
+   const path=depotExit(row);
+   const center=selected<.5?offset(op.slot):op.storage.x-depotStart+carTiles/2;
+   const target=pathLength(path)-(depotWidth-depotSpine)+carTiles/2;
+   const u=Math.min(selected,1-selected)*2;
+   const d=center+(target-center)*u+(carTiles+locomotiveTiles)/2;
+   const pose=consistPose(path,d,locomotiveTiles);
+   const link=depotTransfer({x:home.x+4,y:home.row},pose);
+   const coupling=clamp(Math.min(progress,1-progress)/.18);
+   poses.set(op.shunter,coupling===1?pose:pathPose(link,pathLength(link)*coupling,locomotiveTiles));
+  }
+ }
  for(const [i,id] of berth.ids.entries()){
   if(id===op.unit)continue;
   if(i<op.slot){
@@ -311,7 +334,14 @@ export function couplingPoses(r:Rail,berth:Berth,minute:number){
  }
  return poses;
 }
-export function workshopUnitPosition(r:Rail,id:number,index:number){
+export function retiringEngine(r:Rail,minute:number){
+ const job=r.depot?.job,move=job?.exchange;
+ if(!job||!move)return;
+ const path=depotTransfer(move.from,move.to);
+ const elapsed=job.total-job.remaining+clamp(minute-r.lastTick);
+ return pathPose(path,pathLength(path)*clamp(elapsed/(job.total*.45)),locomotiveTiles);
+}
+export function workshopUnitPosition(r:Rail,id:number,index:number,minute=r.lastTick){
  const job=r.depot?.job;
  if(!job)return;
  const units=ensureDepot(r);
@@ -323,7 +353,9 @@ export function workshopUnitPosition(r:Rail,id:number,index:number){
  if(!berth)return {...to,angle:0};
  const from={x:berth.x+offset+width/2,y:berth.row};
  const path=depotTransfer(from,to);
- return pathPose(path,pathLength(path)*clamp((job.total-job.remaining)/5),width);
+ const elapsed=job.total-job.remaining+clamp(minute-r.lastTick);
+ const progress=job.exchange&&index===0?(elapsed-job.total*.45)/(job.total*.45):elapsed/5;
+ return pathPose(path,pathLength(path)*clamp(progress),width);
 }
 export function deliveryVisible(r:Rail,b:Berth,minute:number){
  const end=Math.max(0,...b.ids.map(id=>r.depot?.delivery[id]??0));

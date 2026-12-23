@@ -24,7 +24,7 @@ import {drawPlatformNotices} from './platform-information-ui.ts';
 import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
 import {decorations,isDecoration,isWaitingSeat,isLocker} from './catalog.ts';
 import {contractPanel,type ContractListPosition} from './contract-ui';
-import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotTrackRow,berthPosition,parkedFleet,unitLength,deliveryVisible,couplingPoses,workshopUnitPosition} from './depot';
+import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotTrackRow,berthPosition,parkedFleet,unitLength,deliveryVisible,couplingPoses,retiringEngine,workshopUnitPosition} from './depot';
 import {platformUsage} from './railway';
 import {architectureEditor} from './architecture-ui';
 import {shellCell,shapedRoof,warehousePoint,warehouseCells,customWarehouse} from './architecture';
@@ -700,12 +700,17 @@ class Station extends Phaser.Scene {
     const unit=r.units?.find(u=>u.id===unitId);
     if(!unit)continue;
     const width=unitLength(unit);
+    if(unitId===job?.coupling?.shunter||unitId===job?.exchange?.id)continue;
     if(!job?.ids.includes(unitId))drawUnit(unitId,berthPosition(r,berth,state.minute,offset+width/2,width));
     offset+=width;
    }
   }
+  if(job?.exchange){
+   const pose=retiringEngine(r,state.minute);
+   if(pose)drawUnit(job.exchange.id,pose);
+  }
   if(job&&!job.coupling)for(const [index,id] of job.ids.entries()){
-   const pose=workshopUnitPosition(r,id,index);
+   const pose=workshopUnitPosition(r,id,index,state.minute);
    if(pose)drawUnit(id,pose);
   }
   for(const [id,img] of this.depotSprites)if(!visible.has(id)){img.destroy();this.depotSprites.delete(id);}

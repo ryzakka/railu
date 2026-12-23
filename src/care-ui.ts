@@ -21,6 +21,7 @@ export function carePanel(w:Wallet,f:Fleet,lang:string,change:(ok:boolean)=>void
  auto.setAttribute('aria-pressed',String(enabled));
  root.append(el('p',tr('Kebersihan di bawah 40% menambah biaya 2 koin per perjalanan. Roda atau mesin di bawah 50% menambah 8. Otomatis menyisakan 1.000 koin.',
  'Below 40% cleanliness costs 2 extra per run. Wheels or engine below 50% cost 8 extra. Auto keeps 1,000 coins in reserve.')),auto);
+ if(enabled)root.append(el('small',tr('Pukul 03.00, bersihkan satu unit dengan kebersihan ≤80% jika jadwal aman.','At 03:00 clean one unit at ≤80% cleanliness if time allows.')));
  const updates:(()=>void)[]=[];
  if(job){
   root.open=true;
