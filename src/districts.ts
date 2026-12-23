@@ -5,6 +5,7 @@ export const districts=['homes','market','junction'] as const;
 export type District=typeof districts[number];
 type RecordDay={day:number;boarded:number;missed:number;sales:number;punctual:number;earned:District[]};
 export type DistrictPlan={
+ tenants?:Partial<Record<District,boolean>>;
  residents?:number; migration?:number;
  works?:{district:District;until:number};
  feeder?:import('./feeder.ts').Feeder;
@@ -60,6 +61,15 @@ export function settleDistricts(s:State,city:City){
  plan.residents=Math.max(750,Math.min(capacity,count+arrivals-Math.min(180,2*missed)));
  plan.migration=plan.residents-count;
  for(const key of earned)plan.stamps[key]++;
+ // A lone bad day never closes a business. Compare only consecutive days.
+ const yesterday=plan.history.at(-1);
+ if(yesterday?.day===day-1){
+  const prior={homes:yesterday.boarded>=20&&yesterday.boarded>=3*yesterday.missed,
+   market:yesterday.sales>=10,junction:yesterday.punctual>=3};
+  for(const k of districts)if(prior[k]===goals[k]){
+   (plan.tenants??={})[k]=goals[k];
+  }
+ }
  plan.history.push({day,boarded,missed,sales,punctual,earned});
  if(plan.history.length>7)plan.history.shift();
 }
@@ -80,12 +90,14 @@ export function districtDemand(plan:DistrictPlan|undefined,minute:number){
  if(!plan)return 1;
  const m=minute%1440;
  const peak=m>=360&&m<540||m>=960&&m<1140;
- return 1+.06*(peak?plan.levels.homes:plan.levels.junction);
+ const bonus=peak?plan.tenants?.homes:plan.tenants?.junction;
+ return 1+.06*(peak?plan.levels.homes:plan.levels.junction)+(bonus?.03:0);
 }
 
 // Separate the extra visitors from the existing 40-minute visitor cadence.
 export function marketVisit(plan:DistrictPlan|undefined,minute:number){
  const m=minute%1440;
+ if(plan?.tenants?.market&&(m===730||m===1090))return true;
  return !!plan&&m>=500&&m<500+240*plan.levels.market&&(m-500)%120===0;
 }
 

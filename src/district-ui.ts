@@ -17,6 +17,15 @@ export function districtPage(s:State,tr:Tr,refresh:()=>void,locate:(key:District
  const title=tr(['Desa kecil','Perkampungan','Kota kecamatan','Kota besar','Metropolitan'][stage],
   ['Hamlet','Village','Town','City','Metropolis'][stage]);
  const census=el('div',undefined,'city-tally');
+ const trade=el('details');
+ trade.append(el('summary',tr('Usaha warga di sekitar stasiun','Local businesses')),
+  el('small',tr('Dua hari berturut-turut mencapai sasaran kawasan membuka usaha. Dua hari gagal menutupnya sementara.','Meeting district goals twice in a row opens a business. Two consecutive misses temporarily close it.')));
+ for(const k of districts){
+  const label=k==='homes'?tr('Bengkel sepeda · +3% saat sibuk','Bike shop · +3% at peak'):
+   k==='junction'?tr('Penginapan · +3% di luar jam sibuk','Inn · +3% off peak'):tr('Kios buah · kunjungan 12.10 dan 18.10','Fruit stand · visits at 12:10 and 18:10');
+  trade.append(el('p',districtName(k,tr)+' · '+label+' · '+(plan.tenants?.[k]?tr('Buka','Open'):tr('Tutup','Closed'))));
+ }
+ census.append(trade);
  const delta=plan.migration??0;
  census.append(el('strong',title+' · '+count+' / '+capacity+tr(' warga',' residents')),
   el('span',(delta>0?'+':'')+delta+tr(' kemarin · Permintaan +',' yesterday · Demand +')+stage*3+'%'),

@@ -309,6 +309,25 @@ export class StationDiorama{
    const street=this.street,minute=s.minute%1440;
    const phase=animate?elapsed/690+i:0;
    const open=minute>=360&&minute<1260;
+   if(modern&&plan?.tenants?.[districtKey]){
+    const u=x-w*.26,v=y+4;
+    street.fillStyle(ink,.23).fillEllipse(u,v,36,9);
+    if(districtKey==='homes'){
+     for(const d of [-9,9])street.lineStyle(2,ink).strokeCircle(u+d,v-5,6);
+     street.lineStyle(2,0xda5843).strokeTriangle(u-9,v-5,u,v-5,u-4,v-15).lineBetween(u,v-5,u+7,v-15).lineBetween(u+9,v-5,u+6,v-17);
+    }else if(districtKey==='market'){
+     box(street,u-13,v-15,26,15,0x81503c);
+     if(open)for(let j=0;j<7;j++)street.fillStyle(j%2?0xe87742:0xf6ba48).fillCircle(u-10+j*3,v-9+j%2*3,3);
+     for(let j=-3;j<=3;j++)box(street,u+j*4-2,v-21,4,7,j%2?cream:0xc34d41);
+    }else{
+     box(street,u,v-32,3,32,ink);
+     box(street,u-10,v-31,23,16,0x195565);
+     box(street,u-7,v-23,17,3,cream);
+     box(street,u-7,v-27,4,4,cream);
+     box(street,u-2,v-26,12,3,cream);
+     if(night>.1)street.fillStyle(0xffbc50,.19*night).fillCircle(u,v-22,17);
+    }
+   }
    if(cafe){
     for(const sign of [-1,1]){
      const u=x+sign*w*.245;
