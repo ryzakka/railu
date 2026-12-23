@@ -15,6 +15,8 @@ export function pastime(p:Passenger){
  if(!p.seated&&/photographer|tourist/.test(p.appearance))return 'photo';
 }
 export function routine(p:Passenger,minute:number){
+ if(p.missAt!==undefined)return ['Kecewa tertinggal','Disappointed after missing the train'];
+ if(p.phase==='ticket'&&minute-(p.queueSince??p.spawned)>12)return ['Melirik jam di antrean','Checking the time in line'];
  if(p.neighbour)return p.phase==='exit'?['Pulang','Going home']:['Menunggu jemputan','Waiting for a lift'];
  if(p.visit?.kind==='prayerRoom')return ['Ke musala','Visiting the prayer room'];
  if(p.visit?.kind==='atm')return ['Menarik uang','Withdrawing cash'];
@@ -43,6 +45,17 @@ export function riderDetails(g:Phaser.GameObjects.Graphics,s:State,people:People
   const x=sprite.x,y=sprite.y,side=p.dir==='west'?-1:1;
   const t=time/420+p.id;
   const task=pastime(p);
+  if(p.appearance.startsWith('elder')&&!p.seated){
+   const u=x+side*6,v=y-(p.walked?Math.round(2*Math.abs(Math.sin(t*4))):0);
+   g.lineStyle(2,0x553c32).lineBetween(x+4*side,y-10,u,v);
+   g.fillStyle(0xf3bf6e).fillRect(u-2,y-11,5,2);
+  }
+  if(p.family&&p.phase==='wait'&&!p.walked&&p.family.role==='parent'){
+   const child=people.get(p.family.other)?.sprite;
+   if(child?.visible&&Math.abs(child.x-x)<19&&Math.abs(child.y-y)<7){
+    g.lineStyle(2,0xffc491).lineBetween(x+4,y-9,child.x-4,child.y-7);
+   }
+  }
   if(task==='nap'){
    for(let i=0;i<2;i++){
     const v=y-25-i*6-Math.round(2*Math.sin(t));

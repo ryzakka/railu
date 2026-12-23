@@ -1,3 +1,4 @@
+import {reactionFrame} from './refined-poses';
 import {studyWalk} from './walk-study';
 import {reviewsPanel} from './review-ui';
 import {networkPanel} from './network-ui';
@@ -450,7 +451,9 @@ class Station extends Phaser.Scene {
   if(group){
    const texture=this.graphicsTheme.actor(group);
    if(id!==undefined&&texture!==group&&preferences.motion&&!reducedMotion.matches){
-    if(watching&&id%2)key=key.replace('_idle_south_0','_photo_south_'+(this.streetTime%1800<850?1:2));
+    const reaction=actor&&!('role' in actor)?reactionFrame(key,actor,state.minute,this.streetTime):undefined;
+    if(reaction)key=reaction;
+    else if(watching&&id%2)key=key.replace('_idle_south_0','_photo_south_'+(this.streetTime%1800<850?1:2));
     else if(actor&&'role' in actor)key=staffGesture(key,actor,this.streetTime);
     else if(actor&&key.includes('_idle_')){
      const trip=state.rail.trips.find(t=>t.service.id===actor.serviceId&&t.scheduled===actor.scheduled);

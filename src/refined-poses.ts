@@ -71,3 +71,23 @@ export function staffGesture(key:string,e:Pick<Employee,'id'|'activity'|'active'
  }
  return gestureFrame(key,e.id,elapsed);
 }
+
+// Prefer the rider's current experience over a generic idle loop. Preserve
+// the walking frames so the stride still matches the simulated path.
+export function reactionFrame(key:string,p:Passenger,now:number,elapsed:number){
+ const match=/_(idle|queue)_(south|west|east|north)_0$/.exec(key);
+ if(!match)return;
+ const t=elapsed+p.id*293;
+ const frame=(pose:string,dir:string,raised:boolean)=>key.slice(0,match.index)+'_'+pose+'_'+dir+(raised?'_2':'_1');
+ const dir=match[2];
+ if(p.missAt!==undefined&&now-p.missAt<10)return frame('watch',t%840<420?'east':'west',t%840<420);
+ if(p.phase==='ticket'&&p.serviceProgress===0&&now-(p.queueSince??p.spawned)>12&&t%3100<1800)
+  return frame('clock',dir,t%800<470);
+ if(p.phase==='platform'&&p.goal&&!p.path.length&&(p.goal.x!==p.pos.x||p.goal.y!==p.pos.y))
+  return frame('watch',t%2400<1200?'east':'west',t%900<500);
+ if(p.neighbour&&p.phase==='wait')return frame('wave','north',t%750<400);
+ if(p.family&&p.phase==='wait'&&t%5800<2000)
+  return frame('wave',p.family.role==='child'?'west':'east',t%820<410);
+ if(p.phase==='facility'&&p.visit?.kind==='atm')return frame('purchase','north',t%710<470);
+ if(p.phase==='wait'&&p.satisfaction>=95&&t%6200<1150)return frame('wave',dir,t%680<340);
+}
