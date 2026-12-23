@@ -1,3 +1,4 @@
+import {seasonRate} from './season.ts';
 import type {Passenger,PassengerWorld} from './passengers.ts';
 import {chooseAlternative} from './passenger-life.ts';
 import {identityTicket} from './station-identity.ts';
@@ -8,7 +9,7 @@ import type {State} from './state.ts';
 
 // At busy desks, prepare forms in line. Machines already have a fixed throughput.
 export function ticketBoost(w:PassengerWorld,now:number,queue:number,machine:boolean){
- return (shiftHelp(w,now)?1.25:1)*identityTicket(w.progress?.book?.city,now)*
+ return seasonRate(w.progress,now,machine)*(shiftHelp(w,now)?1.25:1)*identityTicket(w.progress?.book?.city,now)*
   (machine||!w.rail.completed?1:1+Math.max(0,Math.min(6,queue-3))*.09);
 }
 

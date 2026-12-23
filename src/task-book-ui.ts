@@ -1,3 +1,4 @@
+import {seasonCard} from './season-ui';
 import {helpDesk} from './help-desk-ui';
 import {dailyPaper} from './day-paper-ui';
 import {identityChoices} from './identity-ui';
@@ -439,7 +440,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    }
    paper.append(card);
   }
-  if(s.progress.level>=2)paper.append(helpDesk(s,tr,lang,()=>{changed();render('agenda',true);},go));
+  if(s.progress.level>=2)paper.append(helpDesk(s,tr,lang,()=>{changed();render('agenda',true);},go),seasonCard(s,tr,()=>{changed();render('agenda',true);}));
   const shift=book.shift;
   if(shift&&shift.status!=='skip'){
    const [id,en,task,goal,target,route]=incidents[shift.kind];

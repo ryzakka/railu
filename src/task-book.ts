@@ -98,6 +98,7 @@ export type TaskBook={
   call?:DeskCall;autoDesk?:boolean;lastCallReward?:number;
   regulars?:import('./regulars.ts').Regular[];
   shift?:ShiftStory;
+  seasonDay?:number;
   city?:City;
   community?:Community;
   reopening?:{lastDay:number;onTime:number;days:number;bonus:number};
