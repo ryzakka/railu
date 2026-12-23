@@ -15,6 +15,7 @@ export function pastime(p:Passenger){
  if(!p.seated&&/photographer|tourist/.test(p.appearance))return 'photo';
 }
 export function routine(p:Passenger,minute:number){
+ if(p.vehicle&&minute<p.spawned+4)return ['Berjalan dari halte','Walking from the kerb'];
  if(p.missAt!==undefined)return ['Kecewa tertinggal','Disappointed after missing the train'];
  if(p.phase==='ticket'&&minute-(p.queueSince??p.spawned)>12)return ['Melirik jam di antrean','Checking the time in line'];
  if(p.neighbour)return p.phase==='exit'?['Pulang','Going home']:['Menunggu jemputan','Waiting for a lift'];

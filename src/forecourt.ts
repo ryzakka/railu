@@ -89,6 +89,18 @@ export class Forecourt{
    const t=s.minute-goodbye.spawned;
    this.actor(21,'casual_woman',(42+Math.max(0,t-4)*.72)*T,8.45*T,t<4?'south':'east',t>=4,time,'wave');
   }
+  const drop=s.passengers.people.find(p=>p.vehicle&&p.vehicle!=='bus'&&s.minute-p.spawned<5);
+  const cityBus=s.passengers.people.find(p=>p.vehicle==='bus'&&s.minute-p.spawned<6);
+  const pickup=s.passengers.pickup;
+  const age=pickup?s.minute-pickup.at:99;
+  if(cityBus){
+   const f=Math.max(0,s.minute-cityBus.spawned-2)/4;
+   const x=(36-20*f*f)*T,y=7.48*T;
+   box(x-30,y-13,60,17,ink);box(x-28,y-12,56,14,0xcc5438);
+   box(x-28,y-12,56,5,cream);box(x-27,y,54,2,0xffcf54);
+   for(let i=0;i<7;i++){box(x-26+8*i,y-8,7,7,ink);box(x-25+8*i,y-7,5,4,0x7490b9);}
+   for(const d of [-20,20])g.fillStyle(ink).fillCircle(x+d,y+2,3);
+  }
   const bus=approachingBus(city?.districts,s.rail.services,s.minute);
   if(bus&&!s.progress.land.includes(5)){
    const {t,route}=bus,sign=route==='homes'?1:-1;
@@ -107,7 +119,14 @@ export class Forecourt{
      this.people[11+i].setAlpha(Math.min(1,(1-f)*9));
     }
    }
-  }else if(!s.progress.land.includes(5)&&(day||visit)){
+  }
+  if(!s.progress.land.includes(5)&&(drop||age<10)){
+   const car=drop?.vehicle==='car';
+   const d=drop?s.minute-drop.spawned:age;
+   const shift=drop?Math.max(0,d-1)**2*14:d<2?140*(1-d/2)**2:-Math.max(0,d-6)**2*12;
+   this.theme.apply(this.taxi,car?'road_car_2':'road_car_1');
+   this.taxi.setPosition(44*T+shift,7.64*T).setDisplaySize(37,16).setFlipX(!drop).setAlpha(Math.min(1,drop?5-d:10-d)).setVisible(true);
+  }else if(!bus&&!s.progress.land.includes(5)&&(day||visit)){
    const rush=m<540||m>=960&&m<1140;
    const loop=rush?17000:27000,phase=time%loop;
    if(phase<13500){
@@ -161,6 +180,11 @@ export class Forecourt{
    const shift=leaving?3:Math.max(0,progress-.6)*10;
    this.actor(10,'elder_woman',(42+shift)*T,8.65*T,shift?'east':'west',shift>0,time,'wave');
    this.people[10].setAlpha(1-shift/5);
+  }
+  if(pickup&&age<6&&!s.progress.land.includes(5)){
+   const f=Math.min(1,age/5);
+   this.actor(22,pickup.look,(40.5+4*f)*T,8.82*T,'east',f<1,time,'wave');
+   this.people[22].setAlpha(Math.min(1,6-age));
   }
   if(scenic&&s.rail.lanes[0].platform>=16){
    const x=46*T,y=23.6*T;
