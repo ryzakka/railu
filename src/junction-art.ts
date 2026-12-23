@@ -117,9 +117,15 @@ export class JunctionArt{
     for(let i=0;i<5;i++)box(g,cx+d*20-2,22*T+i*6,5,4,i%2?ink:gold);
     box(g,cx+d*30-3,bottom-7,6,10,ink,.6);
    }
+   for(let i=0;i<=18;i++){
+    const a=Math.PI*i/18,u=cx+34*Math.cos(a),v=bottom+34*Math.sin(a);
+    box(g,u-2,v-2,4,4,i%2?cream:0x917d65);
+    if(i%2===1)box(g,cx+21*Math.cos(a)-1,bottom+21*Math.sin(a),3,2,cream,.75);
+   }
    g.fillStyle(0xa2a768).fillCircle(cx,bottom,8);
    g.fillStyle(0x295849).fillCircle(cx,bottom-3,7);
    g.fillStyle(0x82a34e).fillCircle(cx-1,bottom-5,5);
+   for(const d of [-4,0,4])box(g,cx+d-1,bottom-5+d%3,3,3,d?gold:cream);
   }
   for(let i=0;i<10;i++){
    const x=cx-165+i*11;

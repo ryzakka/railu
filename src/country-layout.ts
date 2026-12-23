@@ -55,3 +55,17 @@ export function bankWidth(x:number,side:number){
  const approach=Math.min(1,Math.abs(x-41)/4);
  return Math.round((44+(bank-44)*approach)*Math.sqrt(1-e*e)*(1-.22*e));
 }
+
+// Setbacks are visual only. Deduct them from the roof allowance too.
+export function villageLot(x:number,y:number,upper:number,tile:number){
+ const room=countryClearance(x,y,upper)*tile;
+ const setback=Math.min(Math.floor(room*.14),7+Math.abs(Math.floor(x*13+y*7))%15);
+ return {base:y*tile-setback,room:room-setback};
+}
+
+export function shopSign(model:number,x:number,y:number,upper:number){
+ if(![1,11,15].includes(model))return model;
+ if(y>=55)return x<60?'bakery':1;
+ if(x>84)return y>upper?'news':'flowers';
+ return model;
+}

@@ -6,7 +6,7 @@ import type {GraphicsTheme} from './graphics-theme';
 import {drawRoad} from './terrain-art';
 import {depotWidth} from './depot';
 import {TILE as T} from './state';
-import {bankWidth,boatPose,countryPlots,countryClearance,riverLine} from './country-layout';
+import {bankWidth,boatPose,countryPlots,countryClearance,riverLine,shopSign,villageLot} from './country-layout';
 
 type Graphics=Phaser.GameObjects.Graphics;
 const ink=0x293b42,cream=0xffe7ae;
@@ -20,6 +20,7 @@ export class RefinedCountry{
  private theme:GraphicsTheme;
  private live:Graphics;
  private river:Graphics;
+ private boat?:Phaser.GameObjects.Image;
  private grove:Phaser.GameObjects.Image[]=[];
  private umbrellas:Graphics;
  private lamps:Phaser.GameObjects.Image[]=[];
@@ -72,9 +73,15 @@ export class RefinedCountry{
   }
   drawRoad(banks,84*T,(depotWidth-84)*T);
   for(let i=0;i<20;i++){
-   const key=theme.key('tree'+(i%3));
    const x=(86+5*i)*T;
-   group.add(scene.add.image(x,3.4*T-i%4*3,key).setScale(theme.scale(key)).setOrigin(.5,1).setDepth(-.9));
+   if(theme.active('town')&&(i===2||i===12)){
+    group.add(scene.add.image(x,3.55*T,theme.key('town_stop')).setDisplaySize(59,59).setOrigin(.5,1).setDepth(-.9));
+    continue;
+   }
+   const key=theme.key('tree'+Math.floor(terrainHash(i*97,13)*3));
+   const scale=theme.scale(key)*(.73+.27*terrainHash(i*27,42));
+   group.add(scene.add.image(x+Math.round(12*Math.sin(i)),3.4*T-i%4*3,key)
+    .setScale(scale).setOrigin(.5,1).setDepth(-.9));
   }
   // Connect both streets to the road through the gaps between the plots.
   for(const y of new Set([upper,lower])){
@@ -93,27 +100,33 @@ export class RefinedCountry{
    for(let y=8;y<=lower;y++)rect(banks,x*T-6,y*T,12,1,0xb79e89);
   }
   for(const {model,x,y,w} of countryPlots(lanes)){
-   const base=y*T;
+   let base=y*T;
    // Keep fields and native groves between the new shops. Use shorter
    // buildings along narrow verges so roofs never project over a railway.
-   const clearance=countryClearance(x,y,upper)*T;
+   let clearance=countryClearance(x,y,upper)*T;
    // Urban infill is purely decorative. Leave the rice fields across the
    // footbridge intact even after the station reaches the final level.
    const infill=level>=4&&model===1&&y<38;
    const town=theme.active('town')&&(infill||[0,2,4].includes(model));
-   const width=town?w*T:Math.min(w*T,clearance*448/332);
+   if(town){
+    const land=villageLot(x,y,upper,T);
+    base=land.base;clearance=land.room;
+   }
+   const width=town?w*T*(x<84?.90:.96):Math.min(w*T,clearance*448/332);
    if(!infill&&model===1&&theme.active("town")){
     plantPaddy(scene,group,theme,banks,x*T,base,width,clearance);
     continue;
    }
    if(theme.active('town')&&(model===3||model===5)){
     // A grove is several independent crowns. Never stretch one plant to fill a plot.
-    const size=Math.min(87,width*.66,clearance*.83);
+    const size=Math.min(87,width*.66,clearance*.83)*(.77+.23*terrainHash(x*17,y));
+    const reverse=terrainHash(x*29,y)>.5;
     for(const [ox,oy,scale,key] of [
      [-.16,-.14,1,model===3?'13':'14'],[.21,-.05,.77,model===3?'banana':'13'],
      [-.31,0,.43,'12'],[.08,0,.38,'hibiscus']
     ] as const){
-     const u=x*T+width*ox,v=base+size*oy,r=size*scale;
+     if(scale===.43&&reverse)continue;
+     const u=x*T+width*ox*(reverse?-1:1),v=base+size*oy,r=size*scale;
      banks.fillStyle(0x234239,.31).fillEllipse(u+r*.08,v-2,r*.85,r*.22);
      const tree=scene.add.image(u,v,theme.key('town_'+key)).setOrigin(.5,1)
       .setDisplaySize(r,r).setDepth(-.89+oy*.01).setFlipX(x%2===0);
@@ -125,8 +138,7 @@ export class RefinedCountry{
     :y<38?(model===0?4:model===2?5:6):(x<25?7:x<41?6:x<60?4:5);
    const lot=townFacade(level,infill?(x<84?3:0):plot,width,clearance);
    // Shops vary by street. Keep tall residential lots and their lights intact.
-   const shop=town&&[1,11,15].includes(lot.model);
-   const shopfront=shop?(y>=55?'bakery':x>84?(y>upper?'news':'flowers'):lot.model):lot.model;
+   const shopfront=shopSign(lot.model,x,y,upper);
    const key=theme.key(town?'town_'+shopfront:'country_'+model);
    const footprint=town?lot.size:width;
    if(town){
@@ -149,6 +161,27 @@ export class RefinedCountry{
     const door=x*T-(!town&&model===4?width*13/112:0);
     const street=x>=84?(y>upper?lower:upper):y<38?37:65;
     rect(banks,door-10,base-1,20,street*T-base+2,0xe2c495);
+    if(town){
+     for(let v=base+2;v<street*T-1;v+=6){
+      rect(banks,door-10,v,20,1,0xb28d6a);
+      rect(banks,door-10,v+1,20,1,cream);
+     }
+     // Leave the centre of the garden fence open to the pavement.
+     for(const side of [-1,1]){
+      const u=door+side*footprint*.38,v=street*T-2;
+      const length=Math.floor(footprint*.23);
+      rect(lots,u-length/2,v-5,length,4,ink);
+      rect(lots,u-length/2,v-5,length,2,0xe0a066);
+      for(let dx=0;dx<length;dx+=7){
+       rect(lots,u-length/2+dx,v-8,4,9,0x674435);
+       rect(lots,u-length/2+dx+1,v-8,2,7,0xffd18a);
+      }
+      if(side===(x%3===0?1:-1)&&footprint>90){
+       group.add(scene.add.image(u,v-4,theme.key('town_hibiscus'))
+        .setOrigin(.5,1).setDisplaySize(22,22).setDepth(-.88));
+      }
+     }
+    }
     if(town&&lot.upper>0){
      for(const d of [-1,1]){
       const upstairs=scene.add.image(door+lot.size*.25*d,base-lot.upper,
@@ -165,8 +198,8 @@ export class RefinedCountry{
   // The palms and fruit trees grow in scattered groups beside the path.
   if(theme.active('town')){
    for(const [x,y,w,n] of [
-    [8,42,4,14],[12,42.5,3,12],[23,43,5,13],[34,43,4.5,14],[36,43.3,3,12],
-    [46,42,4,13],[52,42.7,3,12],[62,43.5,5,14],[72,43,4,13],[79,43,5,14],
+    [8,42,4,14],[12,42.5,3,12],[21,41,3,12],
+    [46,42,4,13],[52,42.7,3,12],[62,42,4,14],[72,41.8,3,13],
     [13,59,3,12],[26,58,3,13],[38,60,3,14],[44,58,2.5,12],[56,60,3.5,14],[73,58.5,4,13],
    ]){
     banks.fillStyle(0x264a38,.27).fillEllipse(x*T+4,y*T-1,w*T*.8,11);
@@ -179,6 +212,31 @@ export class RefinedCountry{
   // of submitting thousands of separate rectangles on every camera move.
   const river=this.river,end=86*T;
   const edge=(x:number,sign:number,depth=1)=>riverLine(x/T)*T+sign*bankWidth(x/T,sign)*depth;
+  if(theme.active('town')){
+   for(const [name,x,y,w] of [['cart',45,64.9,46],['gazebo',35,43,72]] as const){
+    banks.fillStyle(ink,.25).fillEllipse(x*T+4,y*T-1,w,12);
+    group.add(scene.add.image(x*T,y*T,theme.key('town_'+name)).setOrigin(.5,1)
+     .setDisplaySize(w,w).setDepth(-.88));
+   }
+   // A short tiled walk links the pavilion to the footbridge landing.
+   for(let i=0;i<9;i++){
+    const x=35*T-6+i*11;
+    rect(banks,x,43*T-1,11,9,0x977653);
+    rect(banks,x+1,43*T,10,7,i%3?0xdebe86:0xd0aa75);
+    rect(banks,x+1,43*T,10,1,cream);
+   }
+   const dock=25*T,landing=Math.round(edge(dock,-1));
+   rect(banks,dock-7,38*T,14,landing-38*T,0xc4a06a);
+   for(let v=38*T;v<landing-22;v+=12){
+    rect(banks,dock-7,v,14,1,0xa68968);
+    rect(banks,dock-7,v+1,14,1,0xe2c189);
+   }
+   group.add(scene.add.image(dock,landing+16,theme.key('town_pier')).setOrigin(.5,1)
+    .setDisplaySize(49,49).setDepth(-.915));
+   this.boat=scene.add.image(0,0,theme.key('town_canoe')).setOrigin(.5,1)
+    .setDisplaySize(49,49).setDepth(-.925);
+   group.add(this.boat);
+  }
   for(const [depth,color] of [[1.21,0x729250],[1.13,0xa2af66],[1.09,0xd8b572],
     [1.025,0x927952],[1,0x365e53],[.96,0x89c6a7],[.89,0x56b7a5],[.72,0x349d9e],[.47,0x258699]]){
    const points=[];
@@ -332,6 +390,7 @@ export class RefinedCountry{
   }
   const visible=view.bottom>=43*T&&view.y<=55*T&&view.x<=86*T;
   this.river.setVisible(visible);
+  this.boat?.setVisible(visible);
   if(!visible)return;
   for(let i=0;i<108;i++){
    const x=((i*173+i*i*19)%1280+time*.012)%1280;
@@ -346,6 +405,10 @@ export class RefinedCountry{
    rect(g,x-dir*(16+i*4),y+s*(4+i),4,1,0xd2ffee,(7-i)*.1);
   }
   g.fillStyle(ink,.42).fillEllipse(x,y+3,44,14);
+  if(this.boat){
+   this.boat.setFlipX(!pose.east).setPosition(x,y+7);
+   return;
+  }
   for(let i=0;i<5;i++)rect(g,x-21+i*2,y-5+i*2,42-i*4,3,i===0?cream:i===4?ink:0xab4c32);
   rect(g,x-11,y-9,22,12,ink);rect(g,x-9,y-8,18,9,0xbf804b);
   for(let i=-8;i<=8;i+=4)rect(g,x+i,y-10,2,11,cream);
