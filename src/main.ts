@@ -1,3 +1,4 @@
+import {studyWalk} from './walk-study';
 import {reviewsPanel} from './review-ui';
 import {networkPanel} from './network-ui';
 import {studioPanel,signText,colors} from './station-studio';
@@ -317,7 +318,8 @@ function changed(){
 }
 let constructionUndo:ConstructionUndo|undefined,areaMode=false,areaStart:{x:number,y:number}|undefined,snapHalf=true;
 function rememberConstruction(before:State){changed();constructionUndo={before,after:JSON.stringify(state)};}
-function choose(t:typeof tool){tool=t;areaStart=undefined;if(t!=='select'){speed=0;refreshSpeed();}document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach(b=>{const active=b.dataset.tool===t;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});status(t==='move'?tr('Pilih fasilitas, lalu ketuk lokasi baru.','Select facility, then destination.'):t==='remove'?tr('Ketuk fasilitas untuk menghapus tanpa pengembalian uang.','Tap a facility to demolish without refund.'):t==='duplicate'?tr('Ketuk fasilitas yang ingin digandakan.','Tap a facility to duplicate.'):t==='rotate'?tr('Ketuk dinding atau sekat untuk memutar.','Tap a wall or partition to rotate.'):t==='extend'?tr('Ketuk toko untuk menambah modul di kanan (150).','Tap a shop to add a right-side module (150).'):t==='ticketGate'?tr('Pasang di pintu peron utama, di tengah sisi rel.','Place at the main platform entrance, at the centre on the track side.'):t==='select'?'':isFloor(t)&&areaMode?tr('Ketuk dua sudut area lantai.','Tap two floor area corners.'):tr('Ketuk petak untuk membangun.','Tap a tile to build.'));document.querySelector('#construction-actions')?.classList.toggle('open',t!=='select');if(t!=='move')selected=0;const tray=document.querySelector('#build-tray');if(tray&&t==='select')tray.classList.remove('open');}
+let pendingWalk='';
+function choose(t:typeof tool){pendingWalk='';tool=t;areaStart=undefined;if(t!=='select'){speed=0;refreshSpeed();}document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach(b=>{const active=b.dataset.tool===t;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});status(t==='move'?tr('Pilih fasilitas, lalu ketuk lokasi baru.','Select facility, then destination.'):t==='remove'?tr('Ketuk fasilitas untuk menghapus tanpa pengembalian uang.','Tap a facility to demolish without refund.'):t==='duplicate'?tr('Ketuk fasilitas yang ingin digandakan.','Tap a facility to duplicate.'):t==='rotate'?tr('Ketuk dinding atau sekat untuk memutar.','Tap a wall or partition to rotate.'):t==='extend'?tr('Ketuk toko untuk menambah modul di kanan (150).','Tap a shop to add a right-side module (150).'):t==='ticketGate'?tr('Pasang di pintu peron utama, di tengah sisi rel.','Place at the main platform entrance, at the centre on the track side.'):t==='select'?'':isFloor(t)&&areaMode?tr('Ketuk dua sudut area lantai.','Tap two floor area corners.'):tr('Ketuk petak untuk membangun.','Tap a tile to build.'));document.querySelector('#construction-actions')?.classList.toggle('open',t!=='select');if(t!=='move')selected=0;const tray=document.querySelector('#build-tray');if(tray&&t==='select')tray.classList.remove('open');}
 class Station extends Phaser.Scene {
  private graphicsTheme!:GraphicsTheme;
  private chatter!:ReturnType<typeof stationChatter>;
@@ -965,9 +967,35 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  }
  private drawStaff(){const staff=state.staff.employees.filter(e=>e.activity!=='off'&&(e.drivingUntil??0)<=state.minute),active=new Set(staff.map(e=>e.id));for(const [id,o] of this.staffSprites)if(!active.has(id)){o.image.destroy();this.staffSprites.delete(id);this.staffMotion.forget(id);}const f=state.minute-Math.floor(state.minute);for(const e of staff){const pose=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;const anim=staffPose(e.activity,pose.walking,e.resting,pose.frame,state.minute,e.id,preferences.motion);const seated=!pose.walking&&e.activity==='rest'&&state.items.some(i=>(i.kind==='staffRest'||i.kind==='bench')&&Math.abs(i.x-pose.x)<=1.5&&Math.abs(i.y+1-pose.y)<.6);const x=(pose.x+.5)*TILE,y=(pose.y+.9)*TILE-(seated?TILE*.45:0);const usesTrolley=e.role==='porter'&&anim.pose==='carry'&&porterUsesTrolley(state.commerce,e.id);
  const texture=staffTaskTexture(e.role,e.appearance,seated?'sit':anim.pose,pose.dir,seated?0:anim.frame,preferences.motion,usesTrolley);let o=this.staffSprites.get(e.id);if(!o){o={image:this.actorSprite(x,y,texture)};this.staffSprites.set(e.id,o);}this.updateActor(o.image,texture,e.id,e);o.image.setPosition(x,y).setDepth(Math.abs(pose.x-bridgeX)<.35&&pose.y>=24?710:y+1);}this.litterLayer.clear();this.taskLayer.clear();for(const e of staff){if(!e.resting||!onShift(e,state.minute))continue;const p=this.staffMotion.sample(e.id,f,Math.max(1,this.motionSpeed/2))!;this.taskLayer.fillStyle(0xc58d54).fillCircle((p.x+.5)*TILE,(p.y-.5)*TILE,2);}const c=state.commerce;this.warehouseLayer.clear();const width=Math.min(60,40+Math.floor((c.capacity-300)/100)*4);const wp=warehousePoint(state.progress),wx=wp.x*TILE-width/2,wy=(wp.y-1.3)*TILE;this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE).setDepth(wp.y*TILE+5);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-1.6)*TILE).setDepth(wp.y*TILE+6);this.warehouseLayer.setDepth(wp.y*TILE+4);this.warehouseLayer.fillStyle(0x655740).fillRect(wx,wy,width,20);this.warehouseLayer.fillStyle(0xa58b62).fillRect(wx+2,wy+2,width-4,16);this.warehouseLayer.fillStyle(0x786548).fillRect(wx-2,wy-5,width+4,7);for(let n=0;n<Math.min(6,Math.ceil(Object.values(c.warehouse).reduce((a,b)=>a+b,0)/50));n++){this.warehouseLayer.fillStyle(0xc2a373).fillRect(wx+3+n%3*8,wy+4+Math.floor(n/3)*7,7,6);}if(customWarehouse(state.progress)){this.warehouseLayer.clear();const racks=warehouseCells(state.progress,c.capacity);for(const r of racks){const x=r.x*TILE,y=r.y*TILE;this.warehouseLayer.fillStyle(0x655740).fillRect(x+1,y+1,14,14);this.warehouseLayer.fillStyle(0xa58b62).fillRect(x+2,y+2,12,11);this.warehouseLayer.fillStyle(0xc2a373).fillRect(x+4,y+4,8,6);}this.warehouseSign.setPosition(wp.x*TILE,wp.y*TILE);this.warehouseLabel.setPosition(wp.x*TILE,(wp.y-.8)*TILE);}this.warehouseLabel.setText(lang==='id'?'GUDANG':'WAREHOUSE');for(const d of c.unloads??[]){if(d.picked)continue;const x=d.source.x*TILE+2+(d.id%3)*5,y=d.source.y*TILE+2+(Math.floor(d.id/3)%2)*6;this.taskLayer.fillStyle(0x765739).fillRect(x,y,7,6);this.taskLayer.fillStyle(0xc8a572).fillRect(x+1,y+1,5,4);}for(const l of state.rail.lanes.filter(l=>l.freight&&l.platform)){this.taskLayer.fillStyle(0xa98d59).fillRect(44*TILE,(l.row-2)*TILE,14,4);}for(const a of state.items.filter(a=>binCapacity(a.kind)>0&&(state.staff.bins?.[a.id]??0)>=binCapacity(a.kind))){this.taskLayer.fillStyle(0xc66d42).fillRect(a.x*TILE+4,a.y*TILE+1,8,3);}for(const p of state.staff.litter){this.litterLayer.fillStyle(0x807762).fillRect(p.x*TILE+5,p.y*TILE+8,7,4);this.litterLayer.fillStyle(0xe8ddc4).fillRect(p.x*TILE+5,p.y*TILE+7,5,3);}}
- private drawPreview(p:Phaser.Input.Pointer){this.preview.clear();this.footprint?.setVisible(false);const k=tool==='move'?state.items.find(i=>i.id===selected)?.kind:tool in catalog?tool as Kind:undefined;if(!k)return;const {x,y}=this.tile(p,k),a=catalog[k];let px=x,py=y,w=a.w,h=a.h;
+ private walkHint?:Phaser.GameObjects.Text;
+ private walkCache?:{key:string;study:ReturnType<typeof studyWalk>;before?:number};
+ private drawPreview(p:Phaser.Input.Pointer){this.preview.clear();this.walkHint?.setVisible(false);this.footprint?.setVisible(false);const k=tool==='move'?state.items.find(i=>i.id===selected)?.kind:tool in catalog?tool as Kind:undefined;if(!k)return;const {x,y}=this.tile(p,k),a=catalog[k];let px=x,py=y,w=a.w,h=a.h;
  if(k==='ticketGate'){px=mainGateSite.x;py=mainGateSite.y;}
  let ok=k==='doorway'&&tool!=='move'?canPlaceDoor(state,x,y):valid(state,k,px,py,tool==='move'?selected:0)&&(tool==='move'||state.money>=a.cost);if(isFloor(k)&&areaMode&&areaStart&&tool!=='move'){px=Math.min(x,areaStart.x);py=Math.min(y,areaStart.y);w=Math.abs(x-areaStart.x)+1;h=Math.abs(y-areaStart.y)+1;ok=w*h<=512;let cost=0;for(let j=py;j<py+h&&ok;j++)for(let i=px;i<px+w&&ok;i++){if(state.items.some(o=>o.kind===k&&o.x===i&&o.y===j))continue;ok=valid(state,k,i,j);cost+=a.cost;}ok=ok&&cost<=state.money;}const c=ok?0x7bcf8f:0xe46b5d;this.preview.fillStyle(c,.3).fillRect(px*TILE,py*TILE,w*TILE,h*TILE);this.preview.lineStyle(2,c,.9).strokeRect(px*TILE,py*TILE,w*TILE,h*TILE);
+  if(ok&&(k==='ticket'||k==='ticketMachine')){
+   const original=tool==='move'?state.items.find(i=>i.id===selected):undefined;
+   const key=[state.minute,state.nextId,original?.id,k,x,y].join('/');
+   if(this.walkCache?.key!==key)this.walkCache={key,study:studyWalk(state,{kind:k,x,y,id:original?.id??-1}),
+    before:original?studyWalk(state,original)?.minutes:undefined};
+   const {study,before}=this.walkCache;
+   let label=tr('Rute terhalang','Route blocked');
+   if(study){
+    for(const steps of [study.approach,study.onward])for(const cell of steps){
+     const busy=study.crowded(cell);
+     this.preview.fillStyle(0x142939,.92).fillCircle((cell.x+.5)*TILE,(cell.y+.5)*TILE,4);
+     this.preview.fillStyle(busy?0xff573f:steps===study.approach?0xffd56d:0x64f3e1)
+      .fillCircle((cell.x+.5)*TILE,(cell.y+.5)*TILE,3);
+    }
+    const delta=before===undefined?'':' ('+(study.minutes>before?'+':'')+(study.minutes-before)+')';
+    label=tr('Jalan ke J','Walk to T')+study.track+' · ~'+study.minutes+' min'+delta+
+      (study.hot?tr(' · Padat ',' · Busy ')+study.hot:'');
+   }
+   this.walkHint??=this.add.text(0,0,'',{fontSize:'10px',color:'#fff3cf',backgroundColor:'#12383c',padding:{x:4,y:3}}).setOrigin(.5,1).setDepth(1902);
+   const cam=this.cameras.main;
+   this.walkHint.setText(label).setVisible(true);
+   const margin=this.walkHint.width/2+5;
+   this.walkHint.setPosition(Phaser.Math.Clamp((px+w/2)*TILE,cam.worldView.left+margin,cam.worldView.right-margin),py*TILE-12);
+  }
   const texture=this.graphicsTheme.key(themeKey(k));
   if(!isFloor(k)&&this.textures.exists(texture)){
    this.footprint??=this.add.image(0,0,texture).setOrigin(.5,1).setDepth(1899);
@@ -989,6 +1017,12 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
   drawPlatformNotices(board,platformNotices(state.rail,state.minute),state.minute,lang);panel.append(board);
  }
  const fid=item.parent??item.id;const sh=state.commerce.shops[fid];const metrics=document.createElement('p');metrics.className='rail-note';if(sh){metrics.textContent=`${isOpen(sh,state.minute)?tr('Jam buka','Open hours'):tr('Di luar jam buka','Outside opening hours')} · ${tr('Penjualan','Sales')} ${sh.sales} · ${tr('Pendapatan','Revenue')} ${sh.revenue} · ${tr('Stok','Stock')} ${Object.values(sh.stock).reduce((n,v)=>n+v,0)}/${sh.capacity}`;}else if(item.kind==='ticketGate'){metrics.textContent=tr('Memeriksa tiket di pintu peron. Penumpang yang turun dapat langsung keluar.','Checks tickets at the platform entrance. Arriving passengers can exit directly.');}else if(isLocker(item.kind)){metrics.textContent=tr(`Terpakai ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Tarif simpan ${serviceFee(state,item.id,item.kind)}`,`In use ${serviceOccupancy(state.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity} · Storage fee ${serviceFee(state,item.id,item.kind)}`);}else if(item.kind==='ticket'||item.kind==='ticketMachine'){
+  const walk=studyWalk(state,item);
+  const journey=document.createElement('p');
+  journey.className='walk-study';
+  journey.textContent=walk?tr('Masuk → loket → J','Entrance → tickets → T')+walk.track+' · '+walk.approach.length+' + '+walk.onward.length+
+   tr(' menit jalan kaki, di luar antrean',' walking minutes, excluding queue'):tr('Periksa akses ke peron','Check access to the platform');
+  panel.append(journey);
   const refreshQueue=()=>{
    const count=state.passengers.people.filter(p=>p.counter===fid&&p.phase==='ticket').length;
    const rate=item.kind==='ticketMachine'?machineTicketRate:presentWorker(state,'ticket',state.minute,fid)?
@@ -1084,13 +1118,19 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
  if(tool==='remove'){if(!item||!confirm(tr('Hancurkan fasilitas ini tanpa pengembalian uang?','Demolish this facility without refund?')))return;ok=remove(state,item.id);if(ok){constructionUndo=undefined;this.redraw();changed();return;}}
  else if(tool==='rotate'){if(item)ok=rotate(state,item.id);}
  else if(tool==='extend'){if(item)ok=extendShop(state,item.parent??item.id);}
- else if(tool==='move'){if(!selected){if(item){selected=item.id;status(tr('Pilih lokasi tujuan.','Select destination.'));}return;}const k=state.items.find(i=>i.id===selected)?.kind;const pos=this.tile(p,k);ok=move(state,selected,pos.x,pos.y);if(ok)selected=0;}
+ else if(tool==='move'){if(!selected){if(item){selected=item.id;status(tr('Pilih lokasi tujuan.','Select destination.'));}return;}const k=state.items.find(i=>i.id===selected)?.kind;const pos=this.tile(p,k);
+ if(p.wasTouch&&(k==='ticket'||k==='ticketMachine')){
+  const key=[selected,pos.x,pos.y].join('/');
+  if(pendingWalk!==key){pendingWalk=key;this.drawPreview(p);status(tr('Ketuk lagi untuk memindahkan. Merah berarti padat.','Tap again to move. Red means crowded.'));return;}
+  pendingWalk='';
+ }
+ ok=move(state,selected,pos.x,pos.y);if(ok)selected=0;}
  else {const k=tool as Kind;const pos=this.tile(p,k);if(isFloor(k)&&areaMode){if(!areaStart){areaStart=pos;status(tr('Ketuk sudut akhir area lantai.','Tap final floor area corner.'));return;}ok=buildArea(state,k,areaStart.x,areaStart.y,pos.x,pos.y);if(ok)areaStart=undefined;}else ok=build(state,k,pos.x,pos.y);}
  this.constructionFeedback(point,ok,before.money-state.money);
  if(!ok){status(tr('Lokasi atau tindakan tidak valid; periksa akses, dana, modul dan stok.','Invalid action; check access, funds, modules and stock.'));return;}this.redraw();rememberConstruction(before);status(tr('Konstruksi berhasil. Undo tersedia sebelum perubahan lain.','Construction complete. Undo available until another change.'));}
  private lastHud=0;
  private schedulePaused=false;
- update(_time:number,delta:number){if(document.hidden||leaving)return;if(app.querySelector('.architecture-editor')&&speed!==0){speed=0;refreshSpeed();}const paused=scheduleEditing()||journal.dialog.open;if(paused!==this.schedulePaused){this.schedulePaused=paused;refreshSpeed();}const runningSpeed=paused?0:speed;if(runningSpeed>0)this.motionSpeed=runningSpeed;this.buildGrid.setVisible(tool!=='select');if(tool==='select'){this.preview.clear();this.footprint?.setVisible(false);}this.ensureMotion();
+ update(_time:number,delta:number){if(document.hidden||leaving)return;if(app.querySelector('.architecture-editor')&&speed!==0){speed=0;refreshSpeed();}const paused=scheduleEditing()||journal.dialog.open;if(paused!==this.schedulePaused){this.schedulePaused=paused;refreshSpeed();}const runningSpeed=paused?0:speed;if(runningSpeed>0)this.motionSpeed=runningSpeed;this.buildGrid.setVisible(tool!=='select');if(tool==='select'){this.walkHint?.setVisible(false);this.preview.clear();this.footprint?.setVisible(false);}this.ensureMotion();
   let grant=0;
   advance(state,Math.min(delta,100)/1000,runningSpeed,(s,paths)=>this.captureMotion(s,paths),e=>this.captureBoarding(e),event=>{
    if(event.kind==='grant')grant+=event.amount;
