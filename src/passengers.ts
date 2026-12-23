@@ -237,7 +237,7 @@ function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav
 }
 function queueSpots(a:Facility,t:Topology){const front=a.kind==='ticketMachine'?ticketMachineApproach(a):{x:a.x+1,y:a.y+2};if(a.kind==='ticketMachine'&&!t.walkable(front))return [];const spots:Cell[]=[];for(let dy=0;dy<8;dy++)for(const dx of [0,-1,1,-2,2,-3,3,-4,4]){const p={x:front.x+dx,y:front.y+dy};if(p.y<=19&&t.walkable(p))spots.push(p);}return spots;}
 function finish(w:PassengerWorld,p:Passenger,now:number,outcome:string){
- recordRegular(w,p,outcome);
+ recordRegular(w,p,outcome,now);
  const ps=w.passengers,e=w.progress?.book?.community?.event;
  if(e?.won&&now<e.until&&outcome!=='missed')changeSatisfaction(p,now,'community',4);
  if(outcome==='arrived'&&same(p.pos,entrance)&&now-(ps.pickup?.at??-100)>10)

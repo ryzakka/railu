@@ -388,7 +388,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    if(!subpage&&(r.read??0)>=regularChapter(r))continue;
    paper.append(regularLetter(r,index,tr,talk,()=>{
     r.read=regularChapter(r);changed();render('letters',true);
-   }));
+   },s.minute,()=>{changed();render('letters',true);}));
   }
   if(subpage){paper.append(town().friends());return;}
   const event=book.community?.event;

@@ -16,7 +16,9 @@ export const biographies=[
  ['Mahasiswi arsitektur · Simpang Timur','Architecture student · East Junction'],
  ['Pensiunan guru · Pasar Sore','Retired teacher · Evening Market']
 ];
-export type Regular={lastScore?:number;to:string;minute:number;lastDay:number;rides:number;missed:number;lastResult?:string;read?:number};
+export const favourReward=75;
+type Favour={until:number;count:number;done?:boolean};
+export type Regular={favour?:Favour;lastScore?:number;to:string;minute:number;lastDay:number;rides:number;missed:number;lastResult?:string;read?:number};
 export function introduce(w:PassengerWorld,start:number){
  const book=w.progress?.book;
  if(!book||!w.progress||w.progress.level<2)return;
@@ -41,13 +43,28 @@ export function introduce(w:PassengerWorld,start:number){
  }
  p.appearance=regulars[index].look;
 }
-export function recordRegular(w:PassengerWorld,p:Passenger,result:string){
+export function acceptFavour(r:Regular,now:number){
+ if(r.rides<1||r.favour?.done||(r.favour?.until??-1)>now)return false;
+ r.favour={until:now+7*1440,count:0};
+ return true;
+}
+export function recordRegular(w:PassengerWorld,p:Passenger,result:string,now=w.minute??w.passengers.lastTick){
  if(p.regular===undefined)return;
  const person=w.progress?.book?.regulars?.[p.regular];
  if(!person)return;
  person.lastResult=result;person.lastScore=p.satisfaction;
  if(result==='boarded')person.rides++;
  if(result==='missed')person.missed++;
+ const task=person.favour;
+ if(!task||task.done||now>=task.until||result!=='boarded')return;
+ // Arman needs two trips, Ayu a good experience, Sri a chance to rest.
+ if(p.regular===1&&p.satisfaction<80||p.regular===2&&!p.experienceFlags?.seat)return;
+ task.count++;
+ if(task.count>=(p.regular===0?2:1)){
+  task.done=true;
+  w.progress!.book!.bank+=favourReward;
+  person.read=0;
+ }
 }
 export function chapter(r:Regular){
  return r.rides>=6?3:r.rides>=3?2:1;
