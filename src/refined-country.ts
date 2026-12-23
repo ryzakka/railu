@@ -6,7 +6,7 @@ import type {GraphicsTheme} from './graphics-theme';
 import {drawRoad} from './terrain-art';
 import {depotWidth} from './depot';
 import {TILE as T} from './state';
-import {boatPose,countryPlots,countryClearance,riverLine} from './country-layout';
+import {bankWidth,boatPose,countryPlots,countryClearance,riverLine} from './country-layout';
 
 type Graphics=Phaser.GameObjects.Graphics;
 const ink=0x293b42,cream=0xffe7ae;
@@ -175,32 +175,47 @@ export class RefinedCountry{
     this.grove.push(tree);group.add(tree);
    }
   }
-  // The meandering river ends in a round reed-lined pool before the yard.
-  const river=this.river,end=81*T;
-  const bands=[[64,0x709848],[59,0xb2c965],[56,0xe4ba76],[51,0xa57850],
-   [48,0x346769],[46,0x8edec5],[43,0x4eb5ac],[35,0x309fa6],[24,0x298a99]];
-  for(const [radius,color] of bands){
-   river.fillStyle(color).fillCircle(end,riverLine(81)*T,radius);
-   for(let x=0;x<=end;x+=4){
-    const y=riverLine(x/T)*T;
-    rect(river,x,y-radius,4,2*radius,color);
+  // The two banks erode independently. Draw nested contours once instead
+  // of submitting thousands of separate rectangles on every camera move.
+  const river=this.river,end=86*T;
+  const edge=(x:number,sign:number,depth=1)=>riverLine(x/T)*T+sign*bankWidth(x/T,sign)*depth;
+  for(const [depth,color] of [[1.21,0x729250],[1.13,0xa2af66],[1.09,0xd8b572],
+    [1.025,0x927952],[1,0x365e53],[.96,0x89c6a7],[.89,0x56b7a5],[.72,0x349d9e],[.47,0x258699]]){
+   const points=[];
+   for(const sign of [-1,1]){
+    for(let k=0;k<=end;k+=4){
+     const x=sign<0?k:end-k;
+     points.push({x,y:Math.round(edge(x,sign,depth))});
+    }
+   }
+   river.fillStyle(color).fillPoints(points,true);
+  }
+  for(let i=0;i<36;i++){
+   const x=19+37*i;
+   if(Math.abs(x-41*T)<46)continue;
+   const sign=i%3===0?-1:1;
+   const y=edge(x,sign,.95);
+   river.fillStyle(0x173f49,.26).fillEllipse(x,y,24+i%9,7);
+   if(i%3!==1&&theme.active('town')){
+    const w=18+i%5*5;
+    group.add(scene.add.image(x,y+4,theme.key('town_reeds')).setOrigin(.5,1)
+     .setDisplaySize(w,w).setDepth(-.918).setFlipX(i%2===0));
    }
   }
-  for(let x=4;x<end;x+=11){
-   const y=riverLine(x/T)*T,sign=x%2?1:-1;
-   rect(river,x,y+sign*(51+x%5),5,2,cream,.58);
+  for(let x=4;x<end-4;x+=11){
+   const sign=x%2?1:-1,y=edge(x,sign,1.04);
+   rect(river,x,y,5,2,cream,.58);
    if(x%3===0){
-    const u=y+sign*40;
+    const u=edge(x,sign,.79);
     river.fillStyle(0x236859).fillEllipse(x,u,11,6);
     river.fillStyle(0x7ab853).fillEllipse(x,u-2,9,5);
     if(x%5<2)rect(river,x-2,u-4,4,3,0xffadc2);
    }
   }
-  // Shallow stones, silt and shade where the bank meets the water.
   for(let n=0;n<66;n++){
    const x=Math.floor(terrainHash(n,17,4)*end);
    if(Math.abs(x-41*T)<34)continue;
-   const y=riverLine(x/T)*T+(n%2?1:-1)*(46+terrainHash(n,7)*10);
+   const y=edge(x,n%2?1:-1,.94+terrainHash(n,7)*.18);
    for(let j=0;j<3;j++){
     const w=3+(n+j*7)%8,u=x+6*j,v=y+(n*j)%6;
     rect(river,u,v,w,4,0x516354);
@@ -212,7 +227,7 @@ export class RefinedCountry{
   for(let i=0;i<38;i++){
    const x=15+i*33+Math.round(8*Math.sin(i*3));
    if(Math.abs(x-41*T)<48)continue;
-   const y=riverLine(x/T)*T+(i%3===0?1:-1)*(53+i%7);
+   const y=edge(x,i%3===0?1:-1,1.08);
    for(let n=0;n<7;n++){
     const h=3+(n*7+i)%9,u=x+2*n,v=y+n%3;
     rect(river,u,v-1,4,2,0x476948);
@@ -251,15 +266,36 @@ export class RefinedCountry{
     rect(banks,x+side*4,y+3,3,2,0x688244);
    }
   }
-  rect(bridge,cx-18,cy-57,42,122,ink,.4);
+  // Stone abutments, iron straps and a raised red hardwood handrail.
+  for(const sign of [-1,1]){
+   const y=cy+sign*58;
+   rect(bridge,cx-25,y-7,50,15,ink);
+   for(let i=0;i<4;i++){
+    rect(bridge,cx-24+i*12,y-6,11,12,0x887363);
+    rect(bridge,cx-24+i*12,y-6,11,8,0xcebaa0);
+    rect(bridge,cx-23+i*12,y-6,10,2,cream);
+   }
+  }
+  rect(bridge,cx-18,cy-57,45,124,ink,.38);
   for(let j=-60;j<60;j+=6){
    rect(bridge,cx-18,cy+j,36,6,0x603c32);
    rect(bridge,cx-17,cy+j,34,5,j%4?0xc9854c:0xb66d41);
    rect(bridge,cx-17,cy+j,34,1,cream);
+   rect(bridge,cx-12+Math.abs(j%7),cy+j+3,8+Math.abs(j%9),1,0x8f5032);
+   for(const d of [-13,12])rect(bridge,cx+d,cy+j+2,2,2,ink);
   }
   for(const sign of [-1,1]){
    const x=cx+sign*17;
-   rect(bridge,x-2,cy-65,5,125,ink);rect(bridge,x-1,cy-65,3,125,0xbd5433);
+   rect(bridge,x-3,cy-65,7,125,ink);rect(bridge,x-2,cy-65,5,125,0xac422d);
+   rect(bridge,x-2,cy-65,1,125,0xe99259);
+   for(const dy of [-61,57]){
+    rect(bridge,x-5,cy+dy-9,11,15,ink);
+    rect(bridge,x-4,cy+dy-7,9,11,0x237271);
+    rect(bridge,x-3,cy+dy-6,7,6,cream);
+    this.lamps.push(scene.add.image(x,cy+dy-4,'fx_lamp_warm_small').setDisplaySize(48,44)
+     .setBlendMode('ADD').setDepth(8993));
+    group.add(this.lamps[this.lamps.length-1]);
+   }
    for(let y=cy-65;y<=cy+55;y+=24){
     rect(bridge,x-4,y,9,10,ink);rect(bridge,x-3,y+1,7,6,0xf2a74b);
     rect(bridge,x-2,y+1,5,2,cream);
@@ -300,7 +336,8 @@ export class RefinedCountry{
   for(let i=0;i<108;i++){
    const x=((i*173+i*i*19)%1280+time*.012)%1280;
    if(x<view.x-14||x>view.right)continue;
-   const y=riverLine(x/T)*T+((i*29+i*i*7)%71)-35;
+   const fraction=((i*29+i*i*7)%71-35)/40;
+   const y=riverLine(x/T)*T+fraction*bankWidth(x/T,Math.sign(fraction));
    rect(g,x,y,5+i%9,1.5,0xc4ffea,.4+.26*Math.sin(time*.003+i));
   }
   const pose=boatPose(time);

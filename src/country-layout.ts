@@ -46,3 +46,12 @@ export function ricePlot(width:number,room:number){
  const split=Math.floor(w*.44);
  return {w,h,shed,split,inlet:split+4};
 }
+
+// Width in world pixels. A narrow reach at the footbridge and an irregular
+// reedy inlet keep the navigation centreline free for the boat.
+export function bankWidth(x:number,side:number){
+ const e=Math.max(0,Math.min(1,(x-80)/6));
+ const bank=48+7*Math.sin(x*.36+side)+4*Math.cos(x*.79+side*2)+2*Math.sin(x*1.73);
+ const approach=Math.min(1,Math.abs(x-41)/4);
+ return Math.round((44+(bank-44)*approach)*Math.sqrt(1-e*e)*(1-.22*e));
+}
