@@ -407,7 +407,9 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  // the intermediate step so the renderer follows the actual path.
  const remaining=Math.max(trip.scheduled+trip.service.dwell,trip.since+trip.service.dwell,trip.meeting?.until??0)-now;
  const dash=trip.phase==='stopped'&&p.pos.y===g.y&&p.path[0]?.y===g.y&&remaining<7;
- const distant=g.y>23&&p.pos.y>=21&&p.path.length+6>=remaining&&!p.appearance.startsWith('elder');
+ const distant=p.path.length+6>=remaining&&!p.appearance.startsWith('elder')&&
+  (g.y>23&&p.pos.y>=21||w.rail.completed>0&&!p.family&&p.path.length>0&&
+   (occupancy.get(key(p.path[0]))??0)<2);
  if(!reached&&p.walked&&(dash||distant)&&p.fatigue<80){
   const via=p.pos;
   reached=go(p,g,t,now,occupancy);
@@ -439,7 +441,8 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  // In rain, wait under cover for a little longer when the first
  // platform is close. Keep the full lead time for the island platforms.
  const shelter=w.progress?.weather==='rain'&&lead>33&&p.pos.y<=20&&plannedLane(w.rail,svc,trip)===1;
- const showPlatform=!!partner||plannedLane(w.rail,svc,trip)>1&&lead<=75||!shelter&&(lead<=38||!!currentPlatformAdvice(p)&&lead<=46);
+ const walkBudget=w.rail.completed>0&&p.ticket&&lead<=55&&distance(p.pos,{x:41,y:20})+21>=lead;
+ const showPlatform=walkBudget||!!partner||plannedLane(w.rail,svc,trip)>1&&lead<=75||!shelter&&(lead<=38||!!currentPlatformAdvice(p)&&lead<=46);
  if(showPlatform){
   const lane=w.rail.lanes.find(l=>l.id===plannedLane(w.rail,svc,trip));
   const target=lane&&svc?platform(w,{lane:lane.id,service:svc},p,boardingNav):undefined;

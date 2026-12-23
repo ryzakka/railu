@@ -83,6 +83,10 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
  else {goal={x:40+(e.id%4),y:12};e.activity='idle';}
  if(goal&&nav.walkable(goal)&&!same(e.pos,goal)){const path=nav.path(e.pos,goal);if(path?.length)e.pos=path[0];if(e.activity==='service')e.activity='travel';}
  if(e.active&&!e.resting&&goal&&same(e.pos,goal)&&a&&(e.activity==='service'||e.activity==='travel')){e.ready=true;e.activity='service';}
+ // A seated ticket clerk can recover between waves. Busy desks still need relief.
+ if(e.ready&&e.role==='ticket'&&e.energy<90&&!people.some(p=>p.phase==='ticket')){
+  e.energy=Math.min(90,e.energy+.12);
+ }
  if(e.active&&e.role==='gardener'&&a&&e.ready&&now-(s.gardenCare?.[a.id]??-10000)>=30){(s.gardenCare??={})[a.id]=now;s.gardensTended=(s.gardensTended??0)+1;credit(e);}
  if(e.active&&e.role==='cleaner'&&!e.resting&&goal&&same(e.pos,goal)){if(s.litter.some(p=>same(p,goal!))){s.litter=s.litter.filter(p=>!same(p,goal!));s.cleaned++;credit(e);}else if(binId!==undefined){s.bins[binId]=0;s.emptied++;credit(e);}}
  }
