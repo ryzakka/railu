@@ -1,3 +1,4 @@
+import {activeEvent} from './season';
 import {visibleTrips} from './through-traffic';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
@@ -6,7 +7,7 @@ import {coachPanes,occupiedPanes,vergePlan} from './station-life';
 import {occurrenceKey} from './departure-report';
 import {carIndex,doorFrame} from './train-motion';
 import {windowColumns} from './scene-detail';
-import {platformStart} from './railway';
+import {movement,platformStart} from './railway';
 import {preferences} from './experience';
 import {isShop} from './commercial';
 
@@ -41,6 +42,21 @@ export class RefinedLife {
   const time=motion?elapsed:0,night=preferences.weather?darkness:0;
   const rain=preferences.weather&&s.progress.weather==='rain';
   this.gardens(s,time,night,motion);
+  const event=activeEvent(s.progress,s.minute);
+  if(event?.extra){
+   const festival=event.day%14===13;
+   const g=this.street;
+   for(let i=-6;i<=6;i++){
+    const x=(40.5+i*.65)*TILE,y=8*TILE-9-i*i*.29;
+    const col=i%2?0xf06342:festival?0xffc450:0x30a8ae;
+    g.lineStyle(1,0x423442).lineBetween(x-10,y-.3*i,x+11,y-.3*i);
+    if(festival){
+     g.fillStyle(col).fillRoundedRect(x-5,y,10,12,4);
+     g.fillStyle(milk).fillRect(x-2,y+2,3,8);
+     this.glow('lantern'+i,x,y+6,35,35,gold,.65*night);
+    }else g.fillStyle(col).fillTriangle(x-5,y,x+5,y,x+Math.sin(time*.005+i)*3,y+9);
+   }
+  }
   this.streetLife(cars,walkers,night,rain);
   this.compartments(s,trains,night,time,motion);
   if(night>.04)this.concourse(s,open,night,roof,original,gable);
@@ -70,15 +86,33 @@ export class RefinedLife {
    }
   }
   if(!calm||row>=35)return;
-  const x=40.5*TILE,y=(row+2)*TILE+24;
+  const arrival=s.rail.trips.find(t=>t.phase==='entering');
+  const lift=motion&&arrival?Math.min(1,(s.minute-arrival.since+1)/movement):0;
+  const y=(row+2)*TILE+24;
+  if(night<.5)for(let i=0;i<5;i++){
+   const u=(44+i*.6)*TILE+lift*110,v=y-5+i%3*4-lift*(55+i*12);
+   this.street.fillStyle(0x332e45,.25*(1-lift)).fillEllipse(u,y+4,9,3);
+   this.street.fillStyle(0x424059).fillEllipse(u,v,9,5).fillCircle(u+4,v-3,2);
+   const wing=lift?Math.sin(time*.023+i)*7:-2;
+   this.street.fillStyle(0xbeb6bc).fillTriangle(u-4,v,u-6,v+wing,u+2,v);
+   this.street.fillStyle(gold).fillRect(u+6,v-3,2,1);
+  }
+  const x=40.5*TILE+Math.sin(time*.00034)*64;
   const frame=[0,1,2,3,4,5,0,0,0,0,0,0][Math.floor(time/180)%12];
   this.draw('catShadow','fx_shadow_plant',x,y,-1.4,.8,27,7);
-  this.draw('cat',this.theme.key('life_cat'+frame),x,y-10,-1.3,1,28,20);
+  this.draw('cat',this.theme.key('life_cat'+frame),x,y-10,-1.3,1,28,20).setFlipX(Math.cos(time*.00034)<0);
  }
  private streetLife(cars:Image[],walkers:Phaser.GameObjects.Sprite[],night:number,rain:boolean){
-  if(night>.12)for(const [i,car] of cars.entries()){
+  if(night>.12||rain)for(const [i,car] of cars.entries()){
    if(!car.visible)continue;
    const dir=car.flipX?-1:1,x=car.x+dir*15,y=car.y-5;
+   if(rain&&preferences.motion&&!this.reducedMotion.matches){
+    for(const offset of [-9,9]){
+     const wheel=car.x+offset;
+     this.street.fillStyle(0xc2e2f2,.55).fillTriangle(wheel,y+6,wheel-dir*10,y+3,wheel-dir*4,y+8);
+    }
+   }
+   if(night<=.12)continue;
    this.glow('car'+i,x+dir*11,y+1,52,16,milk,.5*night);
    this.lights.fillStyle(milk,night).fillRect(x-1,y,3,2);
    this.lights.fillStyle(0xff5032,night).fillRect(x-dir*30-1,y,3,2);
@@ -151,11 +185,47 @@ export class RefinedLife {
    const count=s.passengers.tripBoarded[occurrenceKey(id,trip.scheduled)]??0;
    const open=doorFrame(trip,s.minute);
 
-   const occupied=occupiedPanes(cars,count);
+   if(trip.phase==='stopped'&&!trip.service.pass){
+    const left=Math.max(trip.since+trip.service.dwell,trip.meeting?.until??0)-s.minute;
+    const cab=parts[direction==='east'?parts.length-1:0];
+    if(cab&&left<=7&&left>0){
+     const sign=direction==='east'?1:-1;
+     const x=cab.x+sign*cab.displayWidth*.32,y=cab.y-14;
+     this.glass.fillStyle(0x202737).fillRect(x-4,y-4,8,9);
+     this.lights.fillStyle(left<=1?0x74fa94:0xffce57,.98).fillCircle(x,y,2.6);
+     if(left<=1&&motion)this.lights.fillStyle(0xfffbbb,.25).fillCircle(x,y,6+Math.sin(time*.012));
+    }
+    if(trip.meeting&&left>0){
+     const tail=parts[direction==='east'?0:parts.length-1];
+     this.glass.fillStyle(0x352a32).fillRect(tail.x-8,tail.y-8,16,6);
+     for(const d of [-4,4])this.lights.fillStyle(0xff9743,motion?.6+.35*Math.sin(time*.006):1).fillCircle(tail.x+d,tail.y-5,2);
+    }
+   }
+   const load=trip.coachLoad;
+   const occupied=load&&load.reduce((n,v)=>n+v,0)===count?
+    cars.map((c,i)=>occupiedPanes([c],load[i])[0]):occupiedPanes(cars,count);
    for(const [i,part] of parts.entries()){
     if(!part.texture.key.startsWith('refined:')||part.x<-part.displayWidth||part.x>W+part.displayWidth)continue;
     const index=carIndex(i,cars.length,direction==='east');
-    if(index<0||index>=cars.length)continue;
+    const sign=direction==='east'?1:-1;
+    if(motion&&trip.phase==='entering'&&trip.since+movement-s.minute<3){
+     const drift=(time%720)/720;
+     for(const u of [-.33,.33])this.glass.fillStyle(0xe1c29d,.36*(1-drift))
+      .fillCircle(part.x+part.displayWidth*u-sign*drift*17,part.y-4-drift*6,2+drift*6);
+    }
+    if(index<0||index>=cars.length){
+     if(motion&&trip.phase!=='stopped'&&trip.service.locoModel?.includes('diesel')){
+      for(let j=0;j<4;j++){
+       const u=((time+j*425)%1700)/1700;
+       this.glass.fillStyle(0x696a75,.33*(1-u)).fillCircle(part.x-sign*u*49,part.y-part.displayHeight+5-u*17,3+u*8);
+      }
+     }
+     continue;
+    }
+    if(index===cars.length-1){
+     const tail=part.x-sign*(part.displayWidth/2-4);
+     this.lights.fillStyle(0xff6851,.9).fillCircle(tail,part.y-11,2);
+    }
     const windows=coachPanes(cars[index]);
     const left=part.x-part.displayWidth/2,top=part.y-part.displayHeight;
     for(const [n,pane] of windows.entries()){

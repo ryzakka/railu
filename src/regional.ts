@@ -1,3 +1,8 @@
+import {standings,networkDemand} from './league.ts';
+import {activeEvent} from './season.ts';
+import {benefit,type Outpost} from './network.ts';
+import {identityDemand} from './station-identity.ts';
+import {settlement,localDemand} from './districts.ts';
 import {saveDeparture} from './departure-report.ts';
 import {
   allowsCargo, allowsPassengers, addService, cities, isCargoCar, length,
@@ -8,13 +13,13 @@ import {eventMultiplier, regionalEvent} from './balancing.ts';
 import {products, quote, warehouseUsed, stageFreight, recordProcurement, unitCost, type Commerce} from './commercial.ts';
 import {campaignContractTier,campaignStatus,type CampaignWorld} from './progression.ts';
 
-export type City={name:string,population:number,economy:number,industry:number,tourism:number,served:number};
+export type City={outpost?:Outpost,name:string,population:number,economy:number,industry:number,tourism:number,served:number};
 export type ContractKind='feeder'|'regional'|'commuter'|'intercity'|'express'|'night'|'tourism'|'postal'|'national'|'passenger'|'freight'|'container'|'bulk'|'industrial'|'highspeed';
 export type FreightManifestKind='parcel'|'container'|'bulk'|'mail'|'liquid'|'industrial';
 export type FreightTerms={manifest:FreightManifestKind,operation:'unload'|'load',sku?:string,unitsPerTrip:number,handlingFeePerUnit:number,handlingCostPerUnit:number,cargoCostPerUnit?:number,handlingMinutes:number};
 export type ContractWindow={id:string,label:string,startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number};
 export type ContractRequirements={minLevel:number,minReputation:number,minPlatformLength:number,platformUsage?:'mixed'|'cargo'};
-export type ContractSpecial={eventId:'festival'|'trade'|'holiday',title:string,bonusMultiplier:number,expiresAt:number};
+export type ContractSpecial={eventId:'festival'|'trade'|'holiday'|'league',title:string,bonusMultiplier:number,expiresAt:number};
 export type ContractOffer={id:number,operatorId:string,operatorName:string,kind:ContractKind,category:'passenger'|'freight',tier:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,issuedAt:number,expiresAt:number,durationDays:number,setupDays:number,fee:number,windows:ContractWindow[],requirements:ContractRequirements,demand:number,description:string,freight?:FreightTerms,specialEvent?:ContractSpecial,missedPenaltyRate?:number};
 export type ContractStatus='setup'|'active'|'completed'|'cancelled'|'expired'|'failed';
 export type ContractPerformance={completedTrips:number,onTimeTrips:number,delayedTrips:number,missedTrips:number,freightTrips?:number,handledCargoUnits?:number,missedCargoUnits?:number,missedCargoTrips?:number};
@@ -88,6 +93,20 @@ function makeSpecialOffer(w:RegionWorld,now:number):ContractOffer|undefined{
  const pair=PAIRS.find(p=>p.some(city=>event.cities.includes(city)))??PAIRS[0];
  return buildOffer(r,now,t,pair,special);
 }
+function invitation(w:RegionWorld,r:Regional,now:number){
+ if(!w.progress?.book||w.progress.level<2)return;
+ const {won,week}=standings(w,now);
+ if(!won||w.progress.book.invitedWeek===week)return;
+ const template:Template={...TEMPLATES[1],operatorId:'league_rail',operatorName:'Lintas Juara',
+  description:'Undangan eksklusif pemuncak liga. Imbalan perjalanan sudah termasuk bonus 25%.'};
+ const pair=PAIRS.find(([from,to])=>![...r.offers,...r.contracts].some(o=>o.kind===template.kind&&
+  o.origin===from&&o.destination===to&&(!('status' in o)||o.status==='active'||o.status==='setup')));
+ if(!pair)return;
+ const offer=buildOffer(r,now,template,pair,{eventId:'league',title:'Liga stasiun',bonusMultiplier:1.25,expiresAt:(week+1)*10080});
+ if(offerEligibility(w,offer).length)return;
+ r.offers.push(offer);
+ w.progress.book.invitedWeek=week;
+}
 export function refreshOffers(w:RegionWorld,now=w.minute){
  const r=w.regional;if(!r)return;r.offers=(r.offers??[]).filter(o=>o.expiresAt>now);
  const level=w.progress?.level??1,capacity=catalogCapacity(level),tier=campaignContractTier(w);let attempts=0;
@@ -112,6 +131,7 @@ export function refreshOffers(w:RegionWorld,now=w.minute){
   }
  }
  const special=makeSpecialOffer(w,now);if(special)r.offers.push(special);
+ invitation(w,r,now);
  return r.offers;
 }
 function starterOffers(r:Regional,minute:number){r.offers=[makeOffer(r,minute,0,0),makeOffer(r,minute,1,1),makeOffer(r,minute,2,2)];}
@@ -131,7 +151,7 @@ export function migrateRegional(r:Regional,rail:Rail,minute:number,level=1,world
  else if(world&&campaignStatus(world).completedStages===2)refreshOffers({...world,regional:r},minute);
  r.lastTick=Math.min(r.lastTick??minute,Math.floor(minute));return r;
 }
-export function demand(w:RegionWorld,city:string){const c=w.regional?.cities.find(c=>c.name===city),day=Math.floor(w.minute/1440),weekend=day%7>=5,seasonal=day===0?1:1+(weekend?(c?.tourism??50)-50:((c?.industry??50)-50))/250+((day+cities.indexOf(city))%5-2)*.035;return c?Math.max(.5,Math.min(2.5,(1+.8*c.served/(350+c.served)+(c.economy-50)/250)*seasonal*eventMultiplier(day,city))):1;}
+export function demand(w:RegionWorld,city:string){const c=w.regional?.cities.find(c=>c.name===city),day=Math.floor(w.minute/1440),weekend=day%7>=5,seasonal=day===0?1:1+(weekend?(c?.tourism??50)-50:((c?.industry??50)-50))/250+((day+cities.indexOf(city))%5-2)*.035;return c?Math.max(.5,Math.min(2.5,(1+.8*c.served/(350+c.served)+(c.economy-50)/250)*seasonal*networkDemand(w,city)*(1+(activeEvent(w.progress,w.minute)?.extra??0)/100)*eventMultiplier(day,city)*(localDemand(w.progress?.book?.city?.districts,w.minute)+.03*settlement(w.progress?.book?.city?.districts).tier)*identityDemand(w.progress?.book?.city,day)*(1+benefit(c,'visitors')*.05))):1;}
 function emptyFinance():ContractFinance{return {serviceIncome:0,qualityAdjustment:0,handlingIncome:0,handlingCost:0,cargoCost:0,penalties:0,settledTrips:0,handledUnits:0};}
 export function contractFinanceTotals(c:Pick<Contract,'finance'>):ContractFinanceTotals{const f=c.finance??emptyFinance(),income=f.serviceIncome+f.qualityAdjustment+f.handlingIncome,cost=f.handlingCost+(f.cargoCost??0)+f.penalties;return {income,cost,net:income-cost};}
 export function contractEconomics(o:Pick<ContractOffer,'fee'|'windows'|'durationDays'|'category'|'freight'>){
@@ -199,7 +219,7 @@ export function tickRegion(w:RegionWorld,now:number){
 
 // Internal cargo is reserved in warehouse capacity until an owned freight train arrives.
 export function cargoOrder(w:RegionWorld,city:string,sku:string,qty:number){const r=w.regional,c=w.commerce;if(!r||!c||!Number.isInteger(qty)||qty<=0||qty>120||!r.cities.some(x=>x.name===city)||!Object.hasOwn(products,sku)||products[sku].recipe||!w.rail.services.some(v=>v.enabled&&v.owner==='owned'&&v.from===city&&!v.pass&&allowsCargo(v)))return false;const cost=Math.max(1,Math.round(quote('sentana',sku,w.minute)*.85))*qty;if(w.money<cost||warehouseUsed(c)+qty>c.capacity)return false;w.money-=cost;const id=r.nextId++;r.cargoOrders.push({id,city,sku,qty,cost,recorded:true});recordProcurement(c,w.minute,cost);c.cargoReserved=(c.cargoReserved??0)+qty;return true;}
-export function scheduleSupply(w:RegionWorld,now:number){const c=w.commerce;if(!c)return;for(const o of c.orders){if(o.trip!==undefined&&!w.rail.trips.some(t=>t.id===o.trip)){delete o.trip;o.due=(Math.floor((now-360)/1440)+1)*1440+360;}}const ready=c.orders.filter(o=>o.due<=now&&o.trip===undefined);if(!ready.length)return;while(ready.length){const id=w.rail.nextId++;let room=360;while(room&&ready.length){const o=ready[0];if(o.qty<=room){o.trip=id;room-=o.qty;ready.shift();}else{const qty=room,total=Math.floor(o.total*qty/o.qty);o.qty-=qty;o.total-=total;c.orders.push({...o,id:c.nextId++,qty,total,trip:id});room=0;}}const cars=Array.from({length:Math.ceil((360-room)/120)},()=> 'freight' as const);w.rail.trips.push({id,scheduled:now,lane:0,phase:'waiting',since:now,service:{id:-100,supply:true,name:'Supply Cargo',owner:'external',cars,livery:'blue_cream',from:'Sentana',to:'Kirana',direction:'east',minute:360,days:[0,1,2,3,4,5,6],dwell:24,travel:120,preferred:0,pass:false,fare:0,fee:0,enabled:true,usage:'cargo'}});}}
+export function scheduleSupply(w:RegionWorld,now:number){const c=w.commerce;if(!c)return;for(const o of c.orders){if(o.trip!==undefined&&!w.rail.trips.some(t=>t.id===o.trip)){delete o.trip;o.due=(Math.floor((now-360)/1440)+1)*1440+360;}}const ready=c.orders.filter(o=>!o.road&&o.due<=now&&o.trip===undefined);if(!ready.length)return;while(ready.length){const id=w.rail.nextId++;let room=360;while(room&&ready.length){const o=ready[0];if(o.qty<=room){o.trip=id;room-=o.qty;ready.shift();}else{const qty=room,total=Math.floor(o.total*qty/o.qty);o.qty-=qty;o.total-=total;c.orders.push({...o,id:c.nextId++,qty,total,trip:id});room=0;}}const cars=Array.from({length:Math.ceil((360-room)/120)},()=> 'freight' as const);w.rail.trips.push({id,scheduled:now,lane:0,phase:'waiting',since:now,service:{id:-100,supply:true,name:'Supply Cargo',owner:'external',cars,livery:'blue_cream',from:'Sentana',to:'Kirana',direction:'east',minute:360,days:[0,1,2,3,4,5,6],dwell:24,travel:120,preferred:0,pass:false,fare:0,fee:0,enabled:true,usage:'cargo'}});}}
 export function tickCargo(w:RegionWorld){
  const r=w.regional,c=w.commerce;if(!r)return;
  for(const t of w.rail.trips){
@@ -222,7 +242,7 @@ export function tickCargo(w:RegionWorld){
  for(const manifest of r.manifests){
   if(manifest.status!=='unloading'&&manifest.status!=='loading'||w.minute<manifest.completesAt)continue;
   const contract=r.contracts.find(x=>x.id===manifest.contractId),service=w.rail.services.find(x=>x.id===manifest.serviceId);if(!contract?.freight||!service){manifest.status='missed';continue;}
-  const income=manifest.units*contract.freight.handlingFeePerUnit,handlingCost=manifest.units*contract.freight.handlingCostPerUnit,goodsCost=manifest.cargoCost??0,cashCost=handlingCost;manifest.status='handled';
+  const income=Math.round(manifest.units*contract.freight.handlingFeePerUnit*(1+.05*benefit(r.cities.find(c=>c.name===service.from),'parcels'))*(w.progress?.book?.city?.identities?.includes('freight')?1.1:1)),handlingCost=manifest.units*contract.freight.handlingCostPerUnit,goodsCost=manifest.cargoCost??0,cashCost=handlingCost;manifest.status='handled';
   w.money+=income-cashCost;w.rail.fees+=income;w.rail.operating+=cashCost;r.cargoRevenue+=income;
   const row=routeDay(w.rail,service,w.minute);row.fees+=income;row.cost+=handlingCost+goodsCost;
   contract.performance??={completedTrips:0,onTimeTrips:0,delayedTrips:0,missedTrips:0};contract.performance.freightTrips=(contract.performance.freightTrips??0)+1;contract.performance.handledCargoUnits=(contract.performance.handledCargoUnits??0)+manifest.units;

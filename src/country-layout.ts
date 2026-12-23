@@ -37,3 +37,35 @@ export function boatPose(elapsed:number){
  const x=40-35*Math.cos(phase);
  return {x,y:riverLine(x)+.65*Math.sin(phase),east:phase<Math.PI};
 }
+
+// All dimensions here are world pixels. Crops follow the size of the plot,
+// while the hut, stream and rows keep the same scale across renovations.
+export function ricePlot(width:number,room:number){
+ const w=Math.floor(width*.86),h=Math.floor(Math.min(room-4,w*.68));
+ const shed=42;
+ const split=Math.floor(w*.44);
+ return {w,h,shed,split,inlet:split+4};
+}
+
+// Width in world pixels. A narrow reach at the footbridge and an irregular
+// reedy inlet keep the navigation centreline free for the boat.
+export function bankWidth(x:number,side:number){
+ const e=Math.max(0,Math.min(1,(x-80)/6));
+ const bank=48+7*Math.sin(x*.36+side)+4*Math.cos(x*.79+side*2)+2*Math.sin(x*1.73);
+ const approach=Math.min(1,Math.abs(x-41)/4);
+ return Math.round((44+(bank-44)*approach)*Math.sqrt(1-e*e)*(1-.22*e));
+}
+
+// Setbacks are visual only. Deduct them from the roof allowance too.
+export function villageLot(x:number,y:number,upper:number,tile:number){
+ const room=countryClearance(x,y,upper)*tile;
+ const setback=Math.min(Math.floor(room*.14),7+Math.abs(Math.floor(x*13+y*7))%15);
+ return {base:y*tile-setback,room:room-setback};
+}
+
+export function shopSign(model:number,x:number,y:number,upper:number){
+ if(![1,11,15].includes(model))return model;
+ if(y>=55)return x<60?'bakery':1;
+ if(x>84)return y>upper?'news':'flowers';
+ return model;
+}

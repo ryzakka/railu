@@ -9,7 +9,7 @@ function clock(t:number){
  const m=t%1440;
  return [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
-export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>void,focus?:(station?:boolean)=>void){
+export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>void,focus?:(station?:boolean)=>void,follow?:(id:number)=>void){
  const tr=(id:string,en:string)=>lang==='id'?id:en;
  const root=el('section',undefined,'through-panel'),r=s.rail;
  parent.append(root);
@@ -66,7 +66,7 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
    ready&&!free?tr('Menunggu jalur','Awaiting track'):approved?tr('Diizinkan','Approved'):slot.special?tr('Prioritas','Priority'):tr('Terjadwal','Scheduled');
   const card=el('details',undefined,'through-row'),title=el('summary');
   const name=el('span');
-  name.append(el('strong',p.name[lang==='id'?0:1]),el('small',state+(lane?' · '+tr('Jalur ','Track ')+lane:'')));
+  name.append(el('strong',(slot.operator?slot.operator+' · ':'')+p.name[lang==='id'?0:1]),el('small',state+(lane?' · '+tr('Jalur ','Track ')+lane:'')));
   title.append(el('time',clock(slot.at)),name,el('b',slot.east?'→':'←'));
   card.dataset.status=t?'active':ready?'ready':'';
   card.open=expanded.has(slot.at);
@@ -83,6 +83,7 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
   };
   card.append(title);
   const info=el('div',undefined,'through-detail');
+  if(t&&follow)info.append(action(tr('Ikuti kereta','Follow train'),()=>follow(t.id)));
   const direction=slot.east?tr('Ke timur','Eastbound'):tr('Ke barat','Westbound');
   info.append(el('span',direction+' · '+tr('Hak lintas','Access fee')+' +'+accessFee(slot)));
   if(slot.meet)info.append(el('strong',(slot.meet.kind==='cross'?tr('Bersilang · ','Meeting · '):tr('Menyusul · ','Overtaking · '))+slot.meet.name));

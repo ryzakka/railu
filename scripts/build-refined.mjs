@@ -12,7 +12,7 @@ import {buildConcourse} from './refined-concourse.mjs';
 // Offline art build. ImageMagick handles PNG I/O and resampling. All geometry is in
 // source pixels at 4x world resolution, including the sliding door components.
 import {execFileSync} from 'node:child_process';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 
 const out='public/assets/refined';
 mkdirSync(out,{recursive:true});
@@ -192,4 +192,13 @@ buildStreets({tile,save});
 buildFleet({cut,save,rect,flip,doors,green});
 buildStations({manifest,cut,save,tile});
 buildTown(save);
+// Two hand-drawn fittings have no procedural generator. Keep their source
+// PNGs and lazy loading groups when rebuilding the entire Refined manifest.
+for(const key of ['atm','prayerRoom']){
+ const png=readFileSync('art-source/refined/'+key+'.png');
+ const w=png.readUInt32BE(16),h=png.readUInt32BE(20);
+ const path='./assets/refined/'+key+'.png';
+ writeFileSync('public/'+path,png);
+ manifest['fitting_'+key]={[key]:{path,w,h}};
+}
 writeFileSync('src/refined-assets.json',JSON.stringify(manifest,null,2)+'\n');

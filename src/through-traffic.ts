@@ -1,5 +1,6 @@
 // Visiting operators use the same tracks as scheduled services. Keep their
 // manifests separate so they cannot generate tickets, freight or mission credit.
+import {activePact,creditPassage} from './league.ts';
 import {planMeetings,priority,updateJob,type DispatchJob} from './dispatch.ts';
 import {depotWidth} from './depot.ts';
 import {firstContractTripCompleted} from './opening-mission.ts';
@@ -21,7 +22,7 @@ export const patterns:Record<string,Pattern>={
  night:{name:['Malam Savana','Savana Night'],model:'electric',cars:['sleeper','sleeper','dining','executive'],speed:11,paint:'blue_cream'},
 };
 export type Frequency='quiet'|'normal'|'busy';
-export type Slot={special?:boolean,avoid?:number,meet?:{kind:'pass'|'cross',name:string,until:number},at:number,kind:string,east:boolean,track?:number,permission?:'hold'|'go',result?:'done'|'missed',used?:number};
+export type Slot={operator?:string,special?:boolean,avoid?:number,meet?:{kind:'pass'|'cross',name:string,until:number},at:number,kind:string,east:boolean,track?:number,permission?:'hold'|'go',result?:'done'|'missed',used?:number};
 export type Passage={approach?:number,kind:string,speed:number,at:number,clear:number};
 export type PassingTrip=Trip & {through:Passage};
 export type Traffic={
@@ -61,13 +62,30 @@ export function windowFor(slot:Slot){
  const lead=slot.east?west:east;
  return {start:slot.at-lead,lead,duration:west+east,deadline:slot.at-lead+30};
 }
+// Tag one available path, preserving the timetable and the player's signals.
+function availableSlot(row:Slot,minute:number){
+ return !row.used&&!row.result&&!row.special&&windowFor(row).start>=minute;
+}
+export function challengeAvailable(s:State){
+ const day=Math.floor(s.minute/1440),t=s.rail.traffic;
+ if(day%7!==4)return day%7<4;
+ // On Friday the last three visits require an unused slot today.
+ const slots=t?.day===day?t.slots:trafficPlan(day,s.progress.level,t?.frequency??'normal');
+ return slots.some(row=>availableSlot(row,s.minute));
+}
+function nominate(s:State,t:Traffic){
+ const pact=activePact(s);
+ if(!pact||t.slots.some(slot=>slot.operator)||pact.days.includes(t.day))return;
+ const slot=t.slots.find(row=>availableSlot(row,s.minute));
+ if(slot)slot.operator=pact.city;
+}
 export function prepareTraffic(s:State,frequency?:Frequency){
  const traffic=s.rail.traffic??=trafficDefaults();
  const day=Math.floor(s.minute/1440);
  const changed=frequency!==undefined&&frequency!==traffic.frequency;
  if(frequency)traffic.frequency=frequency;
  if(!trafficUnlocked(s))return traffic;
- if(traffic.day===day&&!changed&&traffic.level===s.progress.level)return traffic;
+ if(traffic.day===day&&!changed&&traffic.level===s.progress.level){nominate(s,traffic);return traffic;}
  if(traffic.day!==day)delete traffic.job;
  const old=traffic.day===day?traffic.slots:[];
  const keep=old.filter(slot=>windowFor(slot).start<=s.minute||slot.permission||slot.track||slot.special);
@@ -76,6 +94,7 @@ export function prepareTraffic(s:State,frequency?:Frequency){
  traffic.slots=[...keep,...next].sort((a,b)=>a.at-b.at);
  traffic.day=day;
  traffic.level=s.progress.level;
+ nominate(s,traffic);
  return traffic;
 }
 
@@ -110,6 +129,7 @@ export function tickTraffic(s:State,now:number,onIncome?:IncomeListener){
   if(now<t.through.clear)continue;
   traffic.active.splice(traffic.active.indexOf(t),1);
   const row=traffic.slots.find(slot=>slot.at===t.scheduled);
+  if(row?.operator)creditPassage(s,row.operator,row.at);
   if(row)row.result='done';
   const fee=t.service.fee,day=Math.floor(now/1440)+1;
   traffic.income+=fee;
@@ -135,9 +155,9 @@ export function tickTraffic(s:State,now:number,onIncome?:IncomeListener){
   slot.used=lane;
   traffic.active.push({id,lane,phase:'entering',since:now,scheduled:slot.at,
    through:{approach,kind:slot.kind,speed:p.speed,at:now+lead,clear:now+duration},
-   service:{id,name:p.name[0],owner:'external',direction:slot.east?'east':'west',from,to,
+   service:{id,name:slot.operator?slot.operator+' · '+p.name[0]:p.name[0],owner:'external',direction:slot.east?'east':'west',from,to,
     minute:slot.at%1440,days:[traffic.day%7],dwell:0,travel:duration,preferred:lane,pass:true,
-    fare:0,fee:accessFee(slot),enabled:true,livery:p.paint,locoModel:p.model,cars:[...p.cars]}});
+    fare:0,fee:accessFee(slot),enabled:true,livery:slot.operator?'red_cream':p.paint,locoModel:p.model,cars:[...p.cars]}});
  }
  planMeetings(r,now);
  updateJob(s,now,onIncome);

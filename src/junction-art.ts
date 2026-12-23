@@ -56,6 +56,8 @@ export class JunctionArt{
  private ground:G;
  private lamps:G;
  private machine:G;
+ private huts:Phaser.GameObjects.Image[]=[];
+ private detailed=false;
  private vehicles:Phaser.GameObjects.Image[]=[];
  private positions=[12,9,6];
  private lastMinute=-1;
@@ -98,7 +100,33 @@ export class JunctionArt{
    }
    box(g,cx-23,y-6,46,3,cream);
   }
-  for(const [x,y] of [[cx-67,23*T+2],[8*T,23*T+2]])cabin(g,x,y);
+  this.detailed=this.theme.active('town');
+  for(const hut of this.huts)hut.setVisible(this.detailed);
+  for(const x of [cx-67,8*T]){
+   if(!this.detailed){cabin(g,x,23*T+2);continue;}
+   box(g,x-22,23*T-3,47,8,ink,.28);
+   if(this.huts.length<2)this.huts.push(g.scene.add.image(x,23*T+2,this.theme.key('town_16'))
+    .setOrigin(.5,1).setDisplaySize(48,45).setDepth(.35));
+  }
+  if(this.detailed){
+   for(const d of [-1,1]){
+    for(let y=8*T;y<bottom-24;y+=18){
+     box(g,cx+d*24,y,1,17,0xe7b469);
+     box(g,cx+d*29,y,3,1,ink,.6);
+    }
+    for(let i=0;i<5;i++)box(g,cx+d*20-2,22*T+i*6,5,4,i%2?ink:gold);
+    box(g,cx+d*30-3,bottom-7,6,10,ink,.6);
+   }
+   for(let i=0;i<=18;i++){
+    const a=Math.PI*i/18,u=cx+34*Math.cos(a),v=bottom+34*Math.sin(a);
+    box(g,u-2,v-2,4,4,i%2?cream:0x917d65);
+    if(i%2===1)box(g,cx+21*Math.cos(a)-1,bottom+21*Math.sin(a),3,2,cream,.75);
+   }
+   g.fillStyle(0xa2a768).fillCircle(cx,bottom,8);
+   g.fillStyle(0x295849).fillCircle(cx,bottom-3,7);
+   g.fillStyle(0x82a34e).fillCircle(cx-1,bottom-5,5);
+   for(const d of [-4,0,4])box(g,cx+d-1,bottom-5+d%3,3,3,d?gold:cream);
+  }
   for(let i=0;i<10;i++){
    const x=cx-165+i*11;
    box(g,x,24*T,11,4,0x776856);box(g,x,24*T,10,1,cream);
@@ -110,7 +138,7 @@ export class JunctionArt{
   }
  }
  update(s:State,motion:boolean){
-  if(this.lanes!==s.rail.lanes.length)this.rebuild(s);
+  if(this.lanes!==s.rail.lanes.length||this.detailed!==this.theme.active('town'))this.rebuild(s);
   const initial=this.lastMinute<0;
   const dt=initial?0:Math.max(0,Math.min(1,s.minute-this.lastMinute));
   this.lastMinute=s.minute;
@@ -164,7 +192,8 @@ export class JunctionArt{
   // Distance along the road, semicircular turnaround and return lane.
   const radius=1.1,turn=40+Math.PI*radius;
   for(const [i,car] of this.vehicles.entries()){
-   this.theme.apply(car,'road_car_'+i);
+   const roof=this.theme.active('landscape');
+   this.theme.apply(car,(roof?'road_roof_':'road_car_')+i);
    let d=this.positions[i];
    const ahead=Math.min(...this.positions.filter(v=>v>d));
    const stop=closed||this.arm>.1?(d<=22?22:d<=turn+38-end?turn+38-end:Infinity):Infinity;
@@ -175,8 +204,19 @@ export class JunctionArt{
    const angle=Math.min(Math.PI,Math.max(0,(d-40)/radius));
    const x=cx+Math.cos(angle)*T*radius;
    const y=(d<40?d:d>turn?40-(d-turn):40+Math.sin(angle)*radius)*T;
-   car.setPosition(x,y).setRotation(Math.PI/2+angle).setVisible(motion&&y>=8.25*T).setDisplaySize(33,14);
+   const width=roof&&i===2?40:33;
+   car.setPosition(x,y).setRotation(Math.PI/2+angle).setVisible(motion&&y>=8.25*T).setDisplaySize(width,roof?16:14);
    if(car.visible){
+    if(roof){
+     const dx=-Math.sin(angle),dy=Math.cos(angle);
+     for(const side of [-4,4]){
+      const u=x+dy*side,v=y-dx*side,r=width/2-2;
+      box(g,u+dx*r-1,v+dy*r-1,3,3,cream,night);
+      box(g,u-dx*r-1,v-dy*r-1,3,3,0xff5943,d===stop?.95:night*.5);
+     }
+     lights.fillStyle(cream,night*.16).fillCircle(x+dx*20,y+dy*20,12);
+     continue;
+    }
     const dy=13*Math.cos(angle);
     box(g,x-4,y+dy,8,2,0xfff6ca,night);
     box(g,x-4,y-dy,8,2,0xff5943,d===stop?.95:night*.5);

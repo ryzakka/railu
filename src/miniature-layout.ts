@@ -1,6 +1,6 @@
 // Window centres, measured up from the pavement as a fraction of the
 // square sprite. Low houses and stalls only have a ground floor.
-const upstairs:Record<number,number>={2:.33,3:.34,4:.29,5:.36,6:.39,7:.42};
+const upstairs:Record<number,number>={2:.38,3:.34,4:.38,5:.405,6:.35,7:.365};
 const streets=[
   // Four lots around the hall, followed by four lots along the river.
   [0,1,9,10, 11,10,0,9],
@@ -34,4 +34,13 @@ export function residentPose(index:number,time:number){
  const distance=Math.min(1,leg/14);
  return {position:east?distance:1-distance,dir:walking?(east?'east':'west'):'north',
   action:walking?'walk':'idle',frame:walking?Math.floor(leg*6)%4:0};
+}
+
+// Stagger lights by address. Leave a few homes occupied overnight.
+export function windowLight(minute:number,address:number,shop:boolean){
+ const m=(minute%1440+1440)%1440;
+ if(!shop&&address%3===1)return 1;
+ const open=shop?360:265+address*17%85;
+ const close=shop?1260:1280+address*26%140;
+ return Math.max(0,Math.min(1,(m-open)/15,(close-m)/15));
 }

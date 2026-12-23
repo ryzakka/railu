@@ -17,6 +17,24 @@ const thoughts:Partial<Record<Passenger['emotion'],Line>>={
 };
 
 function passengerLine(p:Passenger):Line|undefined{
+  if(p.regular!==undefined&&p.phase==='wait')return [
+   ['Semoga bengkel ramai hari ini!','Hope the bicycle shop is busy!'],
+   ['Sudut yang bagus untuk sketsa.','A good spot for sketching.'],
+   ['Cucu saya pasti sudah menunggu.','My grandchild must be waiting.'],
+  ][p.regular] as [string,string];
+  if(p.companion?.met&&p.phase==='platform')return p.companion.group==='school'?
+   ['Besok bareng lagi, ya!','Same train tomorrow?']:['Foto dulu, yuk!','Let’s take a picture!'];
+  if(p.family&&p.phase!=='exit'&&!p.family.soldOut){
+   if(p.seated)return ['Duduk di sini, ya!','Let’s sit here!'];
+   if(p.phase==='ticket'&&p.family.role==='parent')return ['Dua tiket, ya.','Two tickets, please.'];
+   if(p.phase==='platform')return p.family.role==='child'?['Itu kereta kita?','Is that our train?']:['Kita naik bersama, ya.','Let’s board together.'];
+  }
+  if(p.phase==='wait'||p.phase==='platform'){
+   if(p.appearance.startsWith('student'))return ['Semoga keburu bel…','Hope I beat the bell…'];
+   if(p.appearance.startsWith('photographer'))return ['Pas untuk difoto!','Perfect shot!'];
+   if(p.appearance.startsWith('commuter'))return p.scheduled%1440<720?['Ada rapat pagi…','Morning meeting…']:['Pulang juga!','Home at last!'];
+   if(p.appearance.startsWith('elder')&&p.seated)return ['Enak duduk di sini.','Such a nice seat.'];
+  }
   if(thoughts[p.emotion])return thoughts[p.emotion];
   if(p.seated)return ['Duduk sebentar…','A little rest…'];
   if(p.phase==='shop')return ['Beli apa, ya?','What shall I get?'];
@@ -29,6 +47,9 @@ function staffLine(e:Employee):Line|undefined{
   if(e.activity==='clean')return ['Biar saya bersihkan!','I’ll tidy up!'];
   if(e.activity==='patrol')return ['Keliling dulu…','Making the rounds…'];
   if(e.activity==='travel')return ['Saatnya bertugas!','Time for my shift!'];
+  if(e.role==='driver'&&e.ready)return ['Siap berangkat.','Ready to depart.'];
+  if(e.role==='workshop'&&e.activity==='service')return ['Periksa sambungan…','Checking couplers…'];
+  if(e.role==='platform'&&e.ready)return ['Hati-hati di tepi peron.','Mind the platform edge.'];
   if(e.activity!=='service')return;
   if(e.role==='ticket')return ['Mau ke mana?','Where to?'];
   if(e.role==='cashier')return ['Silakan mampir!','Come on in!'];
@@ -70,8 +91,9 @@ export function stationChatter(world:HTMLElement,tr:(id:string,en:string)=>strin
         hideAt=time+2800;
         return true;
       };
-      const spoke=state.passengers.people.some(p=>say(people.get(p.id)?.sprite,passengerLine(p)))
-        ||state.staff.employees.some(e=>say(staff.get(e.id)?.image,staffLine(e)));
+      const guests=()=>state.passengers.people.some(p=>say(people.get(p.id)?.sprite,passengerLine(p)));
+      const team=()=>state.staff.employees.some(e=>say(staff.get(e.id)?.image,staffLine(e)));
+      const spoke=Math.floor(time/10500)%2?team()||guests():guests()||team();
       nextAt=time+(spoke?10500:1800);
     }
     if(!speaker)return;

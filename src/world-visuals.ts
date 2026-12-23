@@ -9,7 +9,7 @@ import {isCargoCar} from './railway';
 import type Phaser from 'phaser';
 import {trainMotion,carIndex} from './train-motion';
 import {streetLamps,wallFixtures,windowColumns} from './scene-detail';
-import {lightingAt,frameAt,frameKey,visualBudget,trainVisual} from './atmosphere';
+import {showerStrength,lightingAt,frameAt,frameKey,visualBudget,trainVisual} from './atmosphere';
 import {TILE,WIDTH,HEIGHT,catalog,type State} from './state';
 import {signalAspect} from './junction';
 import {platformStart} from './railway';
@@ -110,9 +110,10 @@ export class WorldVisuals {
   const blend=Math.min(1,Math.max(0,delta)/650);
   const morningMist=refined&&env&&!rainy ? .24*Math.max(0,1-Math.abs(s.minute%1440-330)/75):0;
   const fogTarget=foggy?1:morningMist;
-  if(!this.weatherInit){this.rainAlpha=Number(rainy);this.fogAlpha=fogTarget;this.weatherInit=true;}
+  const intensity=rainy?(refined?showerStrength(s.minute):1):0;
+  if(!this.weatherInit){this.rainAlpha=intensity;this.fogAlpha=fogTarget;this.weatherInit=true;}
   if(speed>0||!preferences.motion){
-   this.rainAlpha+=(Number(rainy)-this.rainAlpha)*blend;
+   this.rainAlpha+=(intensity-this.rainAlpha)*blend;
    this.fogAlpha+=(fogTarget-this.fogAlpha)*blend;
   }
   this.rain.setVisible(env&&this.rainAlpha>.015);

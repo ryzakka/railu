@@ -1,11 +1,17 @@
-import {industrialBuilding} from "./refined-industrial.mjs";
+import {sheet} from './refined-sheet.mjs';
+const works=sheet('works');
+// The fallback frame and the streamed town sprite use the same artwork.
+export const shops=[18,16,8,19,17,20];
+export function shed(index,w,h){
+ return works([3,7,4,6,5,8][index],w,h);
+}
 // World coordinates mirror the original depot atlas. Draw at 4x, including
 // the removable roof, so opening a workshop never shifts the tracks.
 export function buildDepot({tile,save}){
  const ink=0x222637,slate=0x3a4857,teal=0x205752,rib=0x39736a,
   cream=0xffefcd,brass=0xe4a44e,rust=0xa24938,glass=0x5487ac;
  for(let i=0;i<6;i++){
-  const art=industrialBuilding(tile,i);
+  const art=shed(i,384,375);
   save('yard','yard_building'+i,art,true);
  }
  function draw(name,w,h,paint){
@@ -87,27 +93,7 @@ export function buildDepot({tile,save}){
   }
   box(2,108,348,2,ink);box(3,107,346,1,brass);
  });
- draw('workshop_roof',352,112,({panel,box,window})=>{
-  panel(0,0,352,110,teal);
-  box(2,2,348,48,0x336961);
-  for(let x=2;x<346;x+=8){
-   box(x,1,2,106,0x103e4b);box(x+2,1,1,106,rib);
-  }
-  for(const y of [2,48,101]){
-   panel(0,y,352,7,slate);box(1,y+1,350,2,brass);
-  }
-  for(let i=0;i<5;i++){
-   const x=12+i*69;
-   panel(x,14,50,24,slate);window(x+3,16,44,18);
-   box(x+1,35,48,2,brass);
-   panel(x+12,65,26,19,slate);
-   for(let j=0;j<4;j++){
-    box(x+16,68+j*4,18,2,ink);box(x+16,68+j*4,18,1,rib);
-   }
-   box(x+13,66,23,1,0xb6a190);
-   for(const u of [x+3,x+44])for(const v of [16,35])box(u,v,2,2,cream);
-  }
- });
+ save('yard','yard_workshop_roof',works([0,0,1254,412],1408,448,{stretch:true}),true);
  draw('rack',48,24,({panel,box})=>{
   panel(0,0,48,23,slate);
   for(const v of [2,12]){

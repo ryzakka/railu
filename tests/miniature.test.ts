@@ -50,7 +50,7 @@ test('all six overhead depot buildings have distinct assets and aligned smoke ou
  assert.equal(new Set(models).size,6);
  for(const model of models)assert.ok(refinedPath('town_'+model));
  const left=chimneyMouth(true,-1),right=chimneyMouth(true,1);
- assert.ok(left.x>0&&left.x<right.x&&right.x<.5);
+ assert.ok(left.x<0&&right.x>0&&right.x<.5);
  assert.ok(left.y>.9&&left.y===right.y);
  assert.ok(chimneyMouth(false,-1).x<0);
 });

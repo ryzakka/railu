@@ -39,6 +39,9 @@ export function assemblyIssueMessage(issue:AssemblyIssue,lang:string){
    return tr(`Peruntukan peron untuk jalur ${issue.platform} tidak cocok dengan layanan ${issue.name}. Ubah peruntukan atau jalur di Jadwal.`,`Platform usage for track ${issue.platform} is incompatible with ${issue.name}. Change the platform usage or track assignment.`);
   case 'platform-missing':return tr(`Jalur ${issue.platform} untuk ${issue.name} sudah tidak tersedia. Pilih jalur lain di Jadwal.`,`Track ${issue.platform} for ${issue.name} is unavailable. Choose another track in Timetable.`);
   case 'cargo-orders':return tr('Pesanan kargo masih aktif. Pertahankan gerbong barang hingga pesanan selesai.','Cargo orders are still active. Keep a freight car until the orders are complete.');
+  case 'slot':return tr('Pilih gerbong dan posisi yang masih tersedia.','Select an available car and position.');
+  case 'schedule':return tr('Penumpang sudah menunggu atau waktu terlalu dekat dengan jadwal. Sisakan 84 menit setelah langsir.','Passengers are waiting or the service is too close. Allow 84 minutes after shunting.');
+  case 'lead':return tr('Tunggu sampai jalur langsir depo bebas.','Wait for the depot lead to clear.');
   case 'job':return tr(`Bengkel sedang merakit ${issue.name}. Tunggu atau batalkan pekerjaan aktif.`,`The workshop is assembling ${issue.name}. Wait or cancel the active job.`);
   case 'storage':return tr('Jalur simpan penuh untuk unit yang dilepas dari rangkaian. Tambah jalur simpan di Depo & parkir.','Storage is full for units released from the consist. Add a storage track in Depot & parking.');
   case 'parking':return tr('Jalur parkir rangkaian penuh. Tambah jalur parkir di Depo & parkir.','All consist parking tracks are full. Add a parking track in Depot & parking.');

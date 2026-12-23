@@ -29,7 +29,7 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
   const active=(name:typeof activityPoses[number],raised:boolean)=>
    key.slice(0,match.index)+'_'+name+'_'+match[2]+(raised?'_2':'_1');
   if(pose==='idle'&&p.farewell)return active('wave',t%850<420);
-  if(pose==='sit'&&p.phase==='wait'&&t%9000<4500)return active('paper',t%2700<1100);
+  if(pose==='sit'&&p.phase==='wait'&&id%2===0&&t%9000<4500)return active('paper',t%2700<1100);
   if(pose==='sit'&&p.phase==='dining')return active('meal',t%1950<680);
   if(pose==='queue'){
    if(p.phase==='shop'&&(p.shopProgress??0)>0)return active('purchase',t%1350<640);
@@ -39,6 +39,8 @@ export function gestureFrame(key:string,id:number,elapsed:number,p?:Activity){
    if(p.phase==='facility'&&p.visit?.kind.startsWith('locker')&&p.visit.progress>0)
     return active('luggage',t%1200<650);
    if(p.phase==='wait'||p.phase==='platform'){
+    if(/office|commuter/.test(p.appearance)&&t%6300<1150)return active('clock',t%6300<740);
+    if(/student|university/.test(p.appearance)&&t%8100<1100)return active('wave',t%740<370);
     if(p.late&&t%3700<2100)return active('clock',t%1100<800);
     if(/tourist|photographer/.test(p.appearance)&&t%6200<2600)return active('photo',t%6200<1500);
     if(t%5100<1550)return active('watch',t%5100<980);
@@ -61,11 +63,31 @@ export function staffGesture(key:string,e:Pick<Employee,'id'|'activity'|'active'
  if(pose==='sit'&&e.activity==='rest'&&t%6700<2600)return frame('break',t%6700<1000);
  if(e.active&&!e.resting){
   const patrol=pose==='idle'&&e.activity==='patrol';
-  const standby=pose==='idle'&&e.activity==='idle'&&['driver','dispatcher','workshop'].includes(e.role);
+  const standby=pose==='idle'&&e.activity==='idle'&&['driver','dispatcher','workshop','platform','ticket','security','information','cashier'].includes(e.role);
   if(pose==='work'||((patrol||standby)&&t%6300<2400)){
    const period=e.activity==='clean'?900:1850+e.id%5*115;
    return frame('duty',t%period<period*.44);
   }
  }
  return gestureFrame(key,e.id,elapsed);
+}
+
+// Prefer the rider's current experience over a generic idle loop. Preserve
+// the walking frames so the stride still matches the simulated path.
+export function reactionFrame(key:string,p:Passenger,now:number,elapsed:number){
+ const match=/_(idle|queue)_(south|west|east|north)_0$/.exec(key);
+ if(!match)return;
+ const t=elapsed+p.id*293;
+ const frame=(pose:string,dir:string,raised:boolean)=>key.slice(0,match.index)+'_'+pose+'_'+dir+(raised?'_2':'_1');
+ const dir=match[2];
+ if(p.missAt!==undefined&&now-p.missAt<10)return frame('watch',t%840<420?'east':'west',t%840<420);
+ if(p.phase==='ticket'&&p.serviceProgress===0&&now-(p.queueSince??p.spawned)>12&&t%3100<1800)
+  return frame('clock',dir,t%800<470);
+ if(p.phase==='platform'&&p.goal&&!p.path.length&&(p.goal.x!==p.pos.x||p.goal.y!==p.pos.y))
+  return frame('watch',t%2400<1200?'east':'west',t%900<500);
+ if(p.neighbour&&p.phase==='wait')return frame('wave','north',t%750<400);
+ if(p.family&&p.phase==='wait'&&t%5800<2000)
+  return frame('wave',p.family.role==='child'?'west':'east',t%820<410);
+ if(p.phase==='facility'&&p.visit?.kind==='atm')return frame('purchase','north',t%710<470);
+ if(p.phase==='wait'&&p.satisfaction>=95&&t%6200<1150)return frame('wave',dir,t%680<340);
 }

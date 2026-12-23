@@ -3,15 +3,15 @@ import {footprint,isLocker} from './catalog.ts';
 import {presentWorker,credit,type StaffWorld} from './employees.ts';
 import type {Cell,Navigation} from './commercial.ts';
 import type {Passenger,PassengerWorld} from './passengers.ts';
-export const serviceSpecs={lockerSmall:{capacity:3,fee:5,duration:2},lockerDecor:{capacity:6,fee:5,duration:2},lockerLarge:{capacity:9,fee:5,duration:2},clinic:{capacity:1,fee:0,duration:5},lounge:{capacity:2,fee:12,duration:8}} as const;
+export const serviceSpecs={atm:{capacity:1,fee:2,duration:2},prayerRoom:{capacity:2,fee:0,duration:7},lockerSmall:{capacity:3,fee:5,duration:2},lockerDecor:{capacity:6,fee:5,duration:2},lockerLarge:{capacity:9,fee:5,duration:2},clinic:{capacity:1,fee:0,duration:5},lounge:{capacity:2,fee:12,duration:8}} as const;
 export type ServiceKind=keyof typeof serviceSpecs;
 export type Visit={id:number,kind:ServiceKind,slot:number,progress:number,retrieve?:boolean};
 export const isStationService=(kind:string):kind is ServiceKind=>Object.hasOwn(serviceSpecs,kind);
 export function serviceFee(w:StaffWorld,id:number,kind:ServiceKind){return w.staff?.facilityFees?.[id]??serviceSpecs[kind].fee;}
-export function setFacilityFee(w:StaffWorld,id:number,fee:number){const a=w.items.find(a=>a.id===id);if(!w.staff||!a||!isStationService(a.kind)||a.kind==='clinic'||!Number.isInteger(fee)||fee<0||fee>100)return false;(w.staff.facilityFees??={})[id]=fee;return true;}
+export function setFacilityFee(w:StaffWorld,id:number,fee:number){const a=w.items.find(a=>a.id===id);if(!w.staff||!a||!isStationService(a.kind)||a.kind==='clinic'||a.kind==='prayerRoom'||!Number.isInteger(fee)||fee<0||fee>100)return false;(w.staff.facilityFees??={})[id]=fee;return true;}
 export function serviceOccupancy(people:Passenger[],id:number){return people.filter(p=>p.lockerId===id||p.visit?.id===id).length;}
 export function serviceVisitSlots(kind:ServiceKind){
- if(kind==='lounge')return serviceSpecs.lounge.capacity;
+ if(kind==='lounge'||kind==='prayerRoom')return serviceSpecs[kind].capacity;
  return isLocker(kind)?footprint(kind).w:1;
 }
 export function servicePoint(a:{x:number,y:number,kind:string},slot:number,nav:Pick<Navigation,'walkable'>){const f=footprint(a.kind);const g={x:Math.floor(a.x)+slot%f.w,y:Math.ceil(a.y+f.h)};return nav.walkable(g)?g:undefined;}
@@ -74,6 +74,9 @@ export function tickFacilityVisit(w:PassengerWorld,p:Passenger,now:number,nav:Na
    kinds.push('lockerDecor');
   }
   if(p.fatigue>=65&&p.personality==='relaxed'&&!p.facilityDone?.lounge)kinds.push('lounge');
+  const m=now%1440;
+  if(!p.facilityDone?.prayerRoom&&p.id%3===0&&[295,720,915,1080,1160].some(t=>m>=t&&m<t+45))kinds.push('prayerRoom');
+  if(!p.facilityDone?.atm&&(p.budget<35||p.id%7===2))kinds.push('atm');
   for(const kind of kinds){
    const options=w.items.filter(a=>{
     const type=a.kind;
@@ -118,6 +121,10 @@ export function tickFacilityVisit(w:PassengerWorld,p:Passenger,now:number,nav:Na
   else if(v.kind==='clinic'){
    p.fatigue=Math.max(0,p.fatigue-35);changeSatisfaction(p,now,'clinic',5);
    const e=presentWorker(w,'firstAid',now,v.id);if(e)credit(e);
+  }else if(v.kind==='atm'){
+   p.budget+=50;note(p,now,'withdrawal');
+  }else if(v.kind==='prayerRoom'){
+   p.fatigue=Math.max(0,p.fatigue-12);changeSatisfaction(p,now,'prayer',4);
   }else{p.fatigue=Math.max(0,p.fatigue-30);changeSatisfaction(p,now,'lounge',4);}
  }
  clear();return true;

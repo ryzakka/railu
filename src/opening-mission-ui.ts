@@ -27,7 +27,8 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
   toggle.title=collapsed?tr('Tampilkan misi','Show mission'):tr('Ciutkan misi','Collapse mission');
  }
  collapse(false);
- toggle.onclick=()=>collapse(!root.classList.contains('collapsed'));
+ let foldAt=Infinity;
+ toggle.onclick=()=>{foldAt=Infinity;collapse(!root.classList.contains('collapsed'));};
  const objective=document.createElement('p');
  objective.className='opening-mission-objective';
  objective.setAttribute('role','status');
@@ -54,6 +55,10 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
  action.onclick=()=>runAction();
  function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
  function update(s:State,speed:number,focus?:Focus){
+  if(s.minute>=foldAt&&!root.contains(document.activeElement)){
+   collapse(true);
+   foldAt=Infinity;
+  }
   const event=s.progress.book?.community?.event;
   const invite=event&&!event.plan;
   const jumping=speed===eventSpeed;
@@ -64,7 +69,11 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
   shortcut.onclick=()=>open(!jumping&&invite?'book:agenda':!jumping&&upcoming?'time:occasion':'time:next');
   if(focus){
    flow.hidden=true;
-   if(root.dataset.step!=='task')collapse(false);
+   if(root.dataset.step!=='task'||root.dataset.pin!==(s.progress.book?.pin??'')){
+    root.dataset.pin=s.progress.book?.pin??'';
+    collapse(false);
+    foldAt=s.minute+30;
+   }
    root.dataset.step='task';
    root.hidden=false;
    timing.root.hidden=true;
@@ -143,7 +152,7 @@ export function openingMissionHud(lang:string,open:(route:string)=>void,fast:()=
      text(detail,tr(`${boarded} naik · ${missed} tertinggal`,`${boarded} boarded · ${missed} left behind`));
     }else text(detail,`${mission.service.name} · ${tr('Jalur','Track')} ${mission.lane}`);
     text(action,tr('Lihat peron','View platform'));
-    runAction=()=>focusPlatform(mission.lane);
+    runAction=()=>{collapse(true);focusPlatform(mission.lane);};
    }
   }
  }

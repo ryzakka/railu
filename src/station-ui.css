@@ -645,6 +645,7 @@
   box-shadow: none;
 }
 
+#app .operations-panel :is(.operations-current,.operations-report) button { margin:3px 4px 3px 0; }
 #app .rail-panel .train-card-full {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -871,3 +872,184 @@
 .achievement-copy small { font-variant-numeric: tabular-nums; }
 .achievement-copy .game-meter { width: 100%; margin: 0; }
 .achievement-row button { white-space: nowrap; }
+.bayu-note {
+ display:flex; gap:10px; align-items:center; background:#f7e2bc; color:#473421;
+ border-left:4px solid #ad622d; padding:8px; margin:8px 0; line-height:1.4;
+}
+.bayu-note img { width:48px; height:58px; object-fit:contain; image-rendering:pixelated; }
+
+/* Keep zoom within reach even with the right rail folded. */
+#app.playing #camera-controls .camera-fold { font:bold 16px system-ui; line-height:1; order:2; }
+#app.playing #camera-controls.compact button:nth-child(n+4) { display:none; }
+#app.playing .task-shortcuts:has(.task-shortcut:not([hidden])) {
+ padding:3px; border-radius:12px; background:#133f40bf; gap:4px;
+}
+#app.playing .task-shortcut { width:42px; height:42px; }
+#app .rail-panel .schedule-card>.game-profile-head {
+ border-radius:4px; padding:7px 9px; color:#ffdf95; background:#173c48;
+ font-variant-numeric:tabular-nums; border-bottom:2px solid #be843c;
+}
+#app .rail-panel .schedule-card>.game-profile-head strong { color:#fff2cd; }
+#app .contract-workspace .contract-list-row {
+ border-left:5px solid #c78038; border-bottom:2px dashed #a67945;
+}
+#app .commerce-panel[data-view=finance] .game-profile {
+ background:repeating-linear-gradient(#fffae8 0 23px,#e7e4ce 23px 24px);
+ border-left:4px double #c7896e;
+}
+#app .rail-panel .game-profile-head .staff-appearance-preview {
+ background:#bee0d2; border:2px solid #916744; border-radius:6px; padding:3px;
+}
+#app .rail-panel .train-card-full { border-top:3px solid #aa7537; }
+@media (max-width:740px) {
+ #app.playing:has(#opening-mission:not(.collapsed):not([hidden])) #world .through-notice:not([hidden]) {
+  top:auto; bottom:82px; left:10px; transform:none; max-width:calc(100% - 72px);
+ }
+}
+#app .family-pass {
+ display:flex; gap:10px; align-items:center; padding:8px 10px; margin:6px 0;
+ background:#fff2ce; border:1px dashed #ae7139; border-radius:9px; color:#243e42;
+}
+.family-pass div { flex:1; }
+.family-pass small { display:block; margin-top:3px; }
+#app .family-pass img { height:50px; width:34px; object-fit:contain; }
+
+#app .rail-panel .coupler[open] { border-color:#d5a755; }
+.coupler .game-segments { margin:8px 0; }
+.coupler-form,.coupler-form label,.coupling-preview { display:grid; gap:6px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.coupler-form select { max-width:100%; width:100%; }
+.coupling-preview { text-align:center; font-size:.94em; }
+.coupling-preview .train-strip { max-width:100%; }
+.coupler .game-meter { width:100%; }
+.coupler[open]>button { margin:4px; }
+#app .operations-current .live-service {
+ display:grid; gap:5px; border-block:1px dashed #c89855; padding:8px 0; margin:6px 0;
+}
+.live-service progress { width:100%; accent-color:#187866; }
+.live-service b { color:#9f3917; }
+#app .operations-current [hidden] { display:none; }
+
+#app .rail-panel .rail-head .fold-panel { order:1; margin-inline-start:auto; }
+#app .rail-panel .rail-head:has(.fold-panel) > button:not(.fold-panel) { order:2; }
+#app .rail-panel.folded {
+ height:auto; min-height:0; max-height:none; width:min(370px,95vw);
+ padding-bottom:0; overflow:hidden;
+}
+#app .rail-panel.folded > :not(.rail-head) { display:none !important; }
+#app .rail-panel.folded .rail-head { margin-bottom:0; }
+#app .rail-panel.folded .rail-head h2 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (prefers-reduced-motion:no-preference) {
+ #app.animate-panels .rail-panel { animation:slide-station .16s ease-out; }
+ @keyframes slide-station { from { opacity:.45; translate:0 9px; } }
+}
+
+#app .station-studio :is(h3,strong,label) { display:block; margin:12px 0 6px; }
+#app .station-studio input { width:100%; margin-top:5px; padding:8px; }
+.company-banner {
+ border:double 5px #ffcd76; color:#fff9d1; font:bold 1.3em Georgia,serif;
+ text-align:center; padding:16px 8px; border-radius:12px; overflow-wrap:anywhere;
+}
+.studio-options,.station-album { display:flex; flex-wrap:wrap; gap:5px; }
+.studio-options button { flex:1; }
+.station-album a { color:#154942; flex:1 0 43%; margin:5px 0; }
+#app .station-studio .station-album img { width:100%; height:auto; border:4px solid #fffcf2; box-shadow:0 2px 4px #68422244; }
+
+#app .route-atlas {
+ position:relative; margin:10px 0; isolation:isolate; aspect-ratio:400/280;
+ background:radial-gradient(ellipse at 50% 52%,#f9edbf 10%,#c8d899 70%,#a0c287);
+ border:3px double #987345; border-radius:10px; overflow:hidden;
+}
+.route-atlas svg { position:absolute; inset:0; width:100%; height:100%; }
+#app .route-atlas button,.atlas-hub,.atlas-train {
+ position:absolute; transform:translate(-50%,-50%); margin:0;
+}
+#app .rail-panel .route-atlas button {
+ white-space:nowrap; min-height:25px; padding:3px 5px; font-size:clamp(10px,2.65vw,13px);
+ background:#fffbdf; color:#3b4534; border:1px solid #ad996c; border-radius:5px;
+ box-shadow:0 2px #83613869; min-width:0; width:auto;
+}
+#app .route-atlas button.linked { color:white; background:#176a61; }
+#app .route-atlas button[aria-pressed=true] { color:#4e311d; background:#ffcd54; border-color:#9d510e; }
+#app .atlas-hub { margin:0; top:50%; left:50%; background:#593140; color:#ffdb70; padding:4px 8px; border-radius:50%; }
+.atlas-train { width:15px; height:9px; pointer-events:none; background:#fa6939; border:2px solid #482d33; border-radius:4px; box-shadow:0 0 0 2px #fff; }
+#app .route-runs button,#app .network-panel article button { margin:4px 4px 4px 0; }
+
+/* Platform bell console */
+#app .bell-panel :is(.bell-tracks,.bell-events,.bell-tools,.bell-sliders,.bell-actions,.bell-keys,.bell-roll) {
+ display:grid; gap:6px; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); margin:8px 0;
+}
+#app .bell-panel .bell-events { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#app .bell-panel :is(.bell-tracks,.bell-events,.bell-keys,.bell-tools,.bell-actions) button {
+ min-width:0; margin:0; padding:6px 3px; min-height:40px; overflow-wrap:anywhere;
+}
+#app .bell-panel :is(.bell-tracks,.bell-events) button[aria-pressed=true] {
+ background:linear-gradient(#207669,#124d48); color:#fff7d7; border-color:#073d39; box-shadow:inset 0 -3px #093e3a;
+}
+#app .bell-panel button small {display:block;color:inherit;font-weight:normal;margin-top:2px;}
+#app .bell-panel .bell-voice { display:flex; align-items:center; gap:12px; font-weight:bold; }
+#app .bell-panel .bell-voice select { min-width:0; flex:1; min-height:38px; }
+#app .bell-panel .bell-roll {
+ gap:3px; padding:7px; background:#10363a; border:3px double #e9ba68; border-radius:9px; color:#cfdecb;
+}
+#app .bell-panel .bell-roll :is(button,span) {
+ min-width:0; min-height:36px; padding:0; margin:0; border:none; color:#efeede;
+ display:grid; place-content:center; height:36px; border-radius:4px;
+ font-weight:bold; background:#214748; box-shadow:inset 0 -3px hsl(calc(13 + var(--pitch) * 26) 67% 68%);
+}
+#app .bell-panel .bell-roll button[aria-pressed=true] { background:#ffe8a4; color:#163736; outline:2px solid #ffe8a4; }
+#app .bell-panel .bell-keys { gap:3px; }
+#app .bell-panel .bell-keys button {
+ padding:2px 0; height:48px; font-weight:bold; background:linear-gradient(#fffdf2,#ffeac4);
+ color:#123e3e; border-color:#947350; box-shadow:inset 0 -6px hsl(calc(13 + var(--pitch) * 26) 52% 54%);
+}
+#app .bell-panel .bell-keys button:active {transform:translateY(2px);}
+#app .bell-panel .bell-sliders label { margin:2px 0; font-size:.92em; }
+#app .bell-panel .bell-sliders output {float:right; font-weight:bold; }
+#app .bell-panel .bell-sliders input { display:block; width:100%; max-width:none; min-height:32px; margin:0; padding:0; accent-color:#167466; }
+#app .bell-panel .bell-remix, #app .bell-sound button { width:100%; margin:0; }
+#app .bell-panel .bell-status { font-size:.92em; text-align:center; }
+
+#app .map-actions {
+ position:absolute; z-index:28; width:min(288px,94vw); padding:11px;
+ background:linear-gradient(#1a625a,#123a3d); color:#fff1c7; border:3px double #ffcb71;
+ border-radius:12px; box-shadow:0 5px 12px #172f3999; overflow-wrap:anywhere;
+}
+#app .map-actions small { display:block; color:#c4eee0; margin:4px 0 10px; }
+#app .map-actions>button { float:right; min-width:32px; }
+#app .map-actions div { display:flex; flex-wrap:wrap; gap:5px; clear:both; }
+#app .map-actions div button { flex:1; padding:6px; min-height:38px; color:#263b38; background:#fff0cd; border:1px solid #d79548; box-shadow:inset 0 -3px #ebc387; }
+
+#app .voices .voice-rating{display:grid;grid-template-columns:1.4fr 1fr 3em;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+#app .voices meter{width:100%;min-width:0;height:18px;accent-color:#1b7661}
+#app .voices .voice-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr))}
+#app .voices .voice-list article{margin:0;overflow-wrap:anywhere}
+#app .voices .voice-list p{margin:6px 0}
+#app .voices .voice-list button{display:block;margin-top:8px}
+
+#app header [role=button]{cursor:pointer;touch-action:manipulation}
+#app header [role=button]:is(:hover,:focus-visible){outline:2px solid #ffcf73;outline-offset:-2px;border-radius:7px}
+#app:has(.map-actions) :is(.operations-hud,.task-shortcuts){visibility:hidden}
+#app .walk-study{background:#133e40;color:#ffecb3;border-radius:7px;padding:9px;font-size:14px}
+
+/* Enamel station boards, stamped letters and crew passes. */
+#app .rail-panel .split-board{margin:.5rem 0;border:3px solid #214843;padding:3px;background:#102e33;border-radius:7px;box-shadow:0 2px #c49243}
+#app .rail-panel .split-board button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;background:linear-gradient(#214546 49%,#142e33 50%,#183c40 54%);color:#fff9dc;padding:8px;border:0;border-radius:2px;text-align:left;box-shadow:0 1px #0a2224}
+#app .rail-panel .split-board button:hover{outline:2px solid #efbb54}
+#app .rail-panel .split-board strong{font:700 16px monospace;color:#ffce6c}
+#app .rail-panel .split-board span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rail-panel .split-board small{color:#b0e9d3}
+#app .rail-panel .yard-chart{background:#163a44 repeating-linear-gradient(90deg,transparent 0 15px,#ffffff09 15px 16px);color:#fff4d0;padding:10px;border-radius:9px}
+#app .rail-panel .yard-chart summary{color:#faeabd;cursor:pointer}
+#app .rail-panel .yard-chart button{display:block;width:100%;margin-top:6px;text-align:left;overflow:hidden;white-space:normal}
+#app .operator-seal{display:block;margin:3px 3px 10px auto;width:fit-content;max-width:95%;overflow-wrap:anywhere;font:700 13px monospace;border:3px double currentColor;padding:5px 8px;color:#a9442d;border-radius:5px;transform:rotate(-2deg);text-transform:uppercase}
+#app .rail-panel .crew-pass{position:relative;padding:29px 10px 10px;border:1px solid #b29b6a;border-radius:8px;background:linear-gradient(#195957 23px,#fff3cc 23px);flex-wrap:wrap}
+#app .crew-pass:before{content:attr(data-badge);position:absolute;top:4px;left:10px;color:#ffeaab;font:bold 13px monospace;letter-spacing:2px}
+#app .rail-panel .crew-pass img{background:#b6dbcb;border:2px solid white;border-radius:6px}
+#app .commerce-panel[data-view=finance] .game-workspace{background:repeating-linear-gradient(transparent 0 23px,#577d8517 23px 24px);border-left:3px double #ae492f66;padding-left:9px}
+#app .rail-panel.voices .voice-list .post-note{border:4px solid transparent;border-image:none;background:linear-gradient(#fff9e6,#fff8de) padding-box,repeating-linear-gradient(135deg,#b95033 0 7px,#fff5da 7px 14px,#317e86 14px 21px,#fff5da 21px 28px) border-box;padding:11px}
+#app .journal .medal-grid .medal[data-state=paid]{background:radial-gradient(ellipse at top,#ffefad,#eabc6c);border:3px double #805026;box-shadow:0 4px #935431}
+
+.rail-panel .schedule-editor:not([data-opening]){grid-template-columns:minmax(0,1fr)}
+.rail-panel .schedule-editor>*{min-width:0}
+.rail-panel .schedule-editor>label>select,
+.rail-panel .schedule-editor>label>input:not([type=checkbox]){min-width:0;width:100%;max-width:100%}

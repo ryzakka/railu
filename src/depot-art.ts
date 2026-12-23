@@ -7,9 +7,10 @@ import {
  type DepotJob,depotEnd,depotHeight,depotLeadRow,depotSpine,depotStart,depotTrackCount,
  depotTrackRow,depotWidth,workshopRow,
 } from './depot';
-import {themes} from './progression';
+import {solarAngle} from './miniature-layout';
+import {themes,type Weather} from './progression';
 import {HEIGHT,TILE,WIDTH,type State} from './state';
-import {grassExtensionTexture,meadowShade} from './terrain-art';
+import {grassExtensionTexture,meadowShade,meadowBorder} from './terrain-art';
 
 const folder='./assets/Rail_U_Depot_Kit_V1';
 const depotAtlas=(level:number)=>`depot-art-${level}`;
@@ -24,6 +25,7 @@ export type DepotArt={
  group:Phaser.GameObjects.Group;
  yard?:RefinedYard;
  country?:RefinedCountry;
+ interior:Phaser.GameObjects.Image;
  roof:Phaser.GameObjects.Image;
  lamps:{sprite:Phaser.GameObjects.Image;glow:Phaser.GameObjects.Image}[];
 };
@@ -73,6 +75,7 @@ export function drawDepotArt(
    meadowShade(scene,WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,-.98),
    meadowShade(scene,0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,-.98),
   ]);
+  meadowBorder(scene,group,graphics,depotWidth*TILE,height*TILE);
   east.setTilePosition(WIDTH*TILE,0);
   south.setTilePosition(0,HEIGHT*TILE);
  }
@@ -162,21 +165,24 @@ export function drawDepotArt(
   if(index>=0&&index<8)addLamp(depotEnd-2,row-1);
  }
  const workshopX=depotStart-.4,workshopY=workshopRow-3.72;
- image('workshop',workshopX,workshopY,-.35);
+ const interior=image('workshop',workshopX,workshopY,-.35);
  image('cart',depotStart+9.5,workshopRow-1.5,-.12);
  image('cart',depotStart+17.6,workshopRow+1.95,-.12);
  image('crates',depotStart+23.6,workshopRow-1.4,-.14);
  const roof=image('workshop_roof',workshopX,workshopY,800);
  const yard=graphics.active('yard')?new RefinedYard(scene,graphics,group,r.lanes.length):undefined;
  const country=graphics.active('country')?new RefinedCountry(scene,graphics,group,r.lanes.length,state.progress.level):undefined;
- return {group,roof,lamps,yard,country};
+ return {group,interior,roof,lamps,yard,country};
 }
 
-export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean,rain:boolean){
+export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean,weather:Weather){
+ if(depot.yard)depot.interior.setAlpha(1-roof);
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
- depot.country?.update(elapsed,animate,dark,atmosphere&&rain);
- depot.yard?.update(job,elapsed,animate,dark,roof);
+ const sun=solarAngle(minute);
+ if(!atmosphere||weather!=='clear')sun.strength=0;
+ depot.country?.update(elapsed,animate,dark,atmosphere&&weather==='rain',sun,minute);
+ depot.yard?.update(job,elapsed,animate,dark,roof,sun);
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){
   graphics.apply(sprite,texture);

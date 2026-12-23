@@ -210,7 +210,9 @@ export function contractPanel(
   consist.className='operator-train';
   for(const car of o.cars)consist.append(vehiclePreview(car,o.livery,false));
   consist.append(vehiclePreview('heritage_diesel',o.livery,true));
-  letter.append(consist,contractRouteBoard(lang,s.name,o.origin,o.destination));
+  const stamp=el('span');stamp.className='operator-seal';
+  stamp.textContent=o.operatorName+' · № '+o.id;
+  letter.append(stamp,consist,contractRouteBoard(lang,s.name,o.origin,o.destination));
   for(const w of o.windows)letter.append(el('strong',days(w)+' · '+clock(w.startMinute)+'–'+clock(w.endMinute)));
   body.append(letter);
   body.append(el('p',`${category(o)} · ${o.durationDays} ${tr('hari','days')} · +${money(o.fee)} ${tr('per perjalanan','per trip')}`));

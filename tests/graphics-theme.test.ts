@@ -70,7 +70,8 @@ test('all replacements exist, are unique and preserve Classic world dimensions',
    assert.deepEqual([w/4,h/4],[228,120]);
    continue;
   }
-  const original=assets[key as keyof typeof assets];
+  const classicKey=key.replace(/^road_roof_/,'road_car_');
+  const original=assets[classicKey as keyof typeof assets];
   assert.ok(original,key);
   // A 64px repeating rail strip covers the same field as the original panorama.
   const expected=key==='theme1_railfield1'?[64,32]:dimensions(original);
@@ -390,13 +391,15 @@ test('a missing ground texture preserves the underlying map until the next theme
 test('miniature facades load together and fail independently from the original district and yard',async()=>{
  const {theme,fail,requests}=harness();
  const paths=Object.values(manifest.town).map(asset=>asset.path);
- assert.equal(paths.length,21);
+ assert.equal(paths.length,40);
+ for(let i=0;i<=20;i++)assert.ok(paths.includes('./assets/refined/town_'+i+'.png'));
+ assert.ok(paths.includes('./assets/refined/town_coffee.png'));
  theme.sync('classic');
  assert.equal(theme.key('town_1'),'town_1');
  assert.equal(requests.length,0);
  theme.sync('refined');
  assert.ok(!requests.some(path=>paths.includes(path)));
- fail.add(paths[13]);
+ fail.add(manifest.town.town_13.path);
  theme.key('town_0');
  theme.key('yard_workshop');
  await setImmediate();

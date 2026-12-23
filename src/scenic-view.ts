@@ -17,5 +17,5 @@ export function scenicView(app:HTMLElement,controls:Element,tr:(id:string,en:str
  }
  set(false);
  camera.onclick=()=>set(true);
- return {exit(){set(false);},active:()=>app.classList.contains('scenic')};
+ return {enter(){set(true);},exit(){set(false);},active:()=>app.classList.contains('scenic')};
 }

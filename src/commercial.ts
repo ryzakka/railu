@@ -15,12 +15,13 @@ export const assortment:Record<ShopKind,string[]>={cafe:['coffee','tea','bread',
 export const suppliers=[{id:'savana',name:'Savana',factor:.9,limit:180,specialty:['rice','vegetable','flour','flower']},{id:'sentana',name:'Sentana',factor:1,limit:300,specialty:['water','snack','postcard']},{id:'arunika',name:'Arunika',factor:1.12,limit:240,specialty:['souvenir','paper','book']},{id:'wana',name:'Wana',factor:.94,limit:160,specialty:['beans','tea_leaf','milk','bouquet']}];
 export type Production={id:number,sku:string,remaining:number,progress:number,unitCost?:number};
 export type Shop={unitCosts?:Stock,production?:Production[],standardCost?:number,trackedRevenue?:number,produced?:number,id:number,kind:ShopKind,stock:Stock,prices:Stock,open:number,close:number,mode:'order'|'batch',capacity:number,sales:number,revenue:number,failed:number};
-export type Order={id:number,supplier:string,sku:string,qty:number,total:number,due:number,trip?:number};
+export const truckLimit=30,truckFee=2,truckMinutes=90;
+export type Order={road?:boolean,id:number,supplier:string,sku:string,qty:number,total:number,due:number,trip?:number};
 export type Delivery={id:number,shop:number,sku:string,qty:number,pos:Cell,path:Cell[],start:Cell,routeVersion:string,carrier?:number,picked?:boolean,batch?:number,unitCost?:number};
 export type Unload={id:number,sku:string,qty:number,source:Cell,carrier?:number,picked?:boolean,unitCost?:number};
 export type Day={writeoff?:number,actualCost?:number,standardCost?:number,trackedRevenue?:number,day:number,sales:number,procurement:number,upgrade:number,units:number,missed:number};
 export type ShopDay={day:number,shop:number,kind:ShopKind,revenue:number,cost:number,units:number,sold:Stock,wages?:number,utilities?:number,writeoff?:number};
-export type Commerce={warehouseCosts?:Stock,shopDays?:ShopDay[],costSince?:number,reportingSince?:number,shops:Record<number,Shop>,warehouse:Stock,capacity:number,orders:Order[],deliveries:Delivery[],nextId:number,lastTick:number,ledger:Day[],sold:Stock,cargoReserved?:number,unloads?:Unload[]};
+export type Commerce={lastTruck?:number,warehouseCosts?:Stock,shopDays?:ShopDay[],costSince?:number,reportingSince?:number,shops:Record<number,Shop>,warehouse:Stock,capacity:number,orders:Order[],deliveries:Delivery[],nextId:number,lastTick:number,ledger:Day[],sold:Stock,cargoReserved?:number,unloads?:Unload[]};
 export type World={progress?:import("./progression.ts").Progress,money:number,minute:number,items:{id:number,kind:string,x:number,y:number}[],commerce:Commerce,staff?:Staff};
 export const sum=(s:Stock)=>Object.values(s).reduce((a,b)=>a+b,0);
 const get=(s:Stock,k:string)=>s[k]??0;
@@ -43,7 +44,7 @@ export function reconcile(w:World){const c=w.commerce;c.costSince??=Math.floor(w
 export function quote(supplier:string,sku:string,minute:number){const p=products[sku],s=suppliers.find(x=>x.id===supplier);if(!exists(products,sku)||!s||p.recipe)return 0;const day=Math.floor(minute/1440);const cycle=1+((day*3+sku.length*3+supplier.length)%7-3)*.04;return Math.max(1,Math.round(p.cost*s.factor*cycle*(s.specialty.includes(sku)?.88:1)));}
 export function warehouseUsed(c:Commerce){return (c.cargoReserved??0)+(c.unloads??[]).reduce((n,d)=>n+d.qty,0)+sum(c.warehouse)+c.orders.reduce((n,o)=>n+o.qty,0)+c.deliveries.reduce((n,o)=>n+o.qty,0);}
 export function supplierRemaining(c:Commerce,supplier:string){const s=suppliers.find(x=>x.id===supplier);return s?Math.max(0,s.limit-c.orders.filter(o=>o.supplier===supplier).reduce((n,o)=>n+o.qty,0)):0;}
-export function order(w:World,supplier:string,sku:string,qty:number){const c=w.commerce,price=quote(supplier,sku,w.minute),total=price*qty;if(!price||!integer(qty)||qty>c.capacity-warehouseUsed(c)||qty>supplierRemaining(c,supplier)||total>w.money)return false;const due=(Math.floor((w.minute-360)/1440)+1)*1440+360;w.money-=total;c.orders.push({id:c.nextId++,supplier,sku,qty,total,due});day(c,w.minute).procurement+=total;return true;}
+export function order(w:World,supplier:string,sku:string,qty:number,road=false){const c=w.commerce,price=quote(supplier,sku,w.minute),total=(price+(road?truckFee:0))*qty;if(road&&qty>truckLimit||!price||!integer(qty)||qty>c.capacity-warehouseUsed(c)||qty>supplierRemaining(c,supplier)||total>w.money)return false;const due=road?Math.floor(w.minute)+truckMinutes:(Math.floor((w.minute-360)/1440)+1)*1440+360;w.money-=total;c.orders.push({id:c.nextId++,supplier,sku,qty,total,due,...(road?{road}: {})});day(c,w.minute).procurement+=total;return true;}
 export function recordProcurement(c:Commerce,at:number,amount:number){day(c,at).procurement+=amount;}
 export function expandWarehouse(w:World){const c=w.commerce,cost=500+Math.floor((c.capacity-300)/100)*150;if(w.money<cost||!warehouseFits(w,c.capacity+100))return false;w.money-=cost;c.capacity+=100;day(c,w.minute).upgrade+=cost;return true;}
 export function shopAccepts(sh:Shop,sku:string){return assortment[sh.kind].some(k=>k===sku&&!products[k].recipe||!!products[k].recipe&&exists(products[k].recipe!,sku));}
@@ -63,6 +64,15 @@ export function lostSale(w:World,id:number,now:number){const sh=w.commerce.shops
 export type Navigation={version:string,walkable:(p:Cell)=>boolean,path:(a:Cell,b:Cell)=>Cell[]|undefined};
 export function serviceCell(a:{x:number,y:number,kind?:string},nav:Pick<Navigation,'walkable'>){if(a.kind==='vendingDecor')return [{x:a.x,y:a.y+1},{x:a.x-1,y:a.y},{x:a.x+1,y:a.y}].find(nav.walkable);return [{x:a.x+1,y:a.y+2},{x:a.x,y:a.y+2},{x:a.x+2,y:a.y+2},{x:a.x-1,y:a.y+1},{x:a.x+3,y:a.y+1}].find(nav.walkable);}
 export function tickCommerce(w:World,now:number,nav:Navigation,onMove?:(id:number,path:readonly Cell[])=>void){const c=w.commerce;reconcile(w);c.lastTick=now;
+ // The driver unloads directly into the warehouse. Reserved space and
+ // the invoiced freight cost transfer with the goods, exactly once.
+ for(let i=c.orders.length-1;i>=0;i--){
+  const o=c.orders[i];
+  if(!o.road||o.due>now)continue;
+  receive(c.warehouse,c.warehouseCosts??={},o.sku,o.qty,o.total/o.qty);
+  c.lastTruck=now;
+  c.orders.splice(i,1);
+ }
  tickProduction(w,now);
  // Reserve automatically, then move real workers. No purchase is made here.
  autoRestock(w,now);
@@ -92,5 +102,5 @@ export function shopNeeds(c:Commerce,sh:Shop):Stock{const out:Stock={};for(const
 export function autoRestock(w:World,now:number){const c=w.commerce;const requests=Object.values(c.shops).filter(sh=>sh.open!==sh.close).flatMap(sh=>Object.entries(shopNeeds(c,sh)).map(([sku,qty])=>({sh,sku,qty}))).sort((a,b)=>get(a.sh.stock,a.sku)-get(b.sh.stock,b.sku)||a.sh.id-b.sh.id);const batches=new Map<number,number>();for(const {sh,sku,qty} of requests){const q=Math.min(sh.capacity-shopUsed(c,sh),qty,get(c.warehouse,sku));if(q<=0)continue;if(distribute(w,sku,{[sh.id]:q})){const d=c.deliveries.at(-1)!;const batch=batches.get(sh.id)??d.id;batches.set(sh.id,batch);d.batch=batch;}}}
 export function purchaseNeeds(c:Commerce,cargo:readonly {sku:string,qty:number}[]=[]):Stock{const wanted:Stock={};for(const sh of Object.values(c.shops)){if(sh.open===sh.close)continue;let room=Math.max(0,sh.capacity-shopUsed(c,sh));for(const [k,n] of Object.entries(shopNeeds(c,sh)).sort(([a],[b])=>get(sh.stock,a)-get(sh.stock,b))){const q=Math.min(room,n);add(wanted,k,q);room-=q;}}for(const k of Object.keys(wanted)){wanted[k]=Math.max(0,wanted[k]-get(c.warehouse,k)-c.orders.filter(o=>o.sku===k).reduce((n,o)=>n+o.qty,0)-(c.unloads??[]).filter(o=>o.sku===k).reduce((n,o)=>n+o.qty,0)-cargo.filter(o=>o.sku===k).reduce((n,o)=>n+o.qty,0));if(!wanted[k])delete wanted[k];}return wanted;}
 export type BasketLine={supplier:string,sku:string,qty:number};
-export function orderBasket(w:World,lines:BasketLine[]){if(!lines.length)return false;const copy={...w,commerce:structuredClone(w.commerce)};for(const l of lines)if(!order(copy,l.supplier,l.sku,l.qty))return false;w.money=copy.money;Object.assign(w.commerce,copy.commerce);return true;}
+export function orderBasket(w:World,lines:BasketLine[],road=false){if(!lines.length||road&&lines.reduce((n,l)=>n+l.qty,0)>truckLimit)return false;const copy={...w,commerce:structuredClone(w.commerce)};for(const l of lines)if(!order(copy,l.supplier,l.sku,l.qty,road))return false;w.money=copy.money;Object.assign(w.commerce,copy.commerce);return true;}
 export function stageFreight(c:Commerce,sku:string,qty:number,source:Cell,efficient=false,cost=products[sku].cost){const chunk=efficient?30:15;for(let remaining=qty;remaining>0;){const n=Math.min(chunk,remaining);(c.unloads??=[]).push({id:c.nextId++,sku,qty:n,unitCost:cost,source:{...source}});remaining-=n;}}

@@ -1,36 +1,37 @@
 // Source cells are ordered for painting. Preserve the runtime IDs used by
 // the lot layouts, regardless of which sheet contains each sprite.
-import {execFileSync} from 'node:child_process';
+import {shed,shops} from './refined-depot.mjs';
 
-const sheets={
- village:[0,1,8,9,15,16,13,14,12],
- town:[2,3,4,5,6,7,10,11,17],
- grounds:[18,19,20,'country_1','country_3','country_5','tree0','tree1','tree2'],
-};
-const cells=new Map();
-for(const [name,ids] of Object.entries(sheets)){
- ids.forEach((id,i)=>cells.set(id,{name,x:i%3*418,y:Math.floor(i/3)*418}));
-}
+import {sheet} from './refined-sheet.mjs';
+const home=sheet('kampung'),city=sheet('kota'),leaf=sheet('kebun');
+// The urban sheet devotes extra height to the third storey.
+const urban=i=>[418*(i%3),i<3?0:537,418,i<3?537:390];
+const homes=new Map([[1,3],[11,4],[15,5],[0,0],[9,1],[10,2],[2,6],[5,8],[6,7]]);
+const towers=new Map([[3,0],[4,2],[7,1]]);
+const plants=new Map([[12,5],[13,0],[14,2],['country_3',0],['country_5',3],
+ ['tree0',0],['tree1',1],['tree2',2]]);
 
 export function overheadSprite(id,w,h){
- const {name,x,y}=cells.get(id);
- const source='art-source/refined/'+name+'.png';
- // Snap to a half-size grid before expanding to the release resolution.
- // Keep the real aspect ratio and the baseline even in a rectangular cell.
- const pixels=execFileSync('convert',[source,'-crop',`418x418+${x}+${y}`,'+repage',
-  '-channel','A','-threshold','60%','+channel','-trim','+repage',
-  '-filter','box','-resize',`${w/2}x${h/2}`,'-channel','A','-threshold','48%','+channel',
-  '-background','none','-gravity','south','-extent',`${w/2}x${h/2}`,
-  // Keep highlights readable beside the cream coaches, especially at dusk.
-  '-modulate',name==='grounds'||[12,13,14].includes(id)?'98,76,100':'98,84,100',
-  '-sample',`${w}x${h}`,'-depth','8','rgba:-']);
- return {w,h,pixels};
+ if(homes.has(id))return home(homes.get(id),w,h,{tone:76});
+ if(towers.has(id))return city(urban(towers.get(id)),w,h,{tone:80});
+ if(shops.includes(id))return shed(shops.indexOf(id),w,h);
+ if(plants.has(id))return leaf(plants.get(id),w,h,{tone:66});
+ // Keep the original combined paddy for the country-only loading fallback.
+ if(id!=='country_1')throw Error('Unknown sprite '+id);
+ return sheet('grounds')(3,w,h,{tone:74});
 }
 
 export function buildTown(save){
- for(const name of Object.keys(sheets)){
-  if(execFileSync('identify',['-format','%wx%h','art-source/refined/'+name+'.png']).toString()!=='1254x1254')
-   throw Error('Expected a 1254x1254 transparent sprite sheet for '+name);
+ const props=sheet('perkakas');
+ for(const [i,name] of ['containers','tank','sleepers','pickup','stop','cart','pier','canoe','gazebo'].entries()){
+  // The tip of the bow reaches into the first cell of the last row.
+  const cell=i===6?[0,836,385,418]:i===7?[385,836,451,418]:i;
+  save('town','town_'+name,props(cell,288,288,{tone:79}),true);
  }
+ save('town','town_coffee',home(5,288,288,{tone:81}),true);
+ for(const [i,name] of ['bakery','flowers','news'].entries())
+  save('town','town_'+name,city(urban(3+i),288,288,{tone:80}),true);
+ for(const [i,name] of ['banana','shelter','hibiscus','rice','shoots','reeds'].entries())
+  save('town','town_'+name,leaf(i+3,288,288,{tone:i===1?79:69}),true);
  for(let i=0;i<21;i++)save('town','town_'+i,overheadSprite(i,288,288),true);
 }

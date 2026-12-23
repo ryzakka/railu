@@ -48,7 +48,7 @@ export function trafficNotice(world:HTMLElement,tr:(id:string,en:string)=>string
 
 // Spatial cues follow the simulated crossing, including pauses and speed changes.
 export class PassingAudio{
- private heard?:number;
+ private heard=new Set<number>();
  private beat='';
  private voice?:SpeechSynthesisUtterance;
  private notes=new Set<OscillatorNode>();
@@ -65,24 +65,31 @@ export class PassingAudio{
   wave.onended=()=>this.notes.delete(wave);
   wave.start();wave.stop(now+seconds);
  }
- update(s:State,speed:number){
-  const run=s.rail.traffic?.active.find(t=>Math.abs(t.through.at-s.minute)<=7);
-  if(!run||speed>5||speed<=0||!preferences.effects||!preferences.volume||document.hidden){
+ warning(ctx:AudioContext){
+  for(const hz of [247,311,370])this.tone(ctx,hz,hz*.98,.85,.038);
+ }
+ update(s:State,speed:number,ring?:(lane:number)=>boolean){
+  const active=s.rail.traffic?.active;
+  for(const id of this.heard)if(!active?.some(t=>t.id===id))this.heard.delete(id);
+  const run=active?.find(t=>Math.abs(t.through.at-s.minute)<=7);
+  if(!active||!run||speed>5||speed<=0||!preferences.effects||!preferences.volume||document.hidden){
    if(this.voice||this.notes.size)this.stop();
    return;
   }
   const seconds=s.minute-run.through.at;
   const ctx=effectsContext();
   if(!ctx)return;
-  if(this.heard!==run.id&&seconds<=0){
-   this.heard=run.id;
-   for(const hz of [247,311,370])this.tone(ctx,hz,hz*.98,.85,.038);
+  for(const approaching of active){
+   const eta=approaching.through.at-s.minute;
+   if(eta<0||eta>7||this.heard.has(approaching.id))continue;
+   this.heard.add(approaching.id);
+   if(!ring?.(approaching.lane))this.warning(ctx);
    // Use an installed voice only. The visible notice works without speech.
-   if(speed===1&&seconds < -4&&run.service.cars.length>=4&&'speechSynthesis' in window){
+   if(speed===1&&eta>4&&approaching.service.cars.length>=4&&'speechSynthesis' in window){
     const id=document.documentElement.lang.startsWith('id');
     const voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith(id?'id':'en'));
     if(voice&&!speechSynthesis.speaking&&!speechSynthesis.pending){
-     const line=new SpeechSynthesisUtterance(id?'Kereta langsung di jalur '+run.lane+'. Jauhi tepi peron.':'Through train on track '+run.lane+'. Stand back.');
+     const line=new SpeechSynthesisUtterance(id?'Kereta langsung di jalur '+approaching.lane+'. Jauhi tepi peron.':'Through train on track '+approaching.lane+'. Stand back.');
      line.voice=voice;line.lang=voice.lang;line.volume=preferences.volume/100;line.rate=1.1;
      line.onend=line.onerror=()=>{if(this.voice===line)this.voice=undefined;};
      this.voice=line;

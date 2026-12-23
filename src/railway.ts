@@ -1,16 +1,19 @@
+import {departed,type Journey} from './network.ts';
+import {identityCost} from './station-identity.ts';
 import {initialPlatformLength,maxCars,maxPlatformLength,trainLength} from './rail-dimensions.ts';
 import {occurrenceKey,saveDeparture,type DepartureReport,type MissSummary} from './departure-report.ts';
 import type {IncomeListener} from './station-income.ts';
 import {canStore,markDelivery,unitReady,depotFleetBusy,tickDepot,layoutDepot,nextFleetArrival,parkingGap,parkedFleet,depotLeadBusy,shuntMinutes,type Depot} from './depot.ts';
+import {wear,type Condition} from './unit-care.ts';
 import {journeyCost} from './balancing.ts';
 import {worker,work,presentWorker,credit,onShift,type Staff} from './employees.ts';
 // Fictional station simulation. All coordinates and timings are game units.
 export type Car='economy'|'business'|'executive'|'dining'|'freight'|'commuter'|'highspeed_middle'|'sleeper'|'baggage'|'airport_express'|'double_deck'|'heritage_wood'|'metro_middle'|'tram_middle'|'panorama_observation'|'dome_lounge'|'postal_express'|'box_van'|'container_flat'|'open_hopper'|'tank_wagon';
 export type Livery='green_gold'|'blue_cream'|'red_cream';
 export type LocoModel='heritage_diesel'|'diesel_hood'|'electric'|'commuter_cab'|'highspeed_cab'|'airport_cab'|'intercity_cab'|'metro_cab'|'steam_heritage'|'diesel_shunter';
-export type Unit={id:number,livery:Livery}&({kind:'loco',model:LocoModel}|{kind:'car',car:Car});
+export type Unit={condition?:Condition,id:number,livery:Livery}&({kind:'loco',model:LocoModel}|{kind:'car',car:Car});
 export type Fleet={id:number,name:string,cars:Car[],livery:Livery,unitIds?:number[],locoModel?:LocoModel,carLiveries?:Livery[]};
-export type Lane={bypass?:boolean,id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
+export type Lane={bells?:import('./lane-bells.ts').LaneBells,bypass?:boolean,id:number,row:number,platform:number,offset?:number,hold?:boolean,freight?:boolean,usage?:PlatformUsage}; // platform length in tiles, centred at x=42
 export type PlatformUsage='passenger'|'mixed'|'cargo';
 export type ServiceUsage='passenger'|'cargo'|'both';
 export type TicketClass='economy'|'business'|'executive';
@@ -18,8 +21,8 @@ export const ticketClasses:TicketClass[]=['economy','business','executive'];
 export type RouteDay={fleetId?:number,contractId?:number,day:number,serviceId:number,name:string,from:string,to:string,tickets:number,boarded:number,revenue:number,fees:number,cost:number,completed:number};
 export type ContractRule={startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,usage?:ServiceUsage};
 export type Service={usage?:ServiceUsage,supply?:boolean,fares?:Partial<Record<TicketClass,number>>,contractId?:number,contractWindowId?:string,contractRule?:ContractRule,timeMode?:'arrival',id:number,name:string,owner:'external'|'owned',fleetId?:number,cars:Car[],livery:Livery,locoModel?:LocoModel,carLiveries?:Livery[],from:string,to:string,direction:'east'|'west',minute:number,days:number[],dwell:number,travel:number,preferred:number,trackPolicy?:'preferred'|'fixed',pass:boolean,fare:number,fee:number,enabled:boolean};
-export type Trip={meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
-export type Rail={traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
+export type Trip={held?:number;inspection?:{until:number;expedited?:boolean};coachLoad?:number[],meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
+export type Rail={enRoute?:Journey[],traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
 export const cities=['Arunika','Cakrawala','Nirmala','Savana','Pesisir','Lembah','Kirana','Wana','Hayuna','Adikara','Sentana','Samudra'];
 export const carPrice:Record<Car,number>={economy:900,business:1400,executive:2000,dining:1600,freight:1100,commuter:950,highspeed_middle:2400,sleeper:2200,baggage:850,airport_express:1700,double_deck:1800,heritage_wood:1000,metro_middle:1100,tram_middle:850,panorama_observation:2300,dome_lounge:2100,postal_express:1000,box_van:1100,container_flat:1300,open_hopper:1150,tank_wagon:1400};
 export const carCapacity:Record<Car,number>={economy:80,business:56,executive:40,dining:0,freight:0,commuter:96,highspeed_middle:64,sleeper:32,baggage:0,airport_express:64,double_deck:112,heritage_wood:64,metro_middle:96,tram_middle:48,panorama_observation:36,dome_lounge:0,postal_express:0,box_van:0,container_flat:0,open_hopper:0,tank_wagon:0};
@@ -62,7 +65,7 @@ export function fleetEditable(r:Rail,id:number){return !r.depot?.staged?.[id]&&!
 export type AssemblyIssue={
  code:'name'|'locomotive'|'cars'|'duplicate'|'unit-missing'|'delivery'|'unit-busy'|'unit-owned'
   |'fleet-missing'|'fleet-busy'|'technician-missing'|'technician-shift'|'technician-rest'|'technician-desk'
-  |'service-cargo'|'service-passenger'|'platform-length'|'platform-usage'|'platform-missing'|'cargo-orders'|'job'|'storage'|'parking';
+  |'service-cargo'|'service-passenger'|'platform-length'|'platform-usage'|'platform-missing'|'cargo-orders'|'slot'|'schedule'|'lead'|'job'|'storage'|'parking';
  name?:string;unit?:number;at?:number;platform?:number;tiles?:number;available?:number;
 };
 type Consist=Required<Pick<Fleet,'unitIds'|'locoModel'|'livery'|'cars'|'carLiveries'>>;
@@ -144,7 +147,7 @@ export function assembleFleet(s:Wallet,name:string,ids:number[],existing?:number
  if(s.staff)work({money:s.money,items:s.items??[],staff:s.staff},'workshop',r.lastTick);
  return true;
 }
-export function dismantleFleet(s:Wallet,id:number){const r=s.rail;ensureDepot(r);if(!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||r.services.some(v=>v.fleetId===id)||!workshopReady(s))return false;if(r.depot){if(r.depot.job)return false;const copy=structuredClone(r);copy.fleet=copy.fleet.filter(f=>f.id!==id);if(layoutDepot(copy).overflow.length)return false;delete r.depot.preferred[id];}r.fleet=r.fleet.filter(f=>f.id!==id);return true;}
+export function dismantleFleet(s:Wallet,id:number){const r=s.rail;ensureDepot(r);if(!r.fleet.some(f=>f.id===id)||!fleetEditable(r,id)||r.services.some(v=>v.fleetId===id)||!workshopReady(s))return false;if(r.depot){if(r.depot.job||r.depot.transfer)return false;const copy=structuredClone(r);copy.fleet=copy.fleet.filter(f=>f.id!==id);if(layoutDepot(copy).overflow.length)return false;delete r.depot.preferred[id];}r.fleet=r.fleet.filter(f=>f.id!==id);return true;}
 export function repaintUnit(s:Wallet,id:number,livery:Livery){const r=s.rail;const u=ensureDepot(r).find(u=>u.id===id),f=unitOwner(r,id);if(!u||!unitReady(r,id)||!liveries.includes(livery)||u.livery===livery||s.money<120||!workshopReady(s)||f&&!fleetEditable(r,f.id))return false;s.money-=120;u.livery=livery;if(f){const a=readConsist(r,f.unitIds!,f.id)!;Object.assign(f,a);syncServices(r,f);}if(s.staff)work({money:s.money,items:s.items??[],staff:s.staff},'workshop',r.lastTick);return true;}
 export function buyFleet(s:Wallet,name:string,cars:Car[],livery:Livery){if(!name.trim()||!liveries.includes(livery)||cars.length<1||cars.length>maxCars||cars.some(c=>!Object.hasOwn(carPrice,c))||s.money<price(cars))return false;const r=s.rail,units=ensureDepot(r);if(units.length+cars.length+1>240)return false;let next=r.nextId;const loco:Unit={id:next++,kind:'loco',model:'heritage_diesel',livery};const stock:Unit[]=cars.map(car=>({id:next++,kind:'car',car,livery}));const f:Fleet={id:next++,name:name.trim().slice(0,40),cars:[...cars],livery,unitIds:[loco.id,...stock.map(u=>u.id)],locoModel:loco.model,carLiveries:cars.map(()=>livery)};if(!canStore(r,[loco,...stock],f))return false;s.money-=price(cars);r.nextId=next;units.push(loco,...stock);r.fleet.push(f);markDelivery(r,f.unitIds!);return true;}
 export function classFare(v:Service,k:TicketClass){return v.fares?.[k]??Math.round(v.fare*({economy:1,business:1.5,executive:2.2}[k]));}
@@ -254,8 +257,33 @@ function fromDepot(r:Rail,t:Trip){
 }
 function fleetBusy(r:Rail,t:Trip,now:number){const id=t.service.fleetId;return t.service.owner==='owned'&&id!==undefined&&(depotFleetBusy(r,id)||(r.away[id]??0)>now||r.trips.some(a=>a.id!==t.id&&a.service.fleetId===id&&a.phase!=='waiting'));}
 export function availableDriver(s:Wallet,t:Trip,now:number){return s.staff?.employees.filter(e=>e.role==='driver'&&onShift(e,now)&&!e.resting&&e.energy>=20&&(!e.driverFleet||e.driverFleet===t.service.fleetId)&&(e.drivingUntil??0)<=now&&!s.rail.trips.some(x=>x.phase!=='waiting'&&x.driverId===e.id)).sort((a,b)=>Number(b.driverFleet===t.service.fleetId)-Number(a.driverFleet===t.service.fleetId)||b.skill-a.skill||a.id-b.id)[0];}
+// Engine checks hold the train outside the station. No platform is reserved.
+export function expediteCheck(s:Wallet,id:number){
+ const r=s.rail,t=r.trips.find(q=>q.id===id&&q.phase==='waiting');
+ const check=t?.inspection;
+ if(!check||check.expedited||check.until<=r.lastTick+4||!workshopReady(s)||s.money<45)return false;
+ s.money-=45;r.operating+=45;
+ if(r.depot){
+  const day=Math.floor(r.lastTick/1440)+1,costs=r.depot.serviceCosts??={};
+  costs[day]=(costs[day]??0)+45;
+ }
+ check.expedited=true;check.until=r.lastTick+4;
+ return true;
+}
+// Only this occurrence is extended. Timetable, delay penalties and future
+// journeys keep their original dwell time.
+export function holdConnection(r:Rail,id:number){
+ const t=r.trips.find(t=>t.id===id);
+ if(!t||t.held||t.phase!=='stopped'||t.service.pass||t.through||!allowsPassengers(t.service))return false;
+ const until=Math.max(t.meeting?.until??0,t.since+t.service.dwell);
+ if(until<=r.lastTick)return false;
+ t.held=until+3-t.since-t.service.dwell;
+ t.service={...t.service,dwell:t.service.dwell+t.held};
+ return true;
+}
 export function waitingReason(s:Wallet,t:Trip){
  const r=s.rail;
+ if((t.inspection?.until??0)>r.lastTick)return 'inspection';
  if(t.service.owner==='owned'&&s.staff&&!availableDriver(s,t,r.lastTick))return 'driver';
  if(fleetBusy(r,t,r.lastTick))return 'fleet';
  if(!trackOrder(r,t.service).length)return 'platform';
@@ -267,7 +295,7 @@ export function waitingReason(s:Wallet,t:Trip){
 }
 export function assign(s:Wallet,trip:number,lane:number){
  const r=s.rail,t=r.trips.find(a=>a.id===trip);
- if(!t||t.phase!=='waiting'||fleetBusy(r,t,r.lastTick)||!available(s,t,lane))return false;
+ if(!t||t.phase!=='waiting'||(t.inspection?.until??0)>r.lastTick||fleetBusy(r,t,r.lastTick)||!available(s,t,lane))return false;
  const shunt=fromDepot(r,t);
  if(shunt&&depotLeadBusy(r,r.lastTick))return false;
  if(t.service.owner==='owned'&&s.staff){
@@ -288,6 +316,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
  const r=s.rail;
  for(let now=r.lastTick+1;now<=Math.floor(minute);now++){
   r.lastTick=now;
+  if(r.enRoute?.some(j=>j.until<=now))r.enRoute=r.enRoute.filter(j=>j.until>now);
   for(const [id,end] of Object.entries(r.away))if(end<=now){
    delete r.away[Number(id)];
    if(r.depot){
@@ -306,6 +335,11 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
    }
   }
  for(const t of [...r.trips]){
+  if(t.phase==='waiting'&&!t.inspection&&t.service.owner==='owned'&&!fleetBusy(r,t,now)){
+   const engine=r.fleet.find(f=>f.id===t.service.fleetId)?.unitIds?.[0];
+   const health=r.units?.find(u=>u.id===engine)?.condition?.engine??100;
+   if(health<35)t.inspection={until:now+18};
+  }
   const driving=s.staff?.employees.find(e=>e.id===t.driverId);
   if(driving&&t.phase!=='waiting')driving.drivingUntil=Math.max(driving.drivingUntil??0,now+1);
   if(t.phase==='entering'&&now-t.since>=movement){
@@ -313,17 +347,18 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
    if(t.service.owner==='external'&&t.service.fee>0)onIncome?.({kind:'arrival',lane:t.lane,amount:t.service.fee});
   }
   else if(t.phase==='leaving'&&now-t.since>=movement){
-   const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)-(t.meeting?.extra??0)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
+   const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)+(t.held??0)-(t.meeting?.extra??0)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
    if(v.owner==='external'){
     const multiplier=contract&&!contract.legacy?(delay ? .9 : 1.05):1,payout=Math.round(v.fee*multiplier);
     s.money+=payout;r.fees+=payout;routeDay(r,v,now).fees+=payout;
     if(payout>0)onIncome?.({kind:'contract',lane:t.lane,amount:payout});
     if(contract?.finance){contract.finance.serviceIncome+=v.fee;contract.finance.qualityAdjustment+=payout-v.fee;contract.finance.settledTrips++;}
    }else{
-    const cost=journeyCost(v,!!s.progress?.research.includes("rail"));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;
+    const cost=identityCost(s.progress?.book?.city,v,journeyCost(v,!!s.progress?.research.includes("rail")))+(v.fleetId===undefined?0:wear(r,v.fleetId,v.travel));s.money-=cost;r.operating+=cost;routeDay(r,v,now).cost+=cost;
     if(v.fleetId!==undefined)r.away[v.fleetId]=now+v.travel;
     const e=s.staff?.employees.find(e=>e.id===t.driverId);if(e){credit(e);e.drivingUntil=now+v.travel;}
    }
+   departed(r,v,now);
    r.completed++;routeDay(r,v,now).completed++;if(delay)r.delayed++;
    if(contract?.performance){contract.performance.completedTrips++;if(delay)contract.performance.delayedTrips++;else contract.performance.onTimeTrips++;}
    saveDeparture(r,t,t.since,s.passengers?.tripBoarded?.[occurrenceKey(v.id,t.scheduled)],servicePlatform(r,v,t.lane)?.id,delay,!v.pass&&allowsPassengers(v));

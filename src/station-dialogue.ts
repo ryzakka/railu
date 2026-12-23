@@ -30,7 +30,7 @@ export const firstTrainBriefing:StationDialogue={
   action:{label:['Pilih kontrak','Choose contract'],route:openingCatalogRoute},
 };
 
-const boardingAdvice:Record<MissCause,Localized>={
+export const boardingAdvice:Record<MissCause,Localized>={
   boarding_time:['Ada yang sudah punya tiket, tapi belum sampai ke kereta. Coba tambah waktu berhenti atau perpendek jalan dari loket ke peron.','Some ticket holders ran out of time. Try a longer stop or a shorter walk from the counter to the platform.'],
   platform_access:['Ada yang tak bisa mencapai peron. Pastikan jalur dari loket sampai ke pintu peron terbuka.','Some passengers couldn’t reach the platform. Check the path from the counter to the platform entrance.'],
   ticket_queue:['Antrean belum habis saat kereta berangkat. Coba pasang mesin tiket di dekat pintu masuk.','People were still in line at departure. Try placing a ticket machine near the entrance.'],

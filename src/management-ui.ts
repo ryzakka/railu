@@ -39,14 +39,14 @@ export function managementPanel(s:State,lang:string,kind:'staff'|'region',change
  const summaryFor=(item:State['items'][number])=>{
    const capacity=binCapacity(item.kind);
    if(capacity)return `${s.staff.bins?.[item.id]??0}/${capacity}`;
-   if(item.kind==='toilet')return tr(`Tarif ${s.staff.toiletFees[item.id]??0}`,`Fee ${s.staff.toiletFees[item.id]??0}`);
+   if(item.kind==='toilet')return tr('Bersih ','Clean ')+(100-10*(s.staff.washrooms?.[item.id]??0))+'% · '+tr(`Tarif ${s.staff.toiletFees[item.id]??0}`,`Fee ${s.staff.toiletFees[item.id]??0}`);
    return isStationService(item.kind)?`${serviceOccupancy(s.passengers.people,item.id)}/${serviceSpecs[item.kind].capacity}`:'';
   };
  function renderServices(){
   const facilities=s.items.filter(item=>isStationService(item.kind)||item.kind==='toilet'||binCapacity(item.kind)>0);
   const chosen=facilities.find(item=>item.id===facility);
   const labelFor=(item:State['items'][number])=>{
-   const labels:Record<string,[string,string]>={clinic:['Pos kesehatan','First aid'],lounge:['Lounge premium','Premium lounge'],
+   const labels:Record<string,[string,string]>={atm:['ATM','ATM'],prayerRoom:['Musala','Prayer room'],clinic:['Pos kesehatan','First aid'],lounge:['Lounge premium','Premium lounge'],
     lockerSmall:['Loker kecil','Small luggage locker'],lockerDecor:['Loker bagasi','Luggage locker'],lockerLarge:['Loker besar','Large luggage locker'],toilet:['Toilet','Restroom'],recyclingDecor:['Daur ulang','Recycling']};
    return `${tr(...(labels[item.kind]??['Tempat sampah','Bin']))} #${item.id}`;
   };
@@ -56,7 +56,7 @@ export function managementPanel(s:State,lang:string,kind:'staff'|'region',change
    line(tr('Status','Status'),summaryFor(chosen));
    body.lastElementChild?.lastElementChild?.setAttribute('data-facility-status',String(chosen.id));
    const k=chosen.kind;
-   if(k==='toilet'||isStationService(k)&&k!=='clinic'){
+   if(k==='toilet'||isStationService(k)&&k!=='clinic'&&k!=='prayerRoom'){
     const fee=el('input');
     fee.type='number';fee.min='0';fee.max='100';
     fee.value=String(k==='toilet'?s.staff.toiletFees[chosen.id]??0:serviceFee(s,chosen.id,k));

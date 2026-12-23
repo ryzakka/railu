@@ -20,7 +20,25 @@ function activate(s,o){
   assert.ok(addContractService(s,c.id,w.id,{...draft,minute,enabled:false}));
  }
 }
-for(const speed of [1,5]){
+// Count visible activity separately from gaps between scheduled services.
+if(process.argv.includes('--quiet-hours')){
+ for(const contracts of [1,2]){
+  const s=freshGame();
+  beginTasks(s);
+  activate(s,recommendedOpeningOffer(s));
+  let second=false,empty=0;
+  advance(s,1440,1,()=>{
+   if(contracts===2&&!second&&s.rail.completed){
+    activate(s,recommendedSecondOffer(s));
+    second=true;
+   }
+   if(s.minute<1440+360||s.minute>=1440+1320)return;
+   const train=s.rail.trips.some(t=>t.phase!=='waiting')||s.rail.traffic?.active.length;
+   if(!s.passengers.people.length&&!train)empty++;
+  });
+  console.log(JSON.stringify({contracts,day:2,emptyMinutes06to22:empty,boarded:s.passengers.boarded,missed:s.passengers.missed}));
+ }
+}else for(const speed of [1,5]){
  for(const strategy of ['idle','one','two']){
   const s=freshGame(),book=beginTasks(s);
   if(strategy!=='idle')activate(s,recommendedOpeningOffer(s));

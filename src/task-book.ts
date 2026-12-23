@@ -1,3 +1,6 @@
+import {deskTick,type DeskCall} from './help-desk.ts';
+import {shiftTick,type ShiftStory} from './shift-stories.ts';
+import {updateCity,type City} from './city-projects.ts';
 import {befriend,tickCommunity,type Community,type Neighbour} from './community.ts';
 import {allowsPassengers} from './railway.ts';
 import {regionalEvent} from './balancing.ts';
@@ -58,6 +61,15 @@ export const requests:Request[]=[
     done:s=>destinations(s)>=2,
   },
   {
+    id:'family',speaker:'bayu',title:['Berangkat bersama','All aboard together'],
+    message:['Ada keluarga yang mau naik kereta bersama. Bantu mereka dapat dua tiket dan cukup waktu menuju peron.',
+     'A family wants to travel together. Help them get two tickets and reach the platform in time.'],
+    goal:['Antar 3 keluarga naik bersama','Board 3 families together'],route:'passenger:0',reward:180,
+    progress:s=>[s.passengers.familiesBoarded??0,3],
+    available:s=>s.progress.level>=2&&(s.passengers.familiesBoarded??0)<3,
+    done:s=>(s.passengers.familiesBoarded??0)>=3,
+  },
+  {
     id:'fleet',speaker:'damar',title:['Dari bengkel','From the workshop'],
     message:['Lokomotif kita sudah ada. Yuk, pasangkan gerbong dan rakit rangkaian pertama!', 'We have a locomotive. Let’s couple the cars and build our first train!'],
     goal:['Rakit satu rangkaian','Assemble a train'],route:'rail:assemble',reward:500,
@@ -83,6 +95,13 @@ const goals:Record<Metric,{title:TextPair;route:string;target:number}>={
 type Challenge={metric:Metric;start:number;target:number;paid:boolean};
 type Period={index:number;tasks:Challenge[]};
 export type TaskBook={
+  call?:DeskCall;autoDesk?:boolean;lastCallReward?:number;
+  regulars?:import('./regulars.ts').Regular[];
+  shift?:ShiftStory;
+  pact?:import('./league.ts').Pact;
+  invitedWeek?:number;
+  seasonDay?:number;
+  city?:City;
   community?:Community;
   reopening?:{lastDay:number;onTime:number;days:number;bonus:number};
   daily:Period;weekly:Period;bank:number;pin?:string;nextMailAt?:number;
@@ -133,6 +152,9 @@ export function beginTasks(s:State,minute=s.minute){
 export function checkLetters(s:State){
   const book=s.progress.book;
   if(!book)return;
+  shiftTick(s);
+  deskTick(s);
+  if(book.city)updateCity(s,book.city);
   tickCommunity(s);
   const opening=book.reopening;
   if(opening&&opening.days<3){
@@ -169,6 +191,7 @@ export function acceptLetter(s:State,id:string,accept:boolean){
 export function availableRewards(s:State,book:TaskBook){
   const rewards=new Map<string,number>();
   if(firstContractTripCompleted(s)&&!s.progress.claimed.includes('firstDeparture'))rewards.set('firstDeparture',500);
+  if(book.city?.bonus)rewards.set('cityBonus',book.city.bonus);
   if(book.community?.bonus)rewards.set('eventBonus',book.community.bonus);
   if(book.reopening?.bonus)rewards.set('reopening',book.reopening.bonus);
   if(book.bank>0)rewards.set('bank',book.bank);
@@ -182,6 +205,7 @@ export function collectReward(s:State,id:string){
   const reward=availableRewards(s,book).get(id);
   if(!reward)return 0;
   if(id==='firstDeparture')s.progress.claimed.push(id);
+  else if(id==='cityBonus')book.city!.bonus=0;
   else if(id==='bank')book.bank=0;
   else if(id==='eventBonus')book.community!.bonus=0;
   else if(id==='reopening')book.reopening!.bonus=0;
