@@ -395,7 +395,7 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
  }
  if(!partner){
  if(p.lockerId!==undefined&&(p.scheduled-now<=45||!!trip&&trip.phase!=='waiting')&&p.phase!=='facility'){p.phase='wait';p.shopId=undefined;p.sku=undefined;p.shopProgress=0;p.diningTableId=undefined;p.diningSeat=undefined;p.toiletId=undefined;p.toiletProgress=0;}
- if(p.experienceFlags?.preferEarly&&p.ticket&&p.phase==='wait'&&p.lockerId===undefined){
+ if(svc&&p.experienceFlags?.preferEarly&&p.ticket&&p.phase==='wait'&&p.lockerId===undefined){
   const g=platform(w,{lane:plannedLane(w.rail,svc,trip),service:svc},p,boardingNav);
   if(g&&(!trip||trip.phase==='waiting')){
    if(boundary||!routeThroughGate(p,ticketGate,t,now,occupancy,usedGateLanes))go(p,g,t,now,occupancy);
@@ -403,7 +403,13 @@ export function tickPassengers(w:PassengerWorld,minute:number,onVisual?:(event:B
   }
  }
  if(p.phase==='wait'||p.phase==='facility'){const lane=w.rail.lanes.find(l=>l.id===plannedLane(w.rail,svc,trip));const dest=lane&&svc?platform(w,{lane:lane.id,service:svc},p,boardingNav):undefined;if(tickFacilityVisit(w,p,now,{...t,path:(a,b)=>findPath(t,a,b),onward:(a,b)=>findPath(boardingNav,a,b)},dest,!isLocal(p)&&!!trip&&trip.phase!=='waiting',g=>go(p,g,t,now,occupancy)))continue;}
- p.toiletNeed=Math.min(100,(p.toiletNeed??(p.id%4===0?70:15))+.12);if(w.staff&&(p.phase==='wait'||p.phase==='toilet')){const a=w.items.find(a=>a.id===p.toiletId&&a.kind==='toilet')??w.items.filter(a=>a.kind==='toilet').find(a=>!ps.people.some(q=>q.id!==p.id&&q.phase==='toilet'&&q.toiletId===a.id));const g=a&&serviceCell(a,t);const route=g&&findPath(t,p.pos,g);const fee=a?(w.staff.toiletFees[a.id]??0):0;const lane=w.rail.lanes.find(l=>l.id===plannedLane(w.rail,svc,trip)),dest=lane&&svc?platform(w,{lane:lane.id,service:svc},p,boardingNav):undefined,onward=g&&dest?findPath(boardingNav,g,dest):undefined;const safe=!!route&&(isLocal(p)||(!trip||trip.phase==='waiting')&&!!onward&&p.scheduled-now>route.length*2+onward.length*2+20);if(a&&g&&safe&&p.budget>=fee&&(p.phase==='toilet'||p.toiletNeed>=75)){p.phase='toilet';p.toiletId=a.id;p.emotion='waiting';if(go(p,g,t,now,occupancy)){p.toiletProgress=(p.toiletProgress??0)+1;if(p.toiletProgress>=5){p.toiletNeed=0;
+ p.toiletNeed=Math.min(100,(p.toiletNeed??(p.id%4===0?70:15))+.12);if(w.staff&&(p.phase==='wait'||p.phase==='toilet')){const a=w.items.find(a=>a.id===p.toiletId&&a.kind==='toilet')??w.items.filter(a=>a.kind==='toilet').map(a=>({a,n:ps.people.filter(q=>q.toiletId===a.id).length})).filter(q=>q.n<3).sort((a,b)=>a.n-b.n)[0]?.a;const g=a&&serviceCell(a,t);const route=g&&findPath(t,p.pos,g);const fee=a?(w.staff.toiletFees[a.id]??0):0;const lane=w.rail.lanes.find(l=>l.id===plannedLane(w.rail,svc,trip)),dest=lane&&svc?platform(w,{lane:lane.id,service:svc},p,boardingNav):undefined,onward=g&&dest?findPath(boardingNav,g,dest):undefined;const safe=!!route&&(isLocal(p)||(!trip||trip.phase==='waiting')&&!!onward&&p.scheduled-now>route.length*2+onward.length*2+20);if(a&&g&&safe&&p.budget>=fee&&(p.phase==='toilet'||p.toiletNeed>=75)){p.phase='toilet';p.toiletId=a.id;p.emotion='waiting';const index=ps.people.filter(q=>q.toiletId===a.id).indexOf(p);
+ if(index>0){
+  const spot={x:g.x+index-1,y:g.y+1};
+  if(t.walkable(spot))go(p,spot,t,now,occupancy);
+  continue;
+ }
+ if(go(p,g,t,now,occupancy)){p.toiletProgress=(p.toiletProgress??0)+1;if(p.toiletProgress>=5){p.toiletNeed=0;
  const dirt=w.staff.washrooms??={};
  dirt[a.id]=Math.min(10,(dirt[a.id]??0)+1);
  if(dirt[a.id]>5)changeSatisfaction(p,now,'dirty_toilet',-4);

@@ -109,7 +109,7 @@ export function validateDraft(s:State,d:Draft):string[]{
   if((a.kind==='platformBoard'||a.kind==='informationKiosk')&&!has(a.kind==='platformBoard'?passenger:pub,platformBoardApproach(a)))errors.add('facility:'+a.id);
   if(a.kind==='ticketGate'&&(!gateFits(passengerNav.walkable,a)||n.items.some(item=>waitingSeatCells(item).some(tile=>Math.abs(tile.y-a.y)<=1&&tile.x>=a.x&&tile.x<a.x+2))))errors.add('facility:'+a.id);
   if(isFloor(a.kind)||isStructure(a.kind)||a.kind==='doorway')continue;
-  const publicKinds=['ticket','cafe','market','restaurant','bakery','flower','souvenir','news','vendingDecor','toilet','clinic','lounge','lockerSmall','lockerDecor','lockerLarge','infoDesk','bench','premiumBench','diningTable','waitingSeat','waitingSeatRow'];
+  const publicKinds=['atm','prayerRoom','ticket','cafe','market','restaurant','bakery','flower','souvenir','news','vendingDecor','toilet','clinic','lounge','lockerSmall','lockerDecor','lockerLarge','infoDesk','bench','premiumBench','diningTable','waitingSeat','waitingSeatRow'];
   if(publicKinds.includes(a.kind)){
    const f=catalog[a.kind];
    const points=[{x:a.x-1,y:a.y},{x:a.x+f.w,y:a.y},{x:a.x,y:a.y+f.h},{x:a.x+1,y:a.y+f.h}].map(p=>({x:Math.floor(p.x),y:Math.floor(p.y)}));

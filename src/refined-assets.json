@@ -4466,5 +4466,19 @@
       "w": 288,
       "h": 288
     }
+  },
+  "fitting_atm": {
+    "atm": {
+      "path": "./assets/refined/atm.png",
+      "w": 64,
+      "h": 128
+    }
+  },
+  "fitting_prayerRoom": {
+    "prayerRoom": {
+      "path": "./assets/refined/prayerRoom.png",
+      "w": 128,
+      "h": 144
+    }
   }
 }

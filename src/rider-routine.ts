@@ -15,6 +15,11 @@ export function pastime(p:Passenger){
  if(!p.seated&&/photographer|tourist/.test(p.appearance))return 'photo';
 }
 export function routine(p:Passenger,minute:number){
+ if(p.visit?.kind==='prayerRoom')return ['Ke musala','Visiting the prayer room'];
+ if(p.visit?.kind==='atm')return ['Menarik uang','Withdrawing cash'];
+ if(p.visit?.kind==='clinic')return ['Berobat','Receiving care'];
+ if(p.visit?.kind==='lounge')return ['Beristirahat di lounge','Relaxing in the lounge'];
+ if(p.visit)return p.visit.retrieve?['Mengambil titipan','Collecting bags']:['Menitipkan barang','Storing bags'];
  const task=pastime(p);
  if(task==='nap')return ['Tertidur sebentar','Napping'];
  if(task==='charge')return ['Mengisi daya ponsel','Charging a phone'];
