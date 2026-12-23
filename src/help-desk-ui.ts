@@ -25,7 +25,7 @@ export function helpDesk(s:State,tr:(a:string,b:string)=>string,lang:string,save
   else if(call.mode==='expired')card.append(el('p',tr('Waktu habis tanpa denda','Expired without penalty')));
   else{
    const who=call.worker??(call.mode==='manual'?tr('Anda','you'):tr('piket','duty team'));
-   card.append(el('strong',tr('Ditangani oleh ','Assigned to ')+who),
+   card.append(el('p',tr('Ditangani oleh ','Assigned to ')+who),
     el('p',wait?tr(`Tutup buku dan jalankan waktu. Tersisa ${wait} menit gim.`,`Close the journal and resume play. ${wait} game minutes left.`):
      tr('Menunggu anak bertemu orang tuanya.','Waiting for the child to reunite with their parent.')));
   }

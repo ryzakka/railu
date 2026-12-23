@@ -128,3 +128,56 @@ Buka **Kereta → Armada → Rangkaian**, pilih kereta lalu **Perawatan**. Riway
 Sediakan teknisi, bengkel kosong dan jeda yang cukup sebelum kereta kembali bertugas. Biaya masuk pengeluaran kereta setelah pekerjaan selesai. Pembatalan selama pengerjaan tidak dikenai biaya. **Rawat otomatis** perlu diaktifkan untuk tiap rangkaian. Bengkel memeriksa kebutuhan setiap jam dan menyisakan sedikitnya 1.000 koin setelah pembayaran otomatis.
 
 ![Hasil servis unit nomor 2 di rangkaian Kenanga](kota/perawatan.png)
+
+## Sehari di Stasiun Embun
+
+Coba tema **Refined** dan jalankan waktu pada 1×. Lihat jalan di depan stasiun, lalu ikuti satu keberangkatan hingga kereta muncul di peta antarkota. Sistem layanan dan tugas juga berjalan di tema klasik. Kedai, detail cuaca dan sejumlah animasi memakai aset Refined.
+
+![Kedai di Pasar Sore dan jalan saat hujan](kota/kedai.png)
+
+### Sebelum kereta tiba
+
+1. **Cek kapasitas.** Saat menyusun jadwal, perhatikan biaya perjalanan, cadangan gaji dan peringatan jadwal yang berdekatan. Setelah perjalanan pertama, petugas loket mempercepat pelayanan mulai dari empat orang dalam antrean. Mesin tiket tetap bekerja pada laju biasa.
+2. **Ikuti penumpang.** Perhatikan anak bermain, orang membaca atau melihat ponsel dan pelancong membawa tas. Penumpang menuju peron jauh berangkat lebih awal. Sebagian penumpang tunggal yang belum membeli tiket bisa mencoba sekali lagi bila ada kereta setujuan dalam 90 menit dari jadwal awal. Laporan kereta pertama tetap menghitung mereka sebagai tertinggal.
+3. **Pantau pergantian sif.** Petugas keamanan berpatroli, pegawai senior membimbing rekan seprofesi di dekatnya dan pegawai yang selesai beristirahat bisa pulang. Menit patroli ikut dihitung dalam tugas **Koper tertukar**.
+4. **Baca papan peron.** Biarkan penumpang turun pada menit pertama. Setelah muncul **Silakan naik**, amati keterisian gerbong. **Cek peron** muncul saat tersisa tujuh menit dan **Panggilan akhir** pada empat menit terakhir. Dengarkan peluit menjelang keberangkatan. Kereta langsung dan angkutan barang punya penanda tersendiri.
+5. **Siapkan perjalanan berikutnya.** Buka **Perawatan** untuk memeriksa bahan bakar atau mengganti lokomotif jika ada cadangan. Setiap perawatan mengisi ulang lok diesel dan uap. Pengisian darurat saat kebutuhan perjalanan melebihi sisa bahan bakar memakan 12 koin. Lok diesel langsir yang tersedia memangkas waktu melepas atau menyambung gerbong dari 8 menjadi 6 menit di ujung rangkaian, atau dari 24 menjadi 18 menit di tengah.
+
+### Sambil menunggu jadwal berikutnya
+
+6. **Lihat jalan depan.** Bus, sepeda motor dan warga mengikuti ritme jam sibuk. Kendaraan melambat saat ramai. Atur angkot di **Warta Kota → Kawasan** untuk memengaruhi jumlah penumpang yang datang.
+7. **Kunjungi Pasar Sore.** Di lahan yang tersedia sebelum kawasan mencapai tahap 3, cari kedai beratap hijau, jendela yang tutup malam hari, tanaman dan uap dari kedai. Setelah peningkatan kawasan, perancah terlihat selama 90 menit gim.
+8. **Bandingkan pagi dan malam.** Aktifkan efek cuaca dan suara untuk melihat kabut pagi, payung dan pantulan lampu di jalan basah serta mendengar perubahan keramaian aula.
+9. **Sisakan ruang untuk peta.** Ketuk **−** pada panel untuk melipatnya, lalu **＋** untuk kembali ke posisi baca sebelumnya. Di komputer, arahkan penunjuk ke fasilitas untuk melihat namanya dan informasi antrean.
+
+### Beri stasiun ciri sendiri
+
+10. **Tanggapi panggilan.** Mulai level 2, periksa **Tugas → Agenda → Pos bantuan**. Ada hingga satu panggilan per hari saat ada penumpang di stasiun. Pilih **Tangani** atau ketuk nama profesi yang tersedia, lalu tutup buku dan jalankan waktu. Buka **Hadiah** sesudah tugas selesai.
+
+| Pilihan | Durasi dalam gim | Hadiah |
+| --- | ---: | ---: |
+| Tangani sendiri | 12–30 menit | 65 |
+| Tugaskan pegawai | 10 menit | 50 |
+| Serahkan ke piket | 45 menit | 20 |
+
+Piket mengambil alih setelah 60 menit tanpa jawaban. Aktifkan **Otomatis** agar piket langsung menangani panggilan. Bila pegawai yang ditugaskan beristirahat atau selesai bertugas, piket menggantikannya. Panggilan berakhir setelah dua jam tanpa denda. Untuk reuni keluarga, anak dan orang tua yang masih di stasiun harus kembali berdekatan. Koordinasi kereta tambahan merupakan tugas cerita dan tidak membuat jadwal baru.
+
+11. **Buka ☰ → Identitas & album.** Pilih lambang, warna papan dan selempang, dekorasi serta nama jalur. Ketuk **Terapkan** sebelum **Simpan foto**. Album menyimpan enam foto terakhir di peramban pada perangkat ini. Ketuk foto untuk mengunduh JPEG sebelum menghapus data situs atau berganti perangkat.
+
+| Panggilan dari aula | Studio stasiun |
+| --- | --- |
+| ![Menangani tas tertinggal](kota/bantuan.png) | ![Mengubah warna dan dekorasi](kota/identitas.png) |
+
+12. **Buka ☰ → Jaringan antarkota.** Garis tebal menunjukkan layanan aktif ke atau dari salah satu dari 12 kota. Pilih kota untuk memeriksa jadwal dan operator. Penanda kereta bergerak berdasarkan waktu keberangkatan aktual dan perkiraan durasi perjalanan.
+
+![Lokal 101 menuju Kirana](kota/jaringan.png)
+
+Mulai level 2, pilih kota yang sudah terhubung untuk membuka stasiun mitra dengan 550 koin. Peningkatan ke level 2 dan 3 memerlukan 950 dan 1.450 koin. Kelola mitra lewat satu program aktif per kota. Mengganti program langsung mengganti manfaatnya.
+
+| Program | Level 1 | Level 2 | Level 3 |
+| --- | ---: | ---: | ---: |
+| Wisata, tambahan permintaan ke kota ini sebelum batas maksimum | 5% | 10% | 15% |
+| Transit, jeda minimum sambungan ke kota ini dari semula 100 menit | 85 menit | 70 menit | 55 menit |
+| Kargo, tambahan pendapatan penanganan kontrak dari kota ini | 5% | 10% | 15% |
+
+Untuk mencoba **Transit**, siapkan dua layanan dengan jeda 90 menit. Buka mitra di kota tujuan layanan kedua dan pilih **Transit**. Jeda itu sekarang memenuhi syarat sambungan.
