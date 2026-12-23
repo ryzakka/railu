@@ -104,7 +104,10 @@ export class RefinedCountry{
    const plot=x>=84?(Math.floor((x-84)/12)+Number(y>upper))%8
     :y<38?(model===0?4:model===2?5:6):(x<25?7:x<41?6:x<60?4:5);
    const lot=townFacade(level,infill?(x<84?3:0):plot,width,clearance);
-   const key=theme.key(town?'town_'+lot.model:'country_'+model);
+   // Shops vary by street. Keep tall residential lots and their lights intact.
+   const shop=town&&[1,11,15].includes(lot.model);
+   const shopfront=shop?(y>=55?'bakery':x>84?(y>upper?'news':'flowers'):lot.model):lot.model;
+   const key=theme.key(town?'town_'+shopfront:'country_'+model);
    const footprint=town?lot.size:width;
    for(let i=0;i<7;i++){
     const u=x*T+footprint*(i-3)*.13;

@@ -7,7 +7,7 @@ import {sheet} from './refined-sheet.mjs';
 const home=sheet('kampung'),city=sheet('kota');
 // The urban sheet devotes extra height to the third storey.
 const urban=i=>[418*(i%3),i<3?0:537,418,i<3?537:390];
-const homes=new Map([[0,0],[9,1],[10,2],[2,6],[5,8],[6,7]]);
+const homes=new Map([[1,3],[11,4],[15,5],[0,0],[9,1],[10,2],[2,6],[5,8],[6,7]]);
 const towers=new Map([[3,0],[4,2],[7,1]]);
 const sheets={
  village:[0,1,8,9,15,16,13,14,12],
@@ -38,6 +38,9 @@ export function overheadSprite(id,w,h){
 }
 
 export function buildTown(save){
+ save('town','town_coffee',home(5,288,288,{tone:81}),true);
+ for(const [i,name] of ['bakery','flowers','news'].entries())
+  save('town','town_'+name,city(urban(3+i),288,288,{tone:80}),true);
  for(const name of Object.keys(sheets)){
   if(execFileSync('identify',['-format','%wx%h','art-source/refined/'+name+'.png']).toString()!=='1254x1254')
    throw Error('Expected a 1254x1254 transparent sprite sheet for '+name);

@@ -4465,6 +4465,21 @@
       "path": "./assets/refined/town_20.png",
       "w": 288,
       "h": 288
+    },
+    "town_bakery": {
+      "path": "./assets/refined/town_bakery.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_flowers": {
+      "path": "./assets/refined/town_flowers.png",
+      "w": 288,
+      "h": 288
+    },
+    "town_news": {
+      "path": "./assets/refined/town_news.png",
+      "w": 288,
+      "h": 288
     }
   },
   "fitting_atm": {
