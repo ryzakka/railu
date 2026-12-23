@@ -1,3 +1,4 @@
+import {standings} from './league.ts';
 import {activeEvent} from './season.ts';
 import {benefit,type Outpost} from './network.ts';
 import {identityDemand} from './station-identity.ts';
@@ -18,7 +19,7 @@ export type FreightManifestKind='parcel'|'container'|'bulk'|'mail'|'liquid'|'ind
 export type FreightTerms={manifest:FreightManifestKind,operation:'unload'|'load',sku?:string,unitsPerTrip:number,handlingFeePerUnit:number,handlingCostPerUnit:number,cargoCostPerUnit?:number,handlingMinutes:number};
 export type ContractWindow={id:string,label:string,startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number};
 export type ContractRequirements={minLevel:number,minReputation:number,minPlatformLength:number,platformUsage?:'mixed'|'cargo'};
-export type ContractSpecial={eventId:'festival'|'trade'|'holiday',title:string,bonusMultiplier:number,expiresAt:number};
+export type ContractSpecial={eventId:'festival'|'trade'|'holiday'|'league',title:string,bonusMultiplier:number,expiresAt:number};
 export type ContractOffer={id:number,operatorId:string,operatorName:string,kind:ContractKind,category:'passenger'|'freight',tier:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,issuedAt:number,expiresAt:number,durationDays:number,setupDays:number,fee:number,windows:ContractWindow[],requirements:ContractRequirements,demand:number,description:string,freight?:FreightTerms,specialEvent?:ContractSpecial,missedPenaltyRate?:number};
 export type ContractStatus='setup'|'active'|'completed'|'cancelled'|'expired'|'failed';
 export type ContractPerformance={completedTrips:number,onTimeTrips:number,delayedTrips:number,missedTrips:number,freightTrips?:number,handledCargoUnits?:number,missedCargoUnits?:number,missedCargoTrips?:number};
@@ -92,6 +93,20 @@ function makeSpecialOffer(w:RegionWorld,now:number):ContractOffer|undefined{
  const pair=PAIRS.find(p=>p.some(city=>event.cities.includes(city)))??PAIRS[0];
  return buildOffer(r,now,t,pair,special);
 }
+function invitation(w:RegionWorld,r:Regional,now:number){
+ if(!w.progress?.book||w.progress.level<2)return;
+ const {won,week}=standings(w,now);
+ if(!won||w.progress.book.invitedWeek===week)return;
+ const template:Template={...TEMPLATES[1],operatorId:'league_rail',operatorName:'Lintas Juara',
+  description:'Undangan eksklusif pemuncak liga. Imbalan perjalanan sudah termasuk bonus 25%.'};
+ const pair=PAIRS.find(([from,to])=>![...r.offers,...r.contracts].some(o=>o.kind===template.kind&&
+  o.origin===from&&o.destination===to&&(!('status' in o)||o.status==='active'||o.status==='setup')));
+ if(!pair)return;
+ const offer=buildOffer(r,now,template,pair,{eventId:'league',title:'Liga stasiun',bonusMultiplier:1.25,expiresAt:(week+1)*10080});
+ if(offerEligibility(w,offer).length)return;
+ r.offers.push(offer);
+ w.progress.book.invitedWeek=week;
+}
 export function refreshOffers(w:RegionWorld,now=w.minute){
  const r=w.regional;if(!r)return;r.offers=(r.offers??[]).filter(o=>o.expiresAt>now);
  const level=w.progress?.level??1,capacity=catalogCapacity(level),tier=campaignContractTier(w);let attempts=0;
@@ -116,6 +131,7 @@ export function refreshOffers(w:RegionWorld,now=w.minute){
   }
  }
  const special=makeSpecialOffer(w,now);if(special)r.offers.push(special);
+ invitation(w,r,now);
  return r.offers;
 }
 function starterOffers(r:Regional,minute:number){r.offers=[makeOffer(r,minute,0,0),makeOffer(r,minute,1,1),makeOffer(r,minute,2,2)];}

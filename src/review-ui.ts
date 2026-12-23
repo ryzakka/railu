@@ -1,4 +1,5 @@
-import {el} from './presentation-ui';
+import {standings} from './league';
+import {action,el} from './presentation-ui';
 import {regulars} from './regulars';
 import {clock,type State} from './state';
 import {remarks,report} from './reviews';
@@ -22,6 +23,24 @@ export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void){
  }
  if(info.qualified&&info.points>=85)top.append(el('strong',tr('★ Stasiun favorit warga','★ Local favourite')));
  panel.append(top);
+ const {week,rivals,place,eligible,won}=standings(s);
+ const table=el('article',undefined,'game-profile');
+ const position=eligible?' · #'+place+' · '+info.points+'/100':'';
+ table.append(el('h3',tr('Liga stasiun · Pekan ','Station league · Week ')+(week+1)+position));
+ if(!eligible)table.append(el('p',tr('Syarat liga · Lv 2, 20 ulasan, 3 perjalanan dan 10 calon penumpang dalam 7 hari.','Entry · Lv 2, 20 reviews, 3 trips and 10 prospective riders in 7 days.')));
+ const details=el('details');
+ details.append(el('summary',tr('Pesaing teratas · ','Leader · ')+rivals[0]?.name+' · '+rivals[0]?.score),
+  el('p',tr('Poin Anda dari kepuasan (50%), ketepatan waktu (25%) dan keberhasilan naik (25%).','Your score combines satisfaction (50%), punctuality (25%) and boarding (25%).')));
+ for(const [i,c] of rivals.entries()){
+  const focus=tr(['Industri','Wisata','Niaga'][c.focus],['Industry','Tourism','Trade'][c.focus]);
+  details.append(el('p',(i+1+(eligible&&i>=place-1?1:0))+'. '+c.name+' · '+focus+' · '+c.score));
+ }
+ const pending=s.regional.offers.some(o=>o.specialEvent?.eventId==='league'&&o.expiresAt>s.minute);
+ table.append(details,el('p',pending?tr('Undangan Lintas Juara tersedia!','Champions invitation available!'):
+  s.progress.book?.invitedWeek===week?tr('Undangan pekan ini sudah diterbitkan.','Invitation already issued this week.'):
+  tr('Juara berpeluang mendapat kontrak +25% saat penawaran diperbarui pukul 06.00. Sisakan satu slot kontrak.', 'First place can earn a +25% contract at the 06:00 refresh. Keep a contract slot free.')));
+ if(won||pending)table.append(action(tr('Lihat kontrak','See contracts'),()=>go('region:1')));
+ panel.append(table);
  const list=el('section',undefined,'voice-list');
  const shown=new Set<string>();
  for(const r of s.passengers.feedback??[]){
@@ -31,7 +50,7 @@ export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void){
   const {day,time}=clock({...s,minute:r.at});
   const name=r.regular===undefined?tr('Pengunjung #','Visitor #')+r.person:regulars[r.regular]?.name;
   note.append(el('strong','★ '+Math.max(1,Math.round(r.score/20))+' / 5 · '+name),
-   el('p','“'+tr(...remarks[r.key])+'”'),el('small',tr('Hari ','Day ')+day+' · '+time));
+   el('p','“'+tr(remarks[r.key][0],remarks[r.key][1])+'”'),el('small',tr('Hari ','Day ')+day+' · '+time));
   list.append(note);
   if(shown.size>=6)break;
  }
