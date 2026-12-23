@@ -1,5 +1,6 @@
+import {RefinedShadows,type Sun} from './refined-shadows';
 import {plantPaddy} from './refined-fields';
-import {residentPose,townFacade} from './miniature-layout';
+import {residentPose,townFacade,windowLight} from './miniature-layout';
 import {terrainHash} from './scene-detail';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
@@ -17,16 +18,19 @@ const rect=(g:Graphics,x:number,y:number,w:number,h:number,c:number,alpha=1)=>
 // belongs to the depot group and is removed with it on a theme/layout change.
 export class RefinedCountry{
  private residents:{actor:Phaser.GameObjects.Sprite,group:string,x:number,y:number}[]=[];
+ private shadows:RefinedShadows;
  private theme:GraphicsTheme;
  private live:Graphics;
  private river:Graphics;
  private boat?:Phaser.GameObjects.Image;
+ private lantern?:Phaser.GameObjects.Image;
  private grove:Phaser.GameObjects.Image[]=[];
  private umbrellas:Graphics;
- private lamps:Phaser.GameObjects.Image[]=[];
+ private lamps:{image:Phaser.GameObjects.Image,address?:number,shop?:boolean}[]=[];
  private scene:Phaser.Scene;
  constructor(scene:Phaser.Scene,theme:GraphicsTheme,group:Phaser.GameObjects.Group,lanes:number,level:number){
   this.theme=theme;
+  this.shadows=new RefinedShadows(scene,group,-.904);
   this.scene=scene;
   const banks=scene.add.graphics().setDepth(-.95);
   this.river=scene.add.graphics().setDepth(-.94);
@@ -36,6 +40,12 @@ export class RefinedCountry{
   const lots=scene.add.graphics().setDepth(-.87);
   this.umbrellas=scene.add.graphics().setDepth(-.77);
   group.addMultiple([lots,this.umbrellas]);
+  const pathLamp=(x:number,y:number,size:number)=>{
+   const image=scene.add.image(x,y,'fx_lamp_warm_small').setBlendMode('ADD')
+    .setDepth(8993).setDisplaySize(size,size*.84);
+   group.add(image);this.lamps.push({image});
+   return image;
+  };
   const upper=lanes===3?12:15,lower=lanes===3?upper:23;
   // Off-station footpaths never cross the last track reserve or depot lead.
   const streets=[[95,upper],[139,upper],[20,65],[57,65]];
@@ -128,6 +138,7 @@ export class RefinedCountry{
      if(scale===.43&&reverse)continue;
      const u=x*T+width*ox*(reverse?-1:1),v=base+size*oy,r=size*scale;
      banks.fillStyle(0x234239,.31).fillEllipse(u+r*.08,v-2,r*.85,r*.22);
+     this.shadows.add(u,v,r,true);
      const tree=scene.add.image(u,v,theme.key('town_'+key)).setOrigin(.5,1)
       .setDisplaySize(r,r).setDepth(-.89+oy*.01).setFlipX(x%2===0);
      group.add(tree);this.grove.push(tree);
@@ -158,6 +169,8 @@ export class RefinedCountry{
    if(model===3||model===5)sprite.setFlipX(x%3===0);
    group.add(sprite);
    if(town||model===0||model===2||model===4){
+    this.shadows.add(x*T,base,footprint);
+    const address=Math.floor(x),shop=town&&[1,11,15].includes(lot.model);
     const door=x*T-(!town&&model===4?width*13/112:0);
     const street=x>=84?(y>upper?lower:upper):y<38?37:65;
     rect(banks,door-10,base-1,20,street*T-base+2,0xe2c495);
@@ -187,12 +200,12 @@ export class RefinedCountry{
       const upstairs=scene.add.image(door+lot.size*.25*d,base-lot.upper,
        lot.model>=6&&lot.model<=7?'fx_lamp_cool_small':'fx_lamp_warm_small')
        .setDepth(8993).setBlendMode('ADD').setDisplaySize(lot.size*.41,lot.size*.25);
-      this.lamps.push(upstairs);group.add(upstairs);
+      this.lamps.push({image:upstairs,address});group.add(upstairs);
      }
     }
     const light=scene.add.image(door,base-(town?lot.ground:width*.19),'fx_lamp_warm_small')
      .setDepth(8993).setBlendMode('ADD').setDisplaySize(footprint*.82,footprint*(town ? .27 : .54));
-    this.lamps.push(light);group.add(light);
+    this.lamps.push({image:light,address,shop});group.add(light);
    }
   }
   // The palms and fruit trees grow in scattered groups beside the path.
@@ -203,6 +216,7 @@ export class RefinedCountry{
     [13,59,3,12],[26,58,3,13],[38,60,3,14],[44,58,2.5,12],[56,60,3.5,14],[73,58.5,4,13],
    ]){
     banks.fillStyle(0x264a38,.27).fillEllipse(x*T+4,y*T-1,w*T*.8,11);
+    this.shadows.add(x*T,y*T,w*T,true);
     const tree=scene.add.image(x*T,y*T,theme.key('town_'+n)).setOrigin(.5,1)
      .setDisplaySize(w*T,w*T).setDepth(-.90).setFlipX(x%2===0);
     this.grove.push(tree);group.add(tree);
@@ -214,6 +228,7 @@ export class RefinedCountry{
   const edge=(x:number,sign:number,depth=1)=>riverLine(x/T)*T+sign*bankWidth(x/T,sign)*depth;
   if(theme.active('town')){
    for(const [name,x,y,w] of [['cart',45,64.9,46],['gazebo',35,43,72]] as const){
+    this.shadows.add(x*T,y*T,w);
     banks.fillStyle(ink,.25).fillEllipse(x*T+4,y*T-1,w,12);
     group.add(scene.add.image(x*T,y*T,theme.key('town_'+name)).setOrigin(.5,1)
      .setDisplaySize(w,w).setDepth(-.88));
@@ -236,6 +251,9 @@ export class RefinedCountry{
    this.boat=scene.add.image(0,0,theme.key('town_canoe')).setOrigin(.5,1)
     .setDisplaySize(49,49).setDepth(-.925);
    group.add(this.boat);
+   pathLamp(35*T,43*T-17,59);
+   pathLamp(dock+11,landing+9,37);
+   this.lantern=pathLamp(0,0,33);
   }
   for(const [depth,color] of [[1.21,0x729250],[1.13,0xa2af66],[1.09,0xd8b572],
     [1.025,0x927952],[1,0x365e53],[.96,0x89c6a7],[.89,0x56b7a5],[.72,0x349d9e],[.47,0x258699]]){
@@ -310,6 +328,7 @@ export class RefinedCountry{
     if(i%5===0){
      rect(banks,i*T,y*T-7,5,8,ink);
      rect(banks,i*T+1,y*T-6,3,4,cream);
+     if(i%10===0)pathLamp(i*T+2,y*T-4,54);
     }
    }
   }
@@ -350,9 +369,7 @@ export class RefinedCountry{
     rect(bridge,x-5,cy+dy-9,11,15,ink);
     rect(bridge,x-4,cy+dy-7,9,11,0x237271);
     rect(bridge,x-3,cy+dy-6,7,6,cream);
-    this.lamps.push(scene.add.image(x,cy+dy-4,'fx_lamp_warm_small').setDisplaySize(48,44)
-     .setBlendMode('ADD').setDepth(8993));
-    group.add(this.lamps[this.lamps.length-1]);
+    pathLamp(x,cy+dy-4,49);
    }
    for(let y=cy-65;y<=cy+55;y+=24){
     rect(bridge,x-4,y,9,10,ink);rect(bridge,x-3,y+1,7,6,0xf2a74b);
@@ -360,8 +377,12 @@ export class RefinedCountry{
    }
   }
  }
- update(elapsed:number,animate:boolean,night:number,rain:boolean){
-  for(const lamp of this.lamps)lamp.setVisible(night>.05).setAlpha(.76*night);
+ update(elapsed:number,animate:boolean,night:number,rain:boolean,sun:Sun,minute:number){
+  this.shadows.update(sun);
+  for(const {image,address,shop} of this.lamps){
+   const light=address===undefined?1:windowLight(minute,address,!!shop);
+   image.setVisible(night*light>.05).setAlpha(.76*night*light);
+  }
   const g=this.live.clear();
   const view=this.scene.cameras.main.worldView;
   const time=animate?elapsed:0;
@@ -391,13 +412,28 @@ export class RefinedCountry{
   const visible=view.bottom>=43*T&&view.y<=55*T&&view.x<=86*T;
   this.river.setVisible(visible);
   this.boat?.setVisible(visible);
-  if(!visible)return;
+  if(!visible){this.lantern?.setVisible(false);return;}
   for(let i=0;i<108;i++){
    const x=((i*173+i*i*19)%1280+time*.012)%1280;
    if(x<view.x-14||x>view.right)continue;
    const fraction=((i*29+i*i*7)%71-35)/40;
    const y=riverLine(x/T)*T+fraction*bankWidth(x/T,Math.sign(fraction));
    rect(g,x,y,5+i%9,1.5,0xc4ffea,.4+.26*Math.sin(time*.003+i));
+  }
+  if(rain&&animate){
+   for(let i=0;i<30;i++){
+    const t=(time*.0017+i*.39)%1,x=16+(i*241)%1260;
+    if(x<view.x-8||x>view.right+8)continue;
+    const y=riverLine(x/T)*T+Math.sin(i*9)*26;
+    g.lineStyle(1,0xc0eaf1,.55*(1-t)).strokeEllipse(x,y,3+11*t,2+4*t);
+   }
+  }
+  if(night>.12)for(const side of [-1,1]){
+   const x=41*T+side*24,y=riverLine(41)*T;
+   for(let i=0;i<9;i++){
+    const shimmer=Math.sin(time*.002+i);
+    rect(g,x+side*shimmer*3,y+i*8-32,5+shimmer*3,2,cream,.34*night);
+   }
   }
   const pose=boatPose(time);
   const x=pose.x*T,y=pose.y*T,dir=pose.east?1:-1;
@@ -406,6 +442,7 @@ export class RefinedCountry{
   }
   g.fillStyle(ink,.42).fillEllipse(x,y+3,44,14);
   if(this.boat){
+   this.lantern?.setPosition(x+dir*15,y-4);
    this.boat.setFlipX(!pose.east).setPosition(x,y+7);
    return;
   }

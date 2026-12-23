@@ -103,15 +103,19 @@ export class RefinedLife {
   this.draw('cat',this.theme.key('life_cat'+frame),x,y-10,-1.3,1,28,20).setFlipX(Math.cos(time*.00034)<0);
  }
  private streetLife(cars:Image[],walkers:Phaser.GameObjects.Sprite[],night:number,rain:boolean){
-  if(night>.12)for(const [i,car] of cars.entries()){
+  if(night>.12||rain)for(const [i,car] of cars.entries()){
    if(!car.visible)continue;
    const dir=car.flipX?-1:1,x=car.x+dir*15,y=car.y-5;
+   if(rain&&preferences.motion&&!this.reducedMotion.matches){
+    for(const offset of [-9,9]){
+     const wheel=car.x+offset;
+     this.street.fillStyle(0xc2e2f2,.55).fillTriangle(wheel,y+6,wheel-dir*10,y+3,wheel-dir*4,y+8);
+    }
+   }
+   if(night<=.12)continue;
    this.glow('car'+i,x+dir*11,y+1,52,16,milk,.5*night);
    this.lights.fillStyle(milk,night).fillRect(x-1,y,3,2);
    this.lights.fillStyle(0xff5032,night).fillRect(x-dir*30-1,y,3,2);
-   if(rain&&preferences.motion&&!this.reducedMotion.matches){
-    for(const wheel of [-9,9])this.street.fillStyle(0xc2e2f2,.55).fillTriangle(x+wheel,y+6,x+wheel-dir*10,y+3,x+wheel-dir*4,y+8);
-   }
    if(rain)for(let j=0;j<3;j++)this.lights.fillStyle(gold,(.45-j*.12)*night).fillRect(x+j,y+6+j*2,6-j,1);
   }
   if(!rain)return;

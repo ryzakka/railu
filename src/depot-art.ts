@@ -7,7 +7,8 @@ import {
  type DepotJob,depotEnd,depotHeight,depotLeadRow,depotSpine,depotStart,depotTrackCount,
  depotTrackRow,depotWidth,workshopRow,
 } from './depot';
-import {themes} from './progression';
+import {solarAngle} from './miniature-layout';
+import {themes,type Weather} from './progression';
 import {HEIGHT,TILE,WIDTH,type State} from './state';
 import {grassExtensionTexture,meadowShade} from './terrain-art';
 
@@ -173,12 +174,14 @@ export function drawDepotArt(
  return {group,interior,roof,lamps,yard,country};
 }
 
-export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean,rain:boolean){
+export function updateDepotArt(depot:DepotArt,minute:number,roof:number,atmosphere:boolean,themeKey:(key:string)=>string,graphics:GraphicsTheme,job:DepotJob|undefined,elapsed:number,animate:boolean,weather:Weather){
  if(depot.yard)depot.interior.setAlpha(1-roof);
  depot.roof.setVisible(roof>.005).setAlpha(roof);
  const dark=atmosphere?lightingAt(minute).night:0;
- depot.country?.update(elapsed,animate,dark,atmosphere&&rain);
- depot.yard?.update(job,elapsed,animate,dark,roof);
+ const sun=solarAngle(minute);
+ if(!atmosphere||weather!=='clear')sun.strength=0;
+ depot.country?.update(elapsed,animate,dark,atmosphere&&weather==='rain',sun,minute);
+ depot.yard?.update(job,elapsed,animate,dark,roof,sun);
  const texture=themeKey(dark>.33?'lamp':'lamp_off');
  for(const {sprite,glow} of depot.lamps){
   graphics.apply(sprite,texture);

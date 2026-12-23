@@ -35,3 +35,12 @@ export function residentPose(index:number,time:number){
  return {position:east?distance:1-distance,dir:walking?(east?'east':'west'):'north',
   action:walking?'walk':'idle',frame:walking?Math.floor(leg*6)%4:0};
 }
+
+// Stagger lights by address. Leave a few homes occupied overnight.
+export function windowLight(minute:number,address:number,shop:boolean){
+ const m=(minute%1440+1440)%1440;
+ if(!shop&&address%3===1)return 1;
+ const open=shop?360:265+address*17%85;
+ const close=shop?1260:1280+address*26%140;
+ return Math.max(0,Math.min(1,(m-open)/15,(close-m)/15));
+}

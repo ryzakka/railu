@@ -701,7 +701,7 @@ class Station extends Phaser.Scene {
    this.depotArt?.group.destroy(true);
    this.depotArt=drawDepotArt(this,state,themeKey,tr,this.graphicsTheme);
   }
-  if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme,d.job,this.streetTime,preferences.motion&&!reducedMotion.matches,state.progress.weather==='rain');
+  if(this.depotArt)updateDepotArt(this.depotArt,state.minute,this.buildingRoofAlpha,preferences.weather,themeKey,this.graphicsTheme,d.job,this.streetTime,preferences.motion&&!reducedMotion.matches,state.progress.weather);
   const visible=new Set<number>(),job=d.job;
   const drawUnit=(id:number,pose:{x:number;y:number;angle:number;span?:number})=>{
    const unit=r.units?.find(u=>u.id===id);

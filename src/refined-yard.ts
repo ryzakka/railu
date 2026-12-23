@@ -1,3 +1,4 @@
+import {RefinedShadows,type Sun} from './refined-shadows';
 import type Phaser from 'phaser';
 import type {GraphicsTheme} from './graphics-theme';
 import {depotStart,workshopRow,type DepotJob} from './depot';
@@ -9,6 +10,7 @@ const ink=0x222637,cream=0xffefc6,gold=0xffbc4a;
 export class RefinedYard{
  private lights:Graphics;
  private mechanic:Phaser.GameObjects.Sprite;
+ private shadows:RefinedShadows;
  private theme:GraphicsTheme;
  private windows:Phaser.GameObjects.Image[]=[];
  private lamps:Phaser.GameObjects.Image[]=[];
@@ -17,6 +19,7 @@ export class RefinedYard{
  private buildings:ReturnType<typeof yardBuildings>;
  constructor(scene:Phaser.Scene,theme:GraphicsTheme,group:Phaser.GameObjects.Group,lanes:number){
   this.theme=theme;
+  this.shadows=new RefinedShadows(scene,group,-.865);
   this.buildings=yardBuildings(lanes);
   this.mechanic=scene.add.sprite((depotStart+15)*T,workshopRow*T+40,'employee_workshop','employee_workshop_work_west_0')
    .setOrigin(.5,1).setDepth(workshopRow*T+43).setVisible(false);
@@ -33,6 +36,7 @@ export class RefinedYard{
     [47,'tank',76],[57,'containers',66],[62,'containers',62]
    ] as const){
     const x=(depotStart+offset)*T;
+    this.shadows.add(x,y,w);
     stores.fillStyle(0x594f51,.36).fillRect(x-w/2-4,y-20,w+8,28);
     stores.fillStyle(0x30283a,.3).fillEllipse(x+4,y-2,w+7,15);
     stores.fillStyle(ink).fillRect(x-w/2,y+3,w,5);
@@ -87,6 +91,7 @@ export class RefinedYard{
   const overhead=theme.active('town');
   for(const [index,b] of this.buildings.entries()){
    const x=b.x*T,w=b.size*T;
+   this.shadows.add(x,base,w);
    // A narrow line of windbreak trees fits between the workshops.
    if(index){
     const tree=theme.key('tree'+index%3);
@@ -113,7 +118,8 @@ export class RefinedYard{
    }
   }
  }
- update(job:DepotJob|undefined,elapsed:number,animate:boolean,night:number,roof:number){
+ update(job:DepotJob|undefined,elapsed:number,animate:boolean,night:number,roof:number,sun:Sun){
+  this.shadows.update(sun);
   const lights=this.lights.clear();
   for(const light of this.windows)light.setAlpha(night*.9).setVisible(night>.05);
   for(const lamp of this.lamps)lamp.setAlpha(night*(1-roof)*(job?.remaining?1:.47)).setVisible(night>.05&&roof<1);
