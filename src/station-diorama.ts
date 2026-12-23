@@ -316,6 +316,18 @@ export class StationDiorama{
     street.fillStyle(ink).fillCircle(u,y-9,5);
     box(street,u-4,y-8,8,6,0x296e78);box(street,u-5,y-14,10,4,brass);
    }
+   if(modern&&!cafe&&open&&s.progress.weather==='clear'&&districtKey==='homes'&&w>=60){
+    const left=x-w*.4;
+    for(const d of [0,33])box(street,left+d,y,2,14,0x67514a);
+    for(let n=0;n<4;n++){
+     const a=left+n*8+1,b=y+1+(n===1||n===2?1:0);
+     box(street,a,b,8,1,ink);
+     const shade=[0xeaffdd,0xe68554,0x48788d,0xffcb62][n];
+     box(street,a+1,b,6,5,shade);
+     box(street,a+1+Math.round(Math.sin(phase*2+n)),b+5,6,2,shade);
+     box(street,a+2,b,1,4,cream);
+    }
+   }
    const u=x+w*.37;
    for(let j=0;j<4;j++){
     const a=u+j*3+Math.round(Math.sin(phase+j)),b=y+10+j%2*3;
@@ -329,7 +341,9 @@ export class StationDiorama{
     .fillPoints([{x:x-w*.42,y:y-1},{x:x+w*.42,y:y-1},{x:x+w*.42+dx,y:y+dy},{x:x-w*.42+dx,y:y+dy}],true);
    if(night>.1&&this.theme.active('verge')){
     if(cafe&&!open)continue;
-    if(modern&&!cafe&&lot.upper>0){
+    const asleep=!cafe&&(minute>=1280+i*26%150||minute<265+i*17%85);
+    if(asleep&&i%3!==1)continue;
+    if(modern&&!cafe&&!asleep&&lot.upper>0){
      for(const d of [-1,1]){
       this.draw('attic'+i+':'+d,this.theme.key('life_glow'),x+d*w*.25,y-lot.upper,8995,.65*night,w*.43,w*.25)
        .setTint(lot.model===6||lot.model===7?0xa8ddff:0xffc071).setBlendMode(1);
@@ -338,6 +352,7 @@ export class StationDiorama{
     const dx=[21,20,25,24,23,22][h.model]*w/96;
     const groundFloor=y-(modern?lot.ground:height*17/90);
     for(const sign of [-1,1]){
+     if(sign===1&&(asleep||minute<340+(i%3)*15))continue;
      this.draw('districtLight'+i+':'+sign,this.theme.key('life_glow'),x+sign*dx,groundFloor,8995,.55*night,w*.54,w*(modern ? .27 : .49))
       .setTint(h.model===5?0x9adeff:0xffbd6a).setBlendMode(1);
     }

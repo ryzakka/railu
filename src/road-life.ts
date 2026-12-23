@@ -39,6 +39,17 @@ export function streetTransport(g:Phaser.GameObjects.Graphics,time:number,width:
 
 export function streetWeather(g:Phaser.GameObjects.Graphics,s:State,time:number,walkers:readonly Phaser.GameObjects.Sprite[],cars:readonly Phaser.GameObjects.Image[]){
  const m=s.minute%1440,rain=s.progress.weather==='rain',dark=m<340||m>1120;
+ const wet=rain?1:Math.max(0,1-(s.minute-(s.progress.rainEnded??-480))/480);
+ if(wet>0)for(let i=0;i<12;i++){
+  const x=34+(i*151)%1310,y=i%2?104:73;
+  const size=(15+4*(i%4))*wet;
+  g.fillStyle(dark?0x304465:0x6898af,.48*wet).fillEllipse(x,y,size,4*wet);
+  g.fillStyle(dark?0xf5cb95:0xcde7f2,.66*wet).fillRect(x-size*.32,y-1,size*.36,1);
+  if(rain){
+   const ripple=(time/870+i*.37)%1;
+   g.lineStyle(1,0xe2f4ff,.54*(1-ripple)).strokeEllipse(x+3,y,12*ripple,4*ripple);
+  }
+ }
  if(!rain&&m>=280&&m<=402){
   const opacity=.1*Math.sin(Math.PI*(m-280)/122);
   for(let i=0;i<11;i++)g.fillStyle(0xddeedd,opacity).fillEllipse(i*145+Math.cos(time/7100+i)*53,85+(i%3)*16,285,36);
