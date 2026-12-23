@@ -78,14 +78,14 @@ export function tickStaff(w:StaffWorld,now:number,baseNav:Navigation,people:{id:
   e.activity='patrol';
  }
  else if(a){const first=staffSpot(a,nav,e.role);const x=Math.floor(a.x),y=Math.floor(a.y),f=footprint(a.kind),modules=w.items.filter(m=>m.parent===a!.id&&m.kind==='shopModule');const choices=[first,...Array.from({length:f.w+modules.length},(_,i)=>({x:x+i,y:y+f.h})),{x:x+f.w+modules.length,y:y+1},{x:x,y:y-1}];goal=choices.find(p=>p&&nav.walkable(p)&&!serviceClaims.has(`${p.x}:${p.y}`)&&nav.path(e.pos,p)!==undefined);if(goal)serviceClaims.add(`${goal.x}:${goal.y}`);e.activity='service';}
- else if(e.role==='cleaner'&&w.items.some(i=>i.kind==='toilet'&&(s.washrooms?.[i.id]??0)>=4&&inZone(e,i)&&nav.walkable({x:i.x,y:i.y+2}))){
+ else if(e.role==='cleaner'){
   for(const item of w.items){
    if(item.kind!=='toilet'||!inZone(e,item)||(s.washrooms?.[item.id]??0)<4)continue;
    const g={x:item.x,y:item.y+2};
    if(nav.walkable(g)&&nav.path(e.pos,g)){goal=g;wash=item.id;e.activity='clean';break;}
   }
+ if(!goal){const litter=s.litter.filter(p=>inZone(e,p)).sort((a,b)=>dist(a,e.pos)-dist(b,e.pos));goal=litter[0];if(!goal){const full=bins.filter(b=>(s.bins![b.id]??0)>=binCapacity(b.kind)&&inZone(e,b)).map(b=>({b,g:staffSpot(b,nav,e.role)})).filter(x=>x.g&&nav.path(e.pos,x.g)!==undefined).sort((a,b)=>dist(a.g!,e.pos)-dist(b.g!,e.pos))[0];if(full){goal=full.g;binId=full.b.id;}}e.activity=goal?'clean':'idle';}
  }
- else if(e.role==='cleaner'){const litter=s.litter.filter(p=>inZone(e,p)).sort((a,b)=>dist(a,e.pos)-dist(b,e.pos));goal=litter[0];if(!goal){const full=bins.filter(b=>(s.bins![b.id]??0)>=binCapacity(b.kind)&&inZone(e,b)).map(b=>({b,g:staffSpot(b,nav,e.role)})).filter(x=>x.g&&nav.path(e.pos,x.g)!==undefined).sort((a,b)=>dist(a.g!,e.pos)-dist(b.g!,e.pos))[0];if(full){goal=full.g;binId=full.b.id;}}e.activity=goal?'clean':'idle';}
  else if(e.role==='security'||e.role==='platform'||e.role==='information'){const lane=w.rail?.lanes.find(l=>platformFacility(l.id)===effectiveFacility(e));const y=lane?lane.row-2:e.zone==='platform'||e.role==='platform'&&e.zone!=='hall'?23:15;goal={x:25+(Math.floor(now/20)+e.id*7)%30,y};if(!nav.walkable(goal))goal=[{x:40,y},{x:41,y},{x:42,y}].find(nav.walkable);e.activity='patrol';}
  else {goal={x:40+(e.id%4),y:12};e.activity='idle';}
  if(goal&&nav.walkable(goal)&&!same(e.pos,goal)){const path=nav.path(e.pos,goal);if(path?.length)e.pos=path[0];if(e.activity==='service')e.activity='travel';}

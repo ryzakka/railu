@@ -35,7 +35,13 @@ function control(){const r=s.rail;for(const t of r.trips.filter(t=>!tripId||t.id
  if(reason==='inspection'&&t.inspection){
   const left=t.inspection.until-r.lastTick;
   row.append(el('strong',tr('Mesin aus · ','Worn engine · ')+left+' min'));
-  if(left>4&&!t.inspection.expedited)row.append(button(tr('Kirim teknisi · 4 min · 45 ◉','Dispatch mechanic · 4 min · 45 ◉'),()=>change(expediteCheck(s,t.id))));
+  if(left>4&&!t.inspection.expedited){
+   const ready=workshopReady(s);
+   const send=button(tr('Kirim teknisi · 4 min · 45 ◉','Dispatch mechanic · 4 min · 45 ◉'),()=>change(expediteCheck(s,t.id)));
+   send.disabled=!ready||s.money<45;
+   row.append(send);
+   if(!ready&&openTask)row.append(button(tr('Siapkan teknisi','Manage mechanics'),()=>openTask('staff:0')));
+  }
  }
  row.append(el('small',tr(...reasons[reason])),choice,assignButton);if(t.service.trackPolicy==='fixed')row.append(el('small',tr('Jalur tetap','Fixed track')+' '+t.service.preferred));content.append(row);}
  if(preferences.graphics==='refined'&&!r.history.length){

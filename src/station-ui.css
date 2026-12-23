@@ -1024,3 +1024,4 @@
 #app .voices .voice-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr))}
 #app .voices .voice-list article{margin:0;overflow-wrap:anywhere}
 #app .voices .voice-list p{margin:6px 0}
+#app .voices .voice-list button{display:block;margin-top:8px}

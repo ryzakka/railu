@@ -51,6 +51,12 @@ export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void){
   const name=r.regular===undefined?tr('Pengunjung #','Visitor #')+r.person:regulars[r.regular]?.name;
   note.append(el('strong','★ '+Math.max(1,Math.round(r.score/20))+' / 5 · '+name),
    el('p','“'+tr(remarks[r.key][0],remarks[r.key][1])+'”'),el('small',tr('Hari ','Day ')+day+' · '+time));
+  if(r.key.startsWith('ticket_')||r.key==='long_queue')
+   note.append(action(tr('Mesin tiket','Ticket machine'),()=>go('build:ticket-machine')));
+  if(['capacity','boarding_time','cancelled','delay'].includes(r.key))
+   note.append(action(tr('Tinjau jadwal','Review timetable'),()=>go('rail:schedule')));
+  if(r.key==='platform_access')note.append(action(tr('Lihat peron','Platforms'),()=>go('rail:infra')));
+  if(r.key==='dirty_toilet')note.append(action(tr('Atur petugas','Manage staff'),()=>go('staff:0')));
   list.append(note);
   if(shown.size>=6)break;
  }
