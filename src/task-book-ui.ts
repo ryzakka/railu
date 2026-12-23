@@ -440,6 +440,7 @@ export function taskBook(s:State,lang:string,changed:()=>void,navigate:(route:st
    }
    paper.append(card);
   }
+  paper.append(link(tr('Suara warga','Passenger voices'),'voices'));
   if(s.progress.level>=2)paper.append(helpDesk(s,tr,lang,()=>{changed();render('agenda',true);},go),seasonCard(s,tr,()=>{changed();render('agenda',true);}));
   const shift=book.shift;
   if(shift&&shift.status!=='skip'){

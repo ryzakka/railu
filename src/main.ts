@@ -1,3 +1,4 @@
+import {reviewsPanel} from './review-ui';
 import {networkPanel} from './network-ui';
 import {studioPanel,signText,colors} from './station-studio';
 import {collapsible} from './map-controls';
@@ -129,6 +130,10 @@ function openStationTask(route:string){
  if(route.startsWith('bells:')){
   if(!closeWorkspaces())return;
   mountWorkspace(bellPanel(state,tr,changed,Number(route.slice(6))),'menu',route);return;
+ }
+ if(route==='voices'){
+  if(!closeWorkspaces())return;
+  mountWorkspace(reviewsPanel(state,tr,openStationTask),'menu',route);return;
  }
  if(route==='network'){
   if(!closeWorkspaces())return;
@@ -1182,6 +1187,7 @@ function openHub(hub:Hub){
  head.append(title,iconButton(tr('Tutup','Close'),'close',()=>panel.remove()));
  const tasks=document.createElement('div');
  tasks.className='task-list';
+ tasks.append(iconButton(tr('Suara warga','Passenger voices'),'journal',()=>openStationTask('voices')));
  tasks.append(iconButton(tr('Jaringan antarkota','Rail network'),'map',()=>openStationTask('network')));
  tasks.append(iconButton(tr('Bel peron','Platform bells'),'bell',()=>openStationTask('bells:1')));
  tasks.append(iconButton(tr('Identitas & album','Identity & album'),'upgrade',()=>openStationTask('studio')));

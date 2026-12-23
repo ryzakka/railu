@@ -1018,3 +1018,9 @@
 #app .map-actions>button { float:right; min-width:32px; }
 #app .map-actions div { display:flex; flex-wrap:wrap; gap:5px; clear:both; }
 #app .map-actions div button { flex:1; padding:6px; min-height:38px; color:#263b38; background:#fff0cd; border:1px solid #d79548; box-shadow:inset 0 -3px #ebc387; }
+
+#app .voices .voice-rating{display:grid;grid-template-columns:1.4fr 1fr 3em;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+#app .voices meter{width:100%;min-width:0;height:18px;accent-color:#1b7661}
+#app .voices .voice-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr))}
+#app .voices .voice-list article{margin:0;overflow-wrap:anywhere}
+#app .voices .voice-list p{margin:6px 0}
