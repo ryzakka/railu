@@ -21,7 +21,7 @@ export const ticketClasses:TicketClass[]=['economy','business','executive'];
 export type RouteDay={fleetId?:number,contractId?:number,day:number,serviceId:number,name:string,from:string,to:string,tickets:number,boarded:number,revenue:number,fees:number,cost:number,completed:number};
 export type ContractRule={startMinute:number,endMinute:number,days:number[],minDwell:number,maxDwell:number,origin:string,destination:string,direction:'east'|'west',cars:Car[],livery:Livery,usage?:ServiceUsage};
 export type Service={usage?:ServiceUsage,supply?:boolean,fares?:Partial<Record<TicketClass,number>>,contractId?:number,contractWindowId?:string,contractRule?:ContractRule,timeMode?:'arrival',id:number,name:string,owner:'external'|'owned',fleetId?:number,cars:Car[],livery:Livery,locoModel?:LocoModel,carLiveries?:Livery[],from:string,to:string,direction:'east'|'west',minute:number,days:number[],dwell:number,travel:number,preferred:number,trackPolicy?:'preferred'|'fixed',pass:boolean,fare:number,fee:number,enabled:boolean};
-export type Trip={inspection?:{until:number;expedited?:boolean};coachLoad?:number[],meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
+export type Trip={held?:number;inspection?:{until:number;expedited?:boolean};coachLoad?:number[],meeting?:import('./dispatch.ts').Meeting,through?:import('./through-traffic.ts').Passage,passengerMisses?:MissSummary,ticketPoint?:number,arrivedAt?:number,shuntFrom?:number,driverId?:number,id:number,service:Service,scheduled:number,lane:number,phase:'waiting'|'entering'|'stopped'|'leaving',since:number};
 export type Rail={enRoute?:Journey[],traffic?:import('./through-traffic.ts').Traffic,departures?:DepartureReport[],depot?:Depot,routeDays?:RouteDay[],units?:Unit[],lanes:Lane[],fleet:Fleet[],services:Service[],trips:Trip[],away:Record<number,number>,nextId:number,lastTick:number,mode:'auto'|'manual',completed:number,delayed:number,missed:number,fees:number,operating:number,history:{name:string,at:number,delay:number}[]};
 export const cities=['Arunika','Cakrawala','Nirmala','Savana','Pesisir','Lembah','Kirana','Wana','Hayuna','Adikara','Sentana','Samudra'];
 export const carPrice:Record<Car,number>={economy:900,business:1400,executive:2000,dining:1600,freight:1100,commuter:950,highspeed_middle:2400,sleeper:2200,baggage:850,airport_express:1700,double_deck:1800,heritage_wood:1000,metro_middle:1100,tram_middle:850,panorama_observation:2300,dome_lounge:2100,postal_express:1000,box_van:1100,container_flat:1300,open_hopper:1150,tank_wagon:1400};
@@ -270,6 +270,17 @@ export function expediteCheck(s:Wallet,id:number){
  check.expedited=true;check.until=r.lastTick+4;
  return true;
 }
+// Only this occurrence is extended. Timetable, delay penalties and future
+// journeys keep their original dwell time.
+export function holdConnection(r:Rail,id:number){
+ const t=r.trips.find(t=>t.id===id);
+ if(!t||t.held||t.phase!=='stopped'||t.service.pass||t.through||!allowsPassengers(t.service))return false;
+ const until=Math.max(t.meeting?.until??0,t.since+t.service.dwell);
+ if(until<=r.lastTick)return false;
+ t.held=until+3-t.since-t.service.dwell;
+ t.service={...t.service,dwell:t.service.dwell+t.held};
+ return true;
+}
 export function waitingReason(s:Wallet,t:Trip){
  const r=s.rail;
  if((t.inspection?.until??0)>r.lastTick)return 'inspection';
@@ -336,7 +347,7 @@ export function tickRail(s:Wallet,minute:number,onIncome?:IncomeListener){
    if(t.service.owner==='external'&&t.service.fee>0)onIncome?.({kind:'arrival',lane:t.lane,amount:t.service.fee});
   }
   else if(t.phase==='leaving'&&now-t.since>=movement){
-   const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)-(t.meeting?.extra??0)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
+   const v=t.service,fogGrace=s.progress?.weather==='fog'?1:0,delay=Math.max(0,now-t.scheduled-movement-(v.pass?0:v.dwell)+(t.held??0)-(t.meeting?.extra??0)-fogGrace),contract=s.regional?.contracts?.find(c=>c.id===v.contractId);
    if(v.owner==='external'){
     const multiplier=contract&&!contract.legacy?(delay ? .9 : 1.05):1,payout=Math.round(v.fee*multiplier);
     s.money+=payout;r.fees+=payout;routeDay(r,v,now).fees+=payout;

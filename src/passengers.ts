@@ -16,7 +16,7 @@ import type {IncomeListener} from './station-income.ts';
 import {allowsPassengers,allowsCargo,servicePlatform} from './railway.ts';
 import {cellKey,permits,zoneAccess,inZone,warehouseCells,customWarehouse} from './architecture.ts';
 import {personalities,type Personality,type ExperienceEvent,type ReputationDay,isLocal,note,changeSatisfaction,recordExperience,pruneExperience,recentReputation,congestionDelay,availableClass,chooseAlternative,queueImprovement} from './passenger-life.ts';
-import {boardingEvent,type BoardingEvent} from './living-motion.ts';
+import {doorTargets,boardingEvent,type BoardingEvent} from './living-motion.ts';
 import {travellerLook} from './station-day.ts';
 import {tickFacilityVisit,type Visit,type ServiceKind} from './station-services.ts';
 import {departureTarget,spawnSlice} from './balancing.ts';
@@ -215,6 +215,18 @@ function platform(w:PassengerWorld,t:Pick<Trip,'lane'|'service'>,p:Passenger,nav
   for(let n=0;n<span-1;n++){
    const index=(parent+n)%(span-1);
    if(nav.walkable(cell(index))&&nav.walkable(cell(index+1)))return cell(index+Number(child));
+  }
+ }
+ // In larger stations spread solo travellers along either side of a
+ // door, leaving the centre clear for alighting. Keep families together.
+ if(w.progress?.book&&(w.progress.level??1)>=2){
+  const doors=doorTargets({...t,phase:'stopped',id:0,scheduled:p.scheduled,since:0},l)
+   .filter(d=>d.x>=platformStart(l)&&d.x<platformStart(l)+l.platform);
+  if(doors.length){
+   const j=Math.floor(p.id/doors.length),d=doors[p.id%doors.length];
+   const x=Math.round(d.x)+(j%2?1:-1)*(1+Math.floor(j/2)%2);
+   const g={x,y:l.row-2};
+   if(x>=platformStart(l)&&x<platformStart(l)+l.platform&&nav.walkable(g))return g;
   }
  }
  for(let n=0;n<span;n++){

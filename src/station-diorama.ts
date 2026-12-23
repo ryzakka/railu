@@ -389,13 +389,21 @@ export class StationDiorama{
    }
   }
   for(const trip of s.rail.trips){
-   if(trip.phase!=='stopped'||!doorFrame(trip,s.minute))continue;
+   const approaching=trip.phase==='entering'&&trip.scheduled-s.minute<6;
+   if(!approaching&&(trip.phase!=='stopped'||!doorFrame(trip,s.minute)))continue;
    const lane=s.rail.lanes.find(l=>l.id===trip.lane);
    if(!lane)continue;
-   for(const u of boardingMarks(trip,lane)){
+   const down=!approaching&&s.minute-trip.since<1;
+   const last=!approaching&&Math.max(trip.meeting?.until??0,trip.since+trip.service.dwell)-s.minute<=4;
+   for(const u of boardingMarks(approaching?{...trip,phase:'stopped'}:trip,lane)){
     const x=u*T,y=lane.row*T-18;
     const shift=animate?Math.round(Math.sin(elapsed*.006)*2):0;
-    for(const d of [-8,6])box(g,x+d,y-5,2,11,0x12685f);
+    for(const d of [-8,6])box(g,x+d,y-5,2,11,last?0xe86238:0x12685f);
+    if(approaching||down){
+     for(const d of [-1,1])for(let i=0;i<3;i++)box(g,x+d*7,y-i*5,3,2,brass);
+     if(down)g.fillStyle(cream).fillTriangle(x-4,y,x+4,y,x,y-6);
+     continue;
+    }
     for(const v of [y-5+shift,y+shift]){
      g.fillStyle(0x165e53).fillTriangle(x-5,v,x+5,v,x,v+5);
      g.fillStyle(0xfff0ae).fillTriangle(x-3,v,x+3,v,x,v+3);

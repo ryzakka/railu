@@ -28,7 +28,7 @@ import {gateTile,mainGateSite,ticketGateOpen} from './ticket-gates.ts';
 import {decorations,isDecoration,isWaitingSeat,isLocker} from './catalog.ts';
 import {contractPanel,type ContractListPosition} from './contract-ui';
 import {activateDepot,layoutDepot,depotHeight,depotWidth,depotStart,depotTrackRow,berthPosition,parkedFleet,unitLength,deliveryVisible,couplingPoses,retiringEngine,workshopUnitPosition} from './depot';
-import {platformUsage} from './railway';
+import {holdConnection,allowsPassengers as passengerService,platformUsage} from './railway';
 import {architectureEditor} from './architecture-ui';
 import {shellCell,shapedRoof,warehousePoint,warehouseCells,customWarehouse} from './architecture';
 import {workforceView} from './workforce-ui';
@@ -1139,8 +1139,13 @@ ${next.platform?tr('PERON ','PLATFORM ')+next.platform:'—'}`:tr('JADWAL KERETA
    [[tr('Perjalanan','Journey'),()=>openPassengers(who.id)]],()=>this.followActor(false,who.id));return;
  }if(item&&!isFloor(item.kind)){this.inspectItem(item.id);return;}const train=visibleTrips(state.rail).find(t=>t.phase!=='waiting'&&this.trainSprites.get(t.id)?.some(img=>Math.abs(point.x*TILE-img.x)<=img.displayWidth/2&&point.y*TILE<=img.y&&point.y*TILE>=img.y-img.displayHeight));if(train){
   const cue=platformCue(train,state.minute,state.name);
+  const extra:MapChoice[]=[];
+  if(!train.held&&!train.through&&train.phase==='stopped'&&!train.service.pass&&passengerService(train.service))
+   extra.push([tr('Tunda 3 min','Hold 3 min'),()=>{
+    if(holdConnection(state.rail,train.id)){changed();status(tr('Ditunda 3 menit · perjalanan bisa terlambat','Held 3 minutes · possible delay'));}
+   }]);
   popup(train.service.name,tr('Jalur ','Track ')+train.lane+' · '+(cue?tr(cue[0],cue[1]):train.service.to),
-   [[tr('Operasi','Operations'),()=>train.through?openStationTask('rail:traffic'):openOperations(undefined,undefined,train.id)]],
+   [[tr('Operasi','Operations'),()=>train.through?openStationTask('rail:traffic'):openOperations(undefined,undefined,train.id)],...extra],
    ()=>this.followTrain(train.id));return;
  }const lane=state.rail.lanes.find(l=>l.platform&&y===l.row-2&&x>=platformStart(l)&&x<platformStart(l)+l.platform);if(lane){
   popup(tr('Peron ','Platform ')+lane.id+' '+(state.studio?.lanes[lane.id]??''),tr('Panjang ','Length ')+lane.platform+tr(' petak',' tiles'),
