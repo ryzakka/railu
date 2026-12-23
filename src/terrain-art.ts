@@ -144,3 +144,48 @@ export function meadowShade(scene:Phaser.Scene,x:number,y:number,w:number,h:numb
  }
  return scene.add.tileSprite(x,y,w,h,key).setOrigin(0).setTilePosition(x,y).setDepth(depth);
 }
+
+// At minimum zoom a monitor can show more than the entire map. Continue
+// the meadow behind the bounds without expanding the camera or the build grid.
+export function meadowBorder(scene:Phaser.Scene,group:Phaser.GameObjects.Group,theme:GraphicsTheme,w:number,h:number){
+ const key='refined-field-border',size=1024;
+ if(!scene.textures.exists(key)){
+  const tex=scene.textures.createCanvas(key,size,size)!;
+  const c=tex.context;
+  const source=(name:string)=>scene.textures.get(theme.key(name)).getSourceImage() as HTMLImageElement;
+  const grass=source('meadow');
+  for(const x of [0,512])for(const y of [0,512])c.drawImage(grass,x,y);
+  c.drawImage(scene.textures.get('refined-meadow-shade').getSourceImage() as HTMLCanvasElement,0,0);
+  tex.refresh();
+ }
+ const strip=(x:number,y:number)=>scene.add.tileSprite(x,y,1,1,key)
+  .setTilePosition(x,y).setDepth(-1).setOrigin(0);
+ const east=strip(w,0),south=strip(0,h);
+ const road=scene.add.graphics().setDepth(-.995);
+ group.addMultiple([east,south,road]);
+ // Never repeat a clump at the texture boundary. The first trees start
+ // beyond the service tracks and the last south-side house.
+ const wood=scene.add.container(0,h).setDepth(-.997);
+ group.add(wood);
+ const fit=()=>{
+  const right=Math.max(0,scene.scale.width*2-w),bottom=Math.max(0,scene.scale.height*2-h);
+  east.setVisible(right>0).setSize(Math.max(1,right),h+bottom);
+  south.setVisible(bottom>0).setSize(w,Math.max(1,bottom));
+  wood.removeAll(true);
+  const random=landscapeNoise(135);
+  for(let x=48;x<w+right;x+=130+random()*140){
+   const y=90+random()*215;
+   if(y>bottom+110)continue;
+   for(let i=0,n=2+Math.floor(random()*5);i<n;i++){
+    const width=36+random()*41,key=theme.key('tree'+Math.floor(random()*3));
+    wood.add(scene.add.image(x+random()*110-55,y+i*9,key).setOrigin(.5,1)
+     .setDisplaySize(width,width*1.35));
+   }
+  }
+  road.clear();
+  if(right&&theme.active('country'))drawRoad(road,w,right);
+ };
+ fit();
+ scene.scale.on('resize',fit);
+ east.once('destroy',()=>scene.scale.off('resize',fit));
+}

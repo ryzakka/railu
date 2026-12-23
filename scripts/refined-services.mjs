@@ -78,3 +78,55 @@ export function timberBench(tile,width){
  }
  return a;
 }
+
+// Junction traffic turns through 180 degrees. Only a true roof view can
+// follow the curve without turning the door panels and wheels on their side.
+export function junctionVehicle(tile,i){
+ const a=tile(136,68),body=[0xb73a32,0xdc891e,0xe6d8b6][i],
+  lit=[0xfa6350,0xffcd49,0xfff4da][i],shade=[0x69293b,0x945026,0x797589][i];
+ const outline=0x222339,glass=0x30436d,bus=i===2;
+ const box=(x,y,w,h,c)=>a.box(x,y,w,h,c);
+ function panel(x,y,w,h,r,c){
+  for(let j=0;j<h;j++){
+   const v=Math.max(0,r-Math.min(j,h-1-j));
+   const step=Math.round(r-Math.sqrt(r*r-v*v));
+   box(x+step,y+j,w-2*step,1,c);
+  }
+ }
+ for(const y of [2,55]){
+  for(const x of [20,95])panel(x,y,23,11,4,outline);
+  panel(87,y-1,10,13,4,outline);
+  box(89,y+2,6,6,lit);
+ }
+ const r=bus?8:i===1?12:17;
+ panel(1,4,134,60,r,outline);
+ panel(4,7,128,54,r-2,shade);
+ panel(6,8,124,50,r-4,lit);
+ panel(8,11,120,46,r-5,body);
+ for(const y of [14,44]){
+  box(3,y,6,10,outline);box(4,y+1,4,8,0xf14a2e);
+  box(125,y,7,10,outline);box(125,y+1,5,8,0xfff9cd);
+ }
+ panel(19,9,bus?104:90,50,10,outline);
+ panel(22,12,bus?98:84,44,8,glass);
+ for(const y of [13,50]){
+  box(35,y,50,4,0x668bc1);box(56,y,4,4,outline);
+ }
+ for(let j=0;j<17;j++){
+  const x=(bus?115:100)-Math.round(j*j/60);
+  box(x,17+j,4,1,0x91bce5);box(x,34+j,4,1,0x527fb3);
+ }
+ panel(bus?11:33,16,bus?98:56,36,7,outline);
+ panel(bus?13:35,18,bus?94:52,32,5,body);
+ panel(bus?15:37,19,bus?90:48,27,4,lit);
+ panel(bus?17:39,22,bus?86:44,23,4,bus?0x2f786f:body);
+ if(bus)for(const x of [23,53,78]){
+  panel(x,24,20,20,3,outline);box(x+2,26,16,16,0xbec0ca);
+  for(let y=28;y<42;y+=4)box(x+4,y,12,2,0x525473);
+ }
+ if(i===1){
+  panel(54,21,13,25,3,outline);box(56,23,9,21,0xfff2d1);
+  for(let y=24;y<43;y+=6)box(58,y,5,3,shade);
+ }
+ return a;
+}

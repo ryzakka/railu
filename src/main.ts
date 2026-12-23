@@ -694,7 +694,7 @@ class Station extends Phaser.Scene {
  private drawDepot(){
   const r=state.rail,d=r.depot;
   if(!d)return;
-  const sig=`${d.storage}:${d.parking}:${state.progress.level}:${r.lanes.length}:${this.graphicsTheme.key('yard_workshop')}:${this.graphicsTheme.key('country_0')}:${this.graphicsTheme.key('town_0')}`;
+  const sig=`${d.storage}:${d.parking}:${state.progress.level}:${r.lanes.length}:${this.graphicsTheme.active('landscape')}:${this.graphicsTheme.key('yard_workshop')}:${this.graphicsTheme.key('country_0')}:${this.graphicsTheme.key('town_0')}`;
   if(sig!==this.depotSignature){
    this.depotSignature=sig;
    this.cameras.main.setBounds(0,0,depotWidth*TILE,depotHeight(r)*TILE);
@@ -772,14 +772,15 @@ class Station extends Phaser.Scene {
  }
  private drawRail(){
  const track=this.graphicsTheme.key(themeKey('railfield1'));
- const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.refinedLandscape,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.platformBoards.clear();
+ const railWidth=this.refinedLandscape?Math.max(depotWidth*TILE,this.scale.width*2):depotWidth*TILE;
+ const key=JSON.stringify([state.rail.lanes,state.progress.level,track,this.refinedLandscape,railWidth,this.graphicsTheme.key(themeKey('southM'))]);if(key===this.railSignature)return;this.railSignature=key;this.railLayer.clear(true,true);this.canopy.clear(true,true);this.platformBoards.clear();
  for(const lane of state.rail.lanes){
  if(this.refinedLandscape){
   const edge=this.graphicsTheme.key('ballastEdge');
-  this.railLayer.add(this.add.tileSprite(0,lane.row*TILE-10,depotWidth*TILE,52,edge)
+  this.railLayer.add(this.add.tileSprite(0,lane.row*TILE-10,railWidth,52,edge)
    .setOrigin(0).setTilePosition(lane.id*113,0).setDepth(-.48));
  }
- this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,depotWidth*TILE,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
+ this.railLayer.add(this.add.tileSprite(0,lane.row*TILE,railWidth,2*TILE,track).setTileScale(this.graphicsTheme.scale(track)).setOrigin(0).setDepth(0));if(!lane.platform)continue;const start=platformStart(lane);const end=start+lane.platform;
  for(let x=start+2;x<end-2;x++){if(x===bridgeX)continue;const k=x===start+2?'canopyL':x===end-3?'canopyR':'canopyM';this.canopy.add(this.stationImage(x*TILE,(lane.row-3)*TILE-10,k).setOrigin(0).setDepth(800).setAlpha(this.roofAlpha).setVisible(this.roofAlpha>.005));}
  for(let x=start;x<end;x++){const k=(lane.id===1?'south':'islandFit')+(x===start?'L':x===end-1?'R':'M');this.railLayer.add(this.stationImage(x*TILE,(lane.row-3)*TILE,k).setOrigin(0).setDepth(-.1));}
  // Narrow paved access links short platforms to the shared crossing.

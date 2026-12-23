@@ -10,7 +10,7 @@ import {
 import {solarAngle} from './miniature-layout';
 import {themes,type Weather} from './progression';
 import {HEIGHT,TILE,WIDTH,type State} from './state';
-import {grassExtensionTexture,meadowShade} from './terrain-art';
+import {grassExtensionTexture,meadowShade,meadowBorder} from './terrain-art';
 
 const folder='./assets/Rail_U_Depot_Kit_V1';
 const depotAtlas=(level:number)=>`depot-art-${level}`;
@@ -75,6 +75,7 @@ export function drawDepotArt(
    meadowShade(scene,WIDTH*TILE,0,(depotWidth-WIDTH)*TILE,height*TILE,-.98),
    meadowShade(scene,0,HEIGHT*TILE,WIDTH*TILE,(height-HEIGHT)*TILE,-.98),
   ]);
+  meadowBorder(scene,group,graphics,depotWidth*TILE,height*TILE);
   east.setTilePosition(WIDTH*TILE,0);
   south.setTilePosition(0,HEIGHT*TILE);
  }

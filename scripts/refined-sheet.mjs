@@ -3,8 +3,10 @@
 import {execFileSync} from 'node:child_process';
 export function sheet(name){
  const input='art-source/refined/'+name+'.png';
- const [width,height]=execFileSync('identify',['-format','%w %h',input]).toString().split(' ').map(Number);
+ let width,height;
  return (cell,w,h,{tone=86,grid=2,stretch=false}={})=>{
+  // Only the offline export needs ImageMagick. Imports are also used in Node tests.
+  if(width===undefined)[width,height]=execFileSync('identify',['-format','%w %h',input]).toString().split(' ').map(Number);
   const [x,y,a,b]=typeof cell==='number'
    ?[cell%3*width/3,Math.floor(cell/3)*height/3,width/3,height/3].map(Math.round)
    :cell;

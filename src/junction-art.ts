@@ -192,7 +192,8 @@ export class JunctionArt{
   // Distance along the road, semicircular turnaround and return lane.
   const radius=1.1,turn=40+Math.PI*radius;
   for(const [i,car] of this.vehicles.entries()){
-   this.theme.apply(car,'road_car_'+i);
+   const roof=this.theme.active('landscape');
+   this.theme.apply(car,(roof?'road_roof_':'road_car_')+i);
    let d=this.positions[i];
    const ahead=Math.min(...this.positions.filter(v=>v>d));
    const stop=closed||this.arm>.1?(d<=22?22:d<=turn+38-end?turn+38-end:Infinity):Infinity;
@@ -203,8 +204,19 @@ export class JunctionArt{
    const angle=Math.min(Math.PI,Math.max(0,(d-40)/radius));
    const x=cx+Math.cos(angle)*T*radius;
    const y=(d<40?d:d>turn?40-(d-turn):40+Math.sin(angle)*radius)*T;
-   car.setPosition(x,y).setRotation(Math.PI/2+angle).setVisible(motion&&y>=8.25*T).setDisplaySize(33,14);
+   const width=roof&&i===2?40:33;
+   car.setPosition(x,y).setRotation(Math.PI/2+angle).setVisible(motion&&y>=8.25*T).setDisplaySize(width,roof?16:14);
    if(car.visible){
+    if(roof){
+     const dx=-Math.sin(angle),dy=Math.cos(angle);
+     for(const side of [-4,4]){
+      const u=x+dy*side,v=y-dx*side,r=width/2-2;
+      box(g,u+dx*r-1,v+dy*r-1,3,3,cream,night);
+      box(g,u-dx*r-1,v-dy*r-1,3,3,0xff5943,d===stop?.95:night*.5);
+     }
+     lights.fillStyle(cream,night*.16).fillCircle(x+dx*20,y+dy*20,12);
+     continue;
+    }
     const dy=13*Math.cos(angle);
     box(g,x-4,y+dy,8,2,0xfff6ca,night);
     box(g,x-4,y-dy,8,2,0xff5943,d===stop?.95:night*.5);
