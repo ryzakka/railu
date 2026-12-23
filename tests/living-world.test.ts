@@ -9,7 +9,8 @@ import {standby,ticketBoost,expansionRisk} from '../src/service-pressure.ts';
 import {platformCue} from '../src/platform-sequence.ts';
 import {invest,benefit,chooseProgramme,connections,travelPosition} from '../src/network.ts';
 import {demand} from '../src/regional.ts';
-import {answer,deskTick} from '../src/help-desk.ts';
+import {shiftTick} from '../src/shift-stories.ts';
+import {answer,deskWait,deskTick} from '../src/help-desk.ts';
 import {roadRate} from '../src/road-life.ts';
 import {routine} from '../src/rider-routine.ts';
 import {tickStaff} from '../src/employees.ts';
@@ -134,4 +135,33 @@ test('the route map follows actual departures and expires each journey after its
  assert.equal(travelPosition(j,(j.sent+j.until)/2),.5);
  advance(saved,(j.until-saved.minute)/2,1);
  assert.equal(saved.rail.enRoute?.length,0);
+});
+
+test('a patrolling guard earns shift credit only while on duty and not resting',()=>{
+ const s=fresh();s.progress.level=2;
+ const book=beginTasks(s);
+ const guard=s.staff.employees.find(e=>e.role==='security')!;
+ Object.assign(guard,{active:true,ready:false,activity:'patrol',resting:false});
+ book.shift={day:0,kind:'lost',status:'active',at:359,start:0,value:0,helper:false};
+ shiftTick(s);
+ assert.equal(book.shift.value,1);
+ guard.resting=true;s.minute++;shiftTick(s);
+ guard.resting=false;guard.active=false;s.minute++;shiftTick(s);
+ assert.equal(book.shift.value,1);
+});
+
+test('a delegated call keeps the assigned employee when another comes on duty',()=>{
+ const s=fresh();s.progress.level=2;
+ const book=beginTasks(s);
+ const guard=s.staff.employees.find(e=>e.role==='security')!;
+ Object.assign(guard,{active:true,resting:false});
+ book.call={day:0,kind:'reunion',mode:'open',person:4,since:360,until:480};
+ assert.equal(deskWait(book.call,361),59);
+ assert.equal(answer(s,0,'staff'),true);
+ s.staff.employees.unshift({...guard,id:998,name:'Indra'});
+ s.minute=369;deskTick(s);
+ assert.equal(book.call.mode,'staff');
+ assert.equal(deskWait(book.call,s.minute),1);
+ s.minute++;deskTick(s);
+ assert.equal(book.bank,50);
 });

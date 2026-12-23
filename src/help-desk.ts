@@ -11,19 +11,23 @@ export const calls={
 } as const;
 export type DeskCall={
  day:number;kind:keyof typeof calls;person:number;until:number;
- mode:'open'|'manual'|'staff'|'auto'|'done'|'expired';since:number;worker?:string;
+ mode:'open'|'manual'|'staff'|'auto'|'done'|'expired';since:number;worker?:string;workerId?:number;
 };
-function available(s:State,role:Role){
- return s.staff.employees.find(e=>e.role===role&&e.active&&!e.resting&&(e.drivingUntil??0)<=s.minute);
+export function deskWait(event:DeskCall,minute:number){
+ const duration=event.mode==='open'?60:event.mode==='manual'?calls[event.kind][3]:event.mode==='staff'?10:45;
+ return Math.max(0,event.since+duration-Math.floor(minute));
+}
+export function availableHelper(s:State,role:Role,id?:number){
+ return s.staff.employees.find(e=>(id===undefined||e.id===id)&&e.role===role&&e.active&&!e.resting&&(e.drivingUntil??0)<=s.minute);
 }
 export function answer(s:State,day:number,mode:'manual'|'staff'|'auto'){
  const event=s.progress.book?.call;
- if(!event||event.day!==day||event.mode!=='open'||s.minute>=event.until)return false;
- const worker=available(s,calls[event.kind][2]);
+ if(day!==Math.floor(s.minute/1440)||!event||event.day!==day||event.mode!=='open'||s.minute>=event.until)return false;
+ const worker=availableHelper(s,calls[event.kind][2]);
  if(mode==='staff'&&!worker)return false;
  event.mode=mode;
  event.since=Math.floor(s.minute);
- if(mode==='staff'&&worker)event.worker=staffName(worker);
+ if(mode==='staff'&&worker){event.worker=staffName(worker);event.workerId=worker.id;}
  return true;
 }
 export function deskTick(s:State){
@@ -42,15 +46,16 @@ export function deskTick(s:State){
  }
  const e=book.call;
  if(e.mode==='done'||e.mode==='expired')return;
- const worker=available(s,calls[e.kind][2]);
- if(e.mode==='open'&&now-e.since>=60)answer(s,day,'auto');
- if(e.mode==='open')return;
- if(e.mode==='staff'&&(!worker||staffName(worker)!==e.worker)){
-  e.mode='auto';e.since=now;delete e.worker;
- }
- const duration=e.mode==='manual'?calls[e.kind][3]:e.mode==='staff'?10:45;
  if(now>e.until){e.mode='expired';return;}
- if(now-e.since<duration)return;
+ if(e.mode==='open'&&!deskWait(e,now))answer(s,day,'auto');
+ if(e.mode==='open')return;
+ if(e.mode==='staff'){
+  const worker=availableHelper(s,calls[e.kind][2],e.workerId);
+  if(!worker||(e.workerId===undefined&&staffName(worker)!==e.worker)){
+   e.mode='auto';e.since=now;delete e.worker;delete e.workerId;
+  }
+ }
+ if(deskWait(e,now))return;
  const subject=s.passengers.people.find(p=>p.id===e.person);
  if(e.kind==='reunion'&&subject){
   const parent=s.passengers.people.find(p=>p.id===subject.family?.other);

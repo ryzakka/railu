@@ -60,7 +60,7 @@ export function shiftTick(s:State){
  const now=Math.floor(s.minute);
  if(j.kind==='lost'||j.kind==='relief'){
   const role=j.kind==='lost'?'security':'ticket';
-  if(s.staff.employees.some(e=>e.role===role&&e.active&&e.ready&&!e.resting))j.value++;
+  if(s.staff.employees.some(e=>e.role===role&&e.active&&!e.resting&&(e.ready||role==='security'&&e.activity==='patrol')))j.value++;
   j.at=now;
  }else j.value=Math.max(0,metric(s,j.kind,j.at)-j.start);
  const goal=incidents[j.kind][4];
