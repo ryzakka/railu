@@ -66,7 +66,7 @@ export function trafficPanel(parent:HTMLElement,s:State,lang:string,save:()=>voi
    ready&&!free?tr('Menunggu jalur','Awaiting track'):approved?tr('Diizinkan','Approved'):slot.special?tr('Prioritas','Priority'):tr('Terjadwal','Scheduled');
   const card=el('details',undefined,'through-row'),title=el('summary');
   const name=el('span');
-  name.append(el('strong',p.name[lang==='id'?0:1]),el('small',state+(lane?' · '+tr('Jalur ','Track ')+lane:'')));
+  name.append(el('strong',(slot.operator?slot.operator+' · ':'')+p.name[lang==='id'?0:1]),el('small',state+(lane?' · '+tr('Jalur ','Track ')+lane:'')));
   title.append(el('time',clock(slot.at)),name,el('b',slot.east?'→':'←'));
   card.dataset.status=t?'active':ready?'ready':'';
   card.open=expanded.has(slot.at);

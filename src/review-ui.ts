@@ -1,11 +1,11 @@
-import {standings} from './league';
+import {standings,choosePact,activePact} from './league';
 import {action,el} from './presentation-ui';
 import {regulars} from './regulars';
 import {clock,type State} from './state';
 import {remarks,report} from './reviews';
 import {windowPanel,type Translate} from './station-studio';
 
-export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void){
+export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void,changed:()=>void){
  const panel=windowPanel(tr('Suara warga','Passenger voices'),tr);
  panel.classList.add('voices');
  const info=report(s.passengers,s.progress,s.minute);
@@ -41,6 +41,26 @@ export function reviewsPanel(s:State,tr:Translate,go:(route:string)=>void){
   tr('Juara berpeluang mendapat kontrak +25% saat penawaran diperbarui pukul 06.00. Sisakan satu slot kontrak.', 'First place can earn a +25% contract at the 06:00 refresh. Keep a contract slot free.')));
  if(won||pending)table.append(action(tr('Lihat kontrak','See contracts'),()=>go('region:1')));
  panel.append(table);
+ if(s.progress.level>=2&&rivals.length&&s.progress.book){
+  const pact=activePact(s);
+  const deal=el('article',undefined,'game-profile');
+  deal.append(el('h3',tr('Mitra lintas · ','Visiting operator · ')+(pact?.city??rivals[0].name)),
+   el('small',tr('Satu slot lintas yang masih tersedia per hari. Pilihan berlaku sampai akhir pekan ini.','One available through slot a day. Your choice lasts until the end of this week.')));
+  const partner=tr('Kerja sama · permintaan kota mitra +8%','Partnership · +8% demand for the partner city');
+  const challenge=tr('Tantangan · layani 3 lintasan mitra untuk ◉ 180','Challenge · clear 3 visiting trains for ◉ 180');
+  if(pact)deal.append(el('p',pact.kind==='partner'?partner:challenge+' · '+Math.min(3,pact.days.length)+'/3'));
+  else{
+   const choose=(kind:'partner'|'challenge')=>{
+    if(choosePact(s,kind,week))changed();
+    go('voices');
+   };
+   deal.append(action(partner,()=>choose('partner')));
+   const days=7-Math.floor(s.minute/1440)%7;
+   if(days>=3)deal.append(action(challenge,()=>choose('challenge')));
+   else deal.append(el('small',tr('Tantangan dibuka lagi pekan depan.','Challenges reopen next week.')));
+  }
+  panel.append(deal);
+ }
  const list=el('section',undefined,'voice-list');
  const shown=new Set<string>();
  for(const r of s.passengers.feedback??[]){

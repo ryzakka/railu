@@ -98,6 +98,7 @@ export type TaskBook={
   call?:DeskCall;autoDesk?:boolean;lastCallReward?:number;
   regulars?:import('./regulars.ts').Regular[];
   shift?:ShiftStory;
+  pact?:import('./league.ts').Pact;
   invitedWeek?:number;
   seasonDay?:number;
   city?:City;

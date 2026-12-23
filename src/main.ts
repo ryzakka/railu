@@ -136,7 +136,7 @@ function openStationTask(route:string){
  }
  if(route==='voices'){
   if(!closeWorkspaces())return;
-  mountWorkspace(reviewsPanel(state,tr,openStationTask),'menu',route);return;
+  mountWorkspace(reviewsPanel(state,tr,openStationTask,changed),'menu',route);return;
  }
  if(route==='network'){
   if(!closeWorkspaces())return;
